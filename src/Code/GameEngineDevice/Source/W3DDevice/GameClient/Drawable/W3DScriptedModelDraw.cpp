@@ -26,6 +26,7 @@ void rva000C48DB(void*,void*,void*,void*);
 #include "Common/BfmeThingVKE.h"
 #include "GameClient/AnimConditionInfo.h"
 #include "Common/AsciiStringRef.h"
+#include "Common/AsciiStringPlusText.h"
 #include "GameClient/BfmeStringTailRecord180.h"
 #include "Common/RandomValue.h"
 #include "Lib/trig.h"
@@ -642,6 +643,11 @@ int AsciiStringPlusString::write(char *dst)
 }
 
 // FUNCTION: BFME2 0x000BBD41 size=37 name=?write@AsciiStringPlusText@@QAEHPAD@Z evidence=N:ledger tier=A
+int AsciiStringPlusText::write(char *dst)
+{
+	int written = AsciiStringRef::write(dst);
+	return written + m_right.write(dst + written);
+}
 
 // FUNCTION: BFME2 0x000BBD66 size=25 name=?rva000BBD66@Rva000BBD66@@QAEHPAD@Z evidence=?:placeholder tier=A
 

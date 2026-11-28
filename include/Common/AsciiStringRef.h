@@ -15,11 +15,21 @@ struct AsciiStringRef
 	const AsciiString *m_string;	// 0x00
 };
 
+// A character run: pointer and length. Its write copies the characters and returns the length.
+struct AsciiTextRef
+{
+	int write(char *dst);			// 0x000B44F0
+
+	const char *m_text;				// 0x00
+	int m_length;					// 0x04
+};
+
 struct AsciiStringPlusString : AsciiStringRef
 {
 	int write(char *dst);			// 0x000BBD1C
 
 	AsciiStringRef m_second;		// 0x04
 };
+
 
 #endif
