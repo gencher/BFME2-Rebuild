@@ -109,6 +109,7 @@ public:
 	void addToIndex(Int index);							// Files the slot under its (owner, name) key
 	void renameTeam(Int index, const AsciiString &owner, const AsciiString &name);
 	void moveTeamsToNewOwner(const AsciiString &oldOwner, const AsciiString &newOwner);
+	void swapNodes(Int firstIndex, Int secondIndex);	// 0x0032AAEE: trades two slots' places in the slot lists
 
 	TeamIndex m_index;					// +0x00
 	_STL::vector<BfmeThingUBB> m_teams;	// +0x0C

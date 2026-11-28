@@ -908,6 +908,25 @@
       },
       "before": "0x00688AA0 MISNAMED (all 105 bytes equal), 0x00688B10 WRONG_REFERENCE",
       "after": "0x00688AA0 MATCH, 0x00688B10 MATCH"
+    },
+    {
+      "id": "teamsinforec-swapnodes",
+      "rva": "0x0032AAEE",
+      "op": "add_name",
+      "name": "?swapNodes@TeamsInfoRec@@QAEXHH@Z",
+      "change": "add accepted name: the method belongs to TeamsInfoRec, not to an IndexedList class; it indexes the 16-byte slot array at this+0xC, which is TeamsInfoRec's slot vector",
+      "pin": {
+        "size": 236,
+        "role": "owned",
+        "name": "?swapNodes@IndexedList@@QAEXHH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the body reads and writes the signed short links at slot+0 and slot+2 of 16-byte records addressed as [this+0xC] + index*16; TeamsInfoRec keeps its slot vector at +0xC and TeamsInfoRec::removeFromIndex (0x0032C1F7) and removeTeam (0x0032C26D) walk the same links; no other class in the map has a 16-byte slot array at +0xC; the function has no direct caller in the image",
+        "verified": "verify_tu --overlay-effect SidesList.cpp"
+      },
+      "before": "0x0032AAEE MISNAMED (all 236 bytes equal)",
+      "after": "0x0032AAEE MATCH"
     }
   ]
 }
