@@ -393,6 +393,25 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
+    },
+    {
+      "id": "aiattackstate-notifynewvictimchosen",
+      "rva": "0x003413FD",
+      "op": "add_name",
+      "name": "?notifyNewVictimChosen@AIAttackState@@UAEXPAVObject@@@Z",
+      "change": "add accepted name: the NotifyWeaponFiredInterface slot 1 override takes Object *; the ledger spells the parameter as void * (PAX), which G4 refuses in source",
+      "pin": {
+        "size": 34,
+        "role": "owned",
+        "name": "?bfmeGoFAC@AIAttackState@@UAEXPAX@Z"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "vtable-slot: ??_7AIAttackState@@6BNotifyWeaponFiredInterface@@@ slot 1 -> 0x003413FD; retail body forwards its argument to the machine's and the attack machine's setGoalObject; compiled bytes equal retail",
+        "verified": "verify_tu --overlay AIStates.cpp: row MISSING -> MATCH with the source body"
+      },
+      "before": "MISNAMED with the body written (bytes identical)",
+      "after": "MATCH"
     }
   ]
 }
