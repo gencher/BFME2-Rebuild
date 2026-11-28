@@ -38,6 +38,13 @@ struct ModelConditionInfo
 	ParticleBoneList m_particleBones;	// 0xB4
 };
 
+// What the sub object show/hide pass reads of one entry: the hide flag at +0x04.
+struct SubObjectVisibility
+{
+	Byte m_unk0x00[4];
+	Bool m_hide;			// 0x04
+};
+
 // The one-slot interface at +0x10 of the model draw module.
 class ModelConditionInterface
 {
@@ -173,6 +180,9 @@ protected:
 	virtual Int slot67(Int count);											// 67: 0x000B3E96, a client random value in [0, count - 1]
 
 	void doStartOrStopParticleSys();										// 0x000B6EDE
+public:
+	void applySubObjectVisibility(SubObjectVisibility *info, RenderObjClass *subObject, Int subObjectIndex);	// 0x000B3885
+protected:
 
 	Byte m_unk0x14[0x36];			// 0x14
 	Bool m_shadowEnabled;			// 0x4A

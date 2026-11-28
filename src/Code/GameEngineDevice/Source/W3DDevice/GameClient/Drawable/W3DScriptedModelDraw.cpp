@@ -32,6 +32,7 @@ void rva000C48DB(void*,void*,void*,void*);
 #include "Lib/trig.h"
 #include "WW3D2/RenderObjClass.h"
 #include "WW3D2/HLodClass.h"
+#include "WW3D2/htree.h"
 #include "GameClient/Drawable.h"
 #include "GameClient/W3DTerrainTracks.h"
 #include <math.h>
@@ -108,6 +109,32 @@ void W3DScriptedModelDraw::setShadowsEnabled(Bool enable)
 // FUNCTION: BFME2 0x000B304B size=73 name=?setMuzzleFlashHidden@Rva000B304B@@QAEXPAX_N@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000B3094 size=159 name=?doHideShowBoneSubObjs@@YAX_NHHPAVRenderObjClass@@PBVHTreeClass@@@Z evidence=N:ledger tier=A
+static void doHideShowBoneSubObjs(Bool state, Int numSubObjects, Int boneIdx, RenderObjClass *fullObject, const HTreeClass *htree)
+{
+	for (Int i = 0; i < numSubObjects; i++)
+	{
+		RenderObjClass *childObject = fullObject->Get_Sub_Object(i);
+		if (childObject)
+		{
+			Int parentBoneIndex = fullObject->Get_Sub_Object_Bone_Index(childObject);
+			childObject->Release_Ref();
+			while (parentBoneIndex > 0 && parentBoneIndex < fullObject->Get_Num_Bones())
+			{
+				parentBoneIndex = htree->Get_Parent_Index(parentBoneIndex);
+				if (parentBoneIndex == boneIdx)
+				{
+					childObject = fullObject->Get_Sub_Object(i);
+					if (childObject)
+					{
+						childObject->Set_Hidden(state);
+						childObject->Release_Ref();
+					}
+					break;
+				}
+			}
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x000B3133 size=24 name=?rva000B3133@Rva000B3133Module@@UAEPAVRva000B3133Part@@XZ evidence=?:placeholder tier=A
 
@@ -194,6 +221,20 @@ Bool W3DScriptedModelDraw::isVisible() const
 // FUNCTION: BFME2 0x000B3814 size=113 name=?rva000B3814@Rva000B3814@@QAEXPAVRva000B3814Arg@@M@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000B3885 size=116 name=?rva000B3885@W3DModelDraw@@QAEXPAURva000B3885HideShowInfo@@PAVRenderObjClass@@H@Z evidence=?:placeholder tier=A
+void W3DScriptedModelDraw::applySubObjectVisibility(SubObjectVisibility *info, RenderObjClass *subObject, Int subObjectIndex)
+{
+	subObject->Set_Hidden(info->m_hide);
+
+	const HTreeClass *tree = m_renderObject->Get_HTree();
+	if (tree == 0)
+		return;
+
+	Int boneIndex = m_renderObject->Get_Sub_Object_Bone_Index(0, subObjectIndex);
+	if (boneIndex <= 0 || boneIndex >= m_renderObject->Get_Num_Bones())
+		return;
+
+	doHideShowBoneSubObjs(info->m_hide, m_renderObject->Get_Num_Sub_Objects(), boneIndex, m_renderObject, tree);
+}
 
 // FUNCTION: BFME2 0x000B38F9 size=308 name=?rva000B38F9@W3DModelDraw@@QAEXPAURva000B3885HideShowInfo@@PAVRenderObjClass@@H@Z evidence=?:placeholder tier=A
 
