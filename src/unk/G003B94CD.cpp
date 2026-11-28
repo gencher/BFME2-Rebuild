@@ -114,7 +114,7 @@ int Rva003B960E(char *args[], int num)
 int Rva003B9622(char *args[], int num)
 {
 	if (TheWritableGlobalData)
-		TheWritableGlobalData->m_unk0x9AE[0] = true;
+		TheWritableGlobalData->m_unk0x9AE = true;
 	return 1;
 }
 // FUNCTION: BFME2 0x003B9636 size=17 name=?parseNoWin@@YAHQAPADH@Z evidence=N:ledger tier=B hypothesis:mm1-gap-unit
@@ -160,7 +160,7 @@ int parseYRes(char *args[], int num)
 int Rva003B96F5Parse(char *args[], int num)
 {
 	if (TheWritableGlobalData)
-		TheWritableGlobalData->m_unk0xE9D[8] = false;
+		TheWritableGlobalData->m_unk0xEA5 = false;
 	return 1;
 }
 // FUNCTION: BFME2 0x003B9709 size=46 name=?Rva003B9709Parse@@YAHQAPADH@Z evidence=?:placeholder tier=B hypothesis:mm1-gap-unit
@@ -168,7 +168,7 @@ int Rva003B96F5Parse(char *args[], int num)
 int Rva003B9737Parse(char *args[], int num)
 {
 	if (TheWritableGlobalData)
-		TheWritableGlobalData->m_unk0xE9D[7] = false;
+		TheWritableGlobalData->m_unk0xEA4 = false;
 	return 1;
 }
 // FUNCTION: BFME2 0x003B974B size=32 name=?Rva003B974BParse@@YAHQAPADH@Z evidence=?:placeholder tier=B hypothesis:mm1-gap-unit
@@ -176,7 +176,7 @@ int Rva003B974BParse(char *args[], int num)
 {
 	if (TheWritableGlobalData)
 	{
-		TheWritableGlobalData->m_unk0x9C1[0] = true;
+		TheWritableGlobalData->m_unk0x9C1 = true;
 		TheWritableGlobalData->m_winCursors = true;
 	}
 	return 1;
@@ -186,7 +186,7 @@ int parseScriptDebug2(char *args[], int num)
 {
 	if (TheWritableGlobalData)
 	{
-		TheWritableGlobalData->m_unk0x9C1[0] = true;
+		TheWritableGlobalData->m_unk0x9C1 = true;
 		TheWritableGlobalData->m_winCursors = true;
 		BFME2UseDebugWindowLite = true;
 	}
@@ -197,7 +197,7 @@ int parseScriptDebugLite(char *args[], int num)
 {
 	if (TheWritableGlobalData)
 	{
-		TheWritableGlobalData->m_unk0x9C1[0] = true;
+		TheWritableGlobalData->m_unk0x9C1 = true;
 		TheWritableGlobalData->m_winCursors = true;
 		BFME2UseDebugWindowLite = true;
 		BFME2ScriptDebugLiteMode = true;
@@ -209,7 +209,7 @@ int parseParticleEdit(char *args[], int num)
 {
 	if (TheWritableGlobalData)
 	{
-		TheWritableGlobalData->m_unk0x9C1[1] = true;
+		TheWritableGlobalData->m_unk0x9C2 = true;
 		TheWritableGlobalData->m_winCursors = true;
 		TheWritableGlobalData->m_windowed = true;
 	}
@@ -219,21 +219,21 @@ int parseParticleEdit(char *args[], int num)
 int parseBuildMapCache(char *args[], int num)
 {
 	if (TheWritableGlobalData)
-		TheWritableGlobalData->m_unk0xAB5[0] = true;
+		TheWritableGlobalData->m_unk0xAB5 = true;
 	return 1;
 }
 // FUNCTION: BFME2 0x003B97FD size=20 name=?parseNoFX@@YAHQAPADH@Z evidence=N:ledger tier=B hypothesis:mm1-gap-unit
 int parseNoFX(char *args[], int num)
 {
 	if (TheWritableGlobalData)
-		TheWritableGlobalData->m_unk0x9AE[1] = false;
+		TheWritableGlobalData->m_unk0x9AF = false;
 	return 1;
 }
 // FUNCTION: BFME2 0x003B9811 size=20 name=?parseForceBenchmark@@YAHQAPADH@Z evidence=N:ledger tier=B hypothesis:mm1-gap-unit
 int parseForceBenchmark(char *args[], int num)
 {
 	if (TheWritableGlobalData)
-		TheWritableGlobalData->m_unk0x9E4[0] = true;
+		TheWritableGlobalData->m_unk0x9E4 = true;
 	return 1;
 }
 // FUNCTION: BFME2 0x003B9825 size=20 name=?parseNoMoveCamera@@YAHQAPADH@Z evidence=N:ledger tier=B hypothesis:mm1-gap-unit
@@ -254,7 +254,7 @@ int parseWinCursors(char *args[], int num)
 int parseShowTeamDot(char *args[], int num)
 {
 	if (TheWritableGlobalData)
-		TheWritableGlobalData->m_unk0x9C7[1] = true;
+		TheWritableGlobalData->m_unk0x9C8 = true;
 	return 1;
 }
 // FUNCTION: BFME2 0x003B9861 size=20 name=?Rva003B9861Parse@@YAHQAPADH@Z evidence=?:placeholder tier=B hypothesis:mm1-gap-unit
@@ -275,14 +275,14 @@ int Rva003B9875Parse(char *args[], int num)
 int Rva003B9889Parse(char *args[], int num)
 {
 	if (TheWritableGlobalData)
-		TheWritableGlobalData->m_unk0x9D2[0] = true;
+		TheWritableGlobalData->m_unk0x9D2 = true;
 	return 1;
 }
 // FUNCTION: BFME2 0x003B989D size=20 name=?Rva003B989DParse@@YAHQAPADH@Z evidence=?:placeholder tier=B hypothesis:mm1-gap-unit
 int Rva003B989DParse(char *args[], int num)
 {
 	if (TheWritableGlobalData)
-		TheWritableGlobalData->m_unk0x9D8[0] = true;
+		TheWritableGlobalData->m_unk0x9D8 = true;
 	return 1;
 }
 // FUNCTION: BFME2 0x003B98B1 size=46 name=?parseSeed@@YAHQAPADH@Z evidence=N:ledger tier=B hypothesis:mm1-gap-unit
@@ -318,6 +318,6 @@ int parsePlayStats(char *args[], int num)
 int parseDemoLoadScreen(char *args[], int num)
 {
 	if (TheWritableGlobalData)
-		TheWritableGlobalData->m_unk0xB6E[0] = true;
+		TheWritableGlobalData->m_unk0xB6E = true;
 	return 1;
 }
