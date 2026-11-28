@@ -14,6 +14,8 @@
 #include "Common/DisabledTypes.h"
 #include <string.h>
 #include "GameLogic/GameLogic.h"
+#include "GameLogic/TerrainLogic.h"
+#include "GameLogic/Waypoint.h"
 #include "GameLogic/Object.h"
 #include "GameLogic/Damage.h"
 #include "GameLogic/AIGroup.h"
@@ -1129,6 +1131,211 @@ TeamPrototype *TeamFactory::findTeamPrototype(const AsciiString &owner, const As
 }
 
 // FUNCTION: BFME2 0x0039FEBB size=3606 name=?loadFromDict@TeamTemplateInfo@@QAEXPAVDict@@@Z evidence=N:ledger tier=A
+void TeamTemplateInfo::loadFromDict(Dict *dict)
+{
+	m_unk0x198 = -1;
+	m_unk0x1A4 = -1;
+	m_unk0x1AC = -1;
+	m_unk0x1A0 = -1;
+	m_productionPriority = 0;
+	m_unk0x1A8 = 1;
+	m_unk0x1B0 = 0;
+	m_unk0x19C = 0;
+	m_numUnitsInfo = 0;
+	m_unk0x1B4.clear();
+	m_unk0x1D0.clear();
+	if (!dict)
+		return;
+
+	Bool exists;
+	Int min, max, experience;
+	AsciiString upgradeList;
+	AsciiString templateName;
+
+	min = dict->getInt(TheKey_teamUnitMinCount1, &exists);
+	max = dict->getInt(TheKey_teamUnitMaxCount1, &exists);
+	experience = dict->getInt(TheKey_teamUnitExperienceLevel1, &exists);
+	upgradeList = dict->getAsciiString(TheKey_teamUnitUpgradeList1, &exists);
+	templateName = dict->getAsciiString(TheKey_teamUnitType1, &exists);
+	if (max > 0 && exists)
+	{
+		m_unitsInfo[m_numUnitsInfo].m_minUnits = min;
+		m_unitsInfo[m_numUnitsInfo].m_maxUnits = max;
+		m_unitsInfo[m_numUnitsInfo].m_unk0x08 = experience;
+		m_unitsInfo[m_numUnitsInfo].m_unk0x0C = upgradeList;
+		m_unitsInfo[m_numUnitsInfo].m_unitThingName = templateName;
+		m_numUnitsInfo++;
+	}
+
+	min = dict->getInt(TheKey_teamUnitMinCount2, &exists);
+	max = dict->getInt(TheKey_teamUnitMaxCount2, &exists);
+	experience = dict->getInt(TheKey_teamUnitExperienceLevel2, &exists);
+	upgradeList = dict->getAsciiString(TheKey_teamUnitUpgradeList2, &exists);
+	templateName = dict->getAsciiString(TheKey_teamUnitType2, &exists);
+	if (max > 0 && exists)
+	{
+		m_unitsInfo[m_numUnitsInfo].m_minUnits = min;
+		m_unitsInfo[m_numUnitsInfo].m_maxUnits = max;
+		m_unitsInfo[m_numUnitsInfo].m_unk0x08 = experience;
+		m_unitsInfo[m_numUnitsInfo].m_unk0x0C = upgradeList;
+		m_unitsInfo[m_numUnitsInfo].m_unitThingName = templateName;
+		m_numUnitsInfo++;
+	}
+
+	min = dict->getInt(TheKey_teamUnitMinCount3, &exists);
+	max = dict->getInt(TheKey_teamUnitMaxCount3, &exists);
+	experience = dict->getInt(TheKey_teamUnitExperienceLevel3, &exists);
+	upgradeList = dict->getAsciiString(TheKey_teamUnitUpgradeList3, &exists);
+	templateName = dict->getAsciiString(TheKey_teamUnitType3, &exists);
+	if (max > 0 && exists)
+	{
+		m_unitsInfo[m_numUnitsInfo].m_minUnits = min;
+		m_unitsInfo[m_numUnitsInfo].m_maxUnits = max;
+		m_unitsInfo[m_numUnitsInfo].m_unk0x08 = experience;
+		m_unitsInfo[m_numUnitsInfo].m_unk0x0C = upgradeList;
+		m_unitsInfo[m_numUnitsInfo].m_unitThingName = templateName;
+		m_numUnitsInfo++;
+	}
+
+	min = dict->getInt(TheKey_teamUnitMinCount4, &exists);
+	max = dict->getInt(TheKey_teamUnitMaxCount4, &exists);
+	experience = dict->getInt(TheKey_teamUnitExperienceLevel4, &exists);
+	upgradeList = dict->getAsciiString(TheKey_teamUnitUpgradeList4, &exists);
+	templateName = dict->getAsciiString(TheKey_teamUnitType4, &exists);
+	if (max > 0 && exists)
+	{
+		m_unitsInfo[m_numUnitsInfo].m_minUnits = min;
+		m_unitsInfo[m_numUnitsInfo].m_maxUnits = max;
+		m_unitsInfo[m_numUnitsInfo].m_unk0x08 = experience;
+		m_unitsInfo[m_numUnitsInfo].m_unk0x0C = upgradeList;
+		m_unitsInfo[m_numUnitsInfo].m_unitThingName = templateName;
+		m_numUnitsInfo++;
+	}
+
+	min = dict->getInt(TheKey_teamUnitMinCount5, &exists);
+	max = dict->getInt(TheKey_teamUnitMaxCount5, &exists);
+	experience = dict->getInt(TheKey_teamUnitExperienceLevel5, &exists);
+	upgradeList = dict->getAsciiString(TheKey_teamUnitUpgradeList5, &exists);
+	templateName = dict->getAsciiString(TheKey_teamUnitType5, &exists);
+	if (max > 0 && exists)
+	{
+		m_unitsInfo[m_numUnitsInfo].m_minUnits = min;
+		m_unitsInfo[m_numUnitsInfo].m_maxUnits = max;
+		m_unitsInfo[m_numUnitsInfo].m_unk0x08 = experience;
+		m_unitsInfo[m_numUnitsInfo].m_unk0x0C = upgradeList;
+		m_unitsInfo[m_numUnitsInfo].m_unitThingName = templateName;
+		m_numUnitsInfo++;
+	}
+
+	min = dict->getInt(TheKey_teamUnitMinCount6, &exists);
+	max = dict->getInt(TheKey_teamUnitMaxCount6, &exists);
+	experience = dict->getInt(TheKey_teamUnitExperienceLevel6, &exists);
+	upgradeList = dict->getAsciiString(TheKey_teamUnitUpgradeList6, &exists);
+	templateName = dict->getAsciiString(TheKey_teamUnitType6, &exists);
+	if (max > 0 && exists)
+	{
+		m_unitsInfo[m_numUnitsInfo].m_minUnits = min;
+		m_unitsInfo[m_numUnitsInfo].m_maxUnits = max;
+		m_unitsInfo[m_numUnitsInfo].m_unk0x08 = experience;
+		m_unitsInfo[m_numUnitsInfo].m_unk0x0C = upgradeList;
+		m_unitsInfo[m_numUnitsInfo].m_unitThingName = templateName;
+		m_numUnitsInfo++;
+	}
+
+	min = dict->getInt(TheKey_teamUnitMinCount7, &exists);
+	max = dict->getInt(TheKey_teamUnitMaxCount7, &exists);
+	experience = dict->getInt(TheKey_teamUnitExperienceLevel7, &exists);
+	upgradeList = dict->getAsciiString(TheKey_teamUnitUpgradeList7, &exists);
+	templateName = dict->getAsciiString(TheKey_teamUnitType7, &exists);
+	if (max > 0 && exists)
+	{
+		m_unitsInfo[m_numUnitsInfo].m_minUnits = min;
+		m_unitsInfo[m_numUnitsInfo].m_maxUnits = max;
+		m_unitsInfo[m_numUnitsInfo].m_unk0x08 = experience;
+		m_unitsInfo[m_numUnitsInfo].m_unk0x0C = upgradeList;
+		m_unitsInfo[m_numUnitsInfo].m_unitThingName = templateName;
+		m_numUnitsInfo++;
+	}
+
+	AsciiString waypoint = dict->getAsciiString(TheKey_teamHome, &exists);
+	m_homeLocation.x = m_homeLocation.y = 0;
+	m_homeLocation.z = 0;
+	m_hasHomeLocation = false;
+	if (exists)
+	{
+		for (Waypoint *way = TheTerrainLogic->getFirstWaypoint(); way; way = way->getNext())
+		{
+			if (way->m_name == waypoint)
+			{
+				m_homeLocation = *way->getLocation();
+				m_hasHomeLocation = true;
+			}
+		}
+	}
+
+	m_scriptOnCreate = dict->getAsciiString(TheKey_teamOnCreateScript, &exists);
+	m_unk0xC4 = dict->getAsciiString(TheKey_teamEventsList, &exists);
+	m_isAIRecruitable = dict->getBool(TheKey_teamIsAIRecruitable, &exists);
+	if (!exists)
+	{
+		m_isAIRecruitable = false;
+	}
+	m_isBaseDefense = dict->getBool(TheKey_teamIsBaseDefense, &exists);
+	m_isPerimeterDefense = dict->getBool(TheKey_teamIsPerimeterDefense, &exists);
+	m_automaticallyReinforce = dict->getBool(TheKey_teamAutoReinforce, &exists);
+
+	Int interact = dict->getInt(TheKey_teamAggressiveness, &exists);
+	m_initialTeamAttitude = 0;
+	if (exists)
+	{
+		m_initialTeamAttitude = interact;
+	}
+
+	m_transportsReturn = dict->getBool(TheKey_teamTransportsReturn, &exists);
+	m_avoidThreats = dict->getBool(TheKey_teamAvoidThreats, &exists);
+	m_attackCommonTarget = dict->getBool(TheKey_teamAttackCommonTarget, &exists);
+	m_maxInstances = dict->getInt(TheKey_teamMaxInstances, &exists);
+
+	m_scriptOnIdle = dict->getAsciiString(TheKey_teamOnIdleScript, &exists);
+	m_initialIdleFrames = BfmeLogicFramesPerSecond * dict->getInt(TheKey_teamInitialIdleSeconds, &exists);
+	m_scriptOnEnemySighted = dict->getAsciiString(TheKey_teamEnemySightedScript, &exists);
+	m_scriptOnAllClear = dict->getAsciiString(TheKey_teamAllClearScript, &exists);
+	m_scriptOnDestroyed = dict->getAsciiString(TheKey_teamOnDestroyedScript, &exists);
+	m_destroyedThreshold = dict->getReal(TheKey_teamDestroyedThreshold, &exists);
+	m_scriptOnUnitDestroyed = dict->getAsciiString(TheKey_teamOnUnitDestroyedScript, &exists);
+
+	m_productionPriority = dict->getInt(TheKey_teamProductionPriority, &exists);
+	m_productionPrioritySuccessIncrease = dict->getInt(TheKey_teamProductionPrioritySuccessIncrease, &exists);
+	m_productionPriorityFailureDecrease = dict->getInt(TheKey_teamProductionPriorityFailureDecrease, &exists);
+
+	m_productionCondition = dict->getAsciiString(TheKey_teamProductionCondition, &exists);
+	m_executeActions = dict->getBool(TheKey_teamExecutesActionsOnCreate, &exists);
+
+	for (Int i = 0; i < MAX_GENERIC_SCRIPTS; ++i)
+	{
+		AsciiString keyName;
+		keyName.format("%s%d", TheNameKeyGenerator->keyToName(TheKey_teamGenericScriptHook).str(), i);
+		m_teamGenericScripts[i] = dict->getAsciiString(TheNameKeyGenerator->nameToKey(keyName), &exists);
+		if (!exists)
+		{
+			m_teamGenericScripts[i].clear();
+		}
+	}
+
+	m_transportUnitType = dict->getAsciiString(TheKey_teamTransport, &exists);
+	m_transportsExit = dict->getBool(TheKey_teamTransportsExit, &exists);
+	m_teamStartsFull = dict->getBool(TheKey_teamStartsFull, &exists);
+	m_startReinforceWaypoint = dict->getAsciiString(TheKey_teamReinforcementOrigin, &exists);
+	m_veterancy = dict->getInt(TheKey_teamVeterancy, &exists);
+	Int teamType = dict->getInt(TheKey_teamType, &exists);
+	if (exists)
+	{
+		if (teamType < 0)
+			m_unk0x19C = 0;
+		else
+			m_unk0x19C = teamType;
+	}
+}
 
 // FUNCTION: BFME2 0x003A0CD1 size=57 name=?rva003A0CD1@TeamPrototype@@QAEXXZ evidence=?:placeholder tier=A
 void TeamPrototype::rva003A0CD1()
