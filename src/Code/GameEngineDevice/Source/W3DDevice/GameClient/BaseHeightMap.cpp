@@ -16,6 +16,9 @@
 #include "GameClient/W3DBibBuffer.h"
 #include "GameClient/W3DPropBuffer.h"
 #include "GameClient/W3DTreeBuffer.h"
+#include "Draft/W3DShrubBuffer.h"
+#include "GameClient/W3DFloorBuffer.h"
+#include "Common/XferException.h"
 #include "GameClient/W3DRoadBuffer.h"
 #include "GameClient/W3DBridgeBuffer.h"
 #include "Common/DataChunk.h"
@@ -330,6 +333,34 @@ void BaseHeightMapRenderObjClass::writeEnvironmentData(DataChunkOutput *chunk)
 }
 
 // FUNCTION: BFME2 0x00068506 size=212 name=?xfer@BaseHeightMapRenderObjClass@@MAEXPAVXfer@@@Z evidence=N:ledger tier=A
+void BaseHeightMapRenderObjClass::xfer(Xfer *xfer)
+{
+	if (xfer->IsLightCRC()) {
+		return;
+	}
+
+	Xfer::Version version(1, 4);
+	*xfer == version;
+	if (version.m_minimum < 3) {
+		throw XferException::INVALID_VERSION;
+	}
+
+	*xfer == *m_treeBuffer;
+	*xfer == *m_shrubBuffer;
+	*xfer == *m_propBuffer;
+
+	if (version.m_minimum >= 2) {
+		*xfer == *m_floorBuffer;
+	}
+
+	if (version.m_minimum >= 4) {
+		*xfer == m_numScorches;
+		for (Int i = 0; i < m_numScorches; ++i) {
+			*xfer == m_scorches[i];
+		}
+		*xfer == m_unk0x3798;
+	}
+}
 
 // FUNCTION: BFME2 0x000685DA size=8 name=?clear@Rva000685DADwordClearer@@QAEXXZ evidence=?:placeholder tier=A
 

@@ -12,6 +12,9 @@
 class XferException
 {
 public:
+	// Thrown by value when a saved block is older than the reader supports.
+	enum { INVALID_VERSION = 2 };
+
 	XferException(int code, const char *format, ...);
 	XferException(const XferException &that);
 	~XferException() { delete[] m_message; }	// header inline: COMDATs folded with INIException's at 0x0002BD30

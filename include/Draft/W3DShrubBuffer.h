@@ -3,6 +3,7 @@
 #pragma once
 #include <stddef.h>
 #include "Common/Region2D.h"
+#include "Common/Snapshot.h"
 class Xfer;
 
 // A world-space x/y pair (the ledger spelling of getPartitionBucket's argument).
@@ -12,12 +13,8 @@ struct FloatPair {
 };
 
 #pragma pack(push,1) // DRAFT layout policy; all known offsets asserted below
-class W3DShrubBuffer {
+class W3DShrubBuffer : public Snapshot {
 public:
-  virtual void vfunc_0x00(); // slot=0x0 target=0x000E9CDF mangled=??_GRva000E9BAC@@UAEPAXI@Z
-  virtual void vfunc_0x04(); // slot=0x4 target=0x000E7529 mangled=?rva000E7529@Rva000E7529@@QAEXXZ
-  virtual void vfunc_0x08(); // slot=0x8 target=0x000E9C0F mangled=?name@Rva000E9C0FNamed@@QBEPBDXZ
-  virtual void DoXfer(Xfer *); // slot=0xC target=0x000E96B4 mangled=?DoXfer@W3DShrubBuffer@@QAEXPAVXfer@@@Z
   virtual bool vslot10(void); // slot=0x10 target=0x0050B5C6 mangled=?vslot10@GameWindow@@UAE_NXZ
   virtual void vfunc_0x14(); // slot=0x14 target=0x000E9C15 mangled=?enable@Rva000E9C15ByteOneSetter@@QAEXXZ
 
