@@ -25,6 +25,8 @@ class WorldHeightMap;
 class W3DShroud;
 class W3DTaint;
 class W3DTreeBuffer;
+class W3DTreeDrawModuleData;
+class Matrix3D;
 class W3DPropBuffer;
 class W3DBibBuffer;
 class W3DRoadBuffer;
@@ -93,6 +95,8 @@ public:
 	Bool showAsVisibleCliff(Int x, Int y) const;
 	Bool showAsVisibleImpassable(Int x, Int y) const;
 	void addProp(Int id, Coord3D location, Real angle, Real scale, const AsciiString &modelName, Bool distanceFog);
+	void addTree(UnsignedInt id, Coord3D location, Real scale, const Matrix3D *transform, Real angle,
+		const W3DTreeDrawModuleData *moduleData, Int kind, const AsciiString &modelName, const AsciiString &textureName);
 	Bool isCliffCell(Real x, Real y);
 	UnsignedByte rva0006B187(Real x, Real y);
 	UnsignedByte rva00067225(Real x, Real y);

@@ -15,6 +15,7 @@
 #include "WW3D2/SceneClass.h"
 #include "GameClient/W3DBibBuffer.h"
 #include "GameClient/W3DPropBuffer.h"
+#include "GameClient/W3DTreeBuffer.h"
 #include "GameClient/W3DRoadBuffer.h"
 #include "GameClient/W3DBridgeBuffer.h"
 #include "Common/DataChunk.h"
@@ -228,6 +229,13 @@ void BaseHeightMapRenderObjClass::loadRoadsAndBridges(W3DTerrainLogic *terrain, 
 // FUNCTION: BFME2 0x00068119 size=34 name=?rva00068119@Rva00068119@@QAEXPBVCoord3D@@PBVGeometryInfo@@M@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
 // FUNCTION: BFME2 0x0006813B size=96 name=?addTree@BaseHeightMapRenderObjClass@@QAEXIURva000ECF79Coord@@MPBVMatrix3D@@MPBURva000ECF79Data@@HABVAsciiString@@3@Z evidence=N:ledger tier=A
+void BaseHeightMapRenderObjClass::addTree(UnsignedInt id, Coord3D location, Real scale, const Matrix3D *transform, Real angle,
+	const W3DTreeDrawModuleData *moduleData, Int kind, const AsciiString &modelName, const AsciiString &textureName)
+{
+	if (m_treeBuffer) {
+		m_treeBuffer->addTree(id, location, scale, transform, angle, moduleData, kind, modelName, textureName);
+	}
+}
 
 // FUNCTION: BFME2 0x0006819B size=20 name=?rva0006819B@Rva000664F4@@QAEPAVTBuff@@PAVDrawable@@PBUBuffInfoView@@@Z evidence=?:placeholder tier=A
 
