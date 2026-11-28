@@ -17,6 +17,7 @@
 #include "Common/SubsystemInterface.h"
 #include "Common/Snapshot.h"
 #include "WWMath/Matrix3D.h"
+#include <list>
 
 class Xfer;
 class Drawable;
@@ -104,6 +105,9 @@ protected:
 	virtual void loadPostProcess();
 	virtual const char *GetSnapshotName() const;
 	virtual void xfer(Xfer *xfer);
+
+	UnsignedByte m_unk0x10[0x3C];
+	_STL::list<ParticleSystemHandle> m_systems;			// 0x4C (findParticleSystemByID walks it)
 };
 
 extern ParticleSystemManager *TheParticleSystemManager;

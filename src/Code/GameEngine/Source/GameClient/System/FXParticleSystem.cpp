@@ -263,6 +263,19 @@ void ParticleSystem::attachToObject(const Object *object)
 // FUNCTION: BFME2 0x001F5AA4 size=102 name=?rva001F5AA4@ParticleSystemManager@@QAEHPBVParticleSystemTemplate@@PBVObject@@_N@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x001F5B0A size=111 name=?findParticleSystemByID@ParticleSystemManager@@AAE?AVBfmeParticleSystemHandle@@W4ParticleSystemID@@@Z evidence=N:ledger tier=A
+ParticleSystemHandle ParticleSystemManager::findParticleSystemByID(ParticleSystemID id)
+{
+	if (id == INVALID_PARTICLE_SYSTEM_ID)
+		return ParticleSystemHandle();
+
+	for (_STL::list<ParticleSystemHandle>::iterator it = m_systems.begin(); it != m_systems.end(); ++it)
+	{
+		if (*it && (*it)->m_systemID == id)
+			return *it;
+	}
+
+	return ParticleSystemHandle();
+}
 
 // FUNCTION: BFME2 0x001F5B79 size=69 name=?destroyParticleSystemByID@ParticleSystemManager@@QAEXW4ParticleSystemID@@@Z evidence=N:ledger tier=A
 
