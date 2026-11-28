@@ -16,6 +16,8 @@
 #include "GameLogic/Module/BodyModule.h"
 #include "GameLogic/Damage.h"
 #include "GameLogic/AIPathfind.h"
+#include "GameLogic/AIGroup.h"
+#include "Common/Region3D.h"
 // Portions derived from Command & Conquer Generals and Command & Conquer Generals Zero Hour, (c) Electronic Arts Inc., GPL-3.0-or-later; see LICENSE and NOTICE.
 #include "Common/StateMachine.h"
 #include "GameLogic/AIGuard.h"
@@ -1141,6 +1143,27 @@ const Waypoint *AIFollowWaypointPathState::getNextWaypoint()
 // FUNCTION: BFME2 0x00340FBF size=14 name=?rva00340FBF@Rva00340FBF@@QBE_NXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x00340FCD size=110 name=?calcExtraPathDistance@AIFollowWaypointPathState@@QAEMXZ evidence=N:ledger tier=A
+Real AIFollowWaypointPathState::calcExtraPathDistance()
+{
+	Real extra = 1.0f;
+	const Waypoint *curWay = m_currentWaypoint;
+	Int limit = 5;
+	while (curWay && limit > 0)
+	{
+		limit--;
+		Int linkCount = curWay->m_numLinks;
+		if (linkCount == 0)
+			return extra;
+		Int which = 0;
+		const Waypoint *nextWay = curWay->getLink(which);
+		Coord2D delta;
+		delta.x = nextWay->m_location.x - curWay->m_location.x;
+		delta.y = nextWay->m_location.y - curWay->m_location.y;
+		extra += delta.length();
+		curWay = nextWay;
+	}
+	return extra;
+}
 
 // FUNCTION: BFME2 0x0034103B size=217 name=?xfer@Rva0034103B@@MAEXPAVXfer@@@Z evidence=?:placeholder tier=A
 void AIFollowWaypointPathState::xfer(Xfer *xfer)
@@ -2335,6 +2358,98 @@ const char *AIAttackMoveToState::GetSnapshotName() const
 
 
 // FUNCTION: BFME2 0x00345D00 size=545 name=?computeGoal@AIFollowWaypointPathState@@QAEX_N@Z evidence=N:ledger tier=A
+void AIFollowWaypointPathState::computeGoal(Bool useGroupOffsets)
+{
+	if (m_currentWaypoint == NULL)
+		return;
+
+	Object *obj = getMachineOwner();
+	AIUpdateInterface *ai = obj->getAI();
+	Coord3D dest;
+	dest.x = m_currentWaypoint->getLocation()->x;
+	dest.y = m_currentWaypoint->getLocation()->y;
+	dest.z = m_currentWaypoint->getLocation()->z;
+
+	m_goalLayer = LAYER_GROUND;
+
+	ai->setPathExtraDistance(calcExtraPathDistance());
+	if (m_currentWaypoint->m_numLinks > 0)
+	{
+		if (g_bfmeCritterDesyncLog)
+		{
+			Rva002CEC0A *log = theLogicRandomLogFile;
+			if (log)
+				log->addLine("CritterDesync: setAdjustDestination(FALSE) 51");
+		}
+		m_adjustDestinations = false;
+	}
+	else
+	{
+		if (g_bfmeCritterDesyncLog)
+		{
+			Rva002CEC0A *log = theLogicRandomLogFile;
+			if (log)
+				log->addLine("CritterDesync: setAdjustDestination(TRUE) 52");
+		}
+		m_adjustDestinations = true;
+		if (obj->getTemplate()->isKindOf(KINDOF_PROJECTILE))
+		{
+			if (ai)
+			{
+				Locomotor *locomotor = ai->m_curLocomotor;
+				if (locomotor)
+					locomotor->m_flags |= 8;
+			}
+		}
+	}
+
+	Coord2D groupOffset;
+	groupOffset.x = m_groupOffset.x;
+	groupOffset.y = m_groupOffset.y;
+	if (obj->m_formationID)
+	{
+		Coord3D nearPoint;
+		nearPoint.x = dest.x;
+		nearPoint.y = dest.y;
+		nearPoint.z = dest.z;
+		Coord3D farPoint;
+		farPoint.x = dest.x;
+		farPoint.y = dest.y;
+		farPoint.z = dest.z;
+		farPoint.x -= 1.0f;
+		if (m_priorWaypoint)
+		{
+			farPoint = *m_priorWaypoint->getLocation();
+		}
+		else if (m_currentWaypoint->getNext())
+		{
+			farPoint = nearPoint;
+			nearPoint = *m_currentWaypoint->getNext()->getLocation();
+		}
+		AIGroup::rotateOffset(&farPoint, &nearPoint, &groupOffset);
+	}
+
+	m_goalPosition = dest;
+	m_goalPosition.x += groupOffset.x;
+	m_goalPosition.y += groupOffset.y;
+	m_goalPosition.z = TheTerrainLogic->getGroundHeight(m_goalPosition.x, m_goalPosition.y);
+
+	Region3D extent;
+	TheTerrainLogic->getMaximumPathfindExtent(&extent);
+
+	if (!extent.isInRegionNoZ(&m_goalPosition))
+	{
+		if (g_bfmeCritterDesyncLog)
+		{
+			Rva002CEC0A *log = theLogicRandomLogFile;
+			if (log)
+				log->addLine("CritterDesync: setAdjustDestination(FALSE) 53");
+		}
+		m_adjustDestinations = false;
+		ai->m_curLocomotor->m_flags |= 2;
+		m_appendGoalPosition = true;
+	}
+}
 
 // FUNCTION: BFME2 0x00345F70 size=6 name=?name@Rva00345F70Named@@QBEPBDXZ evidence=?:placeholder tier=A
 const char *AIAttackFollowWaypointPathState::GetSnapshotName() const

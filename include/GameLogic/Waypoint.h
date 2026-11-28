@@ -12,6 +12,8 @@ public:
 	virtual ~Waypoint();
 
 	unsigned int getID() const { return m_id; }
+	const Coord3D *getLocation() const { return &m_location; }
+	Waypoint *getNext() const { return m_next; }
 	void addLink(Waypoint *way);
 	Waypoint *getLink(Int index) const
 	{
