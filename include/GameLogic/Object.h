@@ -369,6 +369,7 @@ public:
 	void setBuilder(const Object *builder);		// 0x0028AFE7: +0x7C = builder's ID or 0
 	void reloadAllAmmo(Bool now);				// 0x0028ADC2: the weapon set at +0x330
 	Bool hasAnyWeapon() const;					// 0x0028ADE0
+	Bool getAmmoPipShowingInfo(Int &numTotal, Int &numFull) const;	// 0x0028AEF5
 	Bool testStatus(ObjectStatusTypes bit) const;
 	Bool testBit(Int bit) const;	// 0x0028D891 (map ?testBit@Object@@QBE_NH@Z; ScriptConditions::evaluateUnitHasToggledWeapon 0x003E89A9 calls it with 0x18, 0x19, 0x1A)
 	void setStatus(ObjectStatusTypes bit, Bool set);
