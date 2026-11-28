@@ -4,6 +4,8 @@
 #include <stddef.h>
 #include "Common/GameType.h"
 #include "Common/Coord3D.h"
+#include "Common/AtomicRefCounted.h"
+#include "Common/AsciiString.h"
 class AsciiString;
 enum AudioAffect;
 struct AudioEventInfo;
@@ -24,6 +26,23 @@ public:
 		Bool m_valid;			// +0x0C
 	};
 	Entry m_entries[5];
+};
+// An object that pooled audio references share: the reference count is the AtomicRefCounted at +0x88.
+class BfmePoolHolder88
+{
+public:
+	unsigned char m_unk0x00[0x88]; // not recovered
+	AtomicRefCounted m_refCount; // +0x88
+};
+typedef char BfmePoolHolder88_off_m_refCount[(offsetof(BfmePoolHolder88, m_refCount) == 0x88) ? 1 : -1];
+
+// A counted pointer to a BfmePoolHolder88.
+class BfmePoolRef10
+{
+public:
+	BfmePoolRef10(BfmePoolHolder88 *holder);
+	BfmePoolRef10(const BfmePoolRef10 &other);
+	BfmePoolHolder88 *m_holder;
 };
 #pragma pack(push,1) // DRAFT layout policy; all known offsets asserted below
 class MilesAudioManager {
@@ -84,7 +103,7 @@ public:
   virtual void vfunc_0xD4(); // slot=0xD4 target=0x00057378 mangled=?rva00057378@MilesAudioManager@@UAEXIPBX@Z
   virtual void vfunc_0xD8(); // slot=0xD8 target=0x00057492 mangled=?rva00057492@MilesAudioManager@@UAE_NIPAUBfmeEventPositionView@@@Z
   virtual void vfunc_0xDC(); // slot=0xDC target=0x00057530 mangled=?rva00057530@MilesAudioManager@@UAEXIMH@Z
-  virtual void vfunc_0xE0(); // slot=0xE0 target=0x0005164F mangled=?rva0005164F@MilesAudioManager@@UAEEE@Z
+  virtual bool isOn(int affect) const; // slot=0xE0 target=0x0005164F: whether the affect group is switched on
   virtual void vfunc_0xE4(); // slot=0xE4 target=0x0005168C mangled=?rva0005168C@MilesAudioManager@@UAEXEE@Z
   virtual void vfunc_0xE8(); // slot=0xE8 target=0x0005CB90 mangled=?rva0005CB90@MilesAudioManager@@UAEXHM@Z
   virtual void vfunc_0xEC(); // slot=0xEC target=0x00053CE1 mangled=?rva00053CE1@MilesAudioManager@@UAEXMHH@Z
@@ -139,10 +158,34 @@ public:
   virtual void vfunc_0x1B0(); // slot=0x1B0 target=0x000527FB mangled=?slot108@MilesAudioManager@@UAEEPAUBfmeAudioEventPrefix136@@@Z
   virtual void vfunc_0x1B4(); // slot=0x1B4 target=0x0005121F mangled=?rva0005121F@MilesAudioManager@@UAEMXZ
   virtual void vfunc_0x1B8(); // slot=0x1B8 target=0x000541DB mangled=?rva000541DB@MilesAudioManager@@UAEXXZ
+  void setMaxAmbientStreams(); // 0x00051565: caps the ambient stream count by the audio detail level
+  AsciiString getProviderName(unsigned int providerNum) const; // 0x000547F3
+  unsigned int getProviderIndex(const AsciiString &providerName) const; // 0x00056634
+  void moveUpMusicSystems(int newMusicSystem, int viewType, int transition); // 0x0005A908
+  void putPlayingMusicOnStack(int viewType, int transition); // 0x0005A812
   unsigned char m_unk0x004[0x678 - 0x4]; // +0x004 not recovered
   Int m_unk0x678; // +0x678 the view getScreenToTerrainPositions projects through: 0 the tactical view, 1 the living world
+  unsigned char m_unk0x67C[0x69C - 0x67C]; // not recovered
+  UnsignedShort m_maxAmbientStreams; // +0x69C
+  unsigned char m_unk0x69E[0x6CC - 0x69E]; // not recovered
+  struct Provider
+  {
+    AsciiString m_name; // +0x00
+    unsigned int m_handle; // +0x04 the Miles provider handle
+    unsigned char m_unk0x08[4]; // not recovered
+  };
+  Provider m_providers[64]; // +0x6CC the 3D audio providers found by buildProviderList
+  unsigned int m_providerCount; // +0x9CC
+  unsigned char m_unk0x9D0[0xB3C - 0x9D0]; // not recovered
+  Int m_activeMusicSystem[2]; // +0xB3C one per view type (getActiveMusicSystem reads it)
+  unsigned char m_unk0xB44[0xBF0 - 0xB44]; // not recovered
+  Int m_speakerType; // +0xBF0 1..5 when a speaker layout is selected
 };
 typedef char MilesAudioManager_off_m_unk0x678[(offsetof(MilesAudioManager, m_unk0x678) == 0x678) ? 1 : -1];
+typedef char MilesAudioManager_off_m_maxAmbientStreams[(offsetof(MilesAudioManager, m_maxAmbientStreams) == 0x69C) ? 1 : -1];
+typedef char MilesAudioManager_off_m_providerCount[(offsetof(MilesAudioManager, m_providerCount) == 0x9CC) ? 1 : -1];
+typedef char MilesAudioManager_off_m_activeMusicSystem[(offsetof(MilesAudioManager, m_activeMusicSystem) == 0xB3C) ? 1 : -1];
+typedef char MilesAudioManager_off_m_speakerType[(offsetof(MilesAudioManager, m_speakerType) == 0xBF0) ? 1 : -1];
 #pragma pack(pop)
 // DRAFT STILL NEEDS:
 // - binary allocation size unknown

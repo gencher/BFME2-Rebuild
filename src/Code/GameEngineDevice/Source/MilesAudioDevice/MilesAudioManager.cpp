@@ -14,6 +14,10 @@
 #include "GameClient/Display.h"
 #include "GameClient/LivingWorld.h"
 #include "GameClient/View.h"
+#include "Common/File.h"
+#include "Common/FileSystem.h"
+#include "Common/GameLOD.h"
+#include "Common/GameAudio.h"
 extern "C" __declspec(dllimport) long __stdcall InterlockedDecrement(volatile long *);
 
 // The reverb room types by name, indexed by their type value.
@@ -242,10 +246,23 @@ const char *getEnvironmentName(int type)
 // FUNCTION: BFME2 0x00051518 size=13 name=?rva00051518@Rva0005150B@@QBEHXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x00051525 size=57 name=?shouldUseDolbyProvider@MilesAudioManager@@QAE_NXZ evidence=N:ledger tier=A
-
 // FUNCTION: BFME2 0x0005155E size=7 name=?get@Rva0005155EDwordField@@QBEHXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x00051565 size=63 name=?setMaxAmbientStreams@MilesAudioManager@@QAEXXZ evidence=N:ledger tier=A
+void MilesAudioManager::setMaxAmbientStreams()
+{
+	if (TheGameLODManager != NULL) {
+		Int level = TheGameLODManager->m_audioLevel;
+		if (level >= 0 && level < 2) {
+			m_maxAmbientStreams = (UnsignedShort)TheGameLODManager->m_audioInfo[level].m_maximumAmbientStreams;
+			if (m_maxAmbientStreams > 2) {
+				m_maxAmbientStreams = 2;
+			}
+			return;
+		}
+	}
+	m_maxAmbientStreams = 2;
+}
 
 // FUNCTION: BFME2 0x000515A4 size=7 name=?rva000515A4@MilesAudioManager@@UBEEXZ evidence=?:placeholder tier=A
 
@@ -290,6 +307,12 @@ const char *getEnvironmentName(int type)
 // FUNCTION: BFME2 0x000518B2 size=6 name=?name@MilesAudioManager@@QBEPBDXZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x000518B8 size=40 name=?streamingFileOpen@@YGIPBDPAI@Z evidence=N:ledger tier=A
+unsigned __stdcall streamingFileOpen(const char *fileName, unsigned *fileHandle)
+{
+	File *file = TheFileSystem->openFile(fileName, File::READ | File::BINARY | File::STREAMING);
+	*fileHandle = (unsigned)file;
+	return file != NULL;
+}
 
 // FUNCTION: BFME2 0x000518E0 size=12 name=?Rva000518E0Thunk@@YGXPAX@Z evidence=?:placeholder tier=A
 
@@ -298,8 +321,22 @@ const char *getEnvironmentName(int type)
 // FUNCTION: BFME2 0x00051900 size=20 name=?rva006963D0ForwardSlot3@@YGHPAURva006963D0Receiver@@HH@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x00051931 size=31 name=??0BfmePoolRef10@@QAE@PAUBfmePoolHolder88@@@Z evidence=N:ledger tier=A
+BfmePoolRef10::BfmePoolRef10(BfmePoolHolder88 *holder)
+	: m_holder(holder)
+{
+	if (m_holder != NULL) {
+		m_holder->m_refCount.Add_Ref();
+	}
+}
 
 // FUNCTION: BFME2 0x00051950 size=33 name=??0BfmePoolRef10@@QAE@ABV0@@Z evidence=N:ledger tier=A
+BfmePoolRef10::BfmePoolRef10(const BfmePoolRef10 &other)
+	: m_holder(other.m_holder)
+{
+	if (m_holder != NULL) {
+		m_holder->m_refCount.Add_Ref();
+	}
+}
 
 // FUNCTION: BFME2 0x00051971 size=58 name=??4BfmePoolRef10@@QAEAAV0@ABV0@@Z evidence=N:ledger tier=A
 
@@ -358,6 +395,14 @@ const char *getEnvironmentName(int type)
 // FUNCTION: BFME2 0x000523A0 size=137 name=?setVolumes@GlobalVolumeData@MilesAudioManager@@QAEXME@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x00052429 size=33 name=?bfmeRepeatAT@@YAXPAX0@Z evidence=N:ledger tier=A
+void bfmeRepeatAT(void *a, void *b)
+{
+	if (TheAudio) {
+		for (Int i = 0; i < 3; ++i) {
+			bfmeRepeatAT(a, b);
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x0005244A size=48 name=?Rva0005244ALoop@@YAXH@Z evidence=?:placeholder tier=A
 
@@ -541,6 +586,13 @@ void MilesAudioManager::getScreenToTerrainPositions(ScreenToTerrainSet *set)
 // FUNCTION: BFME2 0x00054714 size=223 name=?rva00054714@MilesAudioManager@@UAE?AVAsciiString@@XZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000547F3 size=70 name=?getProviderName@MilesAudioManager@@QBE?AVAsciiString@@I@Z evidence=N:ledger tier=A
+AsciiString MilesAudioManager::getProviderName(unsigned int providerNum) const
+{
+	if (isOn(4) && providerNum < m_providerCount) {
+		return m_providers[providerNum].m_name;
+	}
+	return AsciiString::TheEmptyString;
+}
 
 // FUNCTION: BFME2 0x00054839 size=96 name=?rva00054839@MilesAudioManager@@QAE_NPAVAudioEventRTS@@@Z evidence=?:placeholder tier=A
 
@@ -641,6 +693,15 @@ bool operator<(const AsciiString &left, const AsciiString &right) throw()
 // FUNCTION: BFME2 0x000565B8 size=124 name=?rva000565B8@MilesAudioManager@@QAEXI@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x00056634 size=60 name=?getProviderIndex@MilesAudioManager@@QBEIABVAsciiString@@@Z evidence=N:ledger tier=A
+unsigned int MilesAudioManager::getProviderIndex(const AsciiString &providerName) const
+{
+	for (unsigned int i = 0; i < m_providerCount; ++i) {
+		if (providerName == m_providers[i].m_name) {
+			return i;
+		}
+	}
+	return (unsigned int)-1;
+}
 
 // FUNCTION: BFME2 0x00056670 size=70 name=?rva00056670@MilesAudioManager@@QAE_NW4ObjectID@@@Z evidence=?:placeholder tier=A
 
@@ -795,6 +856,11 @@ bool operator<(const AsciiString &left, const AsciiString &right) throw()
 // FUNCTION: BFME2 0x0005A812 size=246 name=?putPlayingMusicOnStack@MilesAudioManager@@QAEXHH@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x0005A908 size=34 name=?moveUpMusicSystems@MilesAudioManager@@QAEXHHH@Z evidence=N:ledger tier=A
+void MilesAudioManager::moveUpMusicSystems(int newMusicSystem, int viewType, int transition)
+{
+	putPlayingMusicOnStack(viewType, transition);
+	m_activeMusicSystem[viewType] = newMusicSystem;
+}
 
 // FUNCTION: BFME2 0x0005A9F8 size=122 name=?rva0005A9F8@MilesAudioManager@@QAEMPAXHH@Z evidence=?:placeholder tier=A
 
