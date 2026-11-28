@@ -54,4 +54,7 @@ public:
 	Int m_enterExitUserData;						// +0x58
 };
 
+// The map's trigger list: the pointer it holds locates the first trigger, which chains through m_nextLayerArea.
+extern PolygonTrigger **ThePolygonTriggerList;
+
 #endif

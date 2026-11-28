@@ -833,6 +833,15 @@ Bool TerrainLogic::isPurposeOfPath(Waypoint *pWay, const AsciiString &label)
 }
 
 // FUNCTION: BFME2 0x00281E47 size=94 name=?getTriggerAreaByName@TerrainLogic@@UAEPAVPolygonTrigger@@ABVAsciiString@@@Z evidence=N:ledger tier=A
+PolygonTrigger *TerrainLogic::getTriggerAreaByName(const AsciiString &name)
+{
+	for (PolygonTrigger *pTrig = *ThePolygonTriggerList; pTrig; pTrig = pTrig->m_nextLayerArea) {
+		AsciiString trigName = pTrig->m_triggerName;
+		if (name == trigName)
+			return pTrig;
+	}
+	return NULL;
+}
 
 // FUNCTION: BFME2 0x00281EA5 size=37 name=?updateBridgeDamageStates@TerrainLogic@@UAEXXZ evidence=N:ledger tier=A
 void TerrainLogic::updateBridgeDamageStates()
