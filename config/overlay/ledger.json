@@ -393,6 +393,44 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
+    },
+    {
+      "id": "object-shroudgetgeometryinfo-slot",
+      "rva": "0x00299C99",
+      "op": "add_name",
+      "name": "?ShroudGetGeometryInfo@Object@@UBEPBVGeometryInfo@@XZ",
+      "change": "add the accepted name the retail body has: the ShroudClient virtual-base slot 0 returns &m_geometryInfo; the ledger's ?slot@Object@@UBEPAXXZ is a void * stand-in",
+      "pin": {
+        "size": 7,
+        "role": "owned",
+        "name": "?slot@Object@@UBEPAXXZ"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "Object's virtual-base table (0x00BFC27C, vtordisp thunk 0x00299C91) slot 0 -> 0x00299C99 `lea eax,[ecx-0x42C]; ret`: the virtual base sits at Object+0x4D4, so the result is Object+0xA8 = m_geometryInfo, ShroudClient::ShroudGetGeometryInfo (GhostObject overrides the same slot)",
+        "verified": "verify_tu --overlay-effect Object.cpp"
+      },
+      "before": "0x00299C99 MISSING (a body would be MISNAMED)",
+      "after": "0x00299C99 MATCH"
+    },
+    {
+      "id": "object-getammopipshowinginfo-refs",
+      "rva": "0x0028AEF5",
+      "op": "add_name",
+      "name": "?getAmmoPipShowingInfo@Object@@QBE_NAAH0@Z",
+      "change": "add the accepted name with the real parameter types (Zero Hour's getAmmoPipShowingInfo(Int &, Int &)); the ledger's PAPAXPAI spelling is a void ** stand-in for the clip size",
+      "pin": {
+        "size": 54,
+        "role": "owned",
+        "name": "?getAmmoPipShowingInfo@Object@@QBE_NPAPAXPAI@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x0028AEF5 stores the weapon template's ClipSize (an Int at +0xE4) through the first out pointer and Weapon::getRemainingAmmo(true) through the second; nothing in it is a pointer value",
+        "verified": "verify_tu --overlay-effect Object.cpp"
+      },
+      "before": "0x0028AEF5 MISSING (a body would be MISNAMED)",
+      "after": "0x0028AEF5 MATCH"
     }
   ]
 }
