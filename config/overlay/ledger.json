@@ -393,6 +393,25 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
+    },
+    {
+      "id": "teamsinforec-swapnodes-owner",
+      "rva": "0x0032AAEE",
+      "op": "add_name",
+      "name": "?swapNodes@TeamsInfoRec@@QAEXHH@Z",
+      "change": "add the owner the layout shows: the body works on the slot array at +0xC of a TeamsInfoRec (16-byte BfmeThingUBB records, links at +0 and +2), not on a separate IndexedList",
+      "pin": {
+        "size": 236,
+        "role": "owned",
+        "name": "?swapNodes@IndexedList@@QAEXHH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "retail 0x0032AAEE reads the array pointer at [ecx+0xC], indexes it with shl 4 and treats the first two words of each record as signed short links, exactly TeamsInfoRec::m_teams (vector<BfmeThingUBB> at +0xC) with BfmeThingUBB::m_next/m_prev; removeTeam 0x0032C2C4's callee chain edits the same links. No class named IndexedList exists in include/. The compiled TeamsInfoRec::swapNodes is byte-identical (236 bytes, no non-relocation difference).",
+        "verified": "verify_tu laptop/t5 SidesList.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --why --rva 0x0032AAEE"
+      },
+      "before": "0x0032AAEE MISNAMED",
+      "after": "0x0032AAEE MATCH"
     }
   ]
 }
