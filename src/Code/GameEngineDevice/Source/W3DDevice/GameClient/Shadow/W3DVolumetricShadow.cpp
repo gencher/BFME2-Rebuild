@@ -12,12 +12,24 @@
 // FUNCTION: BFME2 0x000F1D24 size=292 name=?buildPolygonNormal@W3DShadowGeometryMesh@@IBEPAVVector3@@JPAV2@@Z evidence=N:ledger tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x000F1E48 size=114 name=??0W3DShadowGeometry@@QAE@XZ evidence=N:ledger tier=B hypothesis:K
+W3DShadowGeometry::W3DShadowGeometry()
+{
+	m_numTotalsVerts = 0;
+	m_meshCount = 0;
+}
 
 // FUNCTION: BFME2 0x000F1EC2 size=17 name=?Get_Key@W3DShadowGeometry@@UAEPBDXZ evidence=N:ledger tier=B hypothesis:K
+const char *W3DShadowGeometry::Get_Key()
+{
+	return m_name.str();
+}
 
 // FUNCTION: BFME2 0x000F1ED3 size=17 name=?str@Rva007BBDD0Str@@QAEPBDXZ evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x000F1F00 size=96 name=??1W3DShadowGeometry@@UAE@XZ evidence=N:ledger tier=B hypothesis:K
+W3DShadowGeometry::~W3DShadowGeometry()
+{
+}
 
 // FUNCTION: BFME2 0x000F1F60 size=170 name=?initFromHLOD@W3DShadowGeometry@@QAEHPAVRenderObjClass@@@Z evidence=N:ledger tier=B hypothesis:K
 Int W3DShadowGeometry::initFromHLOD(RenderObjClass *robj)
