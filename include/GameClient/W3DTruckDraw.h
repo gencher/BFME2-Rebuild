@@ -33,7 +33,7 @@ protected:
 	const W3DTruckDrawModuleData *getW3DTruckDrawModuleData() const { return static_cast<const W3DTruckDrawModuleData *>(m_moduleData); }
 	void updateBones();														// 0x000CB8CB
 
-	Byte m_unk0x26C[0x320 - 0x26C];		// 0x26C
+	Byte m_unk0x2E8[0x320 - 0x2E8];		// 0x2E8
 	Int m_frontLeftTireBone;			// 0x320
 	Int m_frontRightTireBone;			// 0x324
 	Int m_rearLeftTireBone;				// 0x328

@@ -31,6 +31,8 @@ void rva000C48DB(void*,void*,void*,void*);
 #include "Lib/trig.h"
 #include "WW3D2/RenderObjClass.h"
 #include "WW3D2/HLodClass.h"
+#include "GameClient/Drawable.h"
+#include "GameClient/W3DTerrainTracks.h"
 #include <math.h>
 // FUNCTION: BFME2 0x000B2B3B size=7 name=?get@LivingWorldBuildPlotIconSubObject@@UBEHXZ evidence=X:proven (vtable) tier=B hypothesis:mm1-neighbour-pointers-mixed
 // FUNCTION: BFME2 0x000B2B42 size=58 name=?Rva000B2B42Clamp@@YAXPAH0H@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
@@ -504,6 +506,35 @@ const char *DelayedLuaEventList::GetSnapshotName() const
 // FUNCTION: BFME2 0x000B6EDE size=143 name=?doStartOrStopParticleSys@W3DModelDraw@@AAEXXZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x000B6F6D size=145 name=?setHidden@W3DModelDraw@@UAEX_N@Z evidence=N:ledger tier=A
+void W3DScriptedModelDraw::setHidden(Bool hidden)
+{
+	if (!hidden && m_unk0x4D)
+		return;
+	const W3DModelDrawModuleData *moduleData = static_cast<const W3DModelDrawModuleData *>(m_moduleData);
+	if (m_unk0x28E && !moduleData->m_affectedByStealth)
+		return;
+
+	m_hidden = hidden;
+
+	if (m_renderObject)
+		m_renderObject->Set_Hidden(hidden);
+
+	if (m_shadow)
+		m_shadow->enableShadowRender(!hidden);
+
+	m_shadowEnabled = !hidden;
+
+	if (m_terrainDecal)
+		m_terrainDecal->enableShadowRender(!hidden);
+
+	if (m_trackRenderObject && hidden)
+	{
+		const Coord3D *pos = getDrawable()->getPosition();
+		m_trackRenderObject->addCapEdgeToTrack(pos->x, pos->y);
+	}
+
+	doStartOrStopParticleSys();
+}
 
 // FUNCTION: BFME2 0x000B6FFE size=43 name=?setFullyObscuredByShroud@W3DModelDraw@@UAEX_N@Z evidence=N:ledger tier=A
 
