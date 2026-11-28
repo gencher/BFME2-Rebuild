@@ -339,6 +339,7 @@ public:
 	Int getPlayerNightColor() const { return m_playerNightColor; }
 	NameKeyType getPlayerNameKey() const { return m_playerNameKey; }
 	Int getPlayerIndex() const { return m_playerIndex; }
+	const UnicodeString &getPlayerDisplayName() const { return m_playerDisplayName; }
 	UnsignedInt getAttackedFrame() const { return m_attackedFrame; }	// inline (AIPlayer::isSupplySourceAttacked 0x004F1138 reads +0x354)
 	Bool getCanBuildUnits() const { return m_canBuildUnits; }
 	void setCanBuildUnits(Bool canBuild) { m_canBuildUnits = canBuild; }

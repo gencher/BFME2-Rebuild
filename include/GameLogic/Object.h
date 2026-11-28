@@ -776,4 +776,6 @@ public:
 typedef char ObjectDelayedDamageLayout[
 	(sizeof(_STL::list<DamageInfo>) == sizeof(void *) && offsetof(Object, m_delayedDamage) == 0x440) ? 1 : -1];
 
+AsciiString DescribeObject(const Object *obj);	// 0x0028F982
+
 #endif
