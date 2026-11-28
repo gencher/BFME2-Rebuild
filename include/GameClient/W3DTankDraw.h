@@ -11,6 +11,7 @@
 #include "GameClient/ParticleSys.h"
 #include "WW3D2/RenderObjClass.h"
 #include "Common/Coord3D.h"
+#include "GameLogic/Module/W3DTankDrawModuleData.h"
 
 class W3DTankDraw : public W3DScriptedModelDraw
 {
@@ -29,6 +30,7 @@ protected:
 	virtual void loadPostProcess();											// 1: 0x000CEA39
 	virtual const char *GetSnapshotName() const;							// 2: 0x000CEA33
 	virtual void xfer(Xfer *xfer);											// 3: 0x000CE03C
+	const W3DTankDrawModuleData *getW3DTankDrawModuleData() const { return static_cast<const W3DTankDrawModuleData *>(m_moduleData); }
 	void updateTreadObjects();
 	void tossEmitters();
 	void createEmitters();

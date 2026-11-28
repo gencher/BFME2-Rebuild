@@ -10,6 +10,10 @@
 #include "Common/Xfer.h"
 #include "GameClient/W3DTankDraw.h"
 #include <stddef.h>
+#include <string.h>
+#include "WW3D2/MaterialInfoClass.h"
+#include "WW3D2/VertexMaterialClass.h"
+#include "WW3D2/mapper.h"
 #include "WWMath/wwmath.h"
 #include "Common/INI.h"
 #include "GameLogic/Module/W3DTankDrawModuleData.h"
@@ -74,6 +78,74 @@ void W3DTankDraw::xfer(Xfer *xfer)
 // FUNCTION: BFME2 0x000CE147 size=35 name=?setFullyObscuredByShroud@W3DTankDraw@@UAEX_N@Z evidence=N:ledger tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x000CE16A size=628 name=?updateTreadObjects@W3DTankDraw@@IAEXXZ evidence=N:ledger tier=B hypothesis:cohesion
+void W3DTankDraw::updateTreadObjects()
+{
+	RenderObjClass *robj = getRenderObject();
+
+	// drop the previous tread pointers
+	for (Int i = 0; i < m_treadCount; i++)
+	{
+		if (m_treads[i].m_robj)
+		{
+			m_treads[i].m_robj->Release_Ref();
+			m_treads[i].m_robj = 0;
+		}
+	}
+	m_treadCount = 0;
+
+	if (getW3DTankDrawModuleData() && getW3DTankDrawModuleData()->m_treadAnimationRate && robj)
+	{
+		for (Int i = 0; i < robj->Get_Num_Sub_Objects() && m_treadCount < MAX_TREADS_PER_TANK; i++)
+		{
+			RenderObjClass *subObj = robj->Get_Sub_Object(i);
+			const char *meshName;
+			if (subObj && subObj->Class_ID() == RenderObjClass::CLASSID_MESH && subObj->Get_Name()
+				&& ((meshName = strchr(subObj->Get_Name(), '.')) != 0 && *(meshName++))
+				&& _strnicmp(meshName, "TREADS", 6) == 0)
+			{
+				MaterialInfoClass *mat = subObj->Get_Material_Info();
+				if (mat)
+				{
+					for (Int j = 0; j < mat->Vertex_Material_Count(); j++)
+					{
+						VertexMaterialClass *vmaterial = mat->Peek_Vertex_Material(j);
+						TextureMapperClass *textureMapper = vmaterial->Peek_Mapper();
+						if (textureMapper && textureMapper->Mapper_ID() == TextureMapperClass::MAPPER_ID_LINEAR_OFFSET)
+						{
+							LinearOffsetTextureMapperClass *mapper = static_cast<LinearOffsetTextureMapperClass *>(textureMapper);
+							mapper->Set_UV_Offset_Delta(Vector2(0, 0));
+							subObj->Add_Ref();
+							m_treads[m_treadCount].m_robj = subObj;
+							m_treads[m_treadCount].m_type = TREAD_MIDDLE;
+							subObj->Set_User_Data(&m_treads[m_treadCount].m_materialSettings);
+							m_treads[m_treadCount].m_materialSettings.customUVOffset = Vector2(0, 0);
+							switch (meshName[6])
+							{
+								case 'L':
+								case 'l':
+									m_treads[m_treadCount].m_type = TREAD_LEFT;
+									break;
+								case 'R':
+								case 'r':
+									m_treads[m_treadCount].m_type = TREAD_RIGHT;
+									break;
+							}
+							m_treadCount++;
+						}
+					}
+					mat->Release_Ref();
+				}
+			}
+			if (subObj)
+			{
+				subObj->Release_Ref();
+				subObj = 0;
+			}
+		}
+	}
+
+	m_prevRenderObj = robj;
+}
 
 // The slot-63 override: retail's 0x000CE3DE is a five-byte jump to updateTreadObjects.
 void W3DTankDraw::onRenderObjRecreated()
