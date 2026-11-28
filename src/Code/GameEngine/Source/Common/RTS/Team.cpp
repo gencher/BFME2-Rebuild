@@ -17,6 +17,7 @@
 #include "GameLogic/Damage.h"
 #include "GameLogic/AIGroup.h"
 #include "Common/ThingTemplate.h"
+#include "Common/DisabledTypes.h"
 #include "GameLogic/Module/AIUpdate.h"
 #include "GameLogic/ObjectFilter.h"
 #include "GameLogic/Module/ContainModule.h"
@@ -812,6 +813,23 @@ Coord3D *Team::rva0039E9A1(Coord3D *out) const
 }
 
 // FUNCTION: BFME2 0x0039E9E0 size=47 name=?disband@Team@@QAEXXZ evidence=N:ledger tier=A
+void Team::disband()
+{
+	Player *owner = m_proto->getControllingPlayer();
+	if (owner) {
+		Team *defaultTeam = owner->getDefaultTeam();
+		if (this != defaultTeam)
+			transferUnitsTo(defaultTeam);
+	} else {
+		Object *member;
+		do
+		{
+			member = m_dlinkhead_TeamMemberList;
+			if (member)
+				member->setTeam(0);
+		} while (member);
+	}
+}
 
 // FUNCTION: BFME2 0x0039EA21 size=45 name=?rva0039EA21@Rva0039EA21@@QAEXPAURva0039EA21Node@@@Z evidence=?:placeholder tier=A
 
@@ -1211,8 +1229,67 @@ bool Team::rva003A10DF(int playerIndex) const
 // FUNCTION: BFME2 0x003A10FE size=259 name=?deleteTeam@Team@@QAEX_N@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x003A1201 size=59 name=?isInBuildVariations@@YA_NPBVThingTemplate@@0@Z evidence=N:ledger tier=A
+static bool isInBuildVariations(const ThingTemplate *ttWithVariations, const ThingTemplate *thingTemplate)
+{
+	const std::vector<AsciiString> &variations = ttWithVariations->m_buildVariations;
+	if (variations.empty())
+		return false;
+
+	for (std::vector<AsciiString>::const_iterator it = variations.begin(); it != variations.end(); ++it)
+	{
+		if (thingTemplate->getName() == *it)
+			return true;
+	}
+	return false;
+}
 
 // FUNCTION: BFME2 0x003A123C size=287 name=?recruitUnit@Team@@QAE_NPAPAVObject@@PAMPAV2@PBVThingTemplate@@PBVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+bool Team::recruitUnit(Object **recruit, float *distSqr, Object *obj, const ThingTemplate *tTemplate, const Coord3D *teamHome)
+{
+	Player *myPlayer = getControllingPlayer();
+	if (!obj->getTemplate()->isEquivalentTo(tTemplate))
+	{
+		if (!isInBuildVariations(tTemplate, obj->getTemplate()))
+			return false;
+	}
+	if (obj->getControllingPlayer() != myPlayer)
+		return false;
+
+	Team *team = obj->getTeam();
+	Bool isDefaultTeam = false;
+	if (team == myPlayer->getDefaultTeam())
+		isDefaultTeam = true;
+	if (!team->isActive())
+		return false;
+	if (!isDefaultTeam && team->getPrototype()->getTemplateInfo()->m_productionPriority >= getPrototype()->getTemplateInfo()->m_productionPriority)
+		return false;
+
+	Bool teamIsRecruitable = isDefaultTeam;
+	if (team->getPrototype()->getTemplateInfo()->m_isAIRecruitable)
+		teamIsRecruitable = true;
+	else if (team->m_unk0x110[0])
+		teamIsRecruitable = team->m_unk0x110[1];
+	if (!teamIsRecruitable)
+		return false;
+
+	if (obj->getAIUpdateInterface() && !obj->getAIUpdateInterface()->m_isRecruitable)
+		return false;
+	if (obj->isDisabledByType(DISABLED_HELD))
+		return false;
+
+	Real dx, dy;
+	dx = teamHome->x - obj->getPosition()->x;
+	dy = teamHome->y - obj->getPosition()->y;
+	if (isDefaultTeam && *recruit == NULL) {
+		*distSqr = dx*dx + dy*dy;
+	} else {
+		if (dx*dx + dy*dy > *distSqr)
+			return false;
+		*distSqr = dx*dx + dy*dy;
+	}
+	*recruit = obj;
+	return true;
+}
 
 // FUNCTION: BFME2 0x003A135B size=487 name=?tryToRecruit@Team@@QAEPAVObject@@PBVThingTemplate@@PBVCoord3D@@MHHH@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
@@ -1286,6 +1363,38 @@ void TeamFactory::rva003A262C()
 // FUNCTION: BFME2 0x003A2659 size=141 name=?findTeamPrototype@TeamFactory@@QAEPAVTeamPrototype@@ABVAsciiString@@@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x003A26E6 size=399 name=??0TeamTemplateInfo@@QAE@PAVDict@@@Z evidence=N:ledger tier=A
+TeamTemplateInfo::TeamTemplateInfo(Dict *dict)
+	: m_numUnitsInfo(0)
+	, m_homeLocation(0.0f, 0.0f, 0.0f)
+	, m_hasHomeLocation(false)
+	, m_initialIdleFrames(0)
+	, m_destroyedThreshold(0.5f)
+	, m_isAIRecruitable(false)
+	, m_isBaseDefense(false)
+	, m_isPerimeterDefense(false)
+	, m_automaticallyReinforce(false)
+	, m_transportsReturn(false)
+	, m_avoidThreats(false)
+	, m_attackCommonTarget(false)
+	, m_maxInstances(1)
+	, m_productionPriority(0)
+	, m_productionPrioritySuccessIncrease(0)
+	, m_productionPriorityFailureDecrease(0)
+	, m_initialTeamAttitude(0)
+	, m_teamStartsFull(false)
+	, m_transportsExit(false)
+	, m_veterancy(0)
+	, m_executeActions(false)
+	, m_unk0x198(-1)
+	, m_unk0x19C(0)
+	, m_unk0x1A0(-1)
+	, m_unk0x1A4(-1)
+	, m_unk0x1A8(1)
+	, m_unk0x1AC(-1)
+	, m_unk0x1B0(0)
+{
+	loadFromDict(dict);
+}
 
 // FUNCTION: BFME2 0x003A2875 size=6 name=?GetSnapshotName@TeamTemplateInfo@@MBEPBDXZ evidence=N:ledger tier=A
 const char *TeamTemplateInfo::GetSnapshotName() const
