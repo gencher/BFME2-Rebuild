@@ -559,6 +559,29 @@ void MeshModelClass::post_process()
 // FUNCTION: BFME2 0x00189CD0 size=913 name=?post_process_fog@MeshModelClass@@IAEXXZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x0018A070 size=298 name=?install_materials@MeshModelClass@@IAEXPAVMeshLoadContextClass@@@Z evidence=N:ledger tier=A
+void MeshModelClass::install_materials(MeshLoadContextClass *context)
+{
+	int i;
+
+	install_alternate_material_desc(context);
+
+	bool lighting_enabled = true;
+	if (Get_Flag(PRELIT_VERTEX)) {
+		lighting_enabled = false;
+	}
+	DefMatDesc->Post_Load_Process(lighting_enabled, this);
+	if (AlternateMatDesc != NULL) {
+		AlternateMatDesc->Post_Load_Process(lighting_enabled, this);
+	}
+
+	for (i = 0; i < context->Texture_Count(); i++) {
+		MatInfo->Add_Texture(context->Peek_Texture_Handle(i));
+	}
+
+	for (i = 0; i < context->Vertex_Material_Count(); i++) {
+		MatInfo->Add_Vertex_Material(context->Peek_Vertex_Material(i));
+	}
+}
 
 // FUNCTION: BFME2 0x0018A230 size=87 name=?Add_Shader@MeshLoadContextClass@@AAEHVShaderClass@@@Z evidence=N:ledger tier=A
 int MeshLoadContextClass::Add_Shader(ShaderClass shader)

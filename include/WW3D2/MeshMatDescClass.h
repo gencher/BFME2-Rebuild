@@ -63,6 +63,7 @@ public:
 	MeshMatDescClass &operator=(const MeshMatDescClass &that);			// 0x0015D800
 
 	bool Is_Empty(void);								// 0x0015A6C0
+	void Post_Load_Process(bool lighting_enabled, MeshModelClass *parent);		// 0x0015BB00
 	void Init_Alternate(MeshMatDescClass &default_materials, MeshMatDescClass &alternate_materials);	// 0x0015A1B0
 	void Disable_Backface_Culling(void);						// 0x00188670
 	void Reset(int polycount, int vertcount, int passcount);
