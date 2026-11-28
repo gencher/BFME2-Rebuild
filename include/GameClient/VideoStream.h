@@ -22,7 +22,7 @@ class VideoStreamInterface
 {
 public:
 	virtual ~VideoStreamInterface() {}									// slot 0
-	virtual void streamSlot1() = 0;
+	virtual VideoStreamInterface *next() = 0;								// slot 1: the next open stream in the player's list
 	virtual void streamSlot2() = 0;
 	virtual void streamSlot3() = 0;
 	virtual void streamSlot4() = 0;
@@ -42,6 +42,8 @@ public:
 	virtual void streamSlot18() = 0;
 	virtual void streamSlot19() = 0;
 	virtual void streamSlot20() = 0;
+
+	VideoStreamInterface *m_next;											// +4, the link of the player's open stream list
 };
 
 #endif

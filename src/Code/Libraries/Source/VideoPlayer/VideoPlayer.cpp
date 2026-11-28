@@ -8,7 +8,8 @@
 #include "Common/INI.h"
 #include "Common/INIException.h"
 
-extern VideoStreamInterface *s_firstStream;	// the open stream list head (retail VA 0x00E0ABB0)
+extern VideoStreamInterface *s_firstStream;	// the open stream list head
+extern std::vector<Video> s_videos;	// the videos available for play
 
 static const char *subtitleStyleNames[] =
 {
@@ -37,6 +38,13 @@ static const char *subtitleAlignmentNames[] =
 // FUNCTION: BFME2 0x006888D0 size=108 name=?rva006888D0@Rva00688980@@QAEXXZ evidence=?:placeholder tier=B hypothesis:mm1-held-object-same-path
 // FUNCTION: BFME2 0x006889F0 size=171 name=?rva006889F0@Rva00688980@@QAEXPBD@Z evidence=?:placeholder tier=B hypothesis:mm1-held-object-same-path
 // FUNCTION: BFME2 0x00688AA0 size=105 name=?addSubtitle@SubtitleManager@@QAEXABVAsciiString@@IHHHHH@Z evidence=N:ledger tier=B hypothesis:mm1-held-object-same-path
+void SubtitleManager::addSubtitle(const UnicodeString &text, unsigned int color, int style, int alignment, int line,
+	int startFrame, int endFrame)
+{
+	SubtitleEntry *entry = m_createEntry(&m_secondaryName, m_count, text, color, style, alignment, line, startFrame, endFrame);
+	m_entries.push_back(entry);
+}
+
 // FUNCTION: BFME2 0x00688B10 size=1578 name=?parseSubtitleText@@YAXPAVINI@@PAX1PBX@Z evidence=N:ledger tier=B hypothesis:mm1-held-object-same-path
 void parseSubtitleText(INI *ini, void *instance, void *store, const void *userData)
 {
@@ -194,12 +202,49 @@ void VideoPlayer::closeAllStreams()
 }
 
 // FUNCTION: BFME2 0x006891E0 size=72 name=?bfmeDropUC@BfmeSubUC@@QAEXPAVBfmeThingUC@@@Z evidence=N:ledger
+void VideoPlayer::remove(VideoStreamInterface *streamToRemove)
+{
+	VideoStreamInterface *last = NULL;
+	VideoStreamInterface *stream = firstStream();
+
+	while (stream != NULL && stream != streamToRemove)
+	{
+		last = stream;
+		stream = stream->next();
+	}
+
+	if (stream)
+	{
+		if (last)
+			last->m_next = stream->m_next;
+		else
+			s_firstStream = stream->m_next;
+	}
+}
 
 // FUNCTION: BFME2 0x00689230 size=38 name=?bfmeLinkEQB@@YGPAUBfmeNodeEQB@@PAU1@@Z evidence=N:ledger
+VideoStreamInterface *VideoPlayer::addStream(VideoStreamInterface *stream)
+{
+	for (VideoStreamInterface *s = s_firstStream; s != NULL; s = s->m_next)
+	{
+		if (s == stream)
+			return stream;
+	}
+	stream->m_next = s_firstStream;
+	s_firstStream = stream;
+	return stream;
+}
 
 // FUNCTION: BFME2 0x006893D0 size=34 name=?Rva0081C5C0Count@@YAHXZ evidence=?:placeholder
 
 // FUNCTION: BFME2 0x00689400 size=66 name=?bfmeSlotAt@@YGPAVBfmeRecJD@@H@Z evidence=N:ledger
+const Video *VideoPlayer::getVideo(int index)
+{
+	int count = s_videos.size();
+	if (index < 0 || index >= count)
+		return NULL;
+	return &s_videos[index];
+}
 
 // FUNCTION: BFME2 0x00689450 size=125 name=?bfmeCopyVIA@@YAPAUBfmeElemVIA@@PAU1@00@Z evidence=N:ledger
 

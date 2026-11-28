@@ -889,6 +889,25 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
+    },
+    {
+      "id": "subtitlemanager-addsubtitle-unicode",
+      "rva": "0x00688AA0",
+      "op": "add_name",
+      "name": "?addSubtitle@SubtitleManager@@QAEXABVUnicodeString@@IHHHHH@Z",
+      "change": "add accepted name: the label parameter is a UnicodeString, not an AsciiString; the ledger spells it AsciiString",
+      "pin": {
+        "size": 105,
+        "role": "owned",
+        "name": "?addSubtitle@SubtitleManager@@QAEXABVAsciiString@@IHHHHH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "parseSubtitleText (0x00688B10) fills a UnicodeString through the manager's label lookup (const char *, UnicodeString *) and passes that same object to addSubtitle; addSubtitle forwards it unchanged as the third argument of the entry factory, whose product constructor SubtitleEntry::SubtitleEntry (0x00688550, ledger name ??0SubtitleEntry@@QAE@ABVUnicodeString@@IHHHHH@Z) takes const UnicodeString &",
+        "verified": "verify_tu --overlay-effect VideoPlayer.cpp"
+      },
+      "before": "0x00688AA0 MISNAMED (all 105 bytes equal), 0x00688B10 WRONG_REFERENCE",
+      "after": "0x00688AA0 MATCH, 0x00688B10 MATCH"
     }
   ]
 }
