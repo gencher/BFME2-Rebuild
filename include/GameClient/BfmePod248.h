@@ -41,6 +41,7 @@ struct BfmePod248
 {
 	BfmePod248();
 	BfmePod248(const BfmePod248 &src);
+	~BfmePod248();
 
 	AsciiString m_name;												// 0x00
 	BitFlags<591> m_conditions;										// 0x04
