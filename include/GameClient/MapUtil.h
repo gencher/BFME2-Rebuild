@@ -13,6 +13,8 @@
 class GameInfo;
 class GameWindow;
 class MapMetaData;
+class Image;
+class Coord3D;
 
 // Where the supply and tech markers of the shown map sit inside its preview window.
 struct SupplyAndTechImageLocations
@@ -24,6 +26,8 @@ extern SupplyAndTechImageLocations TheSupplyAndTechImageLocations;
 
 void findDrawPositions(Int startX, Int startY, Int width, Int height, Region3D extent, ICoord2D *ul, ICoord2D *lr);
 void positionAdditionalImages(MapMetaData *mmd, GameWindow *mapWindow, bool force);
+void positionStartSpotControls(GameWindow *button, GameWindow *mapWindow, Coord3D *pos, MapMetaData *mmd, GameWindow *buttonMapStartPositions[]);
+Image *getMapPreviewImage(AsciiString mapName);
 
 void positionStartSpots(AsciiString mapName, GameWindow **buttonMapStartPositions, GameWindow *mapWindow, GameWindow *extra);
 void positionStartSpots(GameInfo *myGame, GameWindow **buttonMapStartPositions, GameWindow *mapWindow, GameWindow *extra);

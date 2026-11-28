@@ -3,7 +3,7 @@
 #include "GameClient/WinInstanceData.h"
 enum WindowMsgHandledType { MSG_IGNORED, MSG_HANDLED };
 // Window status bits (Zero Hour's WIN_STATUS values; findPrevLeaf 0x003139B3 tests 0x100 and winRepaint 0x003141AA tests 0x10).
-enum { WIN_STATUS_HIDDEN = 0x00000010, WIN_STATUS_TAB_STOP = 0x00000100 };
+enum { WIN_STATUS_HIDDEN = 0x00000010, WIN_STATUS_IMAGE = 0x00000080, WIN_STATUS_TAB_STOP = 0x00000100 };
 // Window messages (values proven by Mouse::processMouseEvent 0x001EE069 and the gadget system procedures; names are Zero Hour's).
 enum GameWindowMessage {
 	GWM_CREATE = 1,
