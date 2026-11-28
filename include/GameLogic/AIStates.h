@@ -1475,6 +1475,7 @@ class AIChargeTargetState : public AIInternalMoveToState
 {
 public:
 	AIChargeTargetState(StateMachine *machine);				// 0x00343042
+	virtual StateReturnType onEnter();						// 0x00352E12
 	virtual void onExit(StateExitType status);
 
 protected:
