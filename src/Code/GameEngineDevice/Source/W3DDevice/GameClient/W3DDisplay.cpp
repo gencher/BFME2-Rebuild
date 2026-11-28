@@ -14,6 +14,10 @@
 #include "GameLogic/ObjectIterator.h"
 #include "GameClient/DisplayString.h"
 #include "Common/BitFlagsIO.h"
+#include "WW3D2/WW3D.h"
+#include "WW3D2/DX8DeviceLock.h"
+#include "WW3D2/Render2DClass.h"
+#include "WWMath/RectClass.h"
 
 extern void *ApplicationHWnd;	// retail VA 0x00DDE024
 
@@ -51,8 +55,50 @@ void clipCursorToClient()
 }
 
 // FUNCTION: BFME2 0x0004312A size=278 name=?Reset_D3D_Device@@YAX_N@Z evidence=N:ledger tier=B hypothesis:cohesion
+void Reset_D3D_Device(bool active)
+{
+	if (TheDisplay && WW3D::Is_Initted() && !TheDisplay->getWindowed())
+	{
+		DX8DeviceLock lock;
+
+		if (active)
+		{
+			if (WW3D::Set_Render_Device(WW3D::Get_Render_Device(), TheDisplay->getWidth(), TheDisplay->getHeight(), TheDisplay->getBitDepth(), TheDisplay->getWindowed(), true, true, true))
+			{
+				OSVERSIONINFO osvi;
+				osvi.dwOSVersionInfoSize = sizeof(OSVERSIONINFO);
+				if (GetVersionEx(&osvi))
+				{
+					if (osvi.dwPlatformId == VER_PLATFORM_WIN32_WINDOWS)
+					{
+						WW3D::_Invalidate_Textures();
+					}
+				}
+
+				clipCursorToClient();
+			}
+		}
+		else
+		{
+			WW3D::Set_Render_Device(WW3D::Get_Render_Device(), TheDisplay->getWidth(), TheDisplay->getHeight(), TheDisplay->getBitDepth(), TheDisplay->getWindowed(), true, true, false);
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x00043240 size=256 name=?setDisplayMode@W3DDisplay@@UAE_NIII_N@Z evidence=N:ledger tier=B hypothesis:cohesion
+bool W3DDisplay::setDisplayMode(UnsignedInt xres, UnsignedInt yres, UnsignedInt bitdepth, Bool windowed)
+{
+	DX8DeviceLock lock;
+	if (WW3D::Set_Device_Resolution(xres, yres, bitdepth, windowed, true) == true)
+	{
+		m_2DRender->Set_Coordinate_Range(RectClass(0.0f, 0.0f, (float)xres, (float)yres));
+		Display::setDisplayMode(xres, yres, bitdepth, windowed);
+		return true;
+	}
+	WW3D::Set_Device_Resolution(getWidth(), getHeight(), getBitDepth(), getWindowed(), true);
+	Display::setDisplayMode(getWidth(), getHeight(), getBitDepth(), getWindowed());
+	return false;
+}
 
 // FUNCTION: BFME2 0x00043340 size=108 name=?setWidth@W3DDisplay@@UAEXI@Z evidence=N:ledger tier=B hypothesis:cohesion
 
