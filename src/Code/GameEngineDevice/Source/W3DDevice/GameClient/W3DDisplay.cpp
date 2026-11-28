@@ -23,6 +23,9 @@
 #include "GameClient/W3DScene.h"
 #include "debug/Debug.h"
 #include "WWMath/RectClass.h"
+#include "WWMath/Vector2.h"
+#include "WWMath/FloatToLong.h"
+#include <math.h>
 
 void _bfme_debugRecordCallsite(int kind);
 
@@ -410,6 +413,54 @@ Object *ObjectIterator::next() throw()
 // FUNCTION: BFME2 0x00045B45 size=2160 name=?drawRectClock@W3DDisplay@@UAEXMMMMMI@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x000463B5 size=537 name=?drawRemainingRectClock@W3DDisplay@@UAEXMMMMMI@Z evidence=N:ledger tier=A
+void W3DDisplay::drawRemainingRectClock(Real startX, Real startY, Real width, Real height, Real percent, UnsignedInt color)
+{
+	if (percent < 0.0f)
+		percent = 0.0f;
+	else if (percent > 100.0f)
+		percent = 100.0f;
+
+	Real halfWidth = width * 0.5f;
+	Real halfHeight = height * 0.5f;
+	Real centerX = halfWidth + startX;
+	Real centerY = halfHeight + startY;
+	Vector2 prev(0.0f, -halfHeight);
+	m_2DRender->Enable_Texturing(false);
+	percent = 1.0f - (0.01f * percent);
+	Real sweep = percent * (WWMATH_PI * 2.0f);
+	Real radius = (halfWidth > halfHeight) ? halfWidth : halfHeight;
+	Real ceiled = ceil(radius * percent * 4.0f);
+	Int segments = Float_To_Long(ceiled);
+	Real step = sweep / (Real)segments;
+	Real angle = 0.0f;
+
+	if (segments > 0)
+	{
+		Vector2 uv2(0, 0);
+		Vector2 uv1(0, 0);
+		Vector2 uv0(0, 0);
+		Vector2 center(centerX, centerY);
+
+		Int i = segments;
+		do
+		{
+			angle += step;
+			Vector2 cur;
+			if (angle > 0.0f && angle < WWMATH_PI * 2.0f)
+			{
+				cur.X = -(sin((double)angle) * halfWidth);
+				cur.Y = -(cos((double)angle) * halfHeight);
+			}
+			else
+			{
+				cur.X = 0.0f;
+				cur.Y = -halfHeight;
+			}
+			m_2DRender->Add_Tri(center, Vector2(centerX + prev.X, centerY + prev.Y), Vector2(centerX + cur.X, centerY + cur.Y), uv0, uv1, uv2, color);
+			prev = cur;
+		} while (--i);
+	}
+}
 
 // FUNCTION: BFME2 0x000465CE size=235 name=?queueImage@W3DDisplay@@QAEXPAVRva000465CEBuffer@@MMMMH@Z evidence=N:ledger tier=A
 

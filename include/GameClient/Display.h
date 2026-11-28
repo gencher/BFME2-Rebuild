@@ -81,7 +81,7 @@ public:
     virtual void drawFillRect(float, float, float, float, unsigned int) = 0;
     virtual void slot58() = 0;
     virtual void slot59() = 0;
-    virtual void slot60() = 0;
+    virtual void drawRemainingRectClock(float, float, float, float, float, unsigned int) = 0;	// slot 60 (+0xF0)
     virtual void slot61() = 0;
     virtual void drawImage(const Image *, float, float, float, float, unsigned int = 0xFFFFFFFF, int = 2) = 0;
     virtual void slot63() = 0;
