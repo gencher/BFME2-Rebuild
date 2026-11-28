@@ -18,6 +18,7 @@
 #include "Common/FileSystem.h"
 #include "Common/GameLOD.h"
 #include "Common/GameAudio.h"
+#include "Common/AudioEventInfo.h"
 extern "C" __declspec(dllimport) long __stdcall InterlockedDecrement(volatile long *);
 
 // Set when the audio events were reloaded; read and cleared by vslot05.
@@ -389,6 +390,31 @@ BfmePoolRef10::BfmePoolRef10(const BfmePoolRef10 &other)
 // FUNCTION: BFME2 0x00051E6A size=19 name=?rva00051E6A@Rva00051E6A@@QBE_NXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x00051E7D size=69 name=?getAppropriateStreamLoopCount@@YIHPAXPBVAudioEventRTS@@@Z evidence=N:ledger tier=A
+int __fastcall getAppropriateStreamLoopCount(void *, const AudioEventRTS *event)
+{
+	const AudioEventInfo *info = event->getAudioEventInfo();
+	if (info) {
+		switch (info->m_soundType) {
+		case 0: {
+			int loops = event->m_loopCount;
+			if (loops == -12345)
+				return 1000000;
+			if (loops >= 1)
+				return loops;
+			return 1;
+		}
+		case 1:
+		case 4:
+		{
+			bool looping = (info->m_flags & 1) != 0;
+			return looping ? 1000000 : 1;
+		}
+		case 3:
+			return 1000000;
+		}
+	}
+	return 1;
+}
 
 // FUNCTION: BFME2 0x00051EC2 size=20 name=?rva00051EC2@@YAHABVBfmePoolRef10@@@Z evidence=?:placeholder tier=A
 
