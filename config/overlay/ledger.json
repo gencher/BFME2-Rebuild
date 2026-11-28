@@ -197,6 +197,25 @@
       "after": "0x00329AEA MATCH"
     },
     {
+      "id": "sideslistnotifier-post-typed",
+      "rva": "0x0032B540",
+      "op": "add_name",
+      "name": "?post@SidesListNotifier@@QAEXP8SidesListListener@@AEXPAVSidesList@@H@Z0H@Z",
+      "change": "add accepted name: the typed signature post(void (SidesListListener::*)(SidesList *, Int), SidesList *, Int); the ledger spells the member-function pointer and owner as void (*)()/void * stand-ins (P6AXXZPAXH), which G4 refuses in source",
+      "pin": {
+        "size": 37,
+        "role": "owned",
+        "name": "?post@SidesListNotifier@@QAEXP6AXXZPAXH@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "SidesList::removeSide 0x0032D850 pushes the address of the vcall thunk 0x005CC208 (mov eax,[ecx]; jmp [eax+8]), this and the index, and calls 0x0032B540 on this+0x10; 0x0032B540 copies the three arguments into a 12-byte record and calls dispatchIndexed 0x0032AE92, which calls the first dword through a listener (ecx = listener, owner and index pushed). The first argument is therefore a pointer to a member function of the listener interface, not a plain function pointer; the judge pairs the compiled body with retail (MISNAMED, bytes equal)",
+        "verified": "verify_tu --overlay-effect SidesList.cpp"
+      },
+      "before": "0x0032B540 MISNAMED; 0x0032D850 WRONG_REFERENCE; 0x0032D8C7 lost MATCH",
+      "after": "0x0032B540 MATCH"
+    },
+    {
       "id": "aiattackstate-notifynewvictimchosen",
       "rva": "0x003413FD",
       "op": "add_name",

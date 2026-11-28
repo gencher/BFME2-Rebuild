@@ -9,6 +9,8 @@
 #include "GameLogic/BuildListInfo.h"
 #include "GameLogic/SidesInfo.h"
 #include "GameLogic/SidesList.h"
+#include "GameLogic/SidesListNotifier.h"
+#include "Common/LatchRestore.h"
 #include "Common/Xfer.h"
 #include "Common/XferException.h"
 #include "Common/StaticNameKey.h"
@@ -291,8 +293,30 @@ AsciiString BuildListInfo::getScript() const
 // FUNCTION: BFME2 0x0032ACFC size=45 name=?Rva0032ACFCConstruct@@YAXPAXPBX@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0032AE25 size=109 name=?dispatch@SidesListNotifier@@QAEXPBUPost@1@@Z evidence=N:ledger tier=A
+void SidesListNotifier::dispatch(const Post *post)
+{
+	UnsignedInt i = 0;
+	LatchRestore<UnsignedInt> latch(m_walkIndex, i);
+	while (i < m_listeners.size())
+	{
+		m_walkIndex++;
+		(m_listeners[i]->*post->callback)(post->owner);
+		i = m_walkIndex;
+	}
+}
 
 // FUNCTION: BFME2 0x0032AE92 size=112 name=?dispatchIndexed@SidesListNotifier@@QAEXPBUPostIndexed@1@@Z evidence=N:ledger tier=A
+void SidesListNotifier::dispatchIndexed(const PostIndexed *post)
+{
+	UnsignedInt i = 0;
+	LatchRestore<UnsignedInt> latch(m_walkIndex, i);
+	while (i < m_listeners.size())
+	{
+		m_walkIndex++;
+		(m_listeners[i]->*post->callback)(post->owner, post->index);
+		i = m_walkIndex;
+	}
+}
 
 // FUNCTION: BFME2 0x0032AF02 size=84 name=?Rva0032AF02Compare@@YAHHHH@Z evidence=?:placeholder tier=A
 
@@ -397,6 +421,14 @@ Bool SidesList::validateAllyEnemyList(const AsciiString &tname, AsciiString &all
 // FUNCTION: BFME2 0x0032B3EB size=194 name=?Rva0032B3EBTeamPath@@YA?AVAsciiString@@PBVDict@@PA_N@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0032B540 size=37 name=?post@SidesListNotifier@@QAEXP6AXXZPAXH@Z evidence=N:ledger tier=A
+void SidesListNotifier::post(void (SidesListListener::*callback)(SidesList *owner, Int index), SidesList *owner, Int index)
+{
+	PostIndexed posted;
+	posted.callback = callback;
+	posted.owner = owner;
+	posted.index = index;
+	dispatchIndexed(&posted);
+}
 
 // FUNCTION: BFME2 0x0032B610 size=31 name=?Rva0032B610Compare@@YAHHH@Z evidence=?:placeholder tier=A
 
@@ -630,6 +662,16 @@ void SidesList::emptySides()
 }
 
 // FUNCTION: BFME2 0x0032D850 size=119 name=?removeSide@SidesList@@QAEXH@Z evidence=N:ledger tier=A
+void SidesList::removeSide(Int index)
+{
+	Int i;
+	for (i = index; i < m_numSides - 1; i++)
+		m_sides[i].swap(&m_sides[i + 1]);
+	for (; i < 20; i++)
+		m_sides[i].clear();
+	m_numSides--;
+	m_notifier.post(&SidesListListener::notify08, this, index);
+}
 
 // FUNCTION: BFME2 0x0032D8C7 size=221 name=?removeSideAndTeams@SidesList@@QAEXH@Z evidence=N:ledger tier=A
 void SidesList::removeSideAndTeams(Int index)

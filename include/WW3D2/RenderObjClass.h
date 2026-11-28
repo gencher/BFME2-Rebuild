@@ -79,6 +79,7 @@ public:
 	// Render 0x0019C950, Class_ID 0x0019F020).
 	enum
 	{
+		CLASSID_MESH = 0,
 		CLASSID_PARTICLEEMITTER = 0x0F,
 		CLASSID_NULL = 0x16,
 		CLASSID_HLOD = 0x19,

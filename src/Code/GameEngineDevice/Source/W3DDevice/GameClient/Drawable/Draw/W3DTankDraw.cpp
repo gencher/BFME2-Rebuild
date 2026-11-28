@@ -11,6 +11,11 @@
 #include "GameClient/W3DTankDraw.h"
 #include <stddef.h>
 #include "Common/INI.h"
+#include <math.h>
+#include <string.h>
+#include "WW3D2/MaterialInfoClass.h"
+#include "WW3D2/VertexMaterialClass.h"
+#include "WW3D2/mapper.h"
 #include "GameLogic/Module/W3DTankDrawModuleData.h"
 
 // The table retail passes to MultiIniFieldParse::add (VA 0x00BCCAD0), read back
@@ -33,6 +38,21 @@ void W3DTankDrawModuleData::buildFieldParse(MultiIniFieldParse &parse)
 }
 
 // FUNCTION: BFME2 0x000CDFC8 size=116 name=?updateTreadPositions@W3DTankDraw@@IAEXM@Z evidence=N:ledger tier=B hypothesis:K
+void W3DTankDraw::updateTreadPositions(Real uvDelta)
+{
+	TreadObjectInfo *pTread = m_treads;
+	Real offset_u;
+	for (Int i = 0; i < m_treadCount; i++)
+	{
+		if (pTread->m_type == TREAD_LEFT)
+			offset_u = pTread->m_materialSettings.customUVOffset.X + uvDelta;
+		else if (pTread->m_type == TREAD_RIGHT)
+			offset_u = pTread->m_materialSettings.customUVOffset.X - uvDelta;
+		offset_u = offset_u - floor(offset_u);
+		pTread->m_materialSettings.customUVOffset.Set(offset_u, 0);
+		pTread++;
+	}
+}
 
 // FUNCTION: BFME2 0x000CE03C size=44 name=?xfer@W3DTankDraw@@MAEXPAVXfer@@@Z evidence=N:ledger tier=B hypothesis:cohesion
 void W3DTankDraw::xfer(Xfer *xfer)
@@ -55,6 +75,70 @@ void W3DTankDraw::xfer(Xfer *xfer)
 // FUNCTION: BFME2 0x000CE147 size=35 name=?setFullyObscuredByShroud@W3DTankDraw@@UAEX_N@Z evidence=N:ledger tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x000CE16A size=628 name=?updateTreadObjects@W3DTankDraw@@IAEXXZ evidence=N:ledger tier=B hypothesis:cohesion
+void W3DTankDraw::updateTreadObjects()
+{
+	RenderObjClass *robj = getRenderObject();
+
+	for (Int i = 0; i < m_treadCount; i++)
+	{
+		if (m_treads[i].m_robj)
+		{
+			m_treads[i].m_robj->Release_Ref();
+			m_treads[i].m_robj = 0;
+		}
+	}
+	m_treadCount = 0;
+
+	if (getW3DTankDrawModuleData() && getW3DTankDrawModuleData()->m_treadAnimationRate && robj)
+	{
+		for (Int i = 0; i < robj->Get_Num_Sub_Objects() && m_treadCount < MAX_TREADS_PER_TANK; i++)
+		{
+			RenderObjClass *subObj = robj->Get_Sub_Object(i);
+			const char *meshName;
+			if (subObj && subObj->Class_ID() == RenderObjClass::CLASSID_MESH && subObj->Get_Name()
+				&& ((meshName = strchr(subObj->Get_Name(), '.')) != 0 && *(meshName++))
+				&& _strnicmp(meshName, "TREADS", 6) == 0)
+			{
+				MaterialInfoClass *mat = subObj->Get_Material_Info();
+				if (mat)
+				{
+					for (Int j = 0; j < mat->Vertex_Material_Count(); j++)
+					{
+						VertexMaterialClass *vmaterial = mat->Peek_Vertex_Material(j);
+						TextureMapperClass *peeked = vmaterial->Peek_Mapper();
+						if (peeked && peeked->Mapper_ID() == TextureMapperClass::MAPPER_ID_LINEAR_OFFSET)
+						{
+							LinearOffsetTextureMapperClass *mapper = static_cast<LinearOffsetTextureMapperClass *>(peeked);
+							mapper->Set_UV_Offset_Delta(Vector2(0, 0));
+							subObj->Add_Ref();
+							m_treads[m_treadCount].m_robj = subObj;
+							m_treads[m_treadCount].m_type = TREAD_MIDDLE;
+							subObj->Set_User_Data(&m_treads[m_treadCount].m_materialSettings);
+							m_treads[m_treadCount].m_materialSettings.customUVOffset = Vector2(0, 0);
+							switch (meshName[6])
+							{
+								case 'L':
+								case 'l':
+									m_treads[m_treadCount].m_type = TREAD_LEFT;
+									break;
+								case 'R':
+								case 'r':
+									m_treads[m_treadCount].m_type = TREAD_RIGHT;
+									break;
+							}
+							m_treadCount++;
+						}
+					}
+					mat->Release_Ref();
+				}
+			}
+			if (subObj)
+				subObj->Release_Ref();
+		}
+	}
+
+	m_prevRenderObj = robj;
+}
 
 // The slot-63 override: retail's 0x000CE3DE is a five-byte jump to updateTreadObjects.
 void W3DTankDraw::onRenderObjRecreated()
@@ -84,6 +168,17 @@ W3DTankDrawModuleData::~W3DTankDrawModuleData()
 // FUNCTION: BFME2 0x000CE837 size=297 name=?createEmitters@W3DTankDraw@@IAEXXZ evidence=N:ledger tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x000CE960 size=142 name=??1W3DTankDraw@@UAE@XZ evidence=N:ledger tier=B hypothesis:cohesion
+W3DTankDraw::~W3DTankDraw()
+{
+	for (Int i = 0; i < MAX_TREADS_PER_TANK; i++)
+	{
+		if (m_treads[i].m_robj)
+		{
+			m_treads[i].m_robj->Release_Ref();
+			m_treads[i].m_robj = 0;
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x000CE9EE size=69 name=?getModuleNameKey@W3DTankDraw@@UBE?AW4NameKeyType@@XZ evidence=N:ledger tier=B hypothesis:cohesion
 NameKeyType W3DTankDraw::getModuleNameKey() const
@@ -107,4 +202,18 @@ void W3DTankDraw::loadPostProcess()
 }
 
 // FUNCTION: BFME2 0x000CEA6C size=192 name=??0W3DTankDraw@@QAE@PAVThing@@PBVModuleData@@@Z evidence=N:ledger tier=B hypothesis:K
+W3DTankDraw::W3DTankDraw(Thing *thing, const ModuleData *moduleData) :
+	W3DScriptedModelDraw(thing, moduleData),
+	m_prevRenderObj(0)
+{
+	for (Int i = 0; i < MAX_TREADS_PER_TANK; i++)
+		m_treads[i].m_robj = 0;
+
+	m_treadCount = 0;
+	m_lastDirection.x = 1.0f;
+	m_lastDirection.y = 0.0f;
+	m_lastDirection.z = 0.0f;
+
+	createEmitters();
+}
 
