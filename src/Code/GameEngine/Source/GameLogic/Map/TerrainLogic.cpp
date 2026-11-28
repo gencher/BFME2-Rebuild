@@ -35,6 +35,75 @@
 TerrainLogic *TheTerrainLogic = NULL;
 extern Waypoint *TheWaypointListHead;	// 0x00DFEC54: the head of the waypoint list (TerrainLogic::getFirstWaypoint, slot 33, returns it)
 // FUNCTION: BFME2 0x0027C79C size=447 name=?isCellOnEnd@Bridge@@QAE_NPBURegion2D@@@Z evidence=N:ledger tier=A
+Bool Bridge::isCellOnEnd(const Region2D *cell)
+{
+	Coord3D fromLeft, fromRight, toLeft, toRight;
+	{
+		Coord3D endVector;
+		endVector.x = m_bridgeInfo.fromRight.x;
+		endVector.y = m_bridgeInfo.fromRight.y;
+		endVector.z = m_bridgeInfo.fromRight.z;
+		endVector.x -= m_bridgeInfo.fromLeft.x;
+		endVector.y -= m_bridgeInfo.fromLeft.y;
+		endVector.z -= m_bridgeInfo.fromLeft.z;
+		endVector.normalize();
+		endVector.x *= PATHFIND_CELL_SIZE_F;
+		endVector.y *= PATHFIND_CELL_SIZE_F;
+
+		fromLeft.x = m_bridgeInfo.fromLeft.x;
+		fromLeft.y = m_bridgeInfo.fromLeft.y;
+		fromLeft.z = m_bridgeInfo.fromLeft.z;
+		fromLeft.x += endVector.x;
+		fromLeft.y += endVector.y;
+
+		fromRight.x = m_bridgeInfo.fromRight.x;
+		fromRight.y = m_bridgeInfo.fromRight.y;
+		fromRight.z = m_bridgeInfo.fromRight.z;
+		fromRight.x -= endVector.x;
+		fromRight.y -= endVector.y;
+
+		if (m_polygonTrigger) {
+			endVector = m_bridgeInfo.toRight;
+			endVector.x -= m_bridgeInfo.toLeft.x;
+			endVector.y -= m_bridgeInfo.toLeft.y;
+			endVector.z -= m_bridgeInfo.toLeft.z;
+			endVector.normalize();
+			endVector.x *= PATHFIND_CELL_SIZE_F;
+			endVector.y *= PATHFIND_CELL_SIZE_F;
+		}
+
+		toLeft.x = m_bridgeInfo.toLeft.x;
+		toLeft.y = m_bridgeInfo.toLeft.y;
+		toLeft.z = m_bridgeInfo.toLeft.z;
+		toLeft.x += endVector.x;
+		toLeft.y += endVector.y;
+
+		toRight.x = m_bridgeInfo.toRight.x;
+		toRight.y = m_bridgeInfo.toRight.y;
+		toRight.z = m_bridgeInfo.toRight.z;
+		toRight.x -= endVector.x;
+		toRight.y -= endVector.y;
+	}
+
+	{
+		Coord2D line1, line2;
+		line1.x = fromLeft.x;
+		line1.y = fromLeft.y;
+		line2.x = fromRight.x;
+		line2.y = fromRight.y;
+		if (LineInRegion(&line1, &line2, cell)) {
+			return true;
+		}
+		line1.x = toLeft.x;
+		line1.y = toLeft.y;
+		line2.x = toRight.x;
+		line2.y = toRight.y;
+		if (LineInRegion(&line1, &line2, cell)) {
+			return true;
+		}
+	}
+	return false;
+}
 
 // FUNCTION: BFME2 0x0027C95B size=548 name=?isCellOnSide@Bridge@@QAE_NPBURegion2D@@@Z evidence=N:ledger tier=A
 

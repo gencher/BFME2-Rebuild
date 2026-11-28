@@ -158,6 +158,7 @@ public:
   virtual void vfunc_0x1B0(); // slot=0x1B0 target=0x000527FB mangled=?slot108@MilesAudioManager@@UAEEPAUBfmeAudioEventPrefix136@@@Z
   virtual void vfunc_0x1B4(); // slot=0x1B4 target=0x0005121F mangled=?rva0005121F@MilesAudioManager@@UAEMXZ
   virtual void vfunc_0x1B8(); // slot=0x1B8 target=0x000541DB mangled=?rva000541DB@MilesAudioManager@@UAEXXZ
+  bool shouldUseDolbyProvider(); // 0x00051525: whether the selected speaker layout and audio detail level allow a Dolby provider
   void setMaxAmbientStreams(); // 0x00051565: caps the ambient stream count by the audio detail level
   AsciiString getProviderName(unsigned int providerNum) const; // 0x000547F3
   unsigned int getProviderIndex(const AsciiString &providerName) const; // 0x00056634

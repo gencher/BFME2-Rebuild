@@ -18,7 +18,11 @@
 #include "Common/FileSystem.h"
 #include "Common/GameLOD.h"
 #include "Common/GameAudio.h"
+#include "Common/AudioEventInfo.h"
 extern "C" __declspec(dllimport) long __stdcall InterlockedDecrement(volatile long *);
+
+// Set when the audio events were reloaded; read and cleared by vslot05.
+static bool g_audioEventsReloaded = false;
 
 // The reverb room types by name, indexed by their type value.
 static const LookupListRec environmentTypeNames[] =
@@ -216,6 +220,15 @@ const char *getEnvironmentName(int type)
 // FUNCTION: BFME2 0x00051107 size=50 name=?rva00051107@MilesAudioManager@@QAEPAURva00051107AudioRequest@@XZ evidence=?:placeholder tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x00051155 size=22 name=?vslot05@MilesAudioManager@@UAE_NXZ evidence=N:ledger tier=B hypothesis:cohesion
+bool MilesAudioManager::vslot05()
+{
+	if (g_audioEventsReloaded)
+	{
+		g_audioEventsReloaded = false;
+		return true;
+	}
+	return false;
+}
 
 // FUNCTION: BFME2 0x0005116B size=8 name=?rva0005116B@MilesAudioManager@@UAEXXZ evidence=?:placeholder tier=B hypothesis:cohesion
 
@@ -246,6 +259,20 @@ const char *getEnvironmentName(int type)
 // FUNCTION: BFME2 0x00051518 size=13 name=?rva00051518@Rva0005150B@@QBEHXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x00051525 size=57 name=?shouldUseDolbyProvider@MilesAudioManager@@QAE_NXZ evidence=N:ledger tier=A
+bool MilesAudioManager::shouldUseDolbyProvider()
+{
+	if (m_speakerType <= 0 || m_speakerType > 5)
+		return false;
+	if (TheGameLODManager == NULL)
+		return true;
+	else {
+		Int level = TheGameLODManager->m_audioLevel;
+		if (level < 0 || level >= 2)
+			return true;
+		return TheGameLODManager->m_audioInfo[level].m_allowDolby ? true : false;
+	}
+}
+
 // FUNCTION: BFME2 0x0005155E size=7 name=?get@Rva0005155EDwordField@@QBEHXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x00051565 size=63 name=?setMaxAmbientStreams@MilesAudioManager@@QAEXXZ evidence=N:ledger tier=A
@@ -363,6 +390,31 @@ BfmePoolRef10::BfmePoolRef10(const BfmePoolRef10 &other)
 // FUNCTION: BFME2 0x00051E6A size=19 name=?rva00051E6A@Rva00051E6A@@QBE_NXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x00051E7D size=69 name=?getAppropriateStreamLoopCount@@YIHPAXPBVAudioEventRTS@@@Z evidence=N:ledger tier=A
+int __fastcall getAppropriateStreamLoopCount(void *, const AudioEventRTS *event)
+{
+	const AudioEventInfo *info = event->getAudioEventInfo();
+	if (info) {
+		switch (info->m_soundType) {
+		case 0: {
+			int loops = event->m_loopCount;
+			if (loops == -12345)
+				return 1000000;
+			if (loops >= 1)
+				return loops;
+			return 1;
+		}
+		case 1:
+		case 4:
+		{
+			bool looping = (info->m_flags & 1) != 0;
+			return looping ? 1000000 : 1;
+		}
+		case 3:
+			return 1000000;
+		}
+	}
+	return 1;
+}
 
 // FUNCTION: BFME2 0x00051EC2 size=20 name=?rva00051EC2@@YAHABVBfmePoolRef10@@@Z evidence=?:placeholder tier=A
 
