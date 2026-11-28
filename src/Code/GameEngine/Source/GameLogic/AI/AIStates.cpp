@@ -19,6 +19,8 @@
 #include "Common/ActionManager.h"
 #include "GameLogic/AIGroup.h"
 #include "Common/Region3D.h"
+#include "GameClient/DrawableList.h"
+#include "GameClient/CommandXlat.h"
 // Portions derived from Command & Conquer Generals and Command & Conquer Generals Zero Hour, (c) Electronic Arts Inc., GPL-3.0-or-later; see LICENSE and NOTICE.
 #include "Common/StateMachine.h"
 #include "GameLogic/AIGuard.h"
@@ -4468,6 +4470,28 @@ void AIStateMachine::setGoalSquad(const Squad *squad)
 // FUNCTION: BFME2 0x00352CC8 size=330 name=?update@AIBackAwayState@@UAE?AW4StateReturnType@@XZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x00352E12 size=184 name=?onEnter@AIChargeTargetState@@UAE?AW4StateReturnType@@XZ evidence=N:ledger tier=A
+StateReturnType AIChargeTargetState::onEnter()
+{
+	Object *source = getMachineOwner();
+	AIUpdateInterface *ai = source->getAI();
+	Object *victim = getMachine()->getGoalObject();
+	if (!ai || !victim)
+		return STATE_FAILURE;
+
+	m_adjustDestinations = false;
+	m_goalPosition = *victim->getPosition();
+	source->setWeaponLock(PRIMARY_WEAPON, LOCKED_TEMPORARILY);
+
+	Drawable *drawable = source->getDrawable();
+	if (drawable)
+	{
+		DrawableList list;
+		list.push_back(drawable);
+		pickAndPlayUnitVoiceResponse(&list, (GameMessage::Type)0x7EA, NULL);
+	}
+
+	return AIInternalMoveToState::onEnter();
+}
 
 // FUNCTION: BFME2 0x00352ECA size=101 name=?aiMoveToObject@AICommandInterface@@QAEXPAVObject@@W4CommandSourceType@@@Z evidence=N:ledger tier=A
 
