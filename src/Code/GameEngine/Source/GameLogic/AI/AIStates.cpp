@@ -3485,6 +3485,13 @@ void AIAttackState::xfer(Xfer *xfer)
 // FUNCTION: BFME2 0x0034BA20 size=63 name=?createMachine@Rva0034BA20Owner@@QAEPAVRva0034B952@@XZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0034BA64 size=22 name=?bfmeGo932E@BfmeThing932E@@QAEXXZ evidence=N:ledger tier=A
+StateReturnType AICombineState::update()
+{
+	StateReturnType status = internalUpdate();
+	if (status == STATE_CONTINUE)
+		return AIInternalMoveToState::update();
+	return status;
+}
 
 // FUNCTION: BFME2 0x0034BA7A size=36 name=?rva0034BA7A@Rva0034BA7A@@QAEHXZ evidence=?:placeholder tier=A
 

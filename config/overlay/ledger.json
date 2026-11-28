@@ -450,6 +450,25 @@
       },
       "before": "0x0034EBE8 WRONG_REFERENCE with the constructor body written",
       "after": "0x0034EBE8 MATCH"
+    },
+    {
+      "id": "aicombinestate-update",
+      "rva": "0x0034BA64",
+      "op": "add_name",
+      "name": "?update@AICombineState@@UAE?AW4StateReturnType@@XZ",
+      "change": "add accepted name: the body is AICombineState::update (it returns the StateReturnType of internalUpdate or of AIInternalMoveToState::update); the ledger spells it as a void bfmeGo932E",
+      "pin": {
+        "size": 22,
+        "role": "owned",
+        "name": "?bfmeGo932E@AICombineState@@UAEXXZ"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "vtable-slot: AICombineState table 0x00C12EE8 slot 6 -> 0x0034BA64; the body calls internalUpdate 0x0034612C and, when that returns 0, tail-jumps to AIInternalMoveToState::update 0x00347460",
+        "verified": "verify_tu --overlay AIStates.cpp: row MISSING -> MATCH with the source body"
+      },
+      "before": "MISNAMED with the body written (bytes identical)",
+      "after": "MATCH"
     }
   ]
 }
