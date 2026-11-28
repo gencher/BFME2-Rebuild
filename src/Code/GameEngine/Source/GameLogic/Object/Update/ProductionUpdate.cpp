@@ -32,9 +32,6 @@ extern KindOfMaskType KINDOFMASK_NONE;
 static const UnsignedInt theOpeningFlags[4] = { 0x15, 0x19, 0x1D, 0x21 };
 static const UnsignedInt theClosingFlags[4] = { 0x16, 0x1A, 0x1E, 0x22 };
 static const UnsignedInt theWaitingOpenFlags[4] = { 0x17, 0x1B, 0x1F, 0x23 };
-// The model condition a factory holds while its production queue is not empty: entry 73 of the
-// ModelConditionFlag name table, ACTIVELY_CONSTRUCTING.
-static const UnsignedInt theActivelyConstructingFlag = 73;
 // FUNCTION: BFME2 0x0049CB82 size=4 name=?get@Rva0049CB82LeaField@@QBEPAXXZ evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x0049CB86 size=4 name=?get@Rva0049CB86LeaField@@QBEPAXXZ evidence=?:placeholder tier=B hypothesis:K
@@ -362,9 +359,9 @@ void ProductionUpdate::addToProductionQueue(ProductionEntry *production)
 	++m_productionCount;
 
 	ModelConditionFlags condition = getObject()->getModelConditionFlags();
-	if (condition.testShifted(theActivelyConstructingFlag) == FALSE)
+	if (condition.testShifted(MODELCONDITION_ACTIVELY_CONSTRUCTING) == FALSE)
 	{
-		m_setFlags.set(theActivelyConstructingFlag);
+		m_setFlags.set(MODELCONDITION_ACTIVELY_CONSTRUCTING);
 		m_flagsDirty = TRUE;
 	}
 }
@@ -392,10 +389,10 @@ void ProductionUpdate::removeFromProductionQueue(ProductionEntry *production)
 	--m_productionCount;
 
 	ModelConditionFlags condition = getObject()->getModelConditionFlags();
-	if (m_productionCount == 0 && condition.testShifted(theActivelyConstructingFlag) == TRUE)
+	if (m_productionCount == 0 && condition.testShifted(MODELCONDITION_ACTIVELY_CONSTRUCTING) == TRUE)
 	{
-		m_clearFlags.set(theActivelyConstructingFlag);
-		m_setFlags.clear(theActivelyConstructingFlag);
+		m_clearFlags.set(MODELCONDITION_ACTIVELY_CONSTRUCTING);
+		m_setFlags.clear(MODELCONDITION_ACTIVELY_CONSTRUCTING);
 		m_flagsDirty = TRUE;
 	}
 }
