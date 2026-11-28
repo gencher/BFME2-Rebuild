@@ -16,6 +16,7 @@ void rva000C48DB(void*,void*,void*,void*);
 // Hypothesis rules: hypothesis:padding
 #include "Common/NameKeyGenerator.h"
 #include "GameClient/W3DScriptedModelDraw.h"
+#include "GameClient/BfmePod248.h"
 #include "GameLogic/LuaScriptEngine.h"
 #include "Common/ModelConditionFlags.h"
 #include "Common/BitFlagsIO.h"
@@ -984,6 +985,10 @@ void parseFXEvent(INI *ini, void *instance, void *store, const void *userData)
 // FUNCTION: BFME2 0x000C6901 size=11 name=?clear@Rva000C24EAVector@@QAEXXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000C6A4D size=202 name=??0BfmePod248@@QAE@XZ evidence=N:ledger tier=A
+BfmePod248::BfmePod248()
+	: m_unk0x5C(0), m_unk0x60(0), m_unk0x64(false), m_unk0x68(0), m_unk0x70(-1), m_unk0x9C(false), m_unk0x9D(false), m_unk0xF4(false)
+{
+}
 
 // FUNCTION: BFME2 0x000C6B17 size=317 name=??0BfmePod248@@QAE@ABU0@@Z evidence=N:ledger tier=A
 
