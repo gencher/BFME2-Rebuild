@@ -610,6 +610,12 @@ int MeshLoadContextClass::Add_Texture(TextureClass *tex)
 }
 
 // FUNCTION: BFME2 0x0018A350 size=29 name=?Add_Texture@MeshLoadContextClass@@QAEHABVBfmeHandleCX@@@Z evidence=N:ledger tier=A
+int MeshLoadContextClass::Add_Texture(const TextureAsset &texture)
+{
+	int index = TextureHandles.Count();
+	TextureHandles.Add(texture);
+	return index;
+}
 
 // FUNCTION: BFME2 0x0018A370 size=896 name=?Add_Legacy_Material@MeshLoadContextClass@@AAEXVShaderClass@@PAVVertexMaterialClass@@ABVBfmeHandleCX@@@Z evidence=N:ledger tier=A
 
@@ -649,6 +655,15 @@ bool MeshModelClass::read_vertex_materials(ChunkLoadClass &cload, MeshLoadContex
 }
 
 // FUNCTION: BFME2 0x0018AE50 size=284 name=?read_textures@MeshModelClass@@IAE_NAAVChunkLoadClass@@PAVMeshLoadContextClass@@@Z evidence=N:ledger tier=A
+bool MeshModelClass::read_textures(ChunkLoadClass &cload, MeshLoadContextClass *context)
+{
+	TextureAsset texture = ::Load_Texture(cload);
+	while (texture.Has_Factory()) {
+		context->Add_Texture(texture);
+		texture = ::Load_Texture(cload);
+	}
+	return true;
+}
 
 // FUNCTION: BFME2 0x0018AF70 size=272 name=?read_fx_shaders@MeshModelClass@@IAE_NAAVChunkLoadClass@@PAVMeshLoadContextClass@@@Z evidence=N:ledger tier=A
 

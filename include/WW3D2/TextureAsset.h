@@ -128,6 +128,9 @@ public:
 	static void Register(const char *name);						// 0x00132BD2
 };
 
+class ChunkLoadClass;
+TextureAsset Load_Texture(ChunkLoadClass &cload);					// 0x00132FFB
+
 typedef char TextureAssetImplSize[(sizeof(TextureAsset::Impl) == 0x58) ? 1 : -1];
 typedef char TextureAssetFactorySize[(sizeof(TextureAsset::Factory) == 0x3C) ? 1 : -1];
 
