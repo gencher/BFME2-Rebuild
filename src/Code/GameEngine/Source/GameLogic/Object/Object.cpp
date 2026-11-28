@@ -1854,7 +1854,7 @@ Real Object::ShroudGetValueRangeAndMask(Int valueIndex, UnsignedInt *count, Unsi
 			Real range = getTemplate()->m_threatRadius;
 			if (range == -1.0f && !getTemplate()->isKindOf(KINDOF_STRUCTURE))
 			{
-				*count = (UnsignedInt)m_body->getHealth();
+				*count = m_body->getHealth();
 				range = getTemplate()->m_visionRange;
 			}
 			return range;
