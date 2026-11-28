@@ -1763,6 +1763,26 @@ void Object::enterGroup(AIGroup *group)
 // FUNCTION: BFME2 0x0028E5E0 size=405 name=?ShroudGetValueRangeAndMask@Object@@UBEMHPAI0@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x0028E775 size=131 name=?ShroudHideIfFogged@Object@@UBE_NH@Z evidence=N:ledger tier=A
+Bool Object::ShroudHideIfFogged(Int playerIndex) const
+{
+	if (m_partitionData == NULL)
+		return false;
+	if (isKindOf(KINDOF_DONT_HIDE_IF_FOGGED))
+		return false;
+
+	Player *player = ThePlayerList->getNthPlayer(playerIndex);
+	if (player->getRelationship(m_team) == NEUTRAL)
+	{
+		if (!isKindOf(KINDOF_IMMOBILE) || isKindOf(KINDOF_HIDE_IF_FOGGED))
+			return true;
+	}
+	else
+	{
+		if (!isKindOf(KINDOF_IMMOBILE) || !m_partitionData->EverSeenByPlayer(playerIndex) || isKindOf(KINDOF_HIDE_IF_FOGGED))
+			return true;
+	}
+	return false;
+}
 
 // FUNCTION: BFME2 0x0028E7F8 size=82 name=?PartitionGetPlayerIndex@Object@@UBEHXZ evidence=N:ledger tier=A
 
