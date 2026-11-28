@@ -17,6 +17,7 @@
 #include "WW3D2/MaterialPassClass.h"
 #include "WW3D2/DX8TextureCategoryClass.h"
 #include "WW3D2/DX8FVFCategoryContainer.h"
+#include "WW3D2/TexturesMaterialShaderBooking.h"
 #include "WW3D2/MeshClass.h"
 #include "WW3D2/VertexMaterialClass.h"
 #include "WW3D2/MeshModelClass.h"
@@ -30,6 +31,8 @@
 #include "WW3D2/dxwrapper.h"
 #include "WW3D2/DX8Caps.h"
 #include "WWLib/mempool_block.h"
+
+typedef MultiListIterator<DX8TextureCategoryClass> TextureCategoryListIterator;
 
 // The visible and delayed lists share this task pool (retail 0x00DF3690).
 DEFINE_AUTO_POOL(MatPassTaskClass, 256);
@@ -75,6 +78,12 @@ MatPassTaskClass::~MatPassTaskClass(void)
 }
 
 // FUNCTION: BFME2 0x00143910 size=84 name=?Equal_Material@@YA_NPBVVertexMaterialClass@@0@Z evidence=N:ledger tier=B hypothesis:Z
+inline static bool Equal_Material(const VertexMaterialClass *mat1, const VertexMaterialClass *mat2)
+{
+	int crc0 = mat1 ? mat1->Get_CRC() : 0;
+	int crc1 = mat2 ? mat2->Get_CRC() : 0;
+	return (crc0 == crc1);
+}
 
 // FUNCTION: BFME2 0x00143970 size=155 name=?Rva00143970Find@@YAPAVRva00143970Node@@PAV1@PAX@Z evidence=?:placeholder tier=B hypothesis:Z
 
@@ -126,6 +135,25 @@ unsigned short *Vertex_Split_Table::Get_Polygon_Array(unsigned int pass)
 }
 
 // FUNCTION: BFME2 0x00143AD0 size=292 name=?Add_Textures_Material_And_Shader@Textures_Material_And_Shader_Booking_Struct@@QAE_NPAVBfmeHandleCX@@PAVVertexMaterialClass@@VShaderClass@@@Z evidence=N:ledger tier=A
+bool Textures_Material_And_Shader_Booking_Struct::Add_Textures_Material_And_Shader(TextureAsset *texs, VertexMaterialClass *mat, ShaderClass shd)
+{
+	for (unsigned int a = 0; a < added_type_count; ++a) {
+		bool all_textures_same = true;
+		for (unsigned int stage = 0; stage < BOOKING_TEX_STAGES; stage++) {
+			all_textures_same = all_textures_same && (texs[stage] == added_textures[stage][a]);
+		}
+		if (all_textures_same && Equal_Material(mat, added_materials[a]) && shd == added_shaders[a]) {
+			return false;
+		}
+	}
+	for (unsigned int stage = 0; stage < BOOKING_TEX_STAGES; stage++) {
+		added_textures[stage][added_type_count] = texs[stage];
+	}
+	added_materials[added_type_count] = mat;
+	added_shaders[added_type_count] = shd;
+	added_type_count++;
+	return true;
+}
 
 // FUNCTION: BFME2 0x00143C20 size=54 name=?Check_If_Mesh_Fits@DX8SkinFVFCategoryContainer@@UAE_NPAVMeshModelClass@@@Z evidence=N:ledger tier=A
 bool DX8SkinFVFCategoryContainer::Check_If_Mesh_Fits(MeshModelClass *mmc)
@@ -386,8 +414,50 @@ DX8FVFCategoryContainer::~DX8FVFCategoryContainer()
 }
 
 // FUNCTION: BFME2 0x001450E0 size=419 name=?Find_Matching_Texture_Category@DX8FVFCategoryContainer@@IAEPAVDX8TextureCategoryClass@@ABVBfmeHandleCX@@IIPAV2@@Z evidence=N:ledger tier=A
+DX8TextureCategoryClass *DX8FVFCategoryContainer::Find_Matching_Texture_Category(const TextureAsset &texture, unsigned int pass, unsigned int stage, DX8TextureCategoryClass *ref_category)
+{
+	DX8TextureCategoryClass *dest_tex_category = NULL;
+	TextureCategoryListIterator dest_it(&TextureCategoryList[pass]);
+	while (!dest_it.Is_Done()) {
+		if (dest_it.Peek_Obj()->Get_Texture(stage) == texture) {
+			dest_tex_category = dest_it.Peek_Obj();
+			bool all_textures_same = true;
+			for (unsigned int s = 0; s < 2; s++) {
+				if (stage != s) {
+					all_textures_same = all_textures_same && (dest_tex_category->Get_Texture(s) == ref_category->Get_Texture(s));
+				}
+			}
+			if (all_textures_same &&
+				Equal_Material(dest_tex_category->Peek_Material(), ref_category->Peek_Material()) &&
+				dest_tex_category->Shader == ref_category->Shader) {
+				return dest_tex_category;
+			}
+		}
+		dest_it.Next();
+	}
+	return NULL;
+}
 
 // FUNCTION: BFME2 0x00145290 size=387 name=?Find_Matching_Texture_Category@DX8FVFCategoryContainer@@IAEPAVDX8TextureCategoryClass@@PAVVertexMaterialClass@@IPAV2@@Z evidence=N:ledger tier=A
+DX8TextureCategoryClass *DX8FVFCategoryContainer::Find_Matching_Texture_Category(VertexMaterialClass *vmat, unsigned int pass, DX8TextureCategoryClass *ref_category)
+{
+	DX8TextureCategoryClass *dest_tex_category = NULL;
+	TextureCategoryListIterator dest_it(&TextureCategoryList[pass]);
+	while (!dest_it.Is_Done()) {
+		if (Equal_Material(dest_it.Peek_Obj()->Peek_Material(), vmat)) {
+			dest_tex_category = dest_it.Peek_Obj();
+			bool all_textures_same = true;
+			for (unsigned int s = 0; s < 2; s++)
+				all_textures_same = all_textures_same && (dest_tex_category->Get_Texture(s) == ref_category->Get_Texture(s));
+			if (all_textures_same &&
+				dest_tex_category->Shader == ref_category->Shader) {
+				return dest_tex_category;
+			}
+		}
+		dest_it.Next();
+	}
+	return NULL;
+}
 
 // FUNCTION: BFME2 0x00145420 size=58 name=??0DX8RigidFVFCategoryContainer@@QAE@I_N@Z evidence=N:ledger tier=A
 DX8RigidFVFCategoryContainer::DX8RigidFVFCategoryContainer(unsigned int FVF, bool sorting) :

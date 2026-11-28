@@ -42,9 +42,13 @@ public:
 	void Render(void);								// 0x00146F50
 	void Clear_Render_List(void);							// 0x001433F0
 	ShaderClass Get_Shader(void);							// 0x00143440
+	TextureAsset Get_Texture(int stage) throw();						// 0x00143400 (returns the handle by value)
 
+	VertexMaterialClass *Peek_Material(void) const { return Material; }
 	DX8FVFCategoryContainer *Get_Container(void) { return Container; }
 	int Get_Pass(void) const { return Pass; }
+
+	friend class DX8FVFCategoryContainer;
 
 protected:
 	int Pass;							// +0x08
