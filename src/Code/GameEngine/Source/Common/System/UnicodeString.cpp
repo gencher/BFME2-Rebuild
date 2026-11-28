@@ -12,6 +12,7 @@
 #include "Common/RealRange.h"
 #include "Common/IntRange.h"
 #include "Common/PooledString.h"
+#include "Common/Matrix4D.h"
 
 // msvcr71's _memicmp is called through the import (IAT 0x00BBA690) by compareRangeNoCase.
 namespace StringCRT {
@@ -231,8 +232,71 @@ float Coord3D::Normalize2D()
 }
 
 // FUNCTION: BFME2 0x00005AE7 size=102 name=??0Matrix4D@@QAE@_N@Z evidence=N:ledger tier=B hypothesis:K
+Matrix4D::Matrix4D(bool identity)
+{
+	if (identity)
+		SetIdentity();
+}
 
 // FUNCTION: BFME2 0x00005CD4 size=1497 name=?Inverse@Matrix4D@@QAEMXZ evidence=N:ledger tier=B hypothesis:K
+float Matrix4D::Inverse()
+{
+	float s0 = m[0] * m[5] - m[1] * m[4];
+	float s1 = m[6] * m[0] - m[4] * m[2];
+	float s2 = m[7] * m[0] - m[3] * m[4];
+	float s3 = m[1] * m[6] - m[2] * m[5];
+	float s4 = m[7] * m[1] - m[3] * m[5];
+	float s5 = m[7] * m[2] - m[3] * m[6];
+	float c0 = m[8] * m[13] - m[9] * m[12];
+	float c1 = m[8] * m[14] - m[12] * m[10];
+	float c2 = m[8] * m[15] - m[11] * m[12];
+	float c3 = m[9] * m[14] - m[13] * m[10];
+	float c4 = m[15] * m[9] - m[13] * m[11];
+	float c5 = m[15] * m[10] - m[11] * m[14];
+
+	float det = c5 * s0 - c4 * s1 + c2 * s3 + c3 * s2 - c1 * s4 + c0 * s5;
+	if (fabs(det) <= 1.0e-4f)
+		return 0.0f;
+
+	Matrix4D result;
+	result.m[0] = c5 * m[5] - c4 * m[6] + c3 * m[7];
+	result.m[4] = -(c5 * m[4] + c2 * m[6] - c1 * m[7]);
+	result.m[8] = c4 * m[4] - c2 * m[5] + c0 * m[7];
+	result.m[12] = -(c3 * m[4] + c1 * m[5] - c0 * m[6]);
+	result.m[1] = -(c5 * m[1] + c4 * m[2] - c3 * m[3]);
+	result.m[5] = c5 * m[0] - c2 * m[2] + c1 * m[3];
+	result.m[9] = -(c2 * m[1] + c4 * m[0] - c0 * m[3]);
+	result.m[13] = c3 * m[0] - c1 * m[1] + c0 * m[2];
+	result.m[2] = s5 * m[13] - s4 * m[14] + s3 * m[15];
+	result.m[6] = -(s5 * m[12] + s2 * m[14] - s1 * m[15]);
+	result.m[10] = s4 * m[12] - s2 * m[13] + s0 * m[15];
+	result.m[14] = -(s1 * m[13] + s3 * m[12] - s0 * m[14]);
+	result.m[3] = -(s5 * m[9] + s4 * m[10] - s3 * m[11]);
+	result.m[7] = s5 * m[8] - s2 * m[10] + s1 * m[11];
+	result.m[11] = -(s4 * m[8] + s2 * m[9] - s0 * m[11]);
+	result.m[15] = s3 * m[8] - s1 * m[9] + s0 * m[10];
+
+	float inv = 1.0f / det;
+	result.m[0] *= inv;
+	result.m[1] *= inv;
+	result.m[2] *= inv;
+	result.m[3] *= inv;
+	result.m[4] *= inv;
+	result.m[5] *= inv;
+	result.m[6] *= inv;
+	result.m[7] *= inv;
+	result.m[8] *= inv;
+	result.m[9] *= inv;
+	result.m[10] *= inv;
+	result.m[11] *= inv;
+	result.m[12] *= inv;
+	result.m[13] *= inv;
+	result.m[14] *= inv;
+	result.m[15] *= inv;
+
+	*this = result;
+	return det;
+}
 
 // FUNCTION: BFME2 0x000062AD size=43 name=?combine@RealRange@@QAEXAAU1@@Z evidence=N:ledger tier=B hypothesis:K
 void RealRange::combine(RealRange &other)
