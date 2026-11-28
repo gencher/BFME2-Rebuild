@@ -1304,6 +1304,12 @@ Bool AIAttackState::chooseWeapon()
 }
 
 // FUNCTION: BFME2 0x003413FD size=34 name=?bfmeGoFAC@AIAttackState@@UAEXPAX@Z evidence=N:ledger tier=A
+void AIAttackState::notifyNewVictimChosen(Object *victim)
+{
+	m_machine->setGoalObject(victim);
+	if (m_attackMachine)
+		m_attackMachine->setGoalObject(victim);
+}
 
 // FUNCTION: BFME2 0x0034141F size=29 name=?isAttack@AIAttackState@@UBE_NXZ evidence=N:ledger tier=A
 Bool AIAttackState::isAttack() const
