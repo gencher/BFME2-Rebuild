@@ -407,6 +407,17 @@ struct W3dTexCoordStruct
 #define W3D_MESH_FLAG_COLLISION_TYPE_MASK	0x00000FF0
 #define W3D_MESH_FLAG_COLLISION_TYPE_SHIFT	4
 #define W3D_MESH_FLAG_HIDDEN				0x00001000
+#define W3D_MESH_FLAG_NPATCHABLE			0x20000000
+#define OBSOLETE_W3D_MESH_FLAG_LIGHTMAPPED	0x00004000
+
+// Prelit lighting modes a mesh can carry (Load_W3D 0x0018BA10).
+#define W3D_MESH_FLAG_PRELIT_UNLIT	0x01000000
+#define W3D_MESH_FLAG_PRELIT_VERTEX	0x02000000
+#define W3D_MESH_FLAG_PRELIT_LIGHTMAP_MULTI_PASS	0x04000000
+#define W3D_MESH_FLAG_PRELIT_LIGHTMAP_MULTI_TEXTURE	0x08000000
+#define W3D_MESH_FLAG_PRELIT_MASK	0x0F000000
+
+#define W3D_MAKE_VERSION(major,minor)	(((major) << 16) | (minor))
 
 // The 16-byte shader record of a W3D file (Zero Hour's w3d_file.h layout; the W3d_Shader_Get/Set accessors of
 // w3d_util.cpp 0x001A4459..0x001A4520 read and write these bytes: depth compare +0, depth mask +1, destination

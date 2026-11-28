@@ -926,4 +926,140 @@ bool MeshModelClass::read_chunks(ChunkLoadClass &cload, MeshLoadContextClass *co
 }
 
 // FUNCTION: BFME2 0x0018BA10 size=875 name=?Load_W3D@MeshModelClass@@UAE_NAAVChunkLoadClass@@@Z evidence=N:ledger tier=B hypothesis:K
+bool MeshModelClass::Load_W3D(ChunkLoadClass &cload)
+{
+	MeshLoadContextClass *context = NULL;
+
+	cload.Open_Chunk();
+
+	if (cload.Cur_Chunk_ID() != W3D_CHUNK_MESH_HEADER3) {
+		goto Error;
+	}
+
+	context = new MeshLoadContextClass;
+
+	if (cload.Read(&(context->Header), sizeof(W3dMeshHeader3Struct)) != sizeof(W3dMeshHeader3Struct)) {
+		goto Error;
+	}
+	cload.Close_Chunk();
+
+	char *tmpname;
+	int namelen;
+
+	Reset(context->Header.NumTris, context->Header.NumVertices, 1,
+		(context->Header.Attributes & W3D_MESH_FLAG_GEOMETRY_TYPE_MASK) == W3D_MESH_FLAG_GEOMETRY_TYPE_SKIN);
+
+	namelen = strlen(context->Header.ContainerName);
+	namelen += strlen(context->Header.MeshName);
+	namelen += 2;
+	W3dAttributes = context->Header.Attributes;
+	SortLevel = context->Header.SortLevel;
+	tmpname = new char[namelen];
+	memset(tmpname, 0, namelen);
+
+	if (strlen(context->Header.ContainerName) > 0) {
+		strcpy(tmpname, context->Header.ContainerName);
+		strcat(tmpname, ".");
+	}
+	strcat(tmpname, context->Header.MeshName);
+
+	Set_Name(tmpname);
+
+	delete[] tmpname;
+	tmpname = NULL;
+
+	context->AlternateMatDesc.Set_Vertex_Count(VertexCount);
+	context->AlternateMatDesc.Set_Polygon_Count(PolyCount);
+
+	BoundBoxMin.Set(context->Header.Min[0], context->Header.Min[1], context->Header.Min[2]);
+	BoundBoxMax.Set(context->Header.Max[0], context->Header.Max[1], context->Header.Max[2]);
+
+	BoundSphereCenter.Set(context->Header.SphCenter[0], context->Header.SphCenter[1], context->Header.SphCenter[2]);
+	BoundSphereRadius = context->Header.SphRadius;
+
+	if (context->Header.Version >= W3D_MAKE_VERSION(4, 1)) {
+		int geometry_type = context->Header.Attributes & W3D_MESH_FLAG_GEOMETRY_TYPE_MASK;
+		switch (geometry_type) {
+		case W3D_MESH_FLAG_GEOMETRY_TYPE_NORMAL:
+			break;
+		case W3D_MESH_FLAG_GEOMETRY_TYPE_CAMERA_ALIGNED:
+			Set_Flag(ALIGNED, true);
+			break;
+		case W3D_MESH_FLAG_GEOMETRY_TYPE_CAMERA_ORIENTED:
+			Set_Flag(ORIENTED, true);
+			break;
+		case W3D_MESH_FLAG_GEOMETRY_TYPE_SKIN:
+			Set_Flag(SKIN, true);
+			Set_Flag(ALLOW_NPATCHES, true);
+			break;
+		}
+	}
+
+	if (context->Header.Attributes & W3D_MESH_FLAG_TWO_SIDED) {
+		Set_Flag(TWO_SIDED, true);
+	}
+
+	if (context->Header.Attributes & W3D_MESH_FLAG_CAST_SHADOW) {
+		Set_Flag(CAST_SHADOW, true);
+	}
+
+	if (context->Header.Attributes & W3D_MESH_FLAG_NPATCHABLE) {
+		Set_Flag(ALLOW_NPATCHES, true);
+	}
+
+	if (context->Header.Attributes & W3D_MESH_FLAG_PRELIT_MASK) {
+		switch (WW3D::Get_Prelit_Mode()) {
+		case 2:
+			if (context->Header.Attributes & W3D_MESH_FLAG_PRELIT_LIGHTMAP_MULTI_TEXTURE) {
+				context->PrelitChunkID = W3D_CHUNK_PRELIT_LIGHTMAP_MULTI_TEXTURE;
+				Set_Flag(PRELIT_LIGHTMAP_MULTI_TEXTURE, true);
+				break;
+			}
+		case 1:
+			if (context->Header.Attributes & W3D_MESH_FLAG_PRELIT_LIGHTMAP_MULTI_PASS) {
+				context->PrelitChunkID = W3D_CHUNK_PRELIT_LIGHTMAP_MULTI_PASS;
+				Set_Flag(PRELIT_LIGHTMAP_MULTI_PASS, true);
+				break;
+			}
+		case 0:
+			if (context->Header.Attributes & W3D_MESH_FLAG_PRELIT_VERTEX) {
+				context->PrelitChunkID = W3D_CHUNK_PRELIT_VERTEX;
+				Set_Flag(PRELIT_VERTEX, true);
+				break;
+			}
+		default:
+			context->PrelitChunkID = W3D_CHUNK_PRELIT_UNLIT;
+			break;
+		}
+	} else {
+		if (context->Header.Attributes & OBSOLETE_W3D_MESH_FLAG_LIGHTMAPPED) {
+			Set_Flag(PRELIT_LIGHTMAP_MULTI_PASS, true);
+		}
+	}
+
+	read_chunks(cload, context);
+
+	if ((context->Header.Version < W3D_MAKE_VERSION(3, 0)) && (Get_Flag(SKIN))) {
+		unsigned short *links = get_bone_links(true);
+		for (int bi = 0; bi < Get_Vertex_Count(); bi++) {
+			links[bi] += 1;
+		}
+	}
+
+	if ((((W3dAttributes & W3D_MESH_FLAG_COLLISION_TYPE_MASK) >> W3D_MESH_FLAG_COLLISION_TYPE_SHIFT) != 0) &&
+		(CullTree == NULL)) {
+		Generate_Culling_Tree();
+	}
+
+	install_materials(context);
+
+	delete context;
+
+	post_process();
+
+	return true;
+
+Error:
+	return false;
+}
 

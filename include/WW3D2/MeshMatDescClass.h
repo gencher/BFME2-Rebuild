@@ -73,6 +73,8 @@ public:
 	int Get_Pass_Count(void) const { return PassCount; }
 	void Set_Pass_Count(int passes) { PassCount = passes; }
 	int Get_Vertex_Count(void) const { return VertexCount; }
+	void Set_Vertex_Count(int count) { VertexCount = count; }
+	void Set_Polygon_Count(int count) { PolyCount = count; }
 	int Get_Polygon_Count(void) const { return PolyCount; }
 
 	void Make_UV_Array_Unique(int pass, int stage);					// 0x0015D510
