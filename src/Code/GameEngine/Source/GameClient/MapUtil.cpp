@@ -29,6 +29,10 @@ static UnsignedByte *m_data = 0;
 static WaypointMap *m_waypoints = 0;
 static MapCoordList m_supplyPositions;
 static MapCoordList m_techPositions;
+
+// The supply and tech marker positions the skirmish map preview draws (retail .bss 0x009FF14C and 0x009FF150).
+static _STL::list<ICoord2D> s_techPosList;
+static _STL::list<ICoord2D> s_supplyPosList;
 #include "GameNetwork/GameInfo.h"
 #include "GameNetwork/GameSlot.h"
 #include "GameClient/GameWindow.h"
@@ -242,6 +246,61 @@ UnicodeString MapMetaData::bfme_getDescriptionFirstLine()
 // FUNCTION: BFME2 0x003015CF size=24 name=?Rva003015CFPartition@@YAPAPAURva00450B90Item@@VRva00450B90Predicate@@ABURva003015CFRange@@@Z evidence=?:placeholder
 
 // FUNCTION: BFME2 0x00301656 size=557 name=?positionAdditionalImages@@YAXPAVMapMetaData@@PAVGameWindow@@_N@Z evidence=N:ledger
+void positionAdditionalImages(MapMetaData *mmd, GameWindow *mapWindow, Bool force)
+{
+	s_supplyPosList.clear();
+	s_techPosList.clear();
+
+	if (!mmd || !mapWindow || mapWindow->winIsHidden())
+		return;
+	static MapMetaData *prevMMD = NULL;
+	if (force)
+		prevMMD = NULL;
+	if (mmd == prevMMD)
+		return;
+	ICoord2D winMapSize, winMapPos;
+	mapWindow->winGetSize(&winMapSize.x, &winMapSize.y);
+	mapWindow->winGetScreenPosition(&winMapPos.x, &winMapPos.y);
+
+	ICoord2D ul;
+	Int smallWidth, smallHeight;
+	{
+		ICoord2D lr;
+		findDrawPositions(0, 0, winMapSize.x, winMapSize.y, mmd->m_extent, &ul, &lr);
+		smallWidth = lr.x - ul.x;
+		smallHeight = lr.y - ul.y;
+	}
+
+	MapCoordList::iterator it = mmd->m_supplyPositions.begin();
+	Int ulX = ul.x;
+	Int ulY = ul.y;
+	while (it != mmd->m_supplyPositions.end())
+	{
+		ICoord2D markerPos;
+		Real position;
+		position = (it->x - mmd->m_extent.lo.x) / (mmd->m_extent.hi.x - mmd->m_extent.lo.x);
+		markerPos.x = (position * smallWidth) - 7 + ulX;
+		position = (it->y - mmd->m_extent.lo.y) / (mmd->m_extent.hi.y - mmd->m_extent.lo.y);
+		markerPos.y = ((1 - position) * smallHeight) - 7 + ulY;
+		s_supplyPosList.push_front(markerPos);
+		it++;
+	}
+
+	it = mmd->m_techPositions.begin();
+	ulX = ul.x;
+	ulY = ul.y;
+	while (it != mmd->m_techPositions.end())
+	{
+		ICoord2D markerPos;
+		Real position;
+		position = (it->x - mmd->m_extent.lo.x) / (mmd->m_extent.hi.x - mmd->m_extent.lo.x);
+		markerPos.x = (position * smallWidth) - 7 + ulX;
+		position = (it->y - mmd->m_extent.lo.y) / (mmd->m_extent.hi.y - mmd->m_extent.lo.y);
+		markerPos.y = ((1 - position) * smallHeight) - 7 + ulY;
+		s_techPosList.push_front(markerPos);
+		it++;
+	}
+}
 
 // FUNCTION: BFME2 0x00301B24 size=48 name=?Rva00452FE0Same@@YAHABURva00452FE0Key@@0@Z evidence=?:placeholder
 
