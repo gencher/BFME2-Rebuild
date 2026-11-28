@@ -175,6 +175,253 @@
       "after": "0x00299C99 MATCH"
     },
     {
+      "id": "pathfinder-iteratecells-zonechange",
+      "rva": "0x002E8045",
+      "op": "add_name",
+      "name": "??$iterateCellsAlongLine@UZoneChangeStruct@@@Pathfinder@@QAEHPBUICoord2D@@0W4PathfindLayerEnum@@PAUZoneChangeStruct@@@Z",
+      "change": "add accepted name: the Bresenham cell walk is a member template over the callback block type, so the compiled symbol is the template instance for ZoneChangeStruct; the ledger spells it as a non-template protected member over the placeholder type Rva002E7261Info",
+      "pin": {
+        "size": 256,
+        "role": "owned",
+        "name": "?iterateCellsAlongLine@Pathfinder@@AAEHPBUICoord2D@@0W4PathfindLayerEnum@@PAURva002E7261Info@@@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "the walk's 256-byte body is the same for every block type and differs between copies only in the cellCallback it calls; that callback is the block type's own member (see include/GameLogic/AIPathfind.h), and the compiled symbol is the only candidate at this position",
+        "verified": "verify_tu --overlay-effect pathfinder.cpp"
+      },
+      "before": "MISSING",
+      "after": "MATCH"
+    },
+    {
+      "id": "pathfinder-iteratecells-obstaclerun",
+      "rva": "0x002E8348",
+      "op": "add_name",
+      "name": "??$iterateCellsAlongLine@UObstacleRunStruct@@@Pathfinder@@QAEHPBUICoord2D@@0W4PathfindLayerEnum@@PAUObstacleRunStruct@@@Z",
+      "change": "add accepted name: the Bresenham cell walk is a member template over the callback block type, so the compiled symbol is the template instance for ObstacleRunStruct; the ledger spells it as a non-template protected member over the placeholder type Rva002E6F92Info",
+      "pin": {
+        "size": 256,
+        "role": "owned",
+        "name": "?iterateCellsAlongLine@Pathfinder@@AAEHPBUICoord2D@@0W4PathfindLayerEnum@@PAURva002E6F92Info@@@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "the walk's 256-byte body is the same for every block type and differs between copies only in the cellCallback it calls; that callback is the block type's own member (see include/GameLogic/AIPathfind.h), and the compiled symbol is the only candidate at this position",
+        "verified": "verify_tu --overlay-effect pathfinder.cpp"
+      },
+      "before": "MISSING",
+      "after": "MATCH"
+    },
+    {
+      "id": "pathfinder-iteratecells-groundpathposition",
+      "rva": "0x002E8448",
+      "op": "add_name",
+      "name": "??$iterateCellsAlongLine@UGroundPathPositionStruct@@@Pathfinder@@QAEHPBUICoord2D@@0W4PathfindLayerEnum@@PAUGroundPathPositionStruct@@@Z",
+      "change": "add accepted name: the Bresenham cell walk is a member template over the callback block type, so the compiled symbol is the template instance for GroundPathPositionStruct; the ledger spells it as a non-template protected member over the placeholder type Rva002E7B29Info",
+      "pin": {
+        "size": 256,
+        "role": "owned",
+        "name": "?iterateCellsAlongLine@Pathfinder@@AAEHPBUICoord2D@@0W4PathfindLayerEnum@@PAURva002E7B29Info@@@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "the walk's 256-byte body is the same for every block type and differs between copies only in the cellCallback it calls; that callback is the block type's own member (see include/GameLogic/AIPathfind.h), and the compiled symbol is the only candidate at this position",
+        "verified": "verify_tu --overlay-effect pathfinder.cpp"
+      },
+      "before": "MISSING",
+      "after": "MATCH"
+    },
+    {
+      "id": "pathfinder-iteratecells-groundcellcenter",
+      "rva": "0x002E8A47",
+      "op": "add_name",
+      "name": "??$iterateCellsAlongLine@UGroundCellCenterStruct@@@Pathfinder@@QAEHPBUICoord2D@@0W4PathfindLayerEnum@@PAUGroundCellCenterStruct@@@Z",
+      "change": "add accepted name: the Bresenham cell walk is a member template over the callback block type, so the compiled symbol is the template instance for GroundCellCenterStruct; the ledger spells it as a non-template protected member over the placeholder type Rva002E7ED6Info",
+      "pin": {
+        "size": 256,
+        "role": "owned",
+        "name": "?iterateCellsAlongLine@Pathfinder@@AAEHPBUICoord2D@@0W4PathfindLayerEnum@@PAURva002E7ED6Info@@@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "the walk's 256-byte body is the same for every block type and differs between copies only in the cellCallback it calls; that callback is the block type's own member (see include/GameLogic/AIPathfind.h), and the compiled symbol is the only candidate at this position",
+        "verified": "verify_tu --overlay-effect pathfinder.cpp"
+      },
+      "before": "MISSING",
+      "after": "MATCH"
+    },
+    {
+      "id": "pathfinder-iteratecells-groundpathpassable",
+      "rva": "0x002EB6B4",
+      "op": "add_name",
+      "name": "??$iterateCellsAlongLine@UGroundPathPassableStruct@@@Pathfinder@@QAEHPBUICoord2D@@0W4PathfindLayerEnum@@PAUGroundPathPassableStruct@@@Z",
+      "change": "add accepted name: the Bresenham cell walk is a member template over the callback block type, so the compiled symbol is the template instance for GroundPathPassableStruct; the ledger spells it as a non-template protected member over the placeholder type Rva002E93A7Info",
+      "pin": {
+        "size": 256,
+        "role": "owned",
+        "name": "?iterateCellsAlongLine@Pathfinder@@AAEHPBUICoord2D@@0W4PathfindLayerEnum@@PAURva002E93A7Info@@@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "the walk's 256-byte body is the same for every block type and differs between copies only in the cellCallback it calls; that callback is the block type's own member (see include/GameLogic/AIPathfind.h), and the compiled symbol is the only candidate at this position",
+        "verified": "verify_tu --overlay-effect pathfinder.cpp"
+      },
+      "before": "MISSING",
+      "after": "MATCH"
+    },
+    {
+      "id": "pathfinder-iteratecells-linepassable",
+      "rva": "0x002EEF16",
+      "op": "add_name",
+      "name": "??$iterateCellsAlongLine@ULinePassableStruct@@@Pathfinder@@QAEHPBUICoord2D@@0W4PathfindLayerEnum@@PAULinePassableStruct@@@Z",
+      "change": "add accepted name: the Bresenham cell walk is a member template over the callback block type, so the compiled symbol is the template instance for LinePassableStruct; the ledger spells it as a non-template protected member over the placeholder type Rva002ECE6AInfo",
+      "pin": {
+        "size": 256,
+        "role": "owned",
+        "name": "?iterateCellsAlongLine@Pathfinder@@AAEHPBUICoord2D@@0W4PathfindLayerEnum@@PAURva002ECE6AInfo@@@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "the walk's 256-byte body is the same for every block type and differs between copies only in the cellCallback it calls; that callback is the block type's own member (see include/GameLogic/AIPathfind.h), and the compiled symbol is the only candidate at this position",
+        "verified": "verify_tu --overlay-effect pathfinder.cpp"
+      },
+      "before": "MISSING",
+      "after": "MATCH"
+    },
+    {
+      "id": "pathfinder-iteratecells-lineblocked",
+      "rva": "0x002EF016",
+      "op": "add_name",
+      "name": "??$iterateCellsAlongLine@ULineBlockedStruct@@@Pathfinder@@QAEHPBUICoord2D@@0W4PathfindLayerEnum@@PAULineBlockedStruct@@@Z",
+      "change": "add accepted name: the Bresenham cell walk is a member template over the callback block type, so the compiled symbol is the template instance for LineBlockedStruct; the ledger spells it as a non-template protected member over the placeholder type Rva002ED01EInfo",
+      "pin": {
+        "size": 256,
+        "role": "owned",
+        "name": "?iterateCellsAlongLine@Pathfinder@@AAEHPBUICoord2D@@0W4PathfindLayerEnum@@PAURva002ED01EInfo@@@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "the walk's 256-byte body is the same for every block type and differs between copies only in the cellCallback it calls; that callback is the block type's own member (see include/GameLogic/AIPathfind.h), and the compiled symbol is the only candidate at this position",
+        "verified": "verify_tu --overlay-effect pathfinder.cpp"
+      },
+      "before": "MISSING",
+      "after": "MATCH"
+    },
+    {
+      "id": "pathfinder-iteratecells-hordemeleelinepassable",
+      "rva": "0x002EF116",
+      "op": "add_name",
+      "name": "??$iterateCellsAlongLine@UHordeMeleeLinePassableStruct@@@Pathfinder@@QAEHPBUICoord2D@@0W4PathfindLayerEnum@@PAUHordeMeleeLinePassableStruct@@@Z",
+      "change": "add accepted name: the Bresenham cell walk is a member template over the callback block type, so the compiled symbol is the template instance for HordeMeleeLinePassableStruct; the ledger spells it as a non-template protected member over the placeholder type Rva002ED15AInfo",
+      "pin": {
+        "size": 256,
+        "role": "owned",
+        "name": "?iterateCellsAlongLine@Pathfinder@@AAEHPBUICoord2D@@0W4PathfindLayerEnum@@PAURva002ED15AInfo@@@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "the walk's 256-byte body is the same for every block type and differs between copies only in the cellCallback it calls; that callback is the block type's own member (see include/GameLogic/AIPathfind.h), and the compiled symbol is the only candidate at this position",
+        "verified": "verify_tu --overlay-effect pathfinder.cpp"
+      },
+      "before": "MISSING",
+      "after": "MATCH"
+    },
+    {
+      "id": "pathfinder-iteratecells-viewattackblocked",
+      "rva": "0x002F1F3F",
+      "op": "add_name",
+      "name": "??$iterateCellsAlongLine@UViewAttackBlockedStruct@@@Pathfinder@@QAEHPBUICoord2D@@0W4PathfindLayerEnum@@PAUViewAttackBlockedStruct@@@Z",
+      "change": "add accepted name: the Bresenham cell walk is a member template over the callback block type, so the compiled symbol is the template instance for ViewAttackBlockedStruct; the ledger spells it as a non-template protected member over the placeholder type Rva002F18D4Info",
+      "pin": {
+        "size": 256,
+        "role": "owned",
+        "name": "?iterateCellsAlongLine@Pathfinder@@AAEHPBUICoord2D@@0W4PathfindLayerEnum@@PAURva002F18D4Info@@@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "the walk's 256-byte body is the same for every block type and differs between copies only in the cellCallback it calls; that callback is the block type's own member (see include/GameLogic/AIPathfind.h), and the compiled symbol is the only candidate at this position",
+        "verified": "verify_tu --overlay-effect pathfinder.cpp"
+      },
+      "before": "MISSING",
+      "after": "MATCH"
+    },
+    {
+      "id": "pathfinder-iteratecells-segmentintersects",
+      "rva": "0x002F203F",
+      "op": "add_name",
+      "name": "??$iterateCellsAlongLine@UsegmentIntersectsStruct@@@Pathfinder@@QAEHPBUICoord2D@@0W4PathfindLayerEnum@@PAUsegmentIntersectsStruct@@@Z",
+      "change": "add accepted name: the Bresenham cell walk is a member template over the callback block type, so the compiled symbol is the template instance for segmentIntersectsStruct; the ledger spells it as a non-template protected member over the placeholder type Rva002F1BD5Info",
+      "pin": {
+        "size": 256,
+        "role": "owned",
+        "name": "?iterateCellsAlongLine@Pathfinder@@AAEHPBUICoord2D@@0W4PathfindLayerEnum@@PAURva002F1BD5Info@@@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "the walk's 256-byte body is the same for every block type and differs between copies only in the cellCallback it calls; that callback is the block type's own member (see include/GameLogic/AIPathfind.h), and the compiled symbol is the only candidate at this position",
+        "verified": "verify_tu --overlay-effect pathfinder.cpp"
+      },
+      "before": "MISSING",
+      "after": "MATCH"
+    },
+    {
+      "id": "pathfinder-iteratecells-examinecells",
+      "rva": "0x002F6B22",
+      "op": "add_name",
+      "name": "??$iterateCellsAlongLine@UExamineCellsStruct@@@Pathfinder@@QAEHPBUICoord2D@@0W4PathfindLayerEnum@@PAUExamineCellsStruct@@@Z",
+      "change": "add accepted name: the Bresenham cell walk is a member template over the callback block type, so the compiled symbol is the template instance for ExamineCellsStruct; the ledger spells it as a non-template protected member over the placeholder type Rva002F5925Info",
+      "pin": {
+        "size": 256,
+        "role": "owned",
+        "name": "?iterateCellsAlongLine@Pathfinder@@AAEHPBUICoord2D@@0W4PathfindLayerEnum@@PAURva002F5925Info@@@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "the walk's 256-byte body is the same for every block type and differs between copies only in the cellCallback it calls; that callback is the block type's own member (see include/GameLogic/AIPathfind.h), and the compiled symbol is the only candidate at this position",
+        "verified": "verify_tu --overlay-effect pathfinder.cpp"
+      },
+      "before": "MISSING",
+      "after": "MATCH"
+    },
+    {
+      "id": "pathfinder-iteratecells-approachtotarget",
+      "rva": "0x002F6C22",
+      "op": "add_name",
+      "name": "??$iterateCellsAlongLine@UApproachToTargetStruct@@@Pathfinder@@QAEHPBUICoord2D@@0W4PathfindLayerEnum@@PAUApproachToTargetStruct@@@Z",
+      "change": "add accepted name: the Bresenham cell walk is a member template over the callback block type, so the compiled symbol is the template instance for ApproachToTargetStruct; the ledger spells it as a non-template protected member over the placeholder type Rva002F4D8BInfo",
+      "pin": {
+        "size": 256,
+        "role": "owned",
+        "name": "?iterateCellsAlongLine@Pathfinder@@AAEHPBUICoord2D@@0W4PathfindLayerEnum@@PAURva002F4D8BInfo@@@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "the walk's 256-byte body is the same for every block type and differs between copies only in the cellCallback it calls; that callback is the block type's own member (see include/GameLogic/AIPathfind.h), and the compiled symbol is the only candidate at this position",
+        "verified": "verify_tu --overlay-effect pathfinder.cpp"
+      },
+      "before": "MISSING",
+      "after": "MATCH"
+    },
+    {
+      "id": "pathfinder-iteratecells-tightenpath",
+      "rva": "0x002F6D22",
+      "op": "add_name",
+      "name": "??$iterateCellsAlongLine@UTightenPathStruct@@@Pathfinder@@QAEHPBUICoord2D@@0W4PathfindLayerEnum@@PAUTightenPathStruct@@@Z",
+      "change": "add accepted name: the Bresenham cell walk is a member template over the callback block type, so the compiled symbol is the template instance for TightenPathStruct; the ledger spells it as a non-template protected member over the placeholder type Rva002F600CInfo",
+      "pin": {
+        "size": 256,
+        "role": "owned",
+        "name": "?iterateCellsAlongLine@Pathfinder@@AAEHPBUICoord2D@@0W4PathfindLayerEnum@@PAURva002F600CInfo@@@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "the walk's 256-byte body is the same for every block type and differs between copies only in the cellCallback it calls; that callback is the block type's own member (see include/GameLogic/AIPathfind.h), and the compiled symbol is the only candidate at this position",
+        "verified": "verify_tu --overlay-effect pathfinder.cpp"
+      },
+      "before": "MISSING",
+      "after": "MATCH"
+    },
+    {
       "id": "waypointmap-tree-create-node",
       "rva": "0x003012CE",
       "op": "add_name",
