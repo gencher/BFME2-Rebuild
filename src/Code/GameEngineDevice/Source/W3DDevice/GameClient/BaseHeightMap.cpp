@@ -15,12 +15,17 @@
 #include "WW3D2/SceneClass.h"
 #include "GameClient/W3DBibBuffer.h"
 #include "GameClient/W3DPropBuffer.h"
+#include "GameClient/W3DTreeBuffer.h"
+#include "Draft/W3DShrubBuffer.h"
+#include "GameClient/W3DFloorBuffer.h"
+#include "Common/XferException.h"
 #include "GameClient/W3DRoadBuffer.h"
 #include "GameClient/W3DBridgeBuffer.h"
 #include "Common/DataChunk.h"
 #include "Common/Xfer.h"
 #include "WW3D2/DX8DeviceLock.h"
 #include "WW3D2/dxwrapper.h"
+#include "WW3D2/BfmeDeviceHelpers.h"
 #include "WW3D2/RayCollisionTestClass.h"
 #include "WW3D2/w3d_file.h"
 #include "WWMath/AABoxClass.h"
@@ -35,6 +40,20 @@
 #define REAL_TO_INT_FLOOR(x) Float_To_Long(floor(x))
 #define REAL_TO_INT_CEIL(x) Float_To_Long(ceil(x))
 // FUNCTION: BFME2 0x000664BE size=49 name=?Rva006C5BE0@@YANNH@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
+double integerPower(double value, int exponent)
+{
+	unsigned int magnitude = exponent < 0 ? -exponent : exponent;
+	double result = 1.0;
+	do
+	{
+		if (magnitude & 1)
+			result *= value;
+		magnitude >>= 1;
+		if (magnitude != 0)
+			value *= value;
+	} while (magnitude != 0);
+	return exponent < 0 ? 1.0 / result : result;
+}
 // FUNCTION: BFME2 0x000664EF size=5 name=?enable@Rva000664EFOneSetter@@QAEXXZ evidence=?:placeholder tier=B hypothesis:mm1-contiguity-callers
 // FUNCTION: BFME2 0x000664F4 size=21 name=?rva000664F4@BaseHeightMap@@QAEXPBUGapQuad@@@Z evidence=P:provisional (wb-file) tier=B hypothesis:mm1-contiguity-callers
 // FUNCTION: BFME2 0x00066509 size=7 name=?get@Rva00066509ByteField@@QBEEXZ evidence=?:placeholder tier=B hypothesis:mm1-contiguity-callers
@@ -214,6 +233,13 @@ void BaseHeightMapRenderObjClass::loadRoadsAndBridges(W3DTerrainLogic *terrain, 
 // FUNCTION: BFME2 0x00068119 size=34 name=?rva00068119@Rva00068119@@QAEXPBVCoord3D@@PBVGeometryInfo@@M@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
 // FUNCTION: BFME2 0x0006813B size=96 name=?addTree@BaseHeightMapRenderObjClass@@QAEXIURva000ECF79Coord@@MPBVMatrix3D@@MPBURva000ECF79Data@@HABVAsciiString@@3@Z evidence=N:ledger tier=A
+void BaseHeightMapRenderObjClass::addTree(UnsignedInt id, Coord3D location, Real scale, const Matrix3D *transform, Real angle,
+	const W3DTreeDrawModuleData *moduleData, Int kind, const AsciiString &modelName, const AsciiString &textureName)
+{
+	if (m_treeBuffer) {
+		m_treeBuffer->addTree(id, location, scale, transform, angle, moduleData, kind, modelName, textureName);
+	}
+}
 
 // FUNCTION: BFME2 0x0006819B size=20 name=?rva0006819B@Rva000664F4@@QAEPAVTBuff@@PAVDrawable@@PBUBuffInfoView@@@Z evidence=?:placeholder tier=A
 
@@ -308,6 +334,34 @@ void BaseHeightMapRenderObjClass::writeEnvironmentData(DataChunkOutput *chunk)
 }
 
 // FUNCTION: BFME2 0x00068506 size=212 name=?xfer@BaseHeightMapRenderObjClass@@MAEXPAVXfer@@@Z evidence=N:ledger tier=A
+void BaseHeightMapRenderObjClass::xfer(Xfer *xfer)
+{
+	if (xfer->IsLightCRC()) {
+		return;
+	}
+
+	Xfer::Version version(1, 4);
+	*xfer == version;
+	if (version.m_minimum < 3) {
+		throw XferException::INVALID_VERSION;
+	}
+
+	*xfer == *m_treeBuffer;
+	*xfer == *m_shrubBuffer;
+	*xfer == *m_propBuffer;
+
+	if (version.m_minimum >= 2) {
+		*xfer == *m_floorBuffer;
+	}
+
+	if (version.m_minimum >= 4) {
+		*xfer == m_numScorches;
+		for (Int i = 0; i < m_numScorches; ++i) {
+			*xfer == m_scorches[i];
+		}
+		*xfer == m_unk0x3798;
+	}
+}
 
 // FUNCTION: BFME2 0x000685DA size=8 name=?clear@Rva000685DADwordClearer@@QAEXXZ evidence=?:placeholder tier=A
 
@@ -351,6 +405,10 @@ void TScorch::xfer(Xfer *xfer)
 // FUNCTION: BFME2 0x0006905B size=110 name=?Init@Matrix4x4@@QAEXABVVector4@@000@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x00069130 size=22 name=?bfmeGoTKD@@YAXNH@Z evidence=N:ledger tier=A
+double bfmeGoTKD(double value, int exponent)
+{
+	return integerPower(value, exponent);
+}
 
 // FUNCTION: BFME2 0x00069146 size=34 name=?Init@SphereClass@@QAEXABVVector3@@M@Z evidence=N:ledger tier=A
 
@@ -390,6 +448,35 @@ bool PlaneClass::Compute_Intersection(const Vector3 &p0, const Vector3 &p1, floa
 // FUNCTION: BFME2 0x0006933D size=113 name=?rva0006933D@BaseHeightMapRenderObjClass@@UAEHXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000693AE size=245 name=?drawScorches@BaseHeightMapRenderObjClass@@QAEXXZ evidence=N:ledger tier=A
+void BaseHeightMapRenderObjClass::drawScorches()
+{
+	updateScorches();
+	if (m_curNumScorchIndices == 0) {
+		return;
+	}
+	if (Is_Hidden() != 0) {
+		return;
+	}
+
+	ShaderClass shader = AlphaShaderPreset;
+	if (DXWrapper::Get_Fog_Enable()) {
+		shader.Enable_Fog("HardwareFog");
+	}
+	DXWrapper::Set_Shader(shader);
+	DXWrapper::Set_Index_Buffer(m_indexScorch, 0);
+	DXWrapper::Set_Vertex_Buffer(m_vertexScorch, 0);
+	BFME2Set_Texture(0, m_scorchTexture);
+	bfmeSetProjectionDepthBias(1.0f);
+	DXWrapper::Apply_Render_State_Changes();
+	DXWrapper::_Get_D3D_Device8()->SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
+	number_of_DX8_calls++;
+	DXWrapper::texture_stage_state_changes++;
+	DXWrapper::_Get_D3D_Device8()->SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
+	number_of_DX8_calls++;
+	DXWrapper::texture_stage_state_changes++;
+	DXWrapper::Draw_Triangles(0, m_curNumScorchIndices / 3, 0, m_curNumScorchVertices);
+	bfmeSetProjectionDepthBias(0.0f);
+}
 
 // FUNCTION: BFME2 0x00069AF5 size=215 name=?Get_Obj_Space_Bounding_Sphere@BaseHeightMapRenderObjClass@@UBEXAAVSphereClass@@@Z evidence=N:ledger tier=A
 

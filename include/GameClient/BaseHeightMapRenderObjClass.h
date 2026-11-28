@@ -17,14 +17,21 @@
 #include "WWMath/Vector3.h"
 #include "WW3D2/RenderObjClass.h"
 #include "WW3D2/DX8CleanupHook.h"
+#include "WW3D2/TextureAsset.h"
 
 class W3DTerrainLogic;
+class VertexBufferClass;
+class IndexBufferClass;
 class FrustumClass;
 class DataChunkOutput;
 class WorldHeightMap;
 class W3DShroud;
 class W3DTaint;
 class W3DTreeBuffer;
+class W3DShrubBuffer;
+class W3DFloorBuffer;
+class W3DTreeDrawModuleData;
+class Matrix3D;
 class W3DPropBuffer;
 class W3DBibBuffer;
 class W3DRoadBuffer;
@@ -89,10 +96,14 @@ public:
 	void CheckCorners(Int x, Int y, Int heightMax, Int heightMin, Int slopeMax, Int slopeMin, Bool *heightIn, Bool *slopeIn);
 	Bool isClearLineOfSight(const Coord3D &start, const Coord3D &end) const;
 	void removeAllTerrainBibs();
+	void updateScorches();
+	void drawScorches();
 	void writeEnvironmentData(DataChunkOutput *chunk);
 	Bool showAsVisibleCliff(Int x, Int y) const;
 	Bool showAsVisibleImpassable(Int x, Int y) const;
 	void addProp(Int id, Coord3D location, Real angle, Real scale, const AsciiString &modelName, Bool distanceFog);
+	void addTree(UnsignedInt id, Coord3D location, Real scale, const Matrix3D *transform, Real angle,
+		const W3DTreeDrawModuleData *moduleData, Int kind, const AsciiString &modelName, const AsciiString &textureName);
 	Bool isCliffCell(Real x, Real y);
 	UnsignedByte rva0006B187(Real x, Real y);
 	UnsignedByte rva00067225(Real x, Real y);
@@ -110,13 +121,16 @@ protected:
 	virtual void xfer(Xfer *xfer);
 
 public:
-	UnsignedByte m_unk0xCC[0xC];
+	VertexBufferClass *m_vertexScorch;
+	IndexBufferClass *m_indexScorch;
+	TextureAsset m_scorchTexture;
 	Int m_curNumScorchVertices;
 	Int m_curNumScorchIndices;
-	UnsignedByte m_unk0xE0[0x36B0];
+	TScorch m_scorches[500];
 	Int m_numScorches;
 	Int m_scorchesInBuffer;
-	UnsignedByte m_unk0x3798[0x28];
+	Int m_unk0x3798;
+	UnsignedByte m_unk0x379C[0x24];
 	WorldHeightMap *m_map;
 	UnsignedByte m_unk0x37C4[0x10];
 	Bool m_needFullUpdate;
@@ -136,10 +150,11 @@ public:
 	Bool m_environmentFlag;
 	UnsignedByte m_unk0x3835[0x1B];
 	W3DTreeBuffer *m_treeBuffer;
-	UnsignedByte m_unk0x3854[4];
+	W3DShrubBuffer *m_shrubBuffer;
 	W3DPropBuffer *m_propBuffer;
 	W3DBibBuffer *m_bibBuffer;
-	UnsignedByte m_unk0x3860[0xC];
+	W3DFloorBuffer *m_floorBuffer;
+	UnsignedByte m_unk0x3864[8];
 	W3DRoadBuffer *m_roadBuffer;
 	W3DBridgeBuffer *m_bridgeBuffer;
 	UnsignedByte m_unk0x3874[4];

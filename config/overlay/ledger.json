@@ -21,6 +21,25 @@
       "after": "MATCH"
     },
     {
+      "id": "bfmegotkd-double-return",
+      "rva": "0x00069130",
+      "op": "add_name",
+      "name": "?bfmeGoTKD@@YANNH@Z",
+      "change": "the row forwards to the integer power function and returns its double in st0; the ledger spelling returns void",
+      "pin": {
+        "size": 22,
+        "role": "owned",
+        "name": "?bfmeGoTKD@@YAXNH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x00069130 pushes the int and the double and calls 0x004664BE (square-and-multiply power, result left in st0); no fstp st(0) follows the call, so the function returns the double, not void",
+        "verified": "verify_tu laptop/t4 BaseHeightMap.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --why"
+      },
+      "before": "0x00069130 MISNAMED",
+      "after": "0x00069130 MATCH"
+    },
+    {
       "id": "w3dmouse-released3dcursortextures-nested-enum",
       "rva": "0x00098F52",
       "op": "add_name",

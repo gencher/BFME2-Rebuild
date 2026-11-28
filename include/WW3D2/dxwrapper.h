@@ -435,6 +435,7 @@ protected:
 	static void Set_Texture(unsigned int stage, IDirect3DBaseTexture9 *texture);
 
 	friend class TextureFilterClass;
+	friend class BaseHeightMapRenderObjClass;	// drawScorches writes the clamp modes straight to the device and counts them
 	friend class TextureAsset::Impl;
 	friend class DX8IndexBufferClass;
 	friend class DX8VertexBufferClass;
