@@ -7,6 +7,7 @@
 #include "GameLogic/Bridge.h"
 #include "GameLogic/PathfindCell.h"
 #include "GameLogic/Object.h"
+#include "GameLogic/AI.h"
 #include "GameLogic/Path.h"
 #include "GameLogic/PathNode.h"
 #include "debug/Debug.h"
@@ -803,6 +804,67 @@ template Int Pathfinder::iterateCellsAlongLine<GroundPathPassableStruct>(const C
 // FUNCTION: BFME2 0x002EF68C size=636 name=?GetWallHeight@Pathfinder@@QAEMW4PathfindLayerEnum@@PBVCoord3D@@PAU3@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
 // FUNCTION: BFME2 0x002EF908 size=562 name=?BuildGroundPath@Pathfinder@@QAEPAVPath@@PBVCoord3D@@PAVPathfindCell@@_NH@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+Path *Pathfinder::BuildGroundPath(const Coord3D *fromPos, PathfindCell *goalCell, Bool center, Int pathDiameter)
+{
+	Path *path = new Path;
+	PrependCells(path, fromPos, goalCell, center);
+	path->optimizeGroundPath(pathDiameter);
+
+	// Pull each interior corner out to the outside of the turn, then back by half.
+	Bool havePrev = false;
+	Coord3D prevPos;
+	for (PathNode *node = path->m_path; node; node = node->m_next)
+	{
+		PathNode *next = node->m_next;
+		if (next == NULL)
+			break;
+		Coord3D *pos = &node->m_pos;
+		Coord3D curPos(*pos);
+		if (havePrev)
+		{
+			Coord3D v1(*pos);
+			v1.sub(&prevPos);
+			Coord3D v2(next->m_pos);
+			v2.sub(pos);
+			Real cross = v1.x * v2.y - v1.y * v2.x;
+
+			Coord3D dir(v1);
+			dir.x += v2.x;
+			dir.y += v2.y;
+			dir.z = 0.0f;
+			dir.Normalize();
+			Real cornerOffsetDistance = TheAI->getAiData()->m_formationColumnWidth * 2.0f;
+			dir.x *= cornerOffsetDistance;
+			dir.y *= cornerOffsetDistance;
+
+			Coord3D newPos(*pos);
+			if (cross < 0.0f)
+			{
+				newPos.x += -dir.y;
+				newPos.y += dir.x;
+			}
+			else
+			{
+				newPos.x += dir.y;
+				newPos.y += -dir.x;
+			}
+			AdjustGroundPathPosition(pos, &newPos);
+
+			dir = newPos;
+			dir.sub(pos);
+			newPos = *pos;
+			newPos.x += dir.x * 0.5f;
+			dir.y *= 0.5f;
+			newPos.y += dir.y;
+			dir.z *= 0.5f;
+			newPos.z += dir.z;
+			*pos = newPos;
+		}
+		havePrev = true;
+		prevPos = curPos;
+	}
+	return path;
+}
 
 // FUNCTION: BFME2 0x002EFB3A size=1423 name=?rva002EFB3A@Pathfinder@@QAEXXZ evidence=?:placeholder tier=A
 
