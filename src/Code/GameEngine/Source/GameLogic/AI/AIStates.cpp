@@ -2355,6 +2355,32 @@ Bool AIFollowPathState::computePath()
 
 
 // FUNCTION: BFME2 0x00345BCF size=220 name=?computePath@AIFollowPathAsTeamState@@MAE_NXZ evidence=N:ledger tier=A
+Bool AIFollowPathAsTeamState::computePath()
+{
+	if (g_bfmeCritterDesyncLog)
+	{
+		Rva002CEC0A *log = theLogicRandomLogFile;
+		if (log)
+			log->addLine("CritterDesync: ComputePath33");
+	}
+	Object *owner = getMachineOwner();
+	Coord3D pos;
+	pos.x = owner->getPosition()->x;
+	pos.y = owner->getPosition()->y;
+	AIUpdateInterface *ai = owner->getAI();
+	Region3D extent;
+	TheTerrainLogic->activeBoundaryExtent(&extent);
+	if (ai && !extent.isInRegionNoZ(&pos) && extent.isInRegionNoZ(&m_goalPosition))
+		return ai->computeQuickPath(&m_goalPosition);
+
+	if (g_bfmeCritterDesyncLog)
+	{
+		Rva002CEC0A *log = theLogicRandomLogFile;
+		if (log)
+			log->addLine("CritterDesync: ComputePath34");
+	}
+	return AIInternalMoveToState::computePath();
+}
 
 // FUNCTION: BFME2 0x00345CFA size=6 name=?name@Rva00345CFANamed@@QBEPBDXZ evidence=?:placeholder tier=A
 const char *AIAttackMoveToState::GetSnapshotName() const
@@ -3749,6 +3775,16 @@ StateReturnType AIPickUpCrateState::update()
 // FUNCTION: BFME2 0x0034E084 size=643 name=?update@AIFollowPathState@@UAE?AW4StateReturnType@@XZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x0034E307 size=158 name=??0AIFollowPathAsTeamState@@QAE@PAVStateMachine@@_NI@Z evidence=N:ledger tier=A
+AIFollowPathAsTeamState::AIFollowPathAsTeamState(StateMachine *machine, Bool attackMove, UnsignedInt name)
+	: AIInternalMoveToState(machine, name), m_unk0x4C(0), m_unk0x50(5), m_unk0x54(true), m_unk0x55(false),
+	m_unk0x56(false), m_unk0x57(false), m_commandSource(0), m_subMachine(NULL), m_unk0x60(0.0f), m_unk0x64(false)
+{
+	if (attackMove)
+	{
+		m_subMachine = new AIAttackMoveStateMachine(getMachineOwner(), 0xC586154E);
+		m_subMachine->initDefaultState();
+	}
+}
 
 // FUNCTION: BFME2 0x0034E3A5 size=528 name=?onEnter@AIFollowPathAsTeamState@@UAE?AW4StateReturnType@@XZ evidence=N:ledger tier=A
 
@@ -3780,6 +3816,17 @@ StateReturnType AIMoveAndEvacuateState::onEnter()
 
 
 // FUNCTION: BFME2 0x0034EBE8 size=147 name=??0AIAttackMoveToState@@QAE@PAVStateMachine@@@Z evidence=N:ledger tier=A
+AIAttackMoveToState::AIAttackMoveToState(StateMachine *machine)
+	: AIMoveToState(machine), m_unk0x50(0)
+{
+	m_unk0x4C = false;
+	m_unk0x58 = 0;
+	m_unk0x5C = 5;
+	m_attackMoveMachine = new AIAttackMoveStateMachine(getMachineOwner(), 0xC586154E);
+	m_attackMoveMachine->initDefaultState();
+	m_unk0x60.zero();
+	m_unk0x6C = INVALID_ID;
+}
 
 // FUNCTION: BFME2 0x0034EC7B size=96 name=?onEnter@AIAttackMoveToState@@UAE?AW4StateReturnType@@XZ evidence=N:ledger tier=A
 StateReturnType AIAttackMoveToState::onEnter()
@@ -3841,6 +3888,12 @@ StateReturnType AIFollowWaypointPathStateAndEvacuate::onEnter()
 // FUNCTION: BFME2 0x0034F01B size=312 name=?onEnter@AIFollowWaypointPathExactState@@UAE?AW4StateReturnType@@XZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x0034F153 size=113 name=??0AIAttackFollowWaypointPathState@@QAE@PAVStateMachine@@_N@Z evidence=N:ledger tier=A
+AIAttackFollowWaypointPathState::AIAttackFollowWaypointPathState(StateMachine *machine, Bool asGroup)
+	: AIFollowWaypointPathState(machine, asGroup, false)
+{
+	m_attackFollowMachine = new AIAttackMoveStateMachine(getMachineOwner(), 0x1B42B558);
+	m_attackFollowMachine->initDefaultState();
+}
 
 // FUNCTION: BFME2 0x0034F1C4 size=29 name=?onEnter@AIAttackFollowWaypointPathState@@UAE?AW4StateReturnType@@XZ evidence=N:ledger tier=A
 StateReturnType AIAttackFollowWaypointPathState::onEnter()

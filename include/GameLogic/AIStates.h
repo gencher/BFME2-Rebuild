@@ -836,6 +836,7 @@ public:
 	AIFollowWaypointPathState(StateMachine *machine, Bool asGroup, Bool unk);	// 0x00342BFC
 	virtual StateReturnType onEnter();
 	virtual void onExit(StateExitType status);
+	virtual Bool unknownQuery14() const;					// slot 14 (fold 0x0050B5C6, true)
 	const Waypoint *getNextWaypoint();
 	Real calcExtraPathDistance();
 	void computeGoal(Bool useGroupOffsets);
@@ -976,8 +977,11 @@ class AIFollowPathAsTeamState : public AIInternalMoveToState
 {
 public:
 	AIFollowPathAsTeamState(StateMachine *machine, Bool unk, UnsignedInt name);
+	virtual StateReturnType onEnter();						// 0x0034E3A5
 	virtual void onExit(StateExitType status);
+	virtual StateReturnType update();						// 0x0034E5B5
 	virtual Bool isGuardIdle() const;						// slot 9, 0x00340E39
+	virtual Bool unknownQuery14() const;					// slot 14 (fold 0x0050B5C6, true)
 
 	Int m_unk0x4C;											// +0x4C (the constructor 0x0034E307 zeroes it)
 	Int m_unk0x50;											// +0x50 (the constructor stores 5)
@@ -991,6 +995,7 @@ public:
 	Bool m_unk0x64;											// +0x64
 
 protected:
+	virtual Bool computePath();								// slot 17, 0x00345BCF
 	virtual const char *GetSnapshotName() const;			// 0x00340D6A
 	virtual void xfer(Xfer *xfer);							// 0x00340D70: version 3; Int +0x4C, Bool +0x54/+0x55/+0x56, (v2) Int +0x50, the command source +0x58, the sub-machine +0x5C, Real +0x60, Bool +0x64, (v3) Bool +0x57
 };
@@ -1004,7 +1009,9 @@ public:
 	AIAttackMoveToState(StateMachine *machine);
 	virtual StateReturnType onEnter();
 	virtual void onExit(StateExitType status);
+	virtual StateReturnType update();						// 0x00353C8B
 	virtual Bool isGuardIdle() const;						// slot 9, 0x00340F25 (true while the attack-move machine is not in an attack state)
+	virtual Bool unknownQuery14() const;					// slot 14 (fold 0x0050B5C6, true)
 
 	Int m_unk0x50;											// +0x50 (the command source: onEnter stores AIUpdateInterface slot 143's value; version 2 transfers it with XferCommandSourceType 0x00305C02)
 	StateMachine *m_attackMoveMachine;						// +0x54: onExit 0x0034A011 resets it to state 0 (setState, slot 8)
@@ -1028,6 +1035,8 @@ public:
 	AIAttackFollowWaypointPathState(StateMachine *machine, Bool asGroup);
 	virtual StateReturnType onEnter();
 	virtual void onExit(StateExitType status);
+	virtual StateReturnType update();						// 0x0035426B
+	virtual Bool isGuardIdle() const;						// slot 9 (fold 0x0050B5C6, true)
 
 protected:
 	virtual void xfer(Xfer *xfer);							// 0x0034117C: version 1, the waypoint state's xfer, the machine's snapshot

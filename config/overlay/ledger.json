@@ -412,6 +412,44 @@
       },
       "before": "MISNAMED with the body written (bytes identical)",
       "after": "MATCH"
+    },
+    {
+      "id": "aifollowwaypointpathstate-implicit-dtor",
+      "rva": "0x00368793",
+      "op": "add_name",
+      "name": "??1AIFollowWaypointPathState@@UAE@XZ",
+      "change": "add accepted name: AIFollowWaypointPathState has no destructor of its own, so its (implicit) destructor is the shared thunk that jumps to AIInternalMoveToState's; constructors of derived states call it from their unwind code",
+      "pin": {
+        "size": 5,
+        "role": "thunk",
+        "name": "??1AIFollowWaypointPathExactState@@UAE@XZ"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "identical-copy: the 5-byte thunk jmp to AIInternalMoveToState's destructor (0x0033FF2B) is the body of every trivially-derived state's destructor; AIFollowWaypointPathState (table 0x00C12930) adds no destructor logic",
+        "verified": "verify_tu --overlay AIStates.cpp: row MISSING -> MATCH with the source body"
+      },
+      "before": "0x0034F153 WRONG_REFERENCE with the constructor body written",
+      "after": "0x0034F153 MATCH"
+    },
+    {
+      "id": "aimovetostate-implicit-dtor",
+      "rva": "0x00368793",
+      "op": "add_name",
+      "name": "??1AIMoveToState@@UAE@XZ",
+      "change": "add accepted name: AIMoveToState has no destructor of its own, so its implicit destructor is the shared thunk to AIInternalMoveToState's; AIAttackMoveToState's constructor calls it from its unwind code",
+      "pin": {
+        "size": 5,
+        "role": "thunk",
+        "name": "??1AIFollowWaypointPathExactState@@UAE@XZ"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "identical-copy: the 5-byte thunk jmp to AIInternalMoveToState's destructor (0x0033FF2B) is the body of every trivially-derived state's destructor; AIMoveToState (ctor 0x0034005D, table 0x00C11EB8) adds no destructor logic",
+        "verified": "verify_tu --overlay AIStates.cpp: row MISSING -> MATCH with the source body"
+      },
+      "before": "0x0034EBE8 WRONG_REFERENCE with the constructor body written",
+      "after": "0x0034EBE8 MATCH"
     }
   ]
 }
