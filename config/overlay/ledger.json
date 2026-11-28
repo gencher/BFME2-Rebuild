@@ -831,6 +831,26 @@
       },
       "before": "0x000BD4A7 parseParticleSysBone and its wrappers 0x000BD691, 0x000BD6A8 WRONG_REFERENCE (hand-written stand-in at 0x48BA39)",
       "after": "0x000BD4A7, 0x000BD691, 0x000BD6A8 MATCH"
+    },
+    {
+      "id": "weightedmodel-dtor-fold",
+      "rva": "0x0048BA39",
+      "op": "add_name",
+      "name": "??1WeightedModel@@QAE@XZ",
+      "change": "add fold alias: WeightedModel's implicit destructor is a jmp to StringBase::releaseBuffer, the 5-byte body every AsciiString-first record destructor folds into here",
+      "pin": {
+        "size": 5,
+        "role": "icf_fold",
+        "name": "??1?$pair@VAsciiString@@VCoord3D@@@_STL@@QAE@XZ",
+        "fold_group": "F0048BA39"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x0048BA39 is 'jmp 0x00436410' (StringBase::releaseBuffer); WeightedModel {AsciiString m_name; Int m_probability;} has only the string to destroy, so its implicit destructor compiles to the same jmp. The retail unwind funclets of AttachModelStruct::parseModel (0x000C3D00) and parseAttachModel (0x000C8748) call this row.",
+        "verified": "verify_tu laptop/t2 W3DScriptedModelDraw.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --why"
+      },
+      "before": "0x000C3D00 AttachModelStruct::parseModel and 0x000C8748 parseAttachModel WRONG_REFERENCE (hand-written stand-in at 0x48BA39)",
+      "after": "0x000C3D00 and 0x000C8748 MATCH"
     }
   ]
 }
