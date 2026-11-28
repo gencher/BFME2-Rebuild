@@ -33,6 +33,9 @@ public:
 	void attachToDrawable(const Drawable *drawable); // 0x001F3C20
 	void attachToObject(const Object *object); // 0x001F3C43
 	void stop(); // 0x001F3852
+	void rotateLocalTransformX(Real x);	// 0x001F392E
+	void rotateLocalTransformY(Real y);	// 0x001F3A25
+	void rotateLocalTransformZ(Real z);	// 0x001F3B1C
 	void destroy(); // 0x001F462C (ledger name; ActiveBody::deleteAllParticleSystems 0x004BE3EF calls it)
 
 	UnsignedByte m_unk0x00[0x9C];
