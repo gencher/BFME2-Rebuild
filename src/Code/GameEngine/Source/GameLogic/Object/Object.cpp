@@ -39,6 +39,7 @@
 #include "GameLogic/TerrainLogic.h"
 #include "GameLogic/AIGroup.h"
 #include "Common/Player.h"
+#include "debug/Debug.h"
 #include "GameLogic/WeaponTemplate.h"
 #include "GameClient/ControlBar.h"
 #include "GameLogic/LuaScriptEngine.h"
@@ -2354,6 +2355,11 @@ AsciiString Object::ShroudGetName()
 // FUNCTION: BFME2 0x00291793 size=19 name=?rva00291793@Rva00291793@@QAEHXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002917A6 size=66 name=??6@YAAAVDebug@@AAV0@PBVObject@@@Z evidence=N:ledger tier=A
+Debug &operator<<(Debug &debug, const Object *obj)
+{
+	debug << DescribeObject(obj);
+	return debug;
+}
 
 // FUNCTION: BFME2 0x002917E8 size=79 name=?rva002917E8@Rva002917E8@@QAE_NXZ evidence=?:placeholder tier=A
 
@@ -2435,6 +2441,12 @@ void Object::setDisabled(DisabledType type)
 // FUNCTION: BFME2 0x00291EB1 size=1016 name=?setTriggerAreaFlagsForChangeInPosition@Object@@QAEXXZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x002922A9 size=48 name=?goDownOnCorpse@Object@@QAEXPAV1@@Z evidence=N:ledger tier=A
+void Object::goDownOnCorpse(Object *corpse)
+{
+	SpecialPowerModuleInterface *power = findSpecialPowerModuleInterface((SpecialPowerType)0x8B);
+	if (power)
+		doSpecialPowerAtLocation(power->getSpecialPowerTemplate(), corpse->getPosition(), 2, false);
+}
 
 // FUNCTION: BFME2 0x002922D9 size=87 name=?rva002922D9@Object@@QAE_NPBVCommandButton@@@Z evidence=?:placeholder tier=A
 Bool Object::hasCommandButton(const CommandButton *button)

@@ -391,6 +391,7 @@ public:
 	// 0x0028E0F9 (Zero Hour's, without the angle): not when disabled; the store's check
 	// unless forced; then rva0028C4B6 and the module's doSpecialPowerAtLocation (slot 12).
 	void doSpecialPowerAtLocation(const SpecialPowerTemplate *spt, const Coord3D *loc, UnsignedInt commandOptions, Bool forceUsable);
+	void goDownOnCorpse(Object *corpse);	// 0x002922A9
 	void doSpecialPower(const SpecialPowerTemplate *spt, UnsignedInt commandOptions, Bool forceUsable);
 	void doSpecialPowerAtObject(const SpecialPowerTemplate *spt, Object *target, UnsignedInt commandOptions, Bool forceUsable);
 	void rva0028C4B6();								// 0x0028C4B6

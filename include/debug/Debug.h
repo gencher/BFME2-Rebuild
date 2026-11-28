@@ -303,4 +303,8 @@ template <class CharT> Debug &operator<<(Debug &debug, const StringBase<CharT> &
 class Coord3D;
 Debug &operator<<(Debug &debug, const Coord3D &pos);
 
+// Streams an object's description (DescribeObject): retail's 0x002917A6.
+class Object;
+Debug &operator<<(Debug &debug, const Object *obj);
+
 #endif
