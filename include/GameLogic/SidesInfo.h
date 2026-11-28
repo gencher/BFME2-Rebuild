@@ -106,6 +106,7 @@ public:
 	void removeTeam(Int index);							// removeFromIndex, clear the Dict, move the slot to the free list
 	void removeOverriddenTeams();						// 0x0032C2C4: removeTeam on every active slot that another overrides
 	Int addTeam(const Dict *d);							// Fills a free slot (growing the vector if none) and files it
+	void swapNodes(Int firstIndex, Int secondIndex);	// 0x0032AAEE (the ledger spells the owner IndexedList): exchanges two slots' positions in the slot lists
 	void addToIndex(Int index);							// Files the slot under its (owner, name) key
 	void renameTeam(Int index, const AsciiString &owner, const AsciiString &name);
 	void moveTeamsToNewOwner(const AsciiString &oldOwner, const AsciiString &newOwner);
