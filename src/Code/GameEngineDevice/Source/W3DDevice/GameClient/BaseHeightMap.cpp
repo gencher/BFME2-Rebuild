@@ -35,6 +35,20 @@
 #define REAL_TO_INT_FLOOR(x) Float_To_Long(floor(x))
 #define REAL_TO_INT_CEIL(x) Float_To_Long(ceil(x))
 // FUNCTION: BFME2 0x000664BE size=49 name=?Rva006C5BE0@@YANNH@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
+double integerPower(double value, int exponent)
+{
+	unsigned int magnitude = exponent < 0 ? -exponent : exponent;
+	double result = 1.0;
+	do
+	{
+		if (magnitude & 1)
+			result *= value;
+		magnitude >>= 1;
+		if (magnitude != 0)
+			value *= value;
+	} while (magnitude != 0);
+	return exponent < 0 ? 1.0 / result : result;
+}
 // FUNCTION: BFME2 0x000664EF size=5 name=?enable@Rva000664EFOneSetter@@QAEXXZ evidence=?:placeholder tier=B hypothesis:mm1-contiguity-callers
 // FUNCTION: BFME2 0x000664F4 size=21 name=?rva000664F4@BaseHeightMap@@QAEXPBUGapQuad@@@Z evidence=P:provisional (wb-file) tier=B hypothesis:mm1-contiguity-callers
 // FUNCTION: BFME2 0x00066509 size=7 name=?get@Rva00066509ByteField@@QBEEXZ evidence=?:placeholder tier=B hypothesis:mm1-contiguity-callers
@@ -351,6 +365,10 @@ void TScorch::xfer(Xfer *xfer)
 // FUNCTION: BFME2 0x0006905B size=110 name=?Init@Matrix4x4@@QAEXABVVector4@@000@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x00069130 size=22 name=?bfmeGoTKD@@YAXNH@Z evidence=N:ledger tier=A
+double bfmeGoTKD(double value, int exponent)
+{
+	return integerPower(value, exponent);
+}
 
 // FUNCTION: BFME2 0x00069146 size=34 name=?Init@SphereClass@@QAEXABVVector3@@M@Z evidence=N:ledger tier=A
 
