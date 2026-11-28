@@ -10,6 +10,7 @@
 #include "Common/Xfer.h"
 #include "GameClient/W3DTankDraw.h"
 #include <stddef.h>
+#include "WWMath/wwmath.h"
 #include "Common/INI.h"
 #include "GameLogic/Module/W3DTankDrawModuleData.h"
 
@@ -33,6 +34,24 @@ void W3DTankDrawModuleData::buildFieldParse(MultiIniFieldParse &parse)
 }
 
 // FUNCTION: BFME2 0x000CDFC8 size=116 name=?updateTreadPositions@W3DTankDraw@@IAEXM@Z evidence=N:ledger tier=B hypothesis:K
+void W3DTankDraw::updateTreadPositions(Real uvDelta)
+{
+	Real offset_u;
+	TreadObjectInfo *pTread = m_treads;
+
+	for (Int i = 0; i < m_treadCount; i++)
+	{
+		if (pTread->m_type == TREAD_LEFT)
+			offset_u = pTread->m_materialSettings.customUVOffset.X + uvDelta;
+		else if (pTread->m_type == TREAD_RIGHT)
+			offset_u = pTread->m_materialSettings.customUVOffset.X - uvDelta;
+
+		// keep the offset in the [0, 1] range
+		offset_u = offset_u - WWMath::Floor(offset_u);
+		pTread->m_materialSettings.customUVOffset.Set(offset_u, 0);
+		pTread++;
+	}
+}
 
 // FUNCTION: BFME2 0x000CE03C size=44 name=?xfer@W3DTankDraw@@MAEXPAVXfer@@@Z evidence=N:ledger tier=B hypothesis:cohesion
 void W3DTankDraw::xfer(Xfer *xfer)
@@ -84,6 +103,17 @@ W3DTankDrawModuleData::~W3DTankDrawModuleData()
 // FUNCTION: BFME2 0x000CE837 size=297 name=?createEmitters@W3DTankDraw@@IAEXXZ evidence=N:ledger tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x000CE960 size=142 name=??1W3DTankDraw@@UAE@XZ evidence=N:ledger tier=B hypothesis:cohesion
+W3DTankDraw::~W3DTankDraw()
+{
+	for (Int i = 0; i < MAX_TREADS_PER_TANK; i++)
+	{
+		if (m_treads[i].m_robj)
+		{
+			m_treads[i].m_robj->Release_Ref();
+			m_treads[i].m_robj = 0;
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x000CE9EE size=69 name=?getModuleNameKey@W3DTankDraw@@UBE?AW4NameKeyType@@XZ evidence=N:ledger tier=B hypothesis:cohesion
 NameKeyType W3DTankDraw::getModuleNameKey() const
@@ -107,4 +137,18 @@ void W3DTankDraw::loadPostProcess()
 }
 
 // FUNCTION: BFME2 0x000CEA6C size=192 name=??0W3DTankDraw@@QAE@PAVThing@@PBVModuleData@@@Z evidence=N:ledger tier=B hypothesis:K
+W3DTankDraw::W3DTankDraw(Thing *thing, const ModuleData *moduleData) :
+	W3DScriptedModelDraw(thing, moduleData),
+	m_prevRenderObj(0)
+{
+	for (Int i = 0; i < MAX_TREADS_PER_TANK; i++)
+		m_treads[i].m_robj = 0;
+
+	m_treadCount = 0;
+	m_lastDirection.x = 1.0f;
+	m_lastDirection.y = 0.0f;
+	m_lastDirection.z = 0.0f;
+
+	createEmitters();
+}
 

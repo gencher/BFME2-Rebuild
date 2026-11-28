@@ -8,6 +8,9 @@
 #define BFME2_W3DTANKDRAW_H
 
 #include "GameClient/W3DScriptedModelDraw.h"
+#include "GameClient/ParticleSys.h"
+#include "WW3D2/RenderObjClass.h"
+#include "Common/Coord3D.h"
 
 class W3DTankDraw : public W3DScriptedModelDraw
 {
@@ -20,14 +23,34 @@ public:
 	virtual void setFullyObscuredByShroud(Bool fullyObscured);				// 35: 0x000CE147
 	virtual void onRenderObjRecreated();									// 63: 0x000CE3DE, a jump to updateTreadObjects
 
+	virtual ~W3DTankDraw();													// 0: scalar deleting 0x000CEB2C (the ledger spells it public)
+
 protected:
-	virtual ~W3DTankDraw();													// 0: scalar deleting 0x000CEB2C
 	virtual void loadPostProcess();											// 1: 0x000CEA39
 	virtual const char *GetSnapshotName() const;							// 2: 0x000CEA33
 	virtual void xfer(Xfer *xfer);											// 3: 0x000CE03C
 	void updateTreadObjects();
 	void tossEmitters();
 	void createEmitters();
+	void updateTreadPositions(Real uvDelta);
+
+	enum TreadType { TREAD_LEFT, TREAD_RIGHT, TREAD_MIDDLE };
+	enum { MAX_TREADS_PER_TANK = 4 };
+
+	struct TreadObjectInfo
+	{
+		RenderObjClass *m_robj;									// sub-object for the tread
+		TreadType m_type;										// which side the tread is on
+		RenderObjClass::Material_Override m_materialSettings;	// current uv scroll amount
+	};
+
+	ParticleSystemHandle m_treadDebrisLeft;						// +0x2E8
+	ParticleSystemHandle m_treadDebrisRight;					// +0x2F4
+	RenderObjClass *m_prevRenderObj;							// +0x300
+	TreadObjectInfo m_treads[MAX_TREADS_PER_TANK];				// +0x304
+	Int m_treadCount;											// +0x354
+	Coord3D m_lastDirection;									// +0x358
 };
+typedef char W3DTankDraw_size[(sizeof(W3DTankDraw) == 0x364) ? 1 : -1];
 
 #endif

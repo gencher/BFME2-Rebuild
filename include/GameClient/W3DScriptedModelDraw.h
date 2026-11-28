@@ -151,9 +151,6 @@ public:
 	virtual Bool vslot47(Int *a, void *b) { return true; }					// 47: the shared `mov al,1; ret 8` 0x0050B5F1
 	virtual void vslot48(Int a) const;										// 48
 
-	// Slot 63 is public: the ledger spells W3DTankDraw's and W3DTruckDraw's overrides UAE.
-	virtual void onRenderObjRecreated() {}									// 63: the shared `ret`; W3DTruckDraw and W3DTankDraw override it (map names, Zero Hour's)
-
 protected:
 	virtual ~W3DScriptedModelDraw();										// 0x000C79C9
 	virtual void loadPostProcess();											// 1
@@ -162,6 +159,10 @@ protected:
 
 	// This class's own virtuals, slots 62-67 of the primary table.
 	virtual void slot62();													// 62: 0x000B3D39, no arguments
+public:
+	// Slot 63 is public: the ledger spells W3DTankDraw's and W3DTruckDraw's overrides UAE.
+	virtual void onRenderObjRecreated() {}									// 63: the shared `ret`; W3DTruckDraw and W3DTankDraw override it (map names, Zero Hour's)
+protected:
 	virtual Bool setModelState(const ModelConditionInfo *newState, Bool arg2, void *arg3);	// 64: 0x000C4E23 (map's spelling; the last argument's type is not recovered)
 	virtual void adjustTransformMtx(Matrix3D &mtx) const {}				// 65: the shared `ret 4`; W3DSailModelDraw's override 0x000D08C3 transforms the matrix (Zero Hour's name)
 	virtual Int slot66();													// 66: 0x000C124C returns 100000
@@ -183,6 +184,7 @@ protected:
 	Int m_animationMode;			// 0x84
 	Byte m_unk0x88[0x1DC];			// 0x88
 	AsciiString m_rampNames[2];		// 0x264
+	Byte m_unk0x26C[0x7C];			// 0x26C (derived classes' members start at 0x2E8)
 };
 
 #endif

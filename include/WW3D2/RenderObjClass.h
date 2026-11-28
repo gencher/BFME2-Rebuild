@@ -31,6 +31,7 @@
 #include "WWLib/RefCountClass.h"
 #include "WWLib/MultiListObjectClass.h"
 #include "WWMath/Matrix3D.h"
+#include "WWMath/Vector2.h"
 #include "WWMath/SphereClass.h"
 #include "WWMath/AABoxClass.h"
 
@@ -53,6 +54,16 @@ class IntersectionResultClass;
 class RenderObjClass : public RefCountClass, public MultiListObjectClass
 {
 public:
+	// Per-instance material settings a game module hangs on Set_User_Data (tank treads scroll their texture with it).
+	enum { USER_DATA_MATERIAL_OVERRIDE = 0x01234567 };
+	struct Material_Override
+	{
+		Material_Override() : Struct_ID(USER_DATA_MATERIAL_OVERRIDE), customUVOffset(0, 0) {}
+
+		int Struct_ID;
+		Vector2 customUVOffset;
+	};
+
 	// Values from W3DDebrisDraw::doDrawModule 0x000B1A37's table {2, 1, 2} (loop = 1, once = 2) and Set_Animation's int mode.
 	enum AnimMode { ANIM_MODE_MANUAL = 0, ANIM_MODE_LOOP = 1, ANIM_MODE_ONCE = 2 };
 	enum
