@@ -105,9 +105,10 @@ void W3DTankDraw::updateTreadObjects()
 					for (Int j = 0; j < mat->Vertex_Material_Count(); j++)
 					{
 						VertexMaterialClass *vmaterial = mat->Peek_Vertex_Material(j);
-						LinearOffsetTextureMapperClass *mapper = (LinearOffsetTextureMapperClass *)vmaterial->Peek_Mapper();
-						if (mapper && mapper->Mapper_ID() == TextureMapperClass::MAPPER_ID_LINEAR_OFFSET)
+						TextureMapperClass *peeked = vmaterial->Peek_Mapper();
+						if (peeked && peeked->Mapper_ID() == TextureMapperClass::MAPPER_ID_LINEAR_OFFSET)
 						{
+							LinearOffsetTextureMapperClass *mapper = static_cast<LinearOffsetTextureMapperClass *>(peeked);
 							mapper->Set_UV_Offset_Delta(Vector2(0, 0));
 							subObj->Add_Ref();
 							m_treads[m_treadCount].m_robj = subObj;

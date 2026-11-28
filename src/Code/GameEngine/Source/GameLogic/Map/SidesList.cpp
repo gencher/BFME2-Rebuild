@@ -297,7 +297,7 @@ void SidesListNotifier::dispatch(const Post *post)
 {
 	UnsignedInt i = 0;
 	LatchRestore<UnsignedInt> latch(m_walkIndex, i);
-	while (i < (UnsignedInt)m_listeners.size())
+	while (i < m_listeners.size())
 	{
 		m_walkIndex++;
 		(m_listeners[i]->*post->callback)(post->owner);
@@ -310,7 +310,7 @@ void SidesListNotifier::dispatchIndexed(const PostIndexed *post)
 {
 	UnsignedInt i = 0;
 	LatchRestore<UnsignedInt> latch(m_walkIndex, i);
-	while (i < (UnsignedInt)m_listeners.size())
+	while (i < m_listeners.size())
 	{
 		m_walkIndex++;
 		(m_listeners[i]->*post->callback)(post->owner, post->index);

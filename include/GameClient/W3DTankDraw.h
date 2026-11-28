@@ -51,7 +51,7 @@ protected:
 	void tossEmitters();
 	void createEmitters();
 	void updateTreadPositions(Real uvDelta);
-	const W3DTankDrawModuleData *getW3DTankDrawModuleData() const { return static_cast<const W3DTankDrawModuleData *>(getModuleData()); }
+	const W3DTankDrawModuleData *getW3DTankDrawModuleData() const { const ModuleData *data = getModuleData(); return static_cast<const W3DTankDrawModuleData *>(data); }
 
 	Byte m_baseTail[0x7C];													// 0x26C: the base's remaining members
 	ParticleSystemHandle m_treadDebrisLeft;									// 0x2E8

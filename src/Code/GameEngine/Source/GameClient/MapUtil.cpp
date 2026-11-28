@@ -578,7 +578,8 @@ void positionStartSpots(AsciiString mapName, GameWindow **buttonMapStartPosition
 		Image *image = getMapPreviewImage(mapName);
 		if (mapWindow != 0)
 		{
-			mapWindow->winSetUserData((void *)TheMapCache->findMap(mapName));
+			const MapMetaData *found = TheMapCache->findMap(mapName);
+			mapWindow->winSetUserData(const_cast<MapMetaData *>(found));
 			if (image)
 			{
 				mapWindow->winSetStatus(WIN_STATUS_IMAGE);
