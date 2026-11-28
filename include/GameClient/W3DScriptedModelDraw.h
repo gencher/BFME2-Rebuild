@@ -19,6 +19,7 @@
 
 #include "GameClient/DrawModule.h"
 #include "WW3D2/Shadow.h"
+#include "GameClient/ParticleBoneInfo.h"
 
 class INI;
 class ModelConditionFlags;
@@ -33,6 +34,8 @@ struct ModelConditionInfo
 	Byte m_unk0x00[0x24];
 	Real m_animMinSpeedFactor;		// 0x24
 	Real m_animMaxSpeedFactor;		// 0x28
+	Byte m_unk0x2C[0xB4 - 0x2C];
+	ParticleBoneList m_particleBones;	// 0xB4
 };
 
 // The one-slot interface at +0x10 of the model draw module.

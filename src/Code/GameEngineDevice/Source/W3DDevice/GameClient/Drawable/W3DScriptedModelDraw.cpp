@@ -35,6 +35,10 @@ void rva000C48DB(void*,void*,void*,void*);
 #include "GameClient/Drawable.h"
 #include "GameClient/W3DTerrainTracks.h"
 #include <math.h>
+#include <string.h>
+static const char *ParticleBoneTriggerNames[] = { "NONE", "CATAPULT_ROCK", "TREBUCHET_ROCK", 0 };
+static const char *ParticleBonePersistNames[] = { "NONE", "HOLD", "KILL", "SPAWN", 0 };
+
 // FUNCTION: BFME2 0x000B2B3B size=7 name=?get@LivingWorldBuildPlotIconSubObject@@UBEHXZ evidence=X:proven (vtable) tier=B hypothesis:mm1-neighbour-pointers-mixed
 // FUNCTION: BFME2 0x000B2B42 size=58 name=?Rva000B2B42Clamp@@YAXPAH0H@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
 // FUNCTION: BFME2 0x000B2B7C size=11 name=?millisecondsToSeconds@@YAMM@Z evidence=N:ledger tier=B hypothesis:mm1-contiguity-callers
@@ -682,10 +686,57 @@ int AsciiStringPlusText::write(char *dst)
 // FUNCTION: BFME2 0x000BD268 size=37 name=?write@Rva000BD268@@QAEHPAD@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000BD4A7 size=490 name=?parseParticleSysBone@@YAXPAVINI@@PAX1@Z evidence=N:ledger tier=A
+static void parseParticleSysBone(INI *ini, void *instance, void *list)
+{
+	ParticleBoneInfo info;
+	info.m_unk0x14 = 0;
+	info.m_boneName = ini->getNextAsciiString();
+	info.m_boneName.toLower();
+	INI::parseParticleSystemTemplate(ini, instance, &info.m_particleSystem, 0);
+	info.m_followBone = false;
+	info.m_houseColor = false;
+	info.m_trigger = 0;
+	info.m_persist = 0;
+	info.m_persistID = 0;
+	const char *token = ini->getNextTokenOrNull(ini->getSepsColon());
+	while (token)
+	{
+		if (strcmp(token, "FollowBone") == 0)
+			info.m_followBone = ini->scanBool(ini->getNextToken(ini->getSepsColon()));
+		else if (strcmp(token, "HouseColor") == 0)
+			info.m_houseColor = ini->scanBool(ini->getNextToken(ini->getSepsColon()));
+		else if (strcmp(token, "FXTrigger") == 0)
+		{
+			const char *value = ini->getNextToken(ini->getSepsColon());
+			info.m_trigger = ini->scanIndexList(value, ParticleBoneTriggerNames);
+		}
+		else if (strcmp(token, "Persist") == 0)
+		{
+			const char *value = ini->getNextToken(ini->getSepsColon());
+			info.m_persist = ini->scanIndexList(value, ParticleBonePersistNames);
+		}
+		else if (strcmp(token, "PersistID") == 0)
+			info.m_persistID = ini->scanInt(ini->getNextToken(ini->getSepsColon()));
+		else if (strcmp(token, "OnlyIfOnWater") == 0)
+			info.m_onlyIfOnWater = ini->scanBool(ini->getNextToken(ini->getSepsColon()));
+		else if (strcmp(token, "OnlyIfOnLand") == 0)
+			info.m_onlyIfOnLand = ini->scanBool(ini->getNextToken(ini->getSepsColon()));
+		token = ini->getNextTokenOrNull(ini->getSepsColon());
+	}
+	static_cast<ParticleBoneList *>(list)->push_back(info);
+}
 
 // FUNCTION: BFME2 0x000BD691 size=23 name=?ParseScriptedAnimationParticleSysBone@@YAXPAVINI@@PAX1PBX@Z evidence=N:ledger tier=A
+void ParseScriptedAnimationParticleSysBone(INI *ini, void *instance, void *, const void *)
+{
+	parseParticleSysBone(ini, instance, &static_cast<AnimConditionInfo *>(instance)->m_particleBones);
+}
 
 // FUNCTION: BFME2 0x000BD6A8 size=26 name=?ParseScriptedModelParticleSysBone@@YAXPAVINI@@PAX1PBX@Z evidence=N:ledger tier=A
+void ParseScriptedModelParticleSysBone(INI *ini, void *instance, void *, const void *)
+{
+	parseParticleSysBone(ini, instance, &static_cast<ModelConditionInfo *>(instance)->m_particleBones);
+}
 
 // FUNCTION: BFME2 0x000BD6C2 size=894 name=?rva000BD6C2@W3DScriptedModelDraw@@QAEXXZ evidence=?:placeholder tier=A
 
