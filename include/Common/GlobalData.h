@@ -62,6 +62,15 @@ public:
 		UnsignedInt millisecondsAfterStartToStartFadeUp;	// +0x20 ...TutorialMillisecondsAfterStartToStartFadeUp; duration, frames
 	};
 
+	// Two ints the constructor sets together in place (the ICoord2D-parsed offsets and the
+	// command point pairs that parseCommandPoints fills).
+	struct IntPair
+	{
+		Int x;
+		Int y;
+		IntPair(Int ax, Int ay) : x(ax), y(ay) {}
+	};
+
 	GlobalData();				// 0x0023631C
 	virtual ~GlobalData();			// 0x002376CC
 
@@ -88,7 +97,10 @@ public:
 	AsciiString m_genericDamageWarningName;                // +0x18 GenericDamageWarningName
 	Bool m_showProps;                                      // +0x1C ShowProps
 	Bool m_pushAsideShrubs;                                // +0x1D PushAsideShrubs
-	unsigned char m_unk0x1E[0x8];
+	unsigned char m_unk0x1E[2];
+	Int m_unk0x20;
+	Bool m_unk0x24;
+	Bool m_unk0x25;
 	Bool m_useFPSLimit;                                    // +0x26 UseFPSLimit
 	Bool m_dumpAssetUsage;                                 // +0x27 DumpAssetUsage
 	Int m_framesPerSecondLimit;                            // +0x28 FramesPerSecondLimit
@@ -105,22 +117,25 @@ public:
 	Bool m_useReverseMouseScroll;                          // +0x41 UseReverseMouseScroll
 	Int m_use3WayTerrainBlends;                            // +0x44 Use3WayTerrainBlends
 	Bool m_useLightMap;                                    // +0x48 UseLightMap
-	unsigned char m_unk0x49[0x2];
+	Bool m_unk0x49;
+	Bool m_unk0x4A;
 	Bool m_adjustCliffTextures;                            // +0x4B AdjustCliffTextures
 	Bool m_stretchTerrain;                                 // +0x4C StretchTerrain
 	Bool m_useHalfHeightMap;                               // +0x4D UseHalfHeightMap
 	Bool m_drawEntireTerrain;                              // +0x4E DrawEntireTerrain
 	Int m_terrainLOD;                                      // +0x50 TerrainLOD; index into a name table
-	unsigned char m_unk0x54[0x4];
+	Bool m_unk0x54;
+	unsigned char m_unk0x55[3];
 	Int m_terrainLODTargetTimeMS;                          // +0x58 TerrainLODTargetTimeMS
 	Bool m_alternateMouseSetup;                            // +0x5C default for the AlternateMouseSetup preference (OptionPreferences 0x002E4D4E)
 	Bool m_rightMouseAlwaysScrolls;                        // +0x5D RightMouseAlwaysScrolls
-	unsigned char m_unk0x5E[0x1];
+	Bool m_unk0x5E;
 	Bool m_useCloudPlane;                                  // +0x5F UseCloudPlane
 	Bool m_useShadowVolumes;                               // +0x60 UseShadowVolumes
 	Bool m_useShadowDecals;                                // +0x61 UseShadowDecals
 	Bool m_useShadowMapping;                               // +0x62 UseShadowMapping
-	unsigned char m_unk0x63[0x5];
+	unsigned char m_unk0x63;
+	Int m_unk0x64;
 	Bool m_useBehindBuildingMarker;                        // +0x68 UseBehindBuildingMarker
 	Real m_waterPositionX;                                 // +0x6C WaterPositionX
 	Real m_waterPositionY;                                 // +0x70 WaterPositionY
@@ -129,7 +144,7 @@ public:
 	Real m_waterExtentY;                                   // +0x7C WaterExtentY
 	Int m_waterType;                                       // +0x80 WaterType
 	Bool m_showSoftWaterEdge;                              // +0x84 ShowSoftWaterEdge
-	unsigned char m_unk0x85[0x1];
+	Bool m_unk0x85;
 	Bool m_liveCampaignMode;                               // +0x86 LiveCampaignMode
 	Bool m_hideLivingWorldRegions;                         // +0x87 HideLivingWorldRegions
 	Bool m_livingWorldTurbo;                               // +0x88 LivingWorldTurbo
@@ -153,7 +168,8 @@ public:
 	Real m_gravity;                                        // +0xC4 Gravity; acceleration
 	Real m_stealthFriendlyOpacity;                         // +0xC8 StealthFriendlyOpacity; percent
 	UnsignedInt m_defaultOcclusionDelay;                   // +0xCC DefaultOcclusionDelay; duration, frames
-	unsigned char m_unk0xD0[0x4];
+	Bool m_unk0xD0;
+	unsigned char m_unk0xD1[3];
 	Real m_partitionCellSize;                              // +0xD4 PartitionCellSize
 	Real m_terrainResourceCellSize;                        // +0xD8 TerrainResourceCellSize
 	Coord3D m_ammoPipWorldOffset;                          // +0xDC AmmoPipWorldOffset
@@ -163,7 +179,9 @@ public:
 	Real m_ammoPipScaleFactor;                             // +0x104 AmmoPipScaleFactor
 	Real m_containerPipScaleFactor;                        // +0x108 ContainerPipScaleFactor
 	Int m_maxTerrainTracks;                                // +0x10C MaxTerrainTracks
-	unsigned char m_unk0x110[0xC];
+	Int m_unk0x110;
+	Int m_unk0x114;
+	Int m_unk0x118;
 	AsciiString m_levelGainAnimationName;                  // +0x11C LevelGainAnimationName
 	Real m_levelGainAnimationTime;                         // +0x120 LevelGainAnimationTime
 	Real m_levelGainAnimationZRise;                        // +0x124 LevelGainAnimationZRise
@@ -191,17 +209,15 @@ public:
 	RGBColor m_terrainAmbient[MAX_GLOBAL_LIGHTS];		// +0x8D8
 	RGBColor m_terrainDiffuse[MAX_GLOBAL_LIGHTS];		// +0x8FC
 	Coord3D m_terrainLightPos[MAX_GLOBAL_LIGHTS];		// +0x920
-	unsigned char m_unk0x944[0x10];
-	Real m_humanSoloPlayerHealthBonusEasy;                 // +0x954 HumanSoloPlayerHealthBonus_Easy; percent
-	Real m_humanSoloPlayerHealthBonusNormal;               // +0x958 HumanSoloPlayerHealthBonus_Normal; percent
-	Real m_humanSoloPlayerHealthBonusHard;                 // +0x95C HumanSoloPlayerHealthBonus_Hard; percent
-	unsigned char m_unk0x960[0x4];
-	Real m_aiSoloPlayerHealthBonusEasy;                    // +0x964 AISoloPlayerHealthBonus_Easy; percent
-	Real m_aiSoloPlayerHealthBonusNormal;                  // +0x968 AISoloPlayerHealthBonus_Normal; percent
-	Real m_aiSoloPlayerHealthBonusHard;                    // +0x96C AISoloPlayerHealthBonus_Hard; percent
-	unsigned char m_unk0x970[0x4];
+	RGBColor m_unk0x944;									// +0x944 three components the constructor sets to 1.0
+	Real m_unk0x950;
+	// +0x954: [human, AI][easy, normal, hard, unused], the HumanSoloPlayerHealthBonus_* and
+	// AISoloPlayerHealthBonus_* tokens (percent); the constructor sets all eight to 1.0 in one loop.
+	Real m_soloPlayerHealthBonusForDifficulty[2][4];
 	Int m_maxTranslucentObjects;                           // +0x974 MaxTranslucentObjects
-	unsigned char m_unk0x978[0xC];
+	Int m_unk0x978;
+	Int m_unk0x97C;
+	Int m_unk0x980;
 	Real m_occludedColorLuminanceScale;                    // +0x984 OccludedColorLuminanceScale
 	Int m_numberGlobalLights;                              // +0x988 NumberGlobalLights
 	Int m_maxRoadSegments;                                 // +0x98C MaxRoadSegments
@@ -214,36 +230,48 @@ public:
 	Bool m_sounds3DOn;                                     // +0x99F Sounds3DOn
 	Bool m_speechOn;                                       // +0x9A0 SpeechOn
 	Bool m_ambientStreamsOn;                               // +0x9A1 AmbientStreamsOn
-	unsigned char m_unk0x9A2[0x1];
+	Bool m_unk0x9A2;
 	Bool m_videoOn;                                        // +0x9A3 VideoOn
 	Bool m_disableCameraMovements;                         // +0x9A4 DisableCameraMovements
 	Bool m_showSelectedUnitMarker;                         // +0x9A5 ShowSelectedUnitMarker
 	Bool m_useSimpleHordeDecals;                           // +0x9A6 UseSimpleHordeDecals
 	Bool m_useSimpleMergeDecals;                           // +0x9A7 UseSimpleMergeDecals
 	Real m_opacityOfSimpleMergeDecals;                     // +0x9A8 OpacityOfSimpleMergeDecals; percent
-	unsigned char m_unk0x9AC;
+	Bool m_unk0x9AC;
 	Bool m_unk0x9AD;	// +0x9AD: stored at 0x0023673C; GameLogic::setMissionName 0x0023DC8E drops the name while it is set
-	unsigned char m_unk0x9AE[0x2];
+	Bool m_unk0x9AE;
+	Bool m_unk0x9AF;
 	Bool m_showClientPhysics;                              // +0x9B0 ShowClientPhysics
 	Bool m_showTerrainNormals;                             // +0x9B1 ShowTerrainNormals
-	unsigned char m_unk0x9B2[0x6];
+	unsigned char m_unk0x9B2[2];
+	Int m_unk0x9B4;
 	Int m_debugAI;                                         // +0x9B8 DebugAI (Zero Hour's AIDebugOptions; parsed with parseBool; AIPlayer::isAGoodIdeaToBuildTeam 0x004F1566 tests the dword)
 	Bool m_debugAIObstacles;                               // +0x9BC DebugAIObstacles
 	Bool m_showObjectHealth;                               // +0x9BD ShowObjectHealth
-	unsigned char m_unk0x9BE[0x1];
+	Bool m_unk0x9BE;
 	Bool m_showTooltips;                                   // +0x9BF ShowTooltips
 	Bool m_unk0x9C0;                                       // +0x9C0 set by the command-line parser 0x003B9AB9
-	unsigned char m_unk0x9C1[5];
+	Bool m_unk0x9C1;
+	Bool m_unk0x9C2;
+	Bool m_unk0x9C3;
+	Bool m_unk0x9C4;
+	Bool m_unk0x9C5;
 	bool m_winCursors;						// +0x9C6 Mouse::init 0x001EE4DC selects the Windows-drawn cursor mode when it is set (name: Zero Hour's)
-	unsigned char m_unk0x9C7[0x9];
+	Bool m_unk0x9C7;
+	Bool m_unk0x9C8;
+	unsigned char m_unk0x9C9[3];
+	Int m_unk0x9CC;
 	Bool m_unk0x9D0;						// +0x9D0 set by a command-line option handler 0x003B986A
 	Bool m_unk0x9D1;						// +0x9D1 ctor 0x002367C9 clears it; option handler 0x003B9875 sets it; AptCreateAHero::CreateAHeroDemo 0x00513A6D tests it
-	unsigned char m_unk0x9D2[2];
+	Bool m_unk0x9D2;
+	unsigned char m_unk0x9D3;
 	Int m_unk0x9D4;		// +0x9D4: signed; the constructor zeroes it, the player template parser compares it and GameSlot::setPlayerTemplate reads its low two bits
-	unsigned char m_unk0x9D8[4];
+	Bool m_unk0x9D8;
+	unsigned char m_unk0x9D9[3];
 	AsciiString m_defaultUnitHealingBuffFxList;            // +0x9DC DefaultUnitHealingBuffFxList
 	AsciiString m_defaultStructureRepairBuffFxList;        // +0x9E0 DefaultStructureRepairBuffFxList
-	unsigned char m_unk0x9E4[0x4];
+	Bool m_unk0x9E4;
+	unsigned char m_unk0x9E5[3];
 	Int m_fixedSeed;                                       // +0x9E8 FixedSeed
 	Real m_particleScale;                                  // +0x9EC ParticleScale
 	AsciiString m_autoFireParticleSmallPrefix;             // +0x9F0 AutoFireParticleSmallPrefix
@@ -267,7 +295,7 @@ public:
 	AsciiString m_autoAflameParticlePrefix;                // +0xA38 AutoAflameParticlePrefix
 	AsciiString m_autoAflameParticleSystem;                // +0xA3C AutoAflameParticleSystem
 	Int m_autoAflameParticleMax;                           // +0xA40 AutoAflameParticleMax
-	unsigned char m_unk0xA44[4];
+	Int m_unk0xA44;
 	UnsignedInt m_defaultIP;                               // +0xA48 set from OptionPreferences::getLANIPAddress by applyOptionPreferences 0x0023576A (Zero Hour's name)
 	Int m_firewallBehavior;                                // +0xA4C FirewallBehavior
 	Bool m_firewallSendDelay;                              // +0xA50 default for the SendDelay preference (OptionPreferences 0x002E47B0)
@@ -298,26 +326,31 @@ public:
 	Real m_scrollAmountCutoff;                             // +0xAAC ScrollAmountCutoff
 	Real m_cameraAdjustSpeed;                              // +0xAB0 CameraAdjustSpeed
 	Bool m_enforceMaxCameraHeight;                         // +0xAB4 EnforceMaxCameraHeight
-	unsigned char m_unk0xAB5[0x3];						// +0xAB5 a byte the ctor 0x0023631C zeroes (Zero Hour's m_buildMapCache place)
+	Bool m_unk0xAB5;	// +0xAB5 a byte the constructor zeroes (Zero Hour's m_buildMapCache place)
+	unsigned char m_unk0xAB6[2];
 	AsciiString m_unk0xAB8;                                // +0xAB8 the ctor zeroes +0xAB8/+0xABC/+0xAC0 and the dtor 0x002376CC destroys them (0x00036410) in reverse order
 	AsciiString m_initialFile;                             // +0xABC (Zero Hour's order: m_initialFile, m_pendingFile)
 	AsciiString m_pendingFile;                             // +0xAC0 RecorderClass::init 0x0037B326 hands it to GameInfo::setMap; playbackFile 0x0037D1E6 stores the replay's map
-	unsigned char m_unk0xAC4[0x4];                         // +0xAC4 two bytes the ctor zeroes
+	Bool m_unk0xAC4;	// +0xAC4 two bytes the constructor zeroes
+	Bool m_unk0xAC5;
+	unsigned char m_unk0xAC6[2];
 	Int m_maxParticleCount;                                // +0xAC8 MaxParticleCount
 	Int m_maxFieldParticleCount;                           // +0xACC MaxFieldParticleCount
 	WeaponBonusSet * m_weaponBonus;                        // +0xAD0 WeaponBonus
-	Real m_healthBonusRegular;	// +0xAD4 HealthBonus_Regular (ActiveBody::onVeterancyLevelChanged 0x004BE47D indexes it with the level)
-	Real getHealthBonus(Int veterancyLevel) const { return (&m_healthBonusRegular)[veterancyLevel]; }
-	Real m_healthBonusVeteran;                             // +0xAD8 HealthBonus_Veteran; percent
-	Real m_healthBonusElite;                               // +0xADC HealthBonus_Elite; percent
-	Real m_healthBonusHeroic;                              // +0xAE0 HealthBonus_Heroic; percent
+	// +0xAD4: HealthBonus_Regular, _Veteran, _Elite and _Heroic (percent), by veterancy level
+	// (ActiveBody::onVeterancyLevelChanged indexes it with the level).
+	Real m_healthBonus[4];
+	Real getHealthBonus(Int veterancyLevel) const { return m_healthBonus[veterancyLevel]; }
 	Real m_defaultStructureRubbleHeight;                   // +0xAE4 DefaultStructureRubbleHeight
 	Real m_attributeModifierArmorMaxBonus;                 // +0xAE8 AttributeModifierArmorMaxBonus; percent
 	AsciiString m_shellMapName;                            // +0xAEC ShellMapName
 	Bool m_shellMapOn;                                     // +0xAF0 ShellMapOn
 	Bool m_shellMapOffByCommandArgument;                   // +0xAF1 ShellMapOffByCommandArgument
 	Bool m_playIntro;                                      // +0xAF2 PlayIntro
-	unsigned char m_unk0xAF3[0x5];
+	Bool m_unk0xAF3;
+	Bool m_unk0xAF4;
+	Bool m_unk0xAF5;
+	unsigned char m_unk0xAF6[2];
 	Real m_keyboardScrollSpeedFactor;                      // +0xAF8 KeyboardScrollSpeedFactor
 	Real m_keyboardDefaultScrollSpeedFactor;               // +0xAFC KeyboardDefaultScrollSpeedFactor
 	Bool m_animateWindows;                                 // +0xB00 AnimateWindows; the flag Shell's animation calls test
@@ -336,15 +369,16 @@ public:
 	Bool m_selectionFlashHouseColor;                       // +0xB58 SelectionFlashHouseColor
 	Real m_cameraAudibleRadius;                            // +0xB5C CameraAudibleRadius
 	Real m_groupMoveClickToGatherAreaFactor;               // +0xB60 GroupMoveClickToGatherAreaFactor
-	unsigned char m_unk0xB64[0x4];
+	Int m_unk0xB64;
 	// Defaults the OptionPreferences getters return when the key is absent (0x002E4BC7..0x002E4E12).
 	Bool m_languageFilterPref;                             // +0xB68 LanguageFilter
 	Bool m_turnOffMessengerInGame;                         // +0xB69 TurnOffMessengerInGame
 	Bool m_doubleClickGuard;                               // +0xB6A DoubleClickGuard
-	unsigned char m_unk0xB6B[0x1];
+	Bool m_unk0xB6B;
 	Bool m_refreshNet;                                     // +0xB6C RefreshNet
 	Bool m_displayForeignLanguage;                         // +0xB6D DisplayForeignLanguage
-	unsigned char m_unk0xB6E[2];
+	Bool m_unk0xB6E;
+	Bool m_unk0xB6F;
 	Bool m_saveCameraInReplay;                             // +0xB70 cleared by applyOptionPreferences 0x0023576A (Zero Hour's name)
 	Bool m_useCameraInReplay;                              // +0xB71 UseCameraInReplay
 	Real m_shakeSubtleIntensity;                           // +0xB74 ShakeSubtleIntensity
@@ -372,7 +406,8 @@ public:
 	Real m_gammaAdjustment;                                // +0xBCC the brightness preference mapped to 0.0..2.0 by applyOptionPreferences 0x0023576A
 	UnsignedInt m_unlookPersistDuration;                   // +0xBD0 UnlookPersistDuration; duration, frames
 	Bool m_updateImages;                                   // +0xBD4 set by parseUpdateImages 0x003B9A0C
-	unsigned char m_unk0xBD5[7];
+	unsigned char m_unk0xBD5[3];
+	UnsignedInt m_unk0xBD8;
 	RGBColor m_shroudColor;                               // +0xBDC ShroudColor
 	UnsignedByte m_clearAlpha;                             // +0xBE8 ClearAlpha
 	UnsignedByte m_fogAlpha;                               // +0xBE9 FogAlpha
@@ -401,19 +436,81 @@ public:
 	Real m_animationSharingWorryThreshold;                 // +0xC4C AnimationSharingWorryThreshold
 	Real m_animationSharingDrasticThreshold;               // +0xC50 AnimationSharingDrasticThreshold
 	_STL::vector<AsciiString> m_unk0xC54;				// +0xC54 the destructor destroys a vector of strings here
-	unsigned char m_unk0xC60[0xA];
+	Int m_unk0xC60;
+	Bool m_unk0xC64;
+	Bool m_unk0xC65;
+	Bool m_unk0xC66;
+	Bool m_unk0xC67;
+	Bool m_unk0xC68;
+	Bool m_unk0xC69;
 	Bool m_taintOn;                                        // +0xC6A TaintOn
-	unsigned char m_unk0xC6B[0x99];
+	Bool m_unk0xC6B;
+	Bool m_unk0xC6C;
+	Bool m_unk0xC6D;
+	Bool m_unk0xC6E;
+	Bool m_unk0xC6F;
+	Int m_unk0xC70;
+	Bool m_unk0xC74;
+	Bool m_unk0xC75;
+	unsigned char m_unk0xC76[2];
+	Int m_unk0xC78;
+	Bool m_unk0xC7C;
+	Bool m_unk0xC7D;
+	unsigned char m_unk0xC7E[2];
+	Int m_unk0xC80;
+	unsigned char m_unk0xC84[4];
+	Int m_unk0xC88;
+	Bool m_unk0xC8C;
+	unsigned char m_unk0xC8D[3];
+	Int m_unk0xC90;
+	Int m_unk0xC94;
+	Bool m_unk0xC98;
+	unsigned char m_unk0xC99[3];
+	Int m_unk0xC9C;
+	Int m_unk0xCA0;
+	Bool m_unk0xCA4;
+	unsigned char m_unk0xCA5[39];
+	Bool m_unk0xCCC;
+	unsigned char m_unk0xCCD[3];
+	Real m_unk0xCD0;
+	Int m_unk0xCD4;
+	unsigned char m_unk0xCD8[32];
+	Bool m_unk0xCF8;
+	Bool m_unk0xCF9;
+	Bool m_unk0xCFA;
+	Bool m_unk0xCFB;
+	Bool m_unk0xCFC;
+	Bool m_unk0xCFD;
+	Bool m_unk0xCFE;
+	Bool m_unk0xCFF;
+	Bool m_unk0xD00;
+	Bool m_unk0xD01;
+	unsigned char m_unk0xD02[2];
 	AsciiString m_unk0xD04;								// +0xD04..+0xD3C: strings the destructor releases
 	AsciiString m_unk0xD08;
-	unsigned char m_unk0xD0C[0x18];
+	Int m_unk0xD0C;
+	Int m_unk0xD10;
+	Int m_unk0xD14;
+	Int m_unk0xD18;
+	Int m_unk0xD1C;
+	Int m_unk0xD20;
 	Bool m_checkDuplicateCommandIDs;                       // +0xD24 set to 1 by the ctor 0x00236EB4; CommandIDHistory::accept 0x004D2164 skips the duplicate filter when clear
-	unsigned char m_unk0xD25[0xB];
+	unsigned char m_unk0xD25[3];
+	Int m_unk0xD28;
+	Bool m_unk0xD2C;
+	Bool m_unk0xD2D;
+	Bool m_unk0xD2E;
+	Bool m_unk0xD2F;
 	AsciiString m_unk0xD30;
-	unsigned char m_unk0xD34[0x4];
+	Bool m_unk0xD34;
+	Bool m_unk0xD35;
+	Bool m_unk0xD36;
+	unsigned char m_unk0xD37;
 	AsciiString m_unk0xD38;
 	AsciiString m_unk0xD3C;
-	unsigned char m_unk0xD40[0x6];
+	Real m_unk0xD40;
+	Bool m_unk0xD44;
+	Bool m_unk0xD45;
 	Bool m_unk0xD46;										// +0xD46 set by the command-line parser 0x003B9A29
 	unsigned char m_unk0xD47[1];
 	Int m_unk0xD48;										// +0xD48 set from the next argument by the command-line parser 0x003B9A3D
@@ -430,36 +527,38 @@ public:
 	GameClientRandomVariable m_particleCursorParticleSize; // +0xDA4 ParticleCursorParticleSize
 	Bool m_particleCursorPerFrameSize;                     // +0xDB0 ParticleCursorPerFrameSize
 	Int m_particleCursorAlpha;                             // +0xDB4 ParticleCursorAlpha
-	ICoord2D m_particleCursorOffset;                       // +0xDB8 ParticleCursorOffset
-	ICoord2D m_progressMovieOffset;                        // +0xDC0 ProgressMovieOffset
-	ICoord2D m_progressMovieSize;                          // +0xDC8 ProgressMovieSize
+	IntPair m_particleCursorOffset;                       // +0xDB8 ParticleCursorOffset
+	IntPair m_progressMovieOffset;                        // +0xDC0 ProgressMovieOffset
+	IntPair m_progressMovieSize;                          // +0xDC8 ProgressMovieSize
 	Bool m_useHelpTextSystem;                              // +0xDD0 UseHelpTextSystem
 	Bool m_guiTextureFiltering;                            // +0xDD1 GuiTextureFiltering
 	Real m_cameraLockHeightDelta;                          // +0xDD4 CameraLockHeightDelta
 	Real m_cameraTerrainSampleRadiusForHeight;             // +0xDD8 CameraTerrainSampleRadiusForHeight
 	Bool m_enableHouseColor;                               // +0xDDC EnableHouseColor
 	Real m_cameraEaseFactor;                               // +0xDE0 CameraEaseFactor
-	unsigned char m_unk0xDE4[0x8];
-	Int m_goodCommandPoints[2];                            // +0xDEC GoodCommandPoints; two ints, parseCommandPoints 0x0023528E
-	Int m_evilCommandPoints[2];                            // +0xDF4 EvilCommandPoints; two ints, parseCommandPoints 0x0023528E
+	Real m_unk0xDE4;
+	Bool m_unk0xDE8;
+	unsigned char m_unk0xDE9[3];
+	IntPair m_goodCommandPoints;                               // +0xDEC GoodCommandPoints; two ints, parseCommandPoints 0x0023528E
+	IntPair m_evilCommandPoints;                               // +0xDF4 EvilCommandPoints; two ints, parseCommandPoints 0x0023528E
 	Int m_goodCommandPointsBonus;                          // +0xDFC GoodCommandPointsBonus
 	Int m_evilCommandPointsBonus;                          // +0xE00 EvilCommandPointsBonus
-	Int m_goodCommandPointsAI[2];                          // +0xE04 GoodCommandPointsAI; two ints, parseCommandPoints 0x0023528E
-	Int m_evilCommandPointsAI[2];                          // +0xE0C EvilCommandPointsAI; two ints, parseCommandPoints 0x0023528E
-	Int m_goodCommandPointsMP2[2];                         // +0xE14 GoodCommandPointsMP2; two ints, parseCommandPoints 0x0023528E
-	Int m_evilCommandPointsMP2[2];                         // +0xE1C EvilCommandPointsMP2; two ints, parseCommandPoints 0x0023528E
-	Int m_goodCommandPointsMP3[2];                         // +0xE24 GoodCommandPointsMP3; two ints, parseCommandPoints 0x0023528E
-	Int m_evilCommandPointsMP3[2];                         // +0xE2C EvilCommandPointsMP3; two ints, parseCommandPoints 0x0023528E
-	Int m_goodCommandPointsMP4[2];                         // +0xE34 GoodCommandPointsMP4; two ints, parseCommandPoints 0x0023528E
-	Int m_evilCommandPointsMP4[2];                         // +0xE3C EvilCommandPointsMP4; two ints, parseCommandPoints 0x0023528E
-	Int m_goodCommandPointsMP5[2];                         // +0xE44 GoodCommandPointsMP5; two ints, parseCommandPoints 0x0023528E
-	Int m_evilCommandPointsMP5[2];                         // +0xE4C EvilCommandPointsMP5; two ints, parseCommandPoints 0x0023528E
-	Int m_goodCommandPointsMP6[2];                         // +0xE54 GoodCommandPointsMP6 (also GoodCommandPointsMP56); two ints, parseCommandPoints 0x0023528E
-	Int m_evilCommandPointsMP6[2];                         // +0xE5C EvilCommandPointsMP6 (also EvilCommandPointsMP56); two ints, parseCommandPoints 0x0023528E
-	Int m_goodCommandPointsMP7[2];                         // +0xE64 GoodCommandPointsMP7; two ints, parseCommandPoints 0x0023528E
-	Int m_evilCommandPointsMP7[2];                         // +0xE6C EvilCommandPointsMP7; two ints, parseCommandPoints 0x0023528E
-	Int m_goodCommandPointsMP8[2];                         // +0xE74 GoodCommandPointsMP8 (also GoodCommandPointsMP78); two ints, parseCommandPoints 0x0023528E
-	Int m_evilCommandPointsMP8[2];                         // +0xE7C EvilCommandPointsMP8 (also EvilCommandPointsMP78); two ints, parseCommandPoints 0x0023528E
+	IntPair m_goodCommandPointsAI;                             // +0xE04 GoodCommandPointsAI; two ints, parseCommandPoints 0x0023528E
+	IntPair m_evilCommandPointsAI;                             // +0xE0C EvilCommandPointsAI; two ints, parseCommandPoints 0x0023528E
+	IntPair m_goodCommandPointsMP2;                            // +0xE14 GoodCommandPointsMP2; two ints, parseCommandPoints 0x0023528E
+	IntPair m_evilCommandPointsMP2;                            // +0xE1C EvilCommandPointsMP2; two ints, parseCommandPoints 0x0023528E
+	IntPair m_goodCommandPointsMP3;                            // +0xE24 GoodCommandPointsMP3; two ints, parseCommandPoints 0x0023528E
+	IntPair m_evilCommandPointsMP3;                            // +0xE2C EvilCommandPointsMP3; two ints, parseCommandPoints 0x0023528E
+	IntPair m_goodCommandPointsMP4;                            // +0xE34 GoodCommandPointsMP4; two ints, parseCommandPoints 0x0023528E
+	IntPair m_evilCommandPointsMP4;                            // +0xE3C EvilCommandPointsMP4; two ints, parseCommandPoints 0x0023528E
+	IntPair m_goodCommandPointsMP5;                            // +0xE44 GoodCommandPointsMP5; two ints, parseCommandPoints 0x0023528E
+	IntPair m_evilCommandPointsMP5;                            // +0xE4C EvilCommandPointsMP5; two ints, parseCommandPoints 0x0023528E
+	IntPair m_goodCommandPointsMP6;                            // +0xE54 GoodCommandPointsMP6 (also GoodCommandPointsMP56); two ints, parseCommandPoints 0x0023528E
+	IntPair m_evilCommandPointsMP6;                            // +0xE5C EvilCommandPointsMP6 (also EvilCommandPointsMP56); two ints, parseCommandPoints 0x0023528E
+	IntPair m_goodCommandPointsMP7;                            // +0xE64 GoodCommandPointsMP7; two ints, parseCommandPoints 0x0023528E
+	IntPair m_evilCommandPointsMP7;                            // +0xE6C EvilCommandPointsMP7; two ints, parseCommandPoints 0x0023528E
+	IntPair m_goodCommandPointsMP8;                            // +0xE74 GoodCommandPointsMP8 (also GoodCommandPointsMP78); two ints, parseCommandPoints 0x0023528E
+	IntPair m_evilCommandPointsMP8;                            // +0xE7C EvilCommandPointsMP8 (also EvilCommandPointsMP78); two ints, parseCommandPoints 0x0023528E
 	Int m_initialMaxRingLevel;                             // +0xE84 InitialMaxRingLevel
 	Real m_resourceBonusMultiplier;                        // +0xE88 ResourceBonusMultiplier
 	Int m_goodCommandPointLimit;                           // +0xE8C GoodCommandPointLimit
@@ -467,33 +566,23 @@ public:
 	Int m_powerLimit;                                      // +0xE94 PowerLimit
 	Real m_resourceMultiplierLimit;                        // +0xE98 ResourceMultiplierLimit
 	Bool m_debugEmotionRanges;                             // +0xE9C draw the emotion/cheer-range circles (ActiveBody 0x004BF9ED, EmotionTrackerUpdate::update 0x004B1633)
-	unsigned char m_unk0xE9D[0x13];
+	Bool m_unk0xE9D;
+	unsigned char m_unk0xE9E[2];
+	Int m_unk0xEA0;
+	Bool m_unk0xEA4;
+	Bool m_unk0xEA5;
+	Bool m_unk0xEA6;
+	Bool m_unk0xEA7;
+	Real m_unk0xEA8;
+	Real m_unk0xEAC;
 	ObjectFilter m_treeFadeObjectFilter;                   // +0xEB0 TreeFadeObjectFilter; iniParseObjectFilter 0x00361CA5; a 4-byte handle value, GlobalData() constructs it through 0x003623E5
 	ObjectFilter m_camouflageDetectorObjectFilter;         // +0xEB4 CamouflageDetectorObjectFilter; iniParseObjectFilter 0x00361CA5
 	ObjectFilter m_veterancyPipDrawObjectFilter;           // +0xEB8 VeterancyPipDrawObjectFilter; iniParseObjectFilter 0x00361CA5
 	ObjectFilter m_victoryConditionStructureObjectFilter;  // +0xEBC VictoryConditionStructureObjectFilter; iniParseObjectFilter 0x00361CA5
 	ObjectFilter m_victoryConditionUnitObjectFilter;       // +0xEC0 VictoryConditionUnitObjectFilter; iniParseObjectFilter 0x00361CA5
 	MultiPlayMults m_multiPlayMults;                       // +0xEC4 MultiPlayMoneyMult (also MultiPlayUnitXPMult, MultiPlayBuildingXPMult, MultiPlayUnitSpeedMult, MultiPlayBuildingSpeedMult); the five parseMultiPlay*Mult parsers (MultiPlay*Mult tokens)
-	Real m_handicapBuildSpeed5;                            // +0x10A4 HandicapBuildSpeed5; percent
-	Real m_handicapBuildSpeed10;                           // +0x10A8 HandicapBuildSpeed10; percent
-	Real m_handicapBuildSpeed15;                           // +0x10AC HandicapBuildSpeed15; percent
-	Real m_handicapBuildSpeed20;                           // +0x10B0 HandicapBuildSpeed20; percent
-	Real m_handicapBuildSpeed25;                           // +0x10B4 HandicapBuildSpeed25; percent
-	Real m_handicapBuildSpeed30;                           // +0x10B8 HandicapBuildSpeed30; percent
-	Real m_handicapBuildSpeed35;                           // +0x10BC HandicapBuildSpeed35; percent
-	Real m_handicapBuildSpeed40;                           // +0x10C0 HandicapBuildSpeed40; percent
-	Real m_handicapBuildSpeed45;                           // +0x10C4 HandicapBuildSpeed45; percent
-	Real m_handicapBuildSpeed50;                           // +0x10C8 HandicapBuildSpeed50; percent
-	Real m_handicapBuildSpeed55;                           // +0x10CC HandicapBuildSpeed55; percent
-	Real m_handicapBuildSpeed60;                           // +0x10D0 HandicapBuildSpeed60; percent
-	Real m_handicapBuildSpeed65;                           // +0x10D4 HandicapBuildSpeed65; percent
-	Real m_handicapBuildSpeed70;                           // +0x10D8 HandicapBuildSpeed70; percent
-	Real m_handicapBuildSpeed75;                           // +0x10DC HandicapBuildSpeed75; percent
-	Real m_handicapBuildSpeed80;                           // +0x10E0 HandicapBuildSpeed80; percent
-	Real m_handicapBuildSpeed85;                           // +0x10E4 HandicapBuildSpeed85; percent
-	Real m_handicapBuildSpeed90;                           // +0x10E8 HandicapBuildSpeed90; percent
-	Real m_handicapBuildSpeed95;                           // +0x10EC HandicapBuildSpeed95; percent
-	Real m_handicapBuildSpeed100;                          // +0x10F0 HandicapBuildSpeed100; percent
+	// +0x10A4: HandicapBuildSpeed5 .. HandicapBuildSpeed100 (percent), one per 5% step.
+	Real m_handicapBuildSpeed[20];
 	_STL::vector<AsciiString> m_scriptDebugFilter;	// +0x10F4 message prefixes the script debug window ignores
 	Bool m_fastGamePlay;			// +0x1100 the game report lists it as -fastGamePlay
 	unsigned char m_pad0x1101[3];	// +0x1101
@@ -505,34 +594,44 @@ public:
 	unsigned char m_unk0x1112[2];
 	TutorialInfo m_basicTutorial;							// +0x1114 BasicTutorial* tokens
 	TutorialInfo m_advancedTutorial;						// +0x1138 AdvancedTutorial* tokens
-	unsigned char m_unk0x115C[0xC];
+	Int m_unk0x115C;
+	Int m_unk0x1160;
+	Int m_unk0x1164;
 	ObjectFilter m_objectsThatScore;                       // +0x1168 ObjectsThatScore; iniParseObjectFilter 0x00361CA5
-	Real m_scoreKeeperUnitsBuiltMultiplier;                // +0x116C ScoreKeeper_UnitsBuiltMultiplier
-	Real m_scoreKeeperUnitsDestroyedMultiplier;            // +0x1170 ScoreKeeper_UnitsDestroyedMultiplier
-	Real m_scoreKeeperStructuresBuiltMultiplier;           // +0x1174 ScoreKeeper_StructuresBuiltMultiplier
-	Real m_scoreKeeperStructuresDestroyedMultiplier;       // +0x1178 ScoreKeeper_StructuresDestroyedMultiplier
-	Real m_scoreKeeperHeroesVettedMultiplier;              // +0x117C ScoreKeeper_HeroesVettedMultiplier
-	Real m_scoreKeeperUnitsVettedMultiplier;               // +0x1180 ScoreKeeper_UnitsVettedMultiplier
-	Real m_scoreKeeperObjectivesCompletedMultiplier;       // +0x1184 ScoreKeeper_ObjectivesCompletedMultiplier
-	Real m_scoreKeeperSuppliesCollectedMultiplier;         // +0x1188 ScoreKeeper_SuppliesCollectedMultiplier
-	Real m_scoreKeeperPowerPointsMultiplier;               // +0x118C ScoreKeeper_PowerPointsMultiplier
-	Real m_scoreKeeperRegionCommandPointsMultiplier;       // +0x1190 ScoreKeeper_RegionCommandPointsMultiplier
-	Real m_scoreKeeperRegionResourcesMultiplier;           // +0x1194 ScoreKeeper_RegionResourcesMultiplier
-	Real m_scoreKeeperRegionPowerPointsMultiplier;         // +0x1198 ScoreKeeper_RegionPowerPointsMultiplier
-	Real m_scoreKeeperTimeTakenMultiplier;                 // +0x119C ScoreKeeper_TimeTakenMultiplier
-	Real m_scoreKeeperTimeTakenMaximumScore;               // +0x11A0 ScoreKeeper_TimeTakenMaximumScore
-	Real m_scoreKeeperTimeTakenMinimumScore;               // +0x11A4 ScoreKeeper_TimeTakenMinimumScore
-	Real m_scoreKeeperTotalVictoryRequiredScore;           // +0x11A8 ScoreKeeper_TotalVictoryRequiredScore
-	Real m_scoreKeeperNormalVictoryRequiredScore;          // +0x11AC ScoreKeeper_NormalVictoryRequiredScore
-	Real m_scoreKeeperNormalVictoryRequiredObjectivesPercentage;// +0x11B0 ScoreKeeper_NormalVictoryRequiredObjectivesPercentage
-	Real m_scoreKeeperSkillPointsMultiplier;               // +0x11B4 ScoreKeeper_SkillPointsMultiplier
-	Real m_scoreKeeperPlayerEliminatedMultiplier;          // +0x11B8 ScoreKeeper_PlayerEliminatedMultiplier
-	unsigned char m_unk0x11BC[0x4];
+	// +0x116C: the ScoreKeeper_<Name> values, indexed by ScoreKeeperValue in parse-table order.
+	enum ScoreKeeperValue
+	{
+		SCOREKEEPER_UNITS_BUILT_MULTIPLIER,
+		SCOREKEEPER_UNITS_DESTROYED_MULTIPLIER,
+		SCOREKEEPER_STRUCTURES_BUILT_MULTIPLIER,
+		SCOREKEEPER_STRUCTURES_DESTROYED_MULTIPLIER,
+		SCOREKEEPER_HEROES_VETTED_MULTIPLIER,
+		SCOREKEEPER_UNITS_VETTED_MULTIPLIER,
+		SCOREKEEPER_OBJECTIVES_COMPLETED_MULTIPLIER,
+		SCOREKEEPER_SUPPLIES_COLLECTED_MULTIPLIER,
+		SCOREKEEPER_POWER_POINTS_MULTIPLIER,
+		SCOREKEEPER_REGION_COMMAND_POINTS_MULTIPLIER,
+		SCOREKEEPER_REGION_RESOURCES_MULTIPLIER,
+		SCOREKEEPER_REGION_POWER_POINTS_MULTIPLIER,
+		SCOREKEEPER_TIME_TAKEN_MULTIPLIER,
+		SCOREKEEPER_TIME_TAKEN_MAXIMUM_SCORE,
+		SCOREKEEPER_TIME_TAKEN_MINIMUM_SCORE,
+		SCOREKEEPER_TOTAL_VICTORY_REQUIRED_SCORE,
+		SCOREKEEPER_NORMAL_VICTORY_REQUIRED_SCORE,
+		SCOREKEEPER_NORMAL_VICTORY_REQUIRED_OBJECTIVES_PERCENTAGE,
+		SCOREKEEPER_SKILL_POINTS_MULTIPLIER,
+		SCOREKEEPER_PLAYER_ELIMINATED_MULTIPLIER,
+		SCOREKEEPER_VALUE_COUNT
+	};
+	Real m_scoreKeeperMultipliers[SCOREKEEPER_VALUE_COUNT];
+	Bool m_unk0x11BC;
+	unsigned char m_unk0x11BD[3];
 	Int m_tintUnitIfPathingForMoreThan;                    // +0x11C0 TintUnitIfPathingForMoreThan
 	Real m_clampedLOSHeightForCastleStructures;            // +0x11C4 ClampedLOSHeightForCastleStructures
 	Bool m_unk0x11C8;                                      // +0x11C8 set by the command-line parser 0x003B9D5F
-	unsigned char m_unk0x11C9[1];
+	Bool m_unk0x11C9;
 	Bool m_planningModeEnabled;                            // +0x11CA PlanningModeEnabled
+	Bool m_unk0x11CB;
 	UnsignedInt m_reinvisibityDelay;                       // +0x11CC ReinvisibityDelay; duration, frames
 	Real m_invisibilityOpacityMin;                         // +0x11D0 InvisibilityOpacityMin
 	Real m_invisibilityOpacityMax;                         // +0x11D4 InvisibilityOpacityMax
@@ -560,7 +659,10 @@ public:
 	Int m_numMinutesBeforePlayersCanTransferMoney;         // +0x122C NumMinutesBeforePlayersCanTransferMoney
 	UnsignedInt m_maxNumMembersToForceToImmediatelyEnter;  // +0x1230 MaxNumMembersToForceToImmediatelyEnter
 	UnsignedInt m_waitToForceMemberToEnterDelay;           // +0x1234 WaitToForceMemberToEnterDelay
-	unsigned char m_unk0x1238[0x8];
+	Int m_unk0x1238;
+	Bool m_unk0x123C;
+	Bool m_unk0x123D;
+	unsigned char m_unk0x123E[2];
 	AsciiString m_userDataDir;					// +0x1240 returned by 0x002360DE
 	UnicodeString m_userDataDirW;				// +0x1244 returned by 0x002360FC
 	AsciiString m_picturePath;					// +0x1248 the folder getPicturePath creates and caches

@@ -12,6 +12,7 @@
 #include "GameLogic/PartitionManager.h"
 #include "GameLogic/BfmeTaintManager.h"
 #include "GameLogic/WeaponBonusSet.h"
+#include "GameLogic/GameLogic.h"
 #include "GameClient/GameText.h"
 #include "GameClient/InGameUI.h"
 
@@ -596,6 +597,532 @@ Bool GlobalData::attemptReload(Bool *needsRestart)
 }
 
 // FUNCTION: BFME2 0x0023631C size=5034 name=??0GlobalData@@QAE@XZ evidence=N:ledger
+GlobalData::GlobalData() :
+	m_showProps(true),
+	m_pushAsideShrubs(false),
+	m_unk0x20(1),
+	m_unk0x24(false),
+	m_unk0x25(true),
+	m_useFPSLimit(false),
+	m_dumpAssetUsage(false),
+	m_framesPerSecondLimit(0),
+	m_windowed(false),
+	m_skipMapUnroll(false),
+	m_xResolution(1024),
+	m_yResolution(768),
+	m_maxShellScreens(0),
+	m_useCloudMap(false),
+	m_showWater(true),
+	m_showRoads(true),
+	m_showTrees(true),
+	m_allowTreeFading(false),
+	m_useReverseMouseScroll(false),
+	m_use3WayTerrainBlends(1),
+	m_useLightMap(false),
+	m_unk0x49(true),
+	m_unk0x4A(true),
+	m_adjustCliffTextures(false),
+	m_stretchTerrain(false),
+	m_useHalfHeightMap(false),
+	m_drawEntireTerrain(false),
+	m_terrainLOD(8),
+	m_unk0x54(true),
+	m_terrainLODTargetTimeMS(0),
+	m_alternateMouseSetup(true),
+	m_rightMouseAlwaysScrolls(false),
+	m_unk0x5E(false),
+	m_useCloudPlane(false),
+	m_useShadowVolumes(false),
+	m_useShadowDecals(false),
+	m_useShadowMapping(false),
+	m_unk0x64(0),
+	m_useBehindBuildingMarker(true),
+	m_waterPositionX(0.0f),
+	m_waterPositionY(0.0f),
+	m_waterPositionZ(0.0f),
+	m_waterExtentX(0.0f),
+	m_waterExtentY(0.0f),
+	m_waterType(0),
+	m_showSoftWaterEdge(true),
+	m_unk0x85(false),
+	m_liveCampaignMode(true),
+	m_hideLivingWorldRegions(false),
+	m_livingWorldTurbo(false),
+	m_featherWater(0),
+	m_downwindAngle(-0.785f),
+	m_drawSkyBox(0.0f),
+	m_defaultCameraMinHeight(100.0f),
+	m_defaultCameraMaxHeight(300.0f),
+	m_defaultCameraPitchAngle(37.5f),
+	m_defaultCameraYawAngle(0.0f),
+	m_defaultCameraScrollSpeedScalar(1.0f),
+	m_terrainHeightAtEdgeOfMap(0.0f),
+	m_unitDamagedThreshold(0.5f),
+	m_unitReallyDamagedThreshold(0.1f),
+	m_groundStiffness(0.5f),
+	m_structureStiffness(0.5f),
+	m_gravity(-1.0f),
+	m_stealthFriendlyOpacity(0.5f),
+	m_defaultOcclusionDelay(BfmeLogicFramesPerSecond*3),
+	m_unk0xD0(false),
+	m_partitionCellSize(0.0f),
+	m_terrainResourceCellSize(0.0f),
+	m_ammoPipWorldOffset(0.0f, 0.0f, 0.0f),
+	m_containerPipWorldOffset(0.0f, 0.0f, 0.0f),
+	m_ammoPipScreenOffset(0.0f, 0.0f),
+	m_containerPipScreenOffset(0.0f, 0.0f),
+	m_ammoPipScaleFactor(1.0f),
+	m_containerPipScaleFactor(1.0f),
+	m_maxTerrainTracks(0),
+	m_unk0x110(100),
+	m_unk0x114(25),
+	m_unk0x118(0x493e0),
+	m_levelGainAnimationTime(0.0f),
+	m_levelGainAnimationZRise(0.0f),
+	m_getHealedAnimationTime(0.0f),
+	m_getHealedAnimationZRise(0.0f),
+	m_timeOfDay(2),
+	m_weather(0),
+	m_makeTrackMarks(false),
+	m_hideGarrisonFlags(false),
+	m_forceModelsToFollowTimeOfDay(true),
+	m_forceModelsToFollowWeather(true),
+	m_unk0x944(1.0f, 1.0f, 1.0f),
+	m_unk0x950(1.0f),
+	m_maxTranslucentObjects(512),
+	m_unk0x978(512),
+	m_unk0x97C(512),
+	m_unk0x980(512),
+	m_occludedColorLuminanceScale(0.5f),
+	m_numberGlobalLights(3),
+	m_maxRoadSegments(0),
+	m_maxRoadVertex(0),
+	m_maxRoadIndex(0),
+	m_maxRoadTypes(0),
+	m_audioOn(true),
+	m_musicOn(true),
+	m_soundsOn(true),
+	m_sounds3DOn(true),
+	m_speechOn(true),
+	m_ambientStreamsOn(true),
+	m_unk0x9A2(false),
+	m_videoOn(true),
+	m_disableCameraMovements(false),
+	m_showSelectedUnitMarker(true),
+	m_useSimpleHordeDecals(false),
+	m_useSimpleMergeDecals(false),
+	m_opacityOfSimpleMergeDecals(0.3f),
+	m_unk0x9AC(false),
+	m_unk0x9AD(false),
+	m_unk0x9AE(false),
+	m_unk0x9AF(true),
+	m_showClientPhysics(true),
+	m_showTerrainNormals(false),
+	m_unk0x9B4(0),
+	m_debugAI(0),
+	m_debugAIObstacles(false),
+	m_showObjectHealth(true),
+	m_unk0x9BE(false),
+	m_showTooltips(true),
+	m_unk0x9C0(false),
+	m_unk0x9C1(false),
+	m_unk0x9C2(false),
+	m_unk0x9C3(false),
+	m_unk0x9C4(false),
+	m_unk0x9C5(true),
+	m_winCursors(true),
+	m_unk0x9C7(false),
+	m_unk0x9C8(false),
+	m_unk0x9CC(1),
+	m_unk0x9D0(false),
+	m_unk0x9D1(false),
+	m_unk0x9D2(false),
+	m_unk0x9D4(0),
+	m_unk0x9D8(false),
+	m_unk0x9E4(false),
+	m_fixedSeed(-1),
+	m_particleScale(1.0f),
+	m_autoFireParticleSmallMax(0),
+	m_autoFireParticleMediumMax(0),
+	m_autoFireParticleLargeMax(0),
+	m_autoSmokeParticleSmallMax(0),
+	m_autoSmokeParticleMediumMax(0),
+	m_autoSmokeParticleLargeMax(0),
+	m_autoAflameParticleMax(0),
+	m_unk0xA44(1),
+	m_defaultIP(0),
+	m_firewallBehavior(0),
+	m_firewallSendDelay(false),
+	m_firewallPortOverride(0),
+	m_firewallPortAllocationDelta(0),
+	m_valuePerSupplyBox(100),
+	m_supplyBoxesPerTree(1),
+	m_buildSpeed(0.0f),
+	m_minDistFromEdgeOfMapForBuild(0.0f),
+	m_supplyBuildBorder(0.0f),
+	m_allowedHeightVariationForBuilding(0.0f),
+	m_minLowEnergyProductionSpeed(0.0f),
+	m_maxLowEnergyProductionSpeed(0.0f),
+	m_lowEnergyPenaltyModifier(0.0f),
+	m_multipleFactory(0.0f),
+	m_refundPercent(0.0f),
+	m_timeAfterDamageUntilRepairAllowed(10),
+	m_commandCenterHealRange(0.0f),
+	m_commandCenterHealAmount(0.0f),
+	m_maxLineBuildObjects(100),
+	m_maxTunnelCapacity(0),
+	m_horizontalScrollSpeedFactor(1.0f),
+	m_verticalScrollSpeedFactor(1.0f),
+	m_screenEdgeScrollSpeedFactor(1.0f),
+	m_screenEdgeScrollRampTime(300),
+	m_scrollAmountCutoff(10.0f),
+	m_cameraAdjustSpeed(0.1f),
+	m_enforceMaxCameraHeight(true),
+	m_unk0xAB5(false),
+	m_unk0xAC4(false),
+	m_unk0xAC5(false),
+	m_maxParticleCount(0),
+	m_maxFieldParticleCount(30),
+	m_weaponBonus(new WeaponBonusSet),
+	m_defaultStructureRubbleHeight(1.0f),
+	m_attributeModifierArmorMaxBonus(1.0f),
+	m_shellMapName("Maps\\ShellMap1\\ShellMap1.map"),
+	m_shellMapOn(true),
+	m_shellMapOffByCommandArgument(false),
+	m_playIntro(true),
+	m_unk0xAF3(false),
+	m_unk0xAF4(false),
+	m_unk0xAF5(false),
+	m_keyboardScrollSpeedFactor(1.0f),
+	m_keyboardDefaultScrollSpeedFactor(1.0f),
+	m_animateWindows(true),
+	m_incrementalAGPBuf(false),
+	m_iniCRC(0),
+	m_extraCRC(-1),
+	m_movementPenaltyDamageState(2),
+	m_damageRadiusMinimumForSplash(4.0f),
+	m_groupSelectMinSelectSize(5),
+	m_groupSelectVolumeBase(0.5f),
+	m_groupSelectVolumeIncrement(0.02f),
+	m_maxUnitSelectSounds(8),
+	m_selectionFlashSaturationFactor(0.5f),
+	m_selectionFlashHouseColor(false),
+	m_cameraAudibleRadius(500.0f),
+	m_groupMoveClickToGatherAreaFactor(1.0f),
+	m_unk0xB64(0),
+	m_languageFilterPref(true),
+	m_turnOffMessengerInGame(false),
+	m_doubleClickGuard(false),
+	m_unk0xB6B(false),
+	m_refreshNet(false),
+	m_displayForeignLanguage(false),
+	m_unk0xB6E(false),
+	m_unk0xB6F(false),
+	m_saveCameraInReplay(false),
+	m_useCameraInReplay(false),
+	m_shakeSubtleIntensity(0.5f),
+	m_shakeNormalIntensity(1.0f),
+	m_shakeStrongIntensity(2.5f),
+	m_shakeSevereIntensity(5.0f),
+	m_shakeCineExtremeIntensity(8.0f),
+	m_shakeCineInsaneIntensity(12.0f),
+	m_maxShakeIntensity(10.0f),
+	m_maxShakeRange(150.0f),
+	m_sellPercentage(1.0f),
+	m_baseRegenHealthPercentPerSecond(0.0f),
+	m_baseRegenDelay(0),
+	m_hotKeyTextColor(0xFFFFFF00),
+	m_showMetrics(false),
+	m_networkDebugDisplayActive(0),
+	m_runFast(false),
+	m_powerBarBase(7),
+	m_powerBarIntervals(3.0f),
+	m_powerBarYellowRange(5),
+	m_gammaAdjustment(1.0f),
+	m_unlookPersistDuration(30),
+	m_updateImages(false),
+	m_unk0xBD8(GetDoubleClickTime()),
+	m_shroudColor(0xFFFFFF),
+	m_clearAlpha(0xff),
+	m_fogAlpha(0x7f),
+	m_shroudAlpha(0),
+	m_taintColor(0xFFFFFF),
+	m_taintAlpha(0x80),
+	m_networkFPSHistoryLength(30),
+	m_networkLatencyHistoryLength(200),
+	m_networkRunAheadMetricsTime(500),
+	m_networkCushionHistoryLength(10),
+	m_networkRunAheadSlack(10),
+	m_networkKeepAliveDelay(20),
+	m_networkDisconnectTime(5000),
+	m_networkPlayerTimeoutTime(60000),
+	m_networkDisconnectScreenNotifyTime(15000),
+	m_keyboardCameraRotateSpeed(0.1f),
+	m_playStats(-1),
+	m_defaultVoiceAttackChargeTimeout(BfmeLogicFramesPerSecond*10),
+	m_defaultMaxDistanceForEngaged(30.0f),
+	m_defaultEngagedStateTimeout(BfmeLogicFramesPerSecond*2),
+	m_animationSharingCap(100),
+	m_animationSharingFrameTolerance(5.0f),
+	m_animationSharingSpeedTolerance(0.1f),
+	m_animationSharingWorryThreshold(0.25f),
+	m_animationSharingDrasticThreshold(0.5f),
+	m_unk0xC60(-1),
+	m_unk0xC64(false),
+	m_unk0xC65(false),
+	m_unk0xC66(false),
+	m_unk0xC67(true),
+	m_unk0xC68(true),
+	m_unk0xC69(true),
+	m_taintOn(false),
+	m_unk0xC6B(false),
+	m_unk0xC6C(false),
+	m_unk0xC6D(false),
+	m_unk0xC6E(false),
+	m_unk0xC6F(false),
+	m_unk0xC70(-1),
+	m_unk0xC74(false),
+	m_unk0xC75(false),
+	m_unk0xC78(0),
+	m_unk0xC7C(false),
+	m_unk0xC7D(false),
+	m_unk0xC80(32),
+	m_unk0xC88(BfmeLogicFramesPerSecond),
+	m_unk0xC8C(false),
+	m_unk0xC90(5000),
+	m_unk0xC94(BfmeLogicFramesPerSecond),
+	m_unk0xC98(false),
+	m_unk0xC9C(10000),
+	m_unk0xCA0(BfmeLogicFramesPerSecond),
+	m_unk0xCA4(false),
+	m_unk0xCCC(false),
+	m_unk0xCD0(33.0f),
+	m_unk0xCD4(77),
+	m_unk0xCF8(false),
+	m_unk0xCF9(false),
+	m_unk0xCFA(false),
+	m_unk0xCFB(false),
+	m_unk0xCFC(false),
+	m_unk0xCFD(false),
+	m_unk0xCFE(false),
+	m_unk0xCFF(false),
+	m_unk0xD00(false),
+	m_unk0xD01(false),
+	m_unk0xD04(".\\"),
+	m_unk0xD08("MOTD.txt"),
+	m_unk0xD0C(0),
+	m_unk0xD10(0),
+	m_unk0xD14(0),
+	m_unk0xD18(0),
+	m_unk0xD1C(0),
+	m_unk0xD20(0),
+	m_checkDuplicateCommandIDs(true),
+	m_unk0xD28(90),
+	m_unk0xD2C(true),
+	m_unk0xD2D(false),
+	m_unk0xD2E(false),
+	m_unk0xD2F(false),
+	m_unk0xD34(false),
+	m_unk0xD35(false),
+	m_unk0xD36(false),
+	m_unk0xD40(1.0f),
+	m_unk0xD44(false),
+	m_unk0xD45(false),
+	m_unk0xD46(true),
+	m_unk0xD48(0),
+	m_particleCursorBurstCount(10),
+	m_particleCursorBurstFrequency(5),
+	m_particleCursorPerFrameSize(false),
+	m_particleCursorAlpha(255),
+	m_particleCursorOffset(0, 0),
+	m_progressMovieOffset(-150, -160),
+	m_progressMovieSize(128, 128),
+	m_useHelpTextSystem(false),
+	m_guiTextureFiltering(true),
+	m_cameraLockHeightDelta(250.0f),
+	m_cameraTerrainSampleRadiusForHeight(0.0f),
+	m_enableHouseColor(false),
+	m_cameraEaseFactor(0.2f),
+	m_unk0xDE4(1.0f),
+	m_unk0xDE8(false),
+	m_goodCommandPoints(60, 60),
+	m_evilCommandPoints(125, 125),
+	m_goodCommandPointsBonus(10),
+	m_evilCommandPointsBonus(25),
+	m_goodCommandPointsAI(100, 100),
+	m_evilCommandPointsAI(300, 300),
+	m_goodCommandPointsMP2(100, 100),
+	m_evilCommandPointsMP2(300, 300),
+	m_goodCommandPointsMP3(80, 80),
+	m_evilCommandPointsMP3(150, 150),
+	m_goodCommandPointsMP4(80, 80),
+	m_evilCommandPointsMP4(120, 120),
+	m_goodCommandPointsMP5(70, 70),
+	m_evilCommandPointsMP5(100, 100),
+	m_goodCommandPointsMP6(60, 60),
+	m_evilCommandPointsMP6(80, 80),
+	m_goodCommandPointsMP7(55, 55),
+	m_evilCommandPointsMP7(70, 70),
+	m_goodCommandPointsMP8(50, 50),
+	m_evilCommandPointsMP8(60, 60),
+	m_initialMaxRingLevel(2),
+	m_resourceBonusMultiplier(10.0f),
+	m_goodCommandPointLimit(200),
+	m_evilCommandPointLimit(600),
+	m_powerLimit(10),
+	m_resourceMultiplierLimit(4.0f),
+	m_debugEmotionRanges(false),
+	m_unk0xE9D(false),
+	m_unk0xEA0(0),
+	m_unk0xEA4(true),
+	m_unk0xEA5(true),
+	m_unk0xEA6(false),
+	m_unk0xEA7(true),
+	m_unk0xEA8(0.7f),
+	m_unk0xEAC(0.0f),
+	m_fastGamePlay(false),
+	m_startingMoney(0),
+	m_blockedByWallLeeway(3),
+	m_secondsBeforeBaseCheckActive(5.0f),
+	m_unk0x1110(true),
+	m_unk0x1111(false),
+	m_unk0x115C(0),
+	m_unk0x1160(0xFF0B5EF2),
+	m_unk0x1164(0xFFD92102),
+	m_unk0x11BC(true),
+	m_tintUnitIfPathingForMoreThan(0),
+	m_clampedLOSHeightForCastleStructures(40.0f),
+	m_unk0x11C8(false),
+	m_unk0x11C9(false),
+	m_planningModeEnabled(true),
+	m_unk0x11CB(false),
+	m_reinvisibityDelay(0),
+	m_invisibilityOpacityMin(1.0f),
+	m_invisibilityOpacityMax(1.0f),
+	m_invisibilityOpacityCycleFrames(10),
+	m_builderFadeOutTime(5),
+	m_builderFadeInTime(5),
+	m_builderMoveFromNewStructureDistance(10.0f),
+	m_maxPathfindCellsPerFrame(4000),
+	m_maxCellsFindMeleeEngagementLocation(50),
+	m_maxCellsAdjustDestination(400),
+	m_maxCellsAdjustHordeMeleeDestination(200),
+	m_maxCellsAdjustTargetDestination(400),
+	m_maxCellsAdjustToPossibleDestination(400),
+	m_maxCellsAdjustToMeleeDestination(400),
+	m_maxCellsAdjustToNearestGroundCell(400),
+	m_maxCellsAdjustToNearestValidCell(400),
+	m_maxCellsPatchPath(2000),
+	m_maxCellsFindPathLimit(15000),
+	m_maxCellsFindAttackPath(2500),
+	m_maxCellsFindAttackPathSideways(2500),
+	m_maxCellsToExamineTowardsGoal(25000),
+	m_garrisonedRangeMultiplier(-1.0f),
+	m_fixedSeedOverride(-1),
+	m_numMinutesBeforePlayersCanTransferMoney(5),
+	m_maxNumMembersToForceToImmediatelyEnter(1),
+	m_waitToForceMemberToEnterDelay(5),
+	m_unk0x1238(0),
+	m_unk0x123C(false),
+	m_unk0x123D(false)
+{
+	Int i, j;
+
+	// The first instance is the original that the overrides chain back to.
+	if (s_theOriginal == NULL)
+		s_theOriginal = this;
+	m_next = NULL;
+
+	m_livingWorldCampaignOverrride.clear();
+	m_mapName.clear();
+	m_moveHintName.clear();
+	m_genericDamageFieldName.clear();
+	m_genericDamageWarningName.clear();
+
+	for (i = 0; i < MAX_GLOBAL_LIGHTS; i++)
+	{
+		m_terrainAmbient[i].red = 0.0f;
+		m_terrainAmbient[i].green = 0.0f;
+		m_terrainAmbient[i].blue = 0.0f;
+		m_terrainDiffuse[i].red = 0.0f;
+		m_terrainDiffuse[i].green = 0.0f;
+		m_terrainDiffuse[i].blue = 0.0f;
+		m_terrainLightPos[i].x = 0.0f;
+		m_terrainLightPos[i].y = 0.0f;
+		m_terrainLightPos[i].z = -1.0f;
+		for (j = 0; j < TIME_OF_DAY_COUNT; j++)
+		{
+			m_terrainLighting[j][i].ambient.red = 0.0f;
+			m_terrainLighting[j][i].ambient.green = 0.0f;
+			m_terrainLighting[j][i].ambient.blue = 0.0f;
+			m_terrainLighting[j][i].diffuse.red = 0.0f;
+			m_terrainLighting[j][i].diffuse.green = 0.0f;
+			m_terrainLighting[j][i].diffuse.blue = 0.0f;
+			m_terrainLighting[j][i].lightPos.x = 0.0f;
+			m_terrainLighting[j][i].lightPos.y = 0.0f;
+			m_terrainLighting[j][i].lightPos.z = -1.0f;
+			m_terrainObjectsLighting[j][i].ambient.red = 0.0f;
+			m_terrainObjectsLighting[j][i].ambient.green = 0.0f;
+			m_terrainObjectsLighting[j][i].ambient.blue = 0.0f;
+			m_terrainObjectsLighting[j][i].diffuse.red = 0.0f;
+			m_terrainObjectsLighting[j][i].diffuse.green = 0.0f;
+			m_terrainObjectsLighting[j][i].diffuse.blue = 0.0f;
+			m_terrainObjectsLighting[j][i].lightPos.x = 0.0f;
+			m_terrainObjectsLighting[j][i].lightPos.y = 0.0f;
+			m_terrainObjectsLighting[j][i].lightPos.z = -1.0f;
+			m_unk0x650[j][i].ambient.red = 0.0f;
+			m_unk0x650[j][i].ambient.green = 0.0f;
+			m_unk0x650[j][i].ambient.blue = 0.0f;
+			m_unk0x650[j][i].diffuse.red = 0.0f;
+			m_unk0x650[j][i].diffuse.green = 0.0f;
+			m_unk0x650[j][i].diffuse.blue = 0.0f;
+			m_unk0x650[j][i].lightPos.x = 0.0f;
+			m_unk0x650[j][i].lightPos.y = 0.0f;
+			m_unk0x650[j][i].lightPos.z = -1.0f;
+		}
+	}
+
+	m_autoFireParticleSmallPrefix.clear();
+	m_autoFireParticleMediumPrefix.clear();
+	m_autoFireParticleLargePrefix.clear();
+	m_autoSmokeParticleSmallPrefix.clear();
+	m_autoSmokeParticleMediumPrefix.clear();
+	m_autoSmokeParticleLargePrefix.clear();
+	m_autoAflameParticlePrefix.clear();
+	m_autoFireParticleSmallSystem.clear();
+	m_autoFireParticleMediumSystem.clear();
+	m_autoFireParticleLargeSystem.clear();
+	m_autoSmokeParticleSmallSystem.clear();
+	m_autoSmokeParticleMediumSystem.clear();
+	m_autoSmokeParticleLargeSystem.clear();
+	m_autoAflameParticleSystem.clear();
+	m_levelGainAnimationName.clear();
+	m_getHealedAnimationName.clear();
+	m_specialPowerViewObject.clear();
+	m_standardPublicBone.clear();
+
+	setTimeOfDay((TimeOfDay)m_timeOfDay);
+
+	m_initialFile.clear();
+	m_pendingFile.clear();
+
+	for (i = 0; i < 4; i++)
+		m_healthBonus[i] = 1.0f;
+
+	for (i = 0; i < 2; i++)
+		for (j = 0; j < 4; j++)
+			m_soloPlayerHealthBonusForDifficulty[i][j] = 1.0f;
+
+	if (TheVersion)
+		m_exeCRC = *TheVersion;
+
+	for (i = 0; i < 20; i++)
+		m_handicapBuildSpeed[i] = 1.0f;
+
+	for (i = 0; i < SCOREKEEPER_VALUE_COUNT; i++)
+		m_scoreKeeperMultipliers[i] = 1.0f;
+	m_scoreKeeperMultipliers[SCOREKEEPER_PLAYER_ELIMINATED_MULTIPLIER] = 0.1f;
+}
 
 // FUNCTION: BFME2 0x002376C6 size=6 name=?vslot06@GlobalData@@UAEHXZ evidence=N:ledger
 const FieldParse *GlobalData::getFieldParse() const
