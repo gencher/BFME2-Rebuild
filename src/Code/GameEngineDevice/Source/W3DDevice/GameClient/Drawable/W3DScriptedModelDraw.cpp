@@ -36,8 +36,18 @@ void rva000C48DB(void*,void*,void*,void*);
 #include "GameClient/W3DTerrainTracks.h"
 #include <math.h>
 #include <string.h>
+#include <stdlib.h>
+#include "Common/INIException.h"
 static const char *ParticleBoneTriggerNames[] = { "NONE", "CATAPULT_ROCK", "TREBUCHET_ROCK", 0 };
 static const char *ParticleBonePersistNames[] = { "NONE", "HOLD", "KILL", "SPAWN", 0 };
+
+static const FieldParse s_attachModelFieldParse[] =
+{
+	{ "Bone", INI::parseAsciiString, 0, offsetof(BfmeStringTailRecord180, m_name) },
+	{ "Offset", INI::parseCoord3D, 0, offsetof(BfmeStringTailRecord180, m_offset) },
+	{ "Model", W3DModelDrawModuleData::AttachModelStruct::parseModel, 0, 0 },
+	{ 0, 0, 0, 0 }
+};
 
 // FUNCTION: BFME2 0x000B2B3B size=7 name=?get@LivingWorldBuildPlotIconSubObject@@UBEHXZ evidence=X:proven (vtable) tier=B hypothesis:mm1-neighbour-pointers-mixed
 // FUNCTION: BFME2 0x000B2B42 size=58 name=?Rva000B2B42Clamp@@YAXPAH0H@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
@@ -869,6 +879,29 @@ Int W3DScriptedModelDraw::slot66()
 // FUNCTION: BFME2 0x000C3C59 size=167 name=?Rva000C3C59Parse@INI@@SAXPAV1@PAX1PBX@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000C3D00 size=218 name=?parseModel@AttachModelStruct@W3DModelDrawModuleData@@SAXPAVINI@@PAX1PBX@Z evidence=X:map request tier=A
+void W3DModelDrawModuleData::AttachModelStruct::parseModel(INI *ini, void *instance, void *, const void *)
+{
+	AttachModelStruct *attach = static_cast<AttachModelStruct *>(instance);
+	if (!attach)
+		return;
+
+	WeightedModel model;
+	model.m_name = ini->getNextAsciiString();
+
+	const char *token = ini->getNextTokenOrNull(ini->getSepsColon());
+	if (token && _strcmpi(token, "prob") == 0)
+	{
+		model.m_probability = atoi(ini->getNextToken(ini->getSepsColon()));
+		if (model.m_probability < 1 || model.m_probability > 100)
+			throw INIException(3, "*** ASSET ERROR: probability must be between 1 and 100 (not %i)", model.m_probability);
+	}
+	else
+	{
+		model.m_probability = -1;
+	}
+
+	attach->m_models.push_back(model);
+}
 
 // FUNCTION: BFME2 0x000C3DDA size=655 name=?getProjectileLaunchOffset@W3DScriptedModelDraw@@UBE_NABVModelConditionFlags@@W4WeaponSlotType@@HPAVMatrix3D@@W4WhichTurretType@@PAVCoord3D@@4@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
@@ -930,6 +963,69 @@ void parseFXEvent(INI *ini, void *instance, void *store, const void *userData)
 // FUNCTION: BFME2 0x000C855C size=187 name=?Rva000C855CParseRecord@@YAXPAVINI@@PAVRva000C8492RecordOwner@@@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000C8748 size=378 name=?parseAttachModel@W3DModelDrawModuleData@@SAXPAVINI@@PAX1PBX@Z evidence=X:map request tier=A
+void W3DModelDrawModuleData::parseAttachModel(INI *ini, void *instance, void *, const void *)
+{
+	W3DModelDrawModuleData *moduleData = static_cast<W3DModelDrawModuleData *>(instance);
+	if (!moduleData)
+		return;
+
+	BfmeStringTailRecord180 info;
+	info.m_offset.x = 0.0f;
+	info.m_offset.y = 0.0f;
+	info.m_offset.z = 0.0f;
+	parseModelConditionFlags(ini, &info.m_conditionFlags, &info.m_unk0x68);
+	ini->initFromINI(&info, s_attachModelFieldParse);
+
+	if (info.m_name.isEmpty())
+		throw INIException(3, "*** ASSET ERROR: you must specify then bone name");
+
+	if (info.m_models.begin() == info.m_models.end())
+		throw INIException(3, "*** ASSET ERROR: you must specify at least one model name");
+
+	Int totalProbability = 0;
+	Int unassignedCount = 0;
+	for (_STL::vector<WeightedModel>::iterator it = info.m_models.begin(); it != info.m_models.end(); ++it)
+	{
+		if (it->m_probability <= 0)
+			++unassignedCount;
+		else
+			totalProbability += it->m_probability;
+	}
+
+	if (totalProbability > 100)
+		throw INIException(3, "*** ASSET ERROR: combined probability may not be higher than 100 (it's %i)", totalProbability);
+
+	if (totalProbability + unassignedCount > 100)
+		throw INIException(3, "*** ASSET ERROR: can't auto-assign probabilities, specified probabilities must be %i or less", 100 - unassignedCount);
+
+	if (unassignedCount != 0)
+	{
+		Int remainder = 100 - totalProbability;
+		Int share = remainder / unassignedCount;
+		for (_STL::vector<WeightedModel>::iterator it = info.m_models.begin(); it != info.m_models.end(); ++it)
+		{
+			if (it->m_probability <= 0)
+			{
+				--unassignedCount;
+				if (unassignedCount == 0)
+				{
+					it->m_probability = remainder;
+				}
+				else
+				{
+					it->m_probability = share;
+					remainder -= share;
+				}
+				totalProbability += it->m_probability;
+			}
+		}
+	}
+
+	if (totalProbability > 100)
+		throw INIException(3, "*** ASSET ERROR: combined probability must be 100 (it's %i)", totalProbability);
+
+	moduleData->m_attachModels.push_back(info);
+}
 
 // FUNCTION: BFME2 0x000C8914 size=623 name=?parseConditionState@W3DScriptedModelDrawModuleData@@SAXPAVINI@@PAX1PBX@Z evidence=N:ledger tier=A
 

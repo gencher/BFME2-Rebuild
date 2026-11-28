@@ -19,6 +19,9 @@
 #include "GameLogic/Module/ModuleData.h"
 #include "Common/AsciiString.h"
 #include "Common/BitFlags.h"
+#include <vector>
+#include "GameLogic/Module/WeightedModel.h"
+#include "GameClient/BfmeStringTailRecord180.h"
 
 class INI;
 class MultiIniFieldParse;
@@ -40,6 +43,9 @@ public:
 		// The Model line: a model name and a weight from 1 to 100 (-1 when the weight is missing or out of range),
 		// appended to the struct's model list at +0x10.
 		static void parseModel(INI *ini, void *instance, void *store, const void *userData);
+
+		Byte m_unk0x00[0x10];
+		std::vector<WeightedModel> m_models;	// 0x10
 	};
 	// slot 14 override: the W3DModelDraw, W3DQuadrupedDraw, W3DSupplyDraw, W3DTankDraw and
 	// W3DTruckDraw module-data tables hold 0x000B6E28 here (findBestInfo 0x000B4B23, then the
@@ -51,7 +57,7 @@ public:
 	// slot 30: 0x0006520B returns AffectedByStealth (+0x15E) where ModuleData returns true
 	virtual Bool slot30() const { return m_affectedByStealth; }
 
-	UnsignedByte m_unk0x8[0xC];
+	std::vector<BfmeStringTailRecord180> m_attachModels;   // +0x08 AttachModel
 	AsciiString m_wadingParticleSys;                       // +0x14 WadingParticleSys
 	UnsignedByte m_unk0x18[0x18];
 	UnsignedByte m_extraPublicBone[0xC];                   // +0x30 ExtraPublicBone; unresolved: INI::parseAsciiStringVectorAppend
