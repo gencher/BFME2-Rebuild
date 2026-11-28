@@ -24,6 +24,21 @@ const char *W3DGhostObject::GetSnapshotName() const
 // FUNCTION: BFME2 0x0006341B size=11 name=?reset@Rva0006341B@@QAEXXZ evidence=?:placeholder tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x00063426 size=65 name=?removeParentObject@W3DGhostObject@@IAEXXZ evidence=N:ledger tier=B hypothesis:cohesion
+void W3DGhostObject::removeParentObject()
+{
+	if (!m_parentObject)
+		return;
+
+	Drawable *draw = m_parentObject->getDrawable();
+	draw->setFullyObscuredByShroud(true);
+
+	for (DrawModule **dm = draw->getDrawModules(); *dm; ++dm)
+	{
+		RenderObjClass *robj = (*dm)->getRenderObject();
+		if (robj)
+			robj->Remove();
+	}
+}
 
 // FUNCTION: BFME2 0x00063467 size=89 name=?restoreParentObject@W3DGhostObject@@IAEXXZ evidence=N:ledger tier=B hypothesis:cohesion
 
