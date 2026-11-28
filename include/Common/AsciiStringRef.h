@@ -8,6 +8,8 @@
 
 #include "Common/AsciiString.h"
 
+class UnicodeString;
+
 struct AsciiStringRef
 {
 	int write(char *dst);			// 0x0002C5B1
@@ -18,7 +20,11 @@ struct AsciiStringRef
 // A character run: pointer and length. Its write copies the characters and returns the length.
 struct AsciiTextRef
 {
+	// User-provided so the run is returned through a hidden pointer, as retail's makeStringRef does.
+	AsciiTextRef() {}
 	int write(char *dst);			// 0x000B44F0
+	operator UnicodeString();		// 0x00234788 (widens the run into a string)
+	int convertToWideBuffer(unsigned short *dst);	// 0x002343AB (widens the run into dst, returns the character count)
 
 	const char *m_text;				// 0x00
 	int m_length;					// 0x04
