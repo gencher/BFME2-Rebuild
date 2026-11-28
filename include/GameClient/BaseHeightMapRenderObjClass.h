@@ -17,8 +17,11 @@
 #include "WWMath/Vector3.h"
 #include "WW3D2/RenderObjClass.h"
 #include "WW3D2/DX8CleanupHook.h"
+#include "WW3D2/TextureAsset.h"
 
 class W3DTerrainLogic;
+class VertexBufferClass;
+class IndexBufferClass;
 class FrustumClass;
 class DataChunkOutput;
 class WorldHeightMap;
@@ -93,6 +96,8 @@ public:
 	void CheckCorners(Int x, Int y, Int heightMax, Int heightMin, Int slopeMax, Int slopeMin, Bool *heightIn, Bool *slopeIn);
 	Bool isClearLineOfSight(const Coord3D &start, const Coord3D &end) const;
 	void removeAllTerrainBibs();
+	void updateScorches();
+	void drawScorches();
 	void writeEnvironmentData(DataChunkOutput *chunk);
 	Bool showAsVisibleCliff(Int x, Int y) const;
 	Bool showAsVisibleImpassable(Int x, Int y) const;
@@ -116,7 +121,9 @@ protected:
 	virtual void xfer(Xfer *xfer);
 
 public:
-	UnsignedByte m_unk0xCC[0xC];
+	VertexBufferClass *m_vertexScorch;
+	IndexBufferClass *m_indexScorch;
+	TextureAsset m_scorchTexture;
 	Int m_curNumScorchVertices;
 	Int m_curNumScorchIndices;
 	TScorch m_scorches[500];

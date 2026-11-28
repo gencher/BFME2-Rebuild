@@ -25,6 +25,7 @@
 #include "Common/Xfer.h"
 #include "WW3D2/DX8DeviceLock.h"
 #include "WW3D2/dxwrapper.h"
+#include "WW3D2/BfmeDeviceHelpers.h"
 #include "WW3D2/RayCollisionTestClass.h"
 #include "WW3D2/w3d_file.h"
 #include "WWMath/AABoxClass.h"
@@ -447,6 +448,35 @@ bool PlaneClass::Compute_Intersection(const Vector3 &p0, const Vector3 &p1, floa
 // FUNCTION: BFME2 0x0006933D size=113 name=?rva0006933D@BaseHeightMapRenderObjClass@@UAEHXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000693AE size=245 name=?drawScorches@BaseHeightMapRenderObjClass@@QAEXXZ evidence=N:ledger tier=A
+void BaseHeightMapRenderObjClass::drawScorches()
+{
+	updateScorches();
+	if (m_curNumScorchIndices == 0) {
+		return;
+	}
+	if (Is_Hidden() != 0) {
+		return;
+	}
+
+	ShaderClass shader = AlphaShaderPreset;
+	if (DXWrapper::Get_Fog_Enable()) {
+		shader.Enable_Fog("HardwareFog");
+	}
+	DXWrapper::Set_Shader(shader);
+	DXWrapper::Set_Index_Buffer(m_indexScorch, 0);
+	DXWrapper::Set_Vertex_Buffer(m_vertexScorch, 0);
+	BFME2Set_Texture(0, m_scorchTexture);
+	bfmeSetProjectionDepthBias(1.0f);
+	DXWrapper::Apply_Render_State_Changes();
+	DXWrapper::_Get_D3D_Device8()->SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
+	number_of_DX8_calls++;
+	DXWrapper::texture_stage_state_changes++;
+	DXWrapper::_Get_D3D_Device8()->SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
+	number_of_DX8_calls++;
+	DXWrapper::texture_stage_state_changes++;
+	DXWrapper::Draw_Triangles(0, m_curNumScorchIndices / 3, 0, m_curNumScorchVertices);
+	bfmeSetProjectionDepthBias(0.0f);
+}
 
 // FUNCTION: BFME2 0x00069AF5 size=215 name=?Get_Obj_Space_Bounding_Sphere@BaseHeightMapRenderObjClass@@UBEXAAVSphereClass@@@Z evidence=N:ledger tier=A
 
