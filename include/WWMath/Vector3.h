@@ -184,7 +184,7 @@ WWINLINE Real Vector3::Distance(const Vector3 &a, const Vector3 &b)
 }
 
 // Componentwise equality (DynamicVectorClass<Vector3>::ID needs it: HLodClass's snap points).
-inline bool operator==(const Vector3 &a, const Vector3 &b)
+WWINLINE bool operator==(const Vector3 &a, const Vector3 &b)
 {
 	return (a.X == b.X) && (a.Y == b.Y) && (a.Z == b.Z);
 }
