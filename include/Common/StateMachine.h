@@ -95,7 +95,7 @@ public:
 														// ~GiantBirdAttackMoveToState 0x0036783F call it, and its
 														// body folds into the 7-byte Snapshot restore 0x0049B47C
 
-	virtual StateReturnType onEnter() { return STATE_CONTINUE; }	// slot 4
+	virtual StateReturnType onEnter();	// slot 4
 	virtual void onExit(StateExitType status);				// slot 5, 0x0047A69C (the shared `ret 4`; the map accepts ?onExit@State@@UAEXW4StateExitType@@@Z there)
 	virtual StateReturnType update() = 0;					// slot 6
 	virtual void clearWaitingForPath() {}					// slot 7
@@ -166,6 +166,7 @@ public:
 	void rva004D7427(const void *obj);							// 0x004D7427
 	Bool isGoalObjectDestroyed() const;							// 0x004D7ADD
 	Bool isInIdleState() const { if (m_currentState) return m_currentState->isAttack(); return true; }	// Zero Hour's isInIdleState: inline in retail (AIUpdateInterface::isIdle 0x002645FF reads +4 twice and tail-calls slot 8); no out-of-line copy
+	Bool getCurrentStateFlag() const { if (m_currentState) return m_currentState->m_unk0x1C; return true; }	// the current state's byte +0x1C; inline in retail (AIHuntState::update reads it in place)
 	Bool isInGuardIdleState() const { if (m_currentState) return m_currentState->isGuardIdle(); return true; }	// 0x002621C9: inline in retail (AIUpdateInterface slot 111 0x00262D8F); the out-of-line copy is the COMDAT
 	Bool rva002621DA() const { if (m_currentState) return m_currentState->unknownQuery11(); return true; }	// 0x002621DA: inline (AIUpdateInterface slot 114 0x00262DAB)
 	Bool rva002621EB() const { if (m_currentState) return m_currentState->unknownQuery12(); return true; }	// 0x002621EB: inline (AIUpdateInterface slot 115 0x00262DBF)
