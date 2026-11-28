@@ -1807,6 +1807,58 @@ void Object::enterGroup(AIGroup *group)
 }
 
 // FUNCTION: BFME2 0x0028E5E0 size=405 name=?ShroudGetValueRangeAndMask@Object@@UBEMHPAI0@Z evidence=N:ledger tier=A
+Real Object::ShroudGetValueRangeAndMask(Int valueIndex, UnsignedInt *count, UnsignedInt *mask) const
+{
+	if (!m_isRegisteredInWorld)
+		return -1.0f;
+
+	if (getControllingPlayer() == NULL || (m_privateStatus & 1) || getShroudClearingRange() <= 0.0f || testStatus((ObjectStatusTypes)38))
+	{
+		*count = 0;
+		return -1.0f;
+	}
+
+	switch (valueIndex)
+	{
+	case 2:
+		if (getTemplate()->isKindOf(KINDOF_STRUCTURE))
+		{
+			*count = getTemplate()->m_campnessValue;
+			if (*count > 0)
+			{
+				*mask = ThePlayerList->getPlayersWithRelationship(getControllingPlayer()->getPlayerIndex(), 3, false);
+				return getTemplate()->m_campnessValueRadius;
+			}
+			return -1.0f;
+		}
+		break;
+
+	case 1:
+		if (testStatus(OBJECT_STATUS_UNDER_CONSTRUCTION))
+			break;
+		{
+			*count = getTemplate()->m_threatValue;
+			*mask = 1 << getControllingPlayer()->getPlayerIndex();
+			Real range = getTemplate()->m_threatRadius;
+			if (range == -1.0f && !getTemplate()->isKindOf(KINDOF_STRUCTURE))
+			{
+				*count = (UnsignedInt)m_body->getHealth();
+				range = getTemplate()->m_visionRange;
+			}
+			return range;
+		}
+
+	case 0:
+		if (testStatus(OBJECT_STATUS_UNDER_CONSTRUCTION))
+			break;
+		*count = getTemplate()->m_buildCost;
+		*mask = 1 << getControllingPlayer()->getPlayerIndex();
+		return getVisionRange();
+	}
+
+	*count = 0;
+	return -1.0f;
+}
 
 // FUNCTION: BFME2 0x0028E775 size=131 name=?ShroudHideIfFogged@Object@@UBE_NH@Z evidence=N:ledger tier=A
 Bool Object::ShroudHideIfFogged(Int playerIndex) const
