@@ -1,7 +1,8 @@
 // Native Shadow base: ctor 0x000F0F2B calls initialize 0x000EFA4E,
 // installs table RVA 0x007CEFA0 (three slots), then writes +0x58..+0x64.
 // W3DVolumetricShadow ctor 0x000F1528 and projected ctor 0x0010BA2C call
-// that constructor and begin their own members at +0x68. SIZE 0x68.
+// that constructor and begin their own members at +0x68. SIZE 0x68. The destructors have no retail rows: W3DVolumetricShadow's
+// destructor 0x000F26DC ends by storing this table (0x007CEFA0) inline, so both are empty inline bodies.
 #pragma once
 #ifndef BFME2_WW3D2_SHADOW_H
 #define BFME2_WW3D2_SHADOW_H
@@ -12,7 +13,7 @@
 class ShadowBase
 {
 public:
-    virtual ~ShadowBase();
+    virtual ~ShadowBase() {}
     virtual void slot01();
     virtual void release();
 
@@ -55,7 +56,7 @@ public:
     };
 
     Shadow();
-    virtual ~Shadow();
+    virtual ~Shadow() {}
 
     void setColor(Int color);
     void setOpacity(Int opacity);

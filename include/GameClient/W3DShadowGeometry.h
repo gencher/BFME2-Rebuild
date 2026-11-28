@@ -9,13 +9,16 @@
 #include "Common/AsciiString.h"
 #include "WWLib/RefCountClass.h"
 #include "WWLib/HashableClass.h"
+#include "WWMath/Vector3.h"
 
 class MeshClass;
 class RenderObjClass;
-class Vector3;
 class W3DShadowGeometry;
 
 #define MAX_POLYGON_NEIGHBORS 3
+#define NO_NEIGHBOR (-1)				// neighborIndex when the edge has no neighbour
+#define POLY_VISIBLE 0x01				// polygon status: visible from the light
+#define POLY_PROCESSED 0x02				// polygon status: its edges were already examined
 
 struct NeighborEdge
 {
@@ -42,8 +45,13 @@ public:
 	~W3DShadowGeometryMesh();
 
 	void buildPolygonNeighbors();
+	void buildPolygonNormals();
+	const Vector3 &GetPolygonNormal(long polyIndex) const { return m_polygonNormals[polyIndex]; }
+	int GetNumPolygon() const { return m_numPolygons; }
 
 protected:
+	void GetPolygonIndex(long polyIndex, short *indexList) const;
+	const Vector3 &GetVertex(int index) const { return m_verts[index]; }
 	PolyNeighbor *GetPolyNeighbor(Int polyIndex);
 
 	MeshClass *m_mesh;
@@ -52,8 +60,8 @@ protected:
 	Int m_meshRobjIndex;					// index of this mesh within the hlod, -1 after construction
 	Vector3 *m_polygonNormals;
 	Int m_numVerts;
-	Int m_numPolygons;
-	Int m_unk1C;
+	Int m_unk18;
+	Int m_numPolygons;					// polygon count: the normal and neighbour loops run to it
 	UnsignedShort *m_parentVerts;			// parent vertex index for each vertex
 	PolyNeighbor *m_polyNeighbors;
 	Int m_numPolyNeighbors;					// length of m_polyNeighbors and the number of polygons
@@ -71,6 +79,9 @@ public:
 	~W3DShadowGeometry();
 
 	virtual const char *Get_Key();
+
+	const char *Get_Name() { return m_name.str(); }
+	void Set_Name(const char *name) { m_name.set(name); }
 
 	Int initFromHLOD(RenderObjClass *robj);		// initialize the geometry from a W3D HLOD object
 	Int initFromMesh(RenderObjClass *robj, Int meshRobjIndex, W3DShadowGeometry *parent);

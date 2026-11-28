@@ -6,6 +6,7 @@
 // Edges: left=unknown-rows right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:K, hypothesis:init-votes
 #include "GameClient/W3DShadowGeometry.h"
+#include "GameClient/W3DVolumetricShadow.h"
 #include "WW3D2/HLodClass.h"
 #include "WW3D2/MeshClass.h"
 // FUNCTION: BFME2 0x000F1BC5 size=72 name=?rva000F1BC5@Rva000F1BC5@@QAEXPBD@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-shared-data
@@ -58,12 +59,84 @@ Int W3DShadowGeometry::initFromHLOD(RenderObjClass *robj)
 // FUNCTION: BFME2 0x000F2203 size=1241 name=?RenderMeshVolumeBounds@W3DVolumetricShadow@@IAEXHHPBVMatrix3D@@@Z evidence=N:ledger tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x000F26DC size=179 name=??1W3DVolumetricShadow@@UAE@XZ evidence=N:ledger tier=B hypothesis:K
+W3DVolumetricShadow::~W3DVolumetricShadow()
+{
+	Int i, j;
+
+	for (j = 0; j < MAX_SHADOW_CASTER_MESHES; j++)
+		deleteSilhouette(j);
+
+	for (i = 0; i < MAX_SHADOW_LIGHTS; i++)
+	{
+		for (j = 0; j < MAX_SHADOW_CASTER_MESHES; j++)
+		{
+			if (m_shadowVolume[i][j])
+				delete m_shadowVolume[i][j];
+			if (m_shadowVolumeVB[i][j])
+				TheW3DBufferManager->releaseSlot(m_shadowVolumeVB[i][j]);
+			if (m_shadowVolumeIB[i][j])
+				TheW3DBufferManager->releaseSlot(m_shadowVolumeIB[i][j]);
+		}
+	}
+
+	if (m_geometry)
+	{
+		m_geometry->Release_Ref();
+		m_geometry = 0;
+	}
+
+	m_geometry = 0;
+	m_robj = 0;
+}
 
 // FUNCTION: BFME2 0x000F278F size=8 name=?rva000F278F@Rva000F278F@@QAEXXZ evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x000F2797 size=60 name=??1W3DShadowGeometryManager@@QAE@XZ evidence=N:ledger tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x000F27D3 size=212 name=?Load_Geom@W3DShadowGeometryManager@@QAEHPAVRenderObjClass@@PBD@Z evidence=N:ledger tier=B hypothesis:K
+Int W3DShadowGeometryManager::Load_Geom(RenderObjClass *robj, const char *name)
+{
+	Bool res = FALSE;
+
+	W3DShadowGeometry *newgeom = new W3DShadowGeometry;
+	if (newgeom == NULL)
+		goto Error;
+
+	newgeom->Set_Name(name);
+
+	switch (robj->Class_ID())
+	{
+		case 0x19:
+			res = newgeom->initFromHLOD(robj);
+			break;
+		case 0:
+			res = newgeom->initFromMesh(robj->_bfme_ro_v3(), -1, newgeom);
+			break;
+		default:
+			break;
+	}
+
+	if (res != TRUE)
+	{
+		newgeom->Release_Ref();
+		goto Error;
+	}
+	else if (Peek_Geom(newgeom->Get_Name()) != NULL)
+	{
+		newgeom->Release_Ref();
+		goto Error;
+	}
+	else
+	{
+		Add_Geom(newgeom);
+		newgeom->Release_Ref();
+	}
+
+	return 0;
+
+Error:
+	return 1;
+}
 
 // FUNCTION: BFME2 0x000F28C3 size=160 name=?buildPolygonNormals@W3DShadowGeometryMesh@@QAEXXZ evidence=N:ledger tier=A
 
