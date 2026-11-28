@@ -16,6 +16,7 @@
 #include "GameLogic/Module/BodyModule.h"
 #include "GameLogic/Damage.h"
 #include "GameLogic/AIPathfind.h"
+#include "Common/ActionManager.h"
 #include "GameLogic/AIGroup.h"
 #include "Common/Region3D.h"
 // Portions derived from Command & Conquer Generals and Command & Conquer Generals Zero Hour, (c) Electronic Arts Inc., GPL-3.0-or-later; see LICENSE and NOTICE.
@@ -4102,6 +4103,52 @@ StateReturnType AIPanicState::onEnter()
 // FUNCTION: BFME2 0x0034FCAC size=97 name=?onEnter@AICombineState@@UAE?AW4StateReturnType@@XZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x0034FD0D size=259 name=?onEnter@AIEnterAndAttackState@@UAE?AW4StateReturnType@@XZ evidence=N:ledger tier=A
+StateReturnType AIEnterAndAttackState::onEnter()
+{
+	m_unk0x4C = INVALID_ID;
+	Object *obj = getMachineOwner();
+	Object *goal = getMachine()->getGoalObject();
+	AIUpdateInterface *ai = obj->getAI();
+	Object *victim = ai->getCurrentVictim();
+	if (victim)
+		m_unk0x50 = victim->getID();
+	else
+		m_unk0x50 = INVALID_ID;
+	if (goal)
+	{
+		if (!TheActionManager->canEnterObject(obj, goal, obj->getAI()->vslot143(), (CanEnterType)0, false, 0))
+			return STATE_FAILURE;
+
+		ContainModuleInterface *contain = goal->getContain();
+		if (contain)
+		{
+			m_goalPosition = *contain->containSlot86();
+			contain->onObjectWantsToEnterOrExit(obj, WANTS_TO_ENTER);
+			m_unk0x4C = goal->getID();
+		}
+		else
+		{
+			m_goalPosition = *goal->getPosition();
+		}
+	}
+	else
+	{
+		return STATE_FAILURE;
+	}
+
+	ai->ignoreObstacle(getMachine()->getGoalObject());
+	Locomotor *locomotor = ai->m_curLocomotor;
+	if (locomotor)
+		locomotor->m_flags |= 2;
+	if (g_bfmeCritterDesyncLog)
+	{
+		Rva002CEC0A *log = theLogicRandomLogFile;
+		if (log)
+			log->addLine("CritterDesync: setAdjustDestination(FALSE) 59");
+	}
+	m_adjustDestinations = false;
+	return AIInternalMoveToState::onEnter();
+}
 
 // FUNCTION: BFME2 0x0034FE10 size=94 name=?update@AIRampageState@@UAE?AW4StateReturnType@@XZ evidence=N:ledger tier=A
 StateReturnType AIRampageState::update()
