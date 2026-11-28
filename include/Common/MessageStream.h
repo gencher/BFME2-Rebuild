@@ -391,7 +391,9 @@ public:
 		MSG_CAN_GRAB_HINT = 0x7D8,
 		MSG_0x7D9 = 0x7D9,	// no name string; GameClientMessageDispatcher::translateGameMessage 0x00428D66 tests it
 		MSG_0x7E9 = 0x7E9,	// no name string; the sacrifice voice response (BloodthirstyUpdate::sacrificeHorde)
-		MSG_0x7ED = 0x7ED	// no name string; GameClientMessageDispatcher::translateGameMessage 0x00428D66 tests it
+		MSG_0x7ED = 0x7ED,	// no name string; GameClientMessageDispatcher::translateGameMessage 0x00428D66 tests it
+
+		MSG_COUNT
 	};
     // Retail getArgument/getArgumentDataType prove head at +0x1C,
     // count at +0x18; constructors prove links/type/player at +4..+0x14.
