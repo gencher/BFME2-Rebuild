@@ -811,6 +811,25 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
+    },
+    {
+      "id": "aptonlinecustommatch-getlocalplayername-slot14",
+      "rva": "0x0059EBAF",
+      "op": "add_name",
+      "name": "?MpOwnerGetLocalPlayerName@AptOnlineCustomMatch@@UAEXAAVUnicodeString@@@Z",
+      "change": "add accepted name: the row is MpGameSetupOwner::MpOwnerGetLocalPlayerName (slot 14) overridden by AptOnlineCustomMatch; the ledger spells it non-virtual (QAE), but the declaration is a virtual override, so the compiled symbol is UAE",
+      "pin": {
+        "size": 47,
+        "role": "owned",
+        "name": "?MpOwnerGetLocalPlayerName@AptOnlineCustomMatch@@QAEXAAVUnicodeString@@@Z"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "AptOnlineCustomMatch's MpGameSetupOwner table at 0x008713B8: slot 3 0x005A1DCE, slot 4 0x005A0F4B (MpOwnerSelectColor), slot 9 0x005A168D, slot 14 0x0059EBAF, slot 17 0x0059F043; MpGameSetupOwner.h declares slot 14 as virtual void MpOwnerGetLocalPlayerName(UnicodeString &)",
+        "verified": "verify_tu --overlay-effect AptOnlineCustomMatch.cpp"
+      },
+      "before": "0x0059EBAF MISNAMED (bytes equal)",
+      "after": "0x0059EBAF MATCH"
     }
   ]
 }
