@@ -5,6 +5,10 @@
 // Extents and edges are hypotheses; byte verification alone does not establish original TU boundaries.
 // Edges: left=unknown-rows right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:K, hypothesis:padding
+#include "GameLogic/TaintManagerImpl.h"
+#include "WWMath/FloatToLong.h"
+#include <math.h>
+
 // FUNCTION: BFME2 0x006C07F0 size=8 name=?rva006C07F0@BfmeTaintManager@@QAEXXZ evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x006C0800 size=8 name=?rva006C0800@Rva006C0800@@QAEXW4PointModeEnum@PointGroupClass@@@Z evidence=?:placeholder tier=B hypothesis:K
@@ -40,10 +44,22 @@
 // FUNCTION: BFME2 0x006C0BC0 size=15 name=?rva006C0BC0@BfmeCellFC@@QBEHPAH@Z evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x006C0BD0 size=135 name=?bfmeCellAtWorld@TaintManagerImpl@@QBEPAVBfmeCellFC@@MM@Z evidence=N:ledger tier=B hypothesis:K
+BfmeCellFC *TaintManagerImpl::bfmeCellAtWorld(Real worldX, Real worldY) const
+{
+	int x = Float_To_Long((float)floor((worldX - m_region.lo.x) * m_cellSizeInv));
+	if (x < 0 || x >= m_width)
+		return 0;
+	int y = Float_To_Long((float)floor((worldY - m_region.lo.y) * m_cellSizeInv));
+	if (y < 0 || y >= m_height)
+		return 0;
+	return &m_cells[y * m_width + x];
+}
 
 // FUNCTION: BFME2 0x006C0C60 size=53 name=?rva006C0C60@TaintManagerImpl@@QAEPAVBfmeCellFC@@HH@Z evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x006C0CA0 size=125 name=?bfmeGetCellRange@TaintManagerImpl@@QAEXPAPAVBfmeCellFC@@0HHH@Z evidence=N:ledger tier=B hypothesis:K
+
+
 
 // FUNCTION: BFME2 0x006C0D20 size=77 name=?bfmeGoDMC@BfmeThingDMC@@QAEPAXE@Z evidence=N:ledger tier=B hypothesis:K
 
@@ -59,19 +75,44 @@
 
 // FUNCTION: BFME2 0x006C0EE0 size=103 name=??RBfmeRangeUpdaterFC@@QAEXHHH@Z evidence=N:ledger tier=B hypothesis:K
 
+
 // FUNCTION: BFME2 0x006C0F50 size=508 name=?rva006C0F50@TaintManagerImpl@@QAEXPAVGridXferView@@@Z evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x006C1150 size=137 name=?bfmeRasterCircleFC@@YAXHHHVBfmeRangeUpdaterFC@@@Z evidence=N:ledger tier=B hypothesis:K
 
+
+
+
+
 // FUNCTION: BFME2 0x006C11E0 size=677 name=?_ReallocCells@TaintManagerImpl@@QAEXURegion3D@@M@Z evidence=N:ledger tier=B hypothesis:K
+
+
+
 
 // FUNCTION: BFME2 0x006C1490 size=102 name=??0TaintManagerImpl@@QAE@XZ evidence=N:ledger tier=B hypothesis:K
 
+
 // FUNCTION: BFME2 0x006C1500 size=123 name=?SetExtents@TaintManagerImpl@@QAEXPBURegion3D@@M@Z evidence=N:ledger tier=A
 
+
 // FUNCTION: BFME2 0x006C1580 size=86 name=?ChangeTaintLevel@TaintManagerImpl@@QAEXHHHH_NH@Z evidence=N:ledger tier=B hypothesis:K
+void TaintManagerImpl::ChangeTaintLevel(int x, int y, int radius, int amount, bool absolute, int mode)
+{
+	if (radius < 0)
+		return;
+	if (amount == 0 && !absolute)
+		return;
+	BfmeRangeUpdaterFC updater;
+	updater.m_grid = this;
+	updater.m_amount = amount;
+	updater.m_mode = mode;
+	updater.m_absolute = absolute;
+	bfmeRasterCircleFC(x, y, radius, updater);
+}
 
 // FUNCTION: BFME2 0x006C15E0 size=101 name=?bfmeUpdate@BfmeCellFC@@QAEXH_NH@Z evidence=N:ledger tier=B hypothesis:K
+
+
 
 // FUNCTION: BFME2 0x006C1650 size=20 name=?Rva006C1650@@YAXPAURva006C1650Interface@@HH@Z evidence=?:placeholder tier=B hypothesis:K
 
