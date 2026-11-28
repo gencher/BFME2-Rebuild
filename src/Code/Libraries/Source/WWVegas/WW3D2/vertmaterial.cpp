@@ -9,6 +9,7 @@
 // dxsdk
 #include <stddef.h>
 #include <new>
+#include <stdio.h>
 #include <string.h>
 #include <d3d9.h>
 #include "WW3D2/VertexMaterialClass.h"
@@ -16,6 +17,9 @@
 #include "WW3D2/DX8Caps.h"
 #include "WW3D2/WW3D.h"
 #include "WW3D2/mapper.h"
+#include "WW3D2/EnvironmentMappers.h"
+#include "WWLib/ini.h"
+#include "WWLib/straw.h"
 #include "WW3D2/w3d_file.h"
 #include "WWLib/chunkio.h"
 
@@ -566,6 +570,314 @@ VertexMaterialClass &VertexMaterialClass::operator=(const VertexMaterialClass &o
 }
 
 // FUNCTION: BFME2 0x0013DD10 size=2973 name=?Parse_Mapping_Args@VertexMaterialClass@@QAEXABUW3dVertexMaterialStruct@@PAD1@Z evidence=N:ledger tier=A
+void VertexMaterialClass::Parse_Mapping_Args(const W3dVertexMaterialStruct &vmat, char *mapping0_arg_buffer, char *mapping1_arg_buffer)
+{
+	// Each argument buffer is an INI section body; give it a header and parse it.
+	INIClass mapping0_arg_ini;
+	if (mapping0_arg_buffer != NULL) {
+		int len = strlen(mapping0_arg_buffer);
+		char *extended_arg_buffer = new char[len + 10];
+		sprintf(extended_arg_buffer, "[Args]\n%s", mapping0_arg_buffer);
+		len = strlen(extended_arg_buffer) + 1;
+		BufferStraw map_arg_buf_straw(extended_arg_buffer, len);
+		mapping0_arg_ini.Load(map_arg_buf_straw);
+		delete[] extended_arg_buffer;
+	}
+	INIClass mapping1_arg_ini;
+	if (mapping1_arg_buffer != NULL) {
+		int len = strlen(mapping1_arg_buffer);
+		char *extended_arg_buffer = new char[len + 20];
+		sprintf(extended_arg_buffer, "[Args]\n%s", mapping1_arg_buffer);
+		len = strlen(extended_arg_buffer) + 1;
+		BufferStraw map_arg_buf_straw(extended_arg_buffer, len);
+		mapping1_arg_ini.Load(map_arg_buf_straw);
+		delete[] extended_arg_buffer;
+	}
+
+	int mapping = vmat.Attributes & W3DVERTMAT_STAGE0_MAPPING_MASK;
+	switch (mapping) {
+	case W3DVERTMAT_STAGE0_MAPPING_UV:
+		break;
+
+	case W3DVERTMAT_STAGE0_MAPPING_ENVIRONMENT: {
+		EnvironmentMapperClass *mapper = new EnvironmentMapperClass(0);
+		Set_Mapper(mapper, 0);
+		mapper->Release_Ref();
+		break;
+	}
+
+	case W3DVERTMAT_STAGE0_MAPPING_CHEAP_ENVIRONMENT: {
+		ClassicEnvironmentMapperClass *mapper = new ClassicEnvironmentMapperClass(0);
+		Set_Mapper(mapper, 0);
+		mapper->Release_Ref();
+		break;
+	}
+
+	case W3DVERTMAT_STAGE0_MAPPING_LINEAR_OFFSET: {
+		LinearOffsetTextureMapperClass *mapper = new LinearOffsetTextureMapperClass(mapping0_arg_ini, "Args", 0);
+		Set_Mapper(mapper, 0);
+		mapper->Release_Ref();
+		break;
+	}
+
+	case W3DVERTMAT_STAGE0_MAPPING_SCREEN: {
+		ScreenMapperClass *mapper = new ScreenMapperClass(mapping0_arg_ini, "Args", 0);
+		Set_Mapper(mapper, 0);
+		mapper->Release_Ref();
+		break;
+	}
+
+	case W3DVERTMAT_STAGE0_MAPPING_SCALE: {
+		ScaleTextureMapperClass *mapper = new ScaleTextureMapperClass(mapping0_arg_ini, "Args", 0);
+		Set_Mapper(mapper, 0);
+		mapper->Release_Ref();
+		break;
+	}
+
+	case W3DVERTMAT_STAGE0_MAPPING_GRID: {
+		GridTextureMapperClass *mapper = new GridTextureMapperClass(mapping0_arg_ini, "Args", 0);
+		Set_Mapper(mapper, 0);
+		mapper->Release_Ref();
+		break;
+	}
+
+	case W3DVERTMAT_STAGE0_MAPPING_ROTATE: {
+		RotateTextureMapperClass *mapper = new RotateTextureMapperClass(mapping0_arg_ini, "Args", 0);
+		Set_Mapper(mapper, 0);
+		mapper->Release_Ref();
+		break;
+	}
+
+	case W3DVERTMAT_STAGE0_MAPPING_SINE_LINEAR_OFFSET: {
+		SineLinearOffsetTextureMapperClass *mapper = new SineLinearOffsetTextureMapperClass(mapping0_arg_ini, "Args", 0);
+		Set_Mapper(mapper, 0);
+		mapper->Release_Ref();
+		break;
+	}
+
+	case W3DVERTMAT_STAGE0_MAPPING_STEP_LINEAR_OFFSET: {
+		StepLinearOffsetTextureMapperClass *mapper = new StepLinearOffsetTextureMapperClass(mapping0_arg_ini, "Args", 0);
+		Set_Mapper(mapper, 0);
+		mapper->Release_Ref();
+		break;
+	}
+
+	case W3DVERTMAT_STAGE0_MAPPING_ZIGZAG_LINEAR_OFFSET: {
+		ZigZagLinearOffsetTextureMapperClass *mapper = new ZigZagLinearOffsetTextureMapperClass(mapping0_arg_ini, "Args", 0);
+		Set_Mapper(mapper, 0);
+		mapper->Release_Ref();
+		break;
+	}
+
+	case W3DVERTMAT_STAGE0_MAPPING_WS_CLASSIC_ENV: {
+		WSClassicEnvironmentMapperClass *mapper = new WSClassicEnvironmentMapperClass(mapping0_arg_ini, "Args", 0);
+		Set_Mapper(mapper, 0);
+		mapper->Release_Ref();
+		break;
+	}
+
+	case W3DVERTMAT_STAGE0_MAPPING_WS_ENVIRONMENT: {
+		WSEnvironmentMapperClass *mapper = new WSEnvironmentMapperClass(mapping0_arg_ini, "Args", 0);
+		Set_Mapper(mapper, 0);
+		mapper->Release_Ref();
+		break;
+	}
+
+	case W3DVERTMAT_STAGE0_MAPPING_GRID_CLASSIC_ENV: {
+		GridClassicEnvironmentMapperClass *mapper = new GridClassicEnvironmentMapperClass(mapping0_arg_ini, "Args", 0);
+		Set_Mapper(mapper, 0);
+		mapper->Release_Ref();
+		break;
+	}
+
+	case W3DVERTMAT_STAGE0_MAPPING_GRID_ENVIRONMENT: {
+		GridEnvironmentMapperClass *mapper = new GridEnvironmentMapperClass(mapping0_arg_ini, "Args", 0);
+		Set_Mapper(mapper, 0);
+		mapper->Release_Ref();
+		break;
+	}
+
+	case W3DVERTMAT_STAGE0_MAPPING_RANDOM: {
+		RandomTextureMapperClass *mapper = new RandomTextureMapperClass(mapping0_arg_ini, "Args", 0);
+		Set_Mapper(mapper, 0);
+		mapper->Release_Ref();
+		break;
+	}
+
+	case W3DVERTMAT_STAGE0_MAPPING_EDGE: {
+		EdgeMapperClass *mapper = new EdgeMapperClass(mapping0_arg_ini, "Args", 0);
+		Set_Mapper(mapper, 0);
+		mapper->Release_Ref();
+		break;
+	}
+
+	case W3DVERTMAT_STAGE0_MAPPING_BUMPENV: {
+		BumpEnvTextureMapperClass *mapper = new BumpEnvTextureMapperClass(mapping0_arg_ini, "Args", 0);
+		Set_Mapper(mapper, 0);
+		mapper->Release_Ref();
+		break;
+	}
+
+	case W3DVERTMAT_STAGE0_MAPPING_GRID_WS_CLASSIC_ENV: {
+		GridWSClassicEnvironmentMapperClass *mapper = new GridWSClassicEnvironmentMapperClass(mapping0_arg_ini, "Args", 0);
+		Set_Mapper(mapper, 0);
+		mapper->Release_Ref();
+		break;
+	}
+
+	case W3DVERTMAT_STAGE0_MAPPING_GRID_WS_ENVIRONMENT: {
+		GridWSEnvironmentMapperClass *mapper = new GridWSEnvironmentMapperClass(mapping0_arg_ini, "Args", 0);
+		Set_Mapper(mapper, 0);
+		mapper->Release_Ref();
+		break;
+	}
+
+	default:
+		break;
+	}
+
+	mapping = vmat.Attributes & W3DVERTMAT_STAGE1_MAPPING_MASK;
+	switch (mapping) {
+	case W3DVERTMAT_STAGE1_MAPPING_UV:
+		break;
+
+	case W3DVERTMAT_STAGE1_MAPPING_ENVIRONMENT: {
+		EnvironmentMapperClass *mapper = new EnvironmentMapperClass(1);
+		Set_Mapper(mapper, 1);
+		mapper->Release_Ref();
+		break;
+	}
+
+	case W3DVERTMAT_STAGE1_MAPPING_CHEAP_ENVIRONMENT: {
+		ClassicEnvironmentMapperClass *mapper = new ClassicEnvironmentMapperClass(1);
+		Set_Mapper(mapper, 1);
+		mapper->Release_Ref();
+		break;
+	}
+
+	case W3DVERTMAT_STAGE1_MAPPING_LINEAR_OFFSET: {
+		LinearOffsetTextureMapperClass *mapper = new LinearOffsetTextureMapperClass(mapping1_arg_ini, "Args", 1);
+		Set_Mapper(mapper, 1);
+		mapper->Release_Ref();
+		break;
+	}
+
+	case W3DVERTMAT_STAGE1_MAPPING_SCREEN: {
+		ScreenMapperClass *mapper = new ScreenMapperClass(mapping1_arg_ini, "Args", 1);
+		Set_Mapper(mapper, 1);
+		mapper->Release_Ref();
+		break;
+	}
+
+	case W3DVERTMAT_STAGE1_MAPPING_SCALE: {
+		ScaleTextureMapperClass *mapper = new ScaleTextureMapperClass(mapping1_arg_ini, "Args", 1);
+		Set_Mapper(mapper, 1);
+		mapper->Release_Ref();
+		break;
+	}
+
+	case W3DVERTMAT_STAGE1_MAPPING_GRID: {
+		GridTextureMapperClass *mapper = new GridTextureMapperClass(mapping1_arg_ini, "Args", 1);
+		Set_Mapper(mapper, 1);
+		mapper->Release_Ref();
+		break;
+	}
+
+	case W3DVERTMAT_STAGE1_MAPPING_ROTATE: {
+		RotateTextureMapperClass *mapper = new RotateTextureMapperClass(mapping1_arg_ini, "Args", 1);
+		Set_Mapper(mapper, 1);
+		mapper->Release_Ref();
+		break;
+	}
+
+	case W3DVERTMAT_STAGE1_MAPPING_SINE_LINEAR_OFFSET: {
+		SineLinearOffsetTextureMapperClass *mapper = new SineLinearOffsetTextureMapperClass(mapping1_arg_ini, "Args", 1);
+		Set_Mapper(mapper, 1);
+		mapper->Release_Ref();
+		break;
+	}
+
+	case W3DVERTMAT_STAGE1_MAPPING_STEP_LINEAR_OFFSET: {
+		StepLinearOffsetTextureMapperClass *mapper = new StepLinearOffsetTextureMapperClass(mapping1_arg_ini, "Args", 1);
+		Set_Mapper(mapper, 1);
+		mapper->Release_Ref();
+		break;
+	}
+
+	case W3DVERTMAT_STAGE1_MAPPING_ZIGZAG_LINEAR_OFFSET: {
+		ZigZagLinearOffsetTextureMapperClass *mapper = new ZigZagLinearOffsetTextureMapperClass(mapping1_arg_ini, "Args", 1);
+		Set_Mapper(mapper, 1);
+		mapper->Release_Ref();
+		break;
+	}
+
+	case W3DVERTMAT_STAGE1_MAPPING_WS_CLASSIC_ENV: {
+		WSClassicEnvironmentMapperClass *mapper = new WSClassicEnvironmentMapperClass(mapping1_arg_ini, "Args", 1);
+		Set_Mapper(mapper, 1);
+		mapper->Release_Ref();
+		break;
+	}
+
+	case W3DVERTMAT_STAGE1_MAPPING_WS_ENVIRONMENT: {
+		WSEnvironmentMapperClass *mapper = new WSEnvironmentMapperClass(mapping1_arg_ini, "Args", 1);
+		Set_Mapper(mapper, 1);
+		mapper->Release_Ref();
+		break;
+	}
+
+	case W3DVERTMAT_STAGE1_MAPPING_GRID_CLASSIC_ENV: {
+		GridClassicEnvironmentMapperClass *mapper = new GridClassicEnvironmentMapperClass(mapping1_arg_ini, "Args", 1);
+		Set_Mapper(mapper, 1);
+		mapper->Release_Ref();
+		break;
+	}
+
+	case W3DVERTMAT_STAGE1_MAPPING_GRID_ENVIRONMENT: {
+		GridEnvironmentMapperClass *mapper = new GridEnvironmentMapperClass(mapping1_arg_ini, "Args", 1);
+		Set_Mapper(mapper, 1);
+		mapper->Release_Ref();
+		break;
+	}
+
+	case W3DVERTMAT_STAGE1_MAPPING_RANDOM: {
+		RandomTextureMapperClass *mapper = new RandomTextureMapperClass(mapping1_arg_ini, "Args", 1);
+		Set_Mapper(mapper, 1);
+		mapper->Release_Ref();
+		break;
+	}
+
+	case W3DVERTMAT_STAGE1_MAPPING_EDGE: {
+		EdgeMapperClass *mapper = new EdgeMapperClass(mapping1_arg_ini, "Args", 1);
+		Set_Mapper(mapper, 1);
+		mapper->Release_Ref();
+		break;
+	}
+
+	case W3DVERTMAT_STAGE1_MAPPING_BUMPENV: {
+		BumpEnvTextureMapperClass *mapper = new BumpEnvTextureMapperClass(mapping1_arg_ini, "Args", 1);
+		Set_Mapper(mapper, 1);
+		mapper->Release_Ref();
+		break;
+	}
+
+	case W3DVERTMAT_STAGE1_MAPPING_GRID_WS_CLASSIC_ENV: {
+		GridWSClassicEnvironmentMapperClass *mapper = new GridWSClassicEnvironmentMapperClass(mapping1_arg_ini, "Args", 1);
+		Set_Mapper(mapper, 1);
+		mapper->Release_Ref();
+		break;
+	}
+
+	case W3DVERTMAT_STAGE1_MAPPING_GRID_WS_ENVIRONMENT: {
+		GridWSEnvironmentMapperClass *mapper = new GridWSEnvironmentMapperClass(mapping1_arg_ini, "Args", 1);
+		Set_Mapper(mapper, 1);
+		mapper->Release_Ref();
+		break;
+	}
+
+	default:
+		break;
+	}
+}
 
 // FUNCTION: BFME2 0x0013E8B0 size=292 name=?Load_W3D@VertexMaterialClass@@QAE_NAAVChunkLoadClass@@@Z evidence=N:ledger tier=B hypothesis:K
 bool VertexMaterialClass::Load_W3D(ChunkLoadClass &cload)
