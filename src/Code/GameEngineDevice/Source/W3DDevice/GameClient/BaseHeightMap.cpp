@@ -414,6 +414,33 @@ void BaseHeightMapRenderObjClass::Get_Obj_Space_Bounding_Box(AABoxClass &box) co
 // FUNCTION: BFME2 0x0006A3D1 size=350 name=?Transpose@Matrix4x4@@QBE?AV1@XZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x0006A553 size=1042 name=?Set_Transform@DXWrapper@@SAXW4_D3DTRANSFORMSTATETYPE@@ABVMatrix3D@@@Z evidence=N:ledger tier=A
+void DXWrapper::Set_Transform(D3DTRANSFORMSTATETYPE transform, const Matrix3D &m)
+{
+	Matrix4x4 m2(m);
+	switch ((int)transform) {
+	case D3DTS_WORLD:
+		render_state.world = m2.Transpose();
+		render_state_changed = (render_state_changed & ~(unsigned)WORLD_IDENTITY) | (unsigned)WORLD_CHANGED;
+		break;
+	case D3DTS_VIEW:
+		render_state.view = m2.Transpose();
+		render_state_changed = (render_state_changed & ~(unsigned)VIEW_IDENTITY) | (unsigned)VIEW_CHANGED;
+		break;
+	case D3DTS_PROJECTION:
+		DeviceProjectionMatrix = ProjectionMatrix = m2.Transpose();
+		ZFar = 0.0f;
+		ZNear = 0.0f;
+		DX8_SET_TRANSFORM(_Get_D3D_Device8(), D3DTS_PROJECTION, &DeviceProjectionMatrix);
+		number_of_DX8_calls++;
+		break;
+	default:
+		matrix_changes++;
+		m2 = m2.Transpose();
+		DX8_SET_TRANSFORM(_Get_D3D_Device8(), transform, &m2);
+		number_of_DX8_calls++;
+		break;
+	}
+}
 
 // FUNCTION: BFME2 0x0006A965 size=183 name=?Normalized_Cross_Product@Vector3@@SAXABV1@0PAV1@@Z evidence=N:ledger tier=A
 
