@@ -16,6 +16,11 @@
 #include "GameLogic/Module/BodyModule.h"
 #include "GameLogic/Damage.h"
 #include "GameLogic/AIPathfind.h"
+#include "Common/ActionManager.h"
+#include "GameLogic/AIGroup.h"
+#include "Common/Region3D.h"
+#include "GameClient/DrawableList.h"
+#include "GameClient/CommandXlat.h"
 // Portions derived from Command & Conquer Generals and Command & Conquer Generals Zero Hour, (c) Electronic Arts Inc., GPL-3.0-or-later; see LICENSE and NOTICE.
 #include "Common/StateMachine.h"
 #include "GameLogic/AIGuard.h"
@@ -1141,6 +1146,27 @@ const Waypoint *AIFollowWaypointPathState::getNextWaypoint()
 // FUNCTION: BFME2 0x00340FBF size=14 name=?rva00340FBF@Rva00340FBF@@QBE_NXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x00340FCD size=110 name=?calcExtraPathDistance@AIFollowWaypointPathState@@QAEMXZ evidence=N:ledger tier=A
+Real AIFollowWaypointPathState::calcExtraPathDistance()
+{
+	Real extra = 1.0f;
+	const Waypoint *curWay = m_currentWaypoint;
+	Int limit = 5;
+	while (curWay && limit > 0)
+	{
+		limit--;
+		Int linkCount = curWay->m_numLinks;
+		if (linkCount == 0)
+			return extra;
+		Int which = 0;
+		const Waypoint *nextWay = curWay->getLink(which);
+		Coord2D delta;
+		delta.x = nextWay->m_location.x - curWay->m_location.x;
+		delta.y = nextWay->m_location.y - curWay->m_location.y;
+		extra += delta.length();
+		curWay = nextWay;
+	}
+	return extra;
+}
 
 // FUNCTION: BFME2 0x0034103B size=217 name=?xfer@Rva0034103B@@MAEXPAVXfer@@@Z evidence=?:placeholder tier=A
 void AIFollowWaypointPathState::xfer(Xfer *xfer)
@@ -1281,6 +1307,12 @@ Bool AIAttackState::chooseWeapon()
 }
 
 // FUNCTION: BFME2 0x003413FD size=34 name=?bfmeGoFAC@AIAttackState@@UAEXPAX@Z evidence=N:ledger tier=A
+void AIAttackState::notifyNewVictimChosen(Object *victim)
+{
+	m_machine->setGoalObject(victim);
+	if (m_attackMachine)
+		m_attackMachine->setGoalObject(victim);
+}
 
 // FUNCTION: BFME2 0x0034141F size=29 name=?isAttack@AIAttackState@@UBE_NXZ evidence=N:ledger tier=A
 Bool AIAttackState::isAttack() const
@@ -2326,6 +2358,32 @@ Bool AIFollowPathState::computePath()
 
 
 // FUNCTION: BFME2 0x00345BCF size=220 name=?computePath@AIFollowPathAsTeamState@@MAE_NXZ evidence=N:ledger tier=A
+Bool AIFollowPathAsTeamState::computePath()
+{
+	if (g_bfmeCritterDesyncLog)
+	{
+		Rva002CEC0A *log = theLogicRandomLogFile;
+		if (log)
+			log->addLine("CritterDesync: ComputePath33");
+	}
+	Object *owner = getMachineOwner();
+	Coord3D pos;
+	pos.x = owner->getPosition()->x;
+	pos.y = owner->getPosition()->y;
+	AIUpdateInterface *ai = owner->getAI();
+	Region3D extent;
+	TheTerrainLogic->activeBoundaryExtent(&extent);
+	if (ai && !extent.isInRegionNoZ(&pos) && extent.isInRegionNoZ(&m_goalPosition))
+		return ai->computeQuickPath(&m_goalPosition);
+
+	if (g_bfmeCritterDesyncLog)
+	{
+		Rva002CEC0A *log = theLogicRandomLogFile;
+		if (log)
+			log->addLine("CritterDesync: ComputePath34");
+	}
+	return AIInternalMoveToState::computePath();
+}
 
 // FUNCTION: BFME2 0x00345CFA size=6 name=?name@Rva00345CFANamed@@QBEPBDXZ evidence=?:placeholder tier=A
 const char *AIAttackMoveToState::GetSnapshotName() const
@@ -2335,6 +2393,98 @@ const char *AIAttackMoveToState::GetSnapshotName() const
 
 
 // FUNCTION: BFME2 0x00345D00 size=545 name=?computeGoal@AIFollowWaypointPathState@@QAEX_N@Z evidence=N:ledger tier=A
+void AIFollowWaypointPathState::computeGoal(Bool useGroupOffsets)
+{
+	if (m_currentWaypoint == NULL)
+		return;
+
+	Object *obj = getMachineOwner();
+	AIUpdateInterface *ai = obj->getAI();
+	Coord3D dest;
+	dest.x = m_currentWaypoint->getLocation()->x;
+	dest.y = m_currentWaypoint->getLocation()->y;
+	dest.z = m_currentWaypoint->getLocation()->z;
+
+	m_goalLayer = LAYER_GROUND;
+
+	ai->setPathExtraDistance(calcExtraPathDistance());
+	if (m_currentWaypoint->m_numLinks > 0)
+	{
+		if (g_bfmeCritterDesyncLog)
+		{
+			Rva002CEC0A *log = theLogicRandomLogFile;
+			if (log)
+				log->addLine("CritterDesync: setAdjustDestination(FALSE) 51");
+		}
+		m_adjustDestinations = false;
+	}
+	else
+	{
+		if (g_bfmeCritterDesyncLog)
+		{
+			Rva002CEC0A *log = theLogicRandomLogFile;
+			if (log)
+				log->addLine("CritterDesync: setAdjustDestination(TRUE) 52");
+		}
+		m_adjustDestinations = true;
+		if (obj->getTemplate()->isKindOf(KINDOF_PROJECTILE))
+		{
+			if (ai)
+			{
+				Locomotor *locomotor = ai->m_curLocomotor;
+				if (locomotor)
+					locomotor->m_flags |= 8;
+			}
+		}
+	}
+
+	Coord2D groupOffset;
+	groupOffset.x = m_groupOffset.x;
+	groupOffset.y = m_groupOffset.y;
+	if (obj->m_formationID)
+	{
+		Coord3D nearPoint;
+		nearPoint.x = dest.x;
+		nearPoint.y = dest.y;
+		nearPoint.z = dest.z;
+		Coord3D farPoint;
+		farPoint.x = dest.x;
+		farPoint.y = dest.y;
+		farPoint.z = dest.z;
+		farPoint.x -= 1.0f;
+		if (m_priorWaypoint)
+		{
+			farPoint = *m_priorWaypoint->getLocation();
+		}
+		else if (m_currentWaypoint->getNext())
+		{
+			farPoint = nearPoint;
+			nearPoint = *m_currentWaypoint->getNext()->getLocation();
+		}
+		AIGroup::rotateOffset(&farPoint, &nearPoint, &groupOffset);
+	}
+
+	m_goalPosition = dest;
+	m_goalPosition.x += groupOffset.x;
+	m_goalPosition.y += groupOffset.y;
+	m_goalPosition.z = TheTerrainLogic->getGroundHeight(m_goalPosition.x, m_goalPosition.y);
+
+	Region3D extent;
+	TheTerrainLogic->getMaximumPathfindExtent(&extent);
+
+	if (!extent.isInRegionNoZ(&m_goalPosition))
+	{
+		if (g_bfmeCritterDesyncLog)
+		{
+			Rva002CEC0A *log = theLogicRandomLogFile;
+			if (log)
+				log->addLine("CritterDesync: setAdjustDestination(FALSE) 53");
+		}
+		m_adjustDestinations = false;
+		ai->m_curLocomotor->m_flags |= 2;
+		m_appendGoalPosition = true;
+	}
+}
 
 // FUNCTION: BFME2 0x00345F70 size=6 name=?name@Rva00345F70Named@@QBEPBDXZ evidence=?:placeholder tier=A
 const char *AIAttackFollowWaypointPathState::GetSnapshotName() const
@@ -3338,6 +3488,13 @@ void AIAttackState::xfer(Xfer *xfer)
 // FUNCTION: BFME2 0x0034BA20 size=63 name=?createMachine@Rva0034BA20Owner@@QAEPAVRva0034B952@@XZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0034BA64 size=22 name=?bfmeGo932E@BfmeThing932E@@QAEXXZ evidence=N:ledger tier=A
+StateReturnType AICombineState::update()
+{
+	StateReturnType status = internalUpdate();
+	if (status == STATE_CONTINUE)
+		return AIInternalMoveToState::update();
+	return status;
+}
 
 // FUNCTION: BFME2 0x0034BA7A size=36 name=?rva0034BA7A@Rva0034BA7A@@QAEHXZ evidence=?:placeholder tier=A
 
@@ -3624,10 +3781,86 @@ StateReturnType AIPickUpCrateState::update()
 
 
 // FUNCTION: BFME2 0x0034DEF8 size=396 name=?onEnter@AIFollowPathState@@UAE?AW4StateReturnType@@XZ evidence=N:ledger tier=A
+StateReturnType AIFollowPathState::onEnter()
+{
+	Object *obj = getMachineOwner();
+	AIUpdateInterface *ai = obj->getAI();
+
+	m_unk0x4C = 0;
+	const Coord3D *pos = ai->getStateMachine()->getGoalPathPosition(0);
+	if (pos == NULL)
+		return STATE_FAILURE;
+
+	m_goalPosition = *pos;
+	const Coord3D *nextPos = ai->getStateMachine()->getGoalPathPosition(1);
+	m_unk0x50 = true;
+
+	ai->m_unk0x194 = 0;
+
+	if (getID() == 7)
+	{
+		ai->setCanPathThroughUnits(true);
+		if (g_bfmeCritterDesyncLog)
+		{
+			Rva002CEC0A *log = theLogicRandomLogFile;
+			if (log)
+				log->addLine("CritterDesync: setAdjustDestination(FALSE) 39");
+		}
+		m_adjustDestinations = false;
+		m_unk0x50 = true;
+	}
+	StateReturnType ret = AIInternalMoveToState::onEnter();
+	if (nextPos)
+	{
+		Coord2D delta;
+		delta.x = nextPos->x - pos->x;
+		delta.y = nextPos->y - pos->y;
+		Real offset = delta.length();
+		const Coord3D *followingPos = ai->getStateMachine()->getGoalPathPosition(m_unk0x4C + 2);
+		if (followingPos)
+			offset += 40.0f;
+		ai->setPathExtraDistance(offset);
+		if (g_bfmeCritterDesyncLog)
+		{
+			Rva002CEC0A *log = theLogicRandomLogFile;
+			if (log)
+				log->addLine("CritterDesync: setAdjustDestination(FALSE) 40");
+		}
+		m_adjustDestinations = false;
+	}
+	else
+	{
+		if (g_bfmeCritterDesyncLog)
+		{
+			Rva002CEC0A *log = theLogicRandomLogFile;
+			if (log)
+				log->addLine("CritterDesync: setAdjustDestination(m_adjustFinal=%s) 41", m_unk0x50 ? "TRUE" : "FALSE");
+		}
+		m_adjustDestinations = m_unk0x50;
+		ai->setPathExtraDistance(0);
+
+		if (obj->getTemplate()->isKindOf(KINDOF_PROJECTILE))
+		{
+			if (ai && ai->m_curLocomotor)
+				ai->m_curLocomotor->m_flags |= 8;
+		}
+	}
+	return ret;
+}
 
 // FUNCTION: BFME2 0x0034E084 size=643 name=?update@AIFollowPathState@@UAE?AW4StateReturnType@@XZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x0034E307 size=158 name=??0AIFollowPathAsTeamState@@QAE@PAVStateMachine@@_NI@Z evidence=N:ledger tier=A
+AIFollowPathAsTeamState::AIFollowPathAsTeamState(StateMachine *machine, Bool attackMove, UnsignedInt name)
+	: AIInternalMoveToState(machine, name), m_unk0x4C(0), m_unk0x50(5), m_unk0x54(true), m_unk0x55(false),
+	m_unk0x56(false), m_unk0x57(false), m_commandSource(0), m_subMachine(NULL), m_unk0x60(0.0f), m_unk0x64(false)
+{
+	if (attackMove)
+	{
+		m_subMachine = new AIAttackMoveStateMachine(getMachineOwner(), 0xC586154E);
+		m_subMachine->initDefaultState();
+	}
+}
 
 // FUNCTION: BFME2 0x0034E3A5 size=528 name=?onEnter@AIFollowPathAsTeamState@@UAE?AW4StateReturnType@@XZ evidence=N:ledger tier=A
 
@@ -3659,6 +3892,17 @@ StateReturnType AIMoveAndEvacuateState::onEnter()
 
 
 // FUNCTION: BFME2 0x0034EBE8 size=147 name=??0AIAttackMoveToState@@QAE@PAVStateMachine@@@Z evidence=N:ledger tier=A
+AIAttackMoveToState::AIAttackMoveToState(StateMachine *machine)
+	: AIMoveToState(machine), m_unk0x50(0)
+{
+	m_unk0x4C = false;
+	m_unk0x58 = 0;
+	m_unk0x5C = 5;
+	m_attackMoveMachine = new AIAttackMoveStateMachine(getMachineOwner(), 0xC586154E);
+	m_attackMoveMachine->initDefaultState();
+	m_unk0x60.zero();
+	m_unk0x6C = INVALID_ID;
+}
 
 // FUNCTION: BFME2 0x0034EC7B size=96 name=?onEnter@AIAttackMoveToState@@UAE?AW4StateReturnType@@XZ evidence=N:ledger tier=A
 StateReturnType AIAttackMoveToState::onEnter()
@@ -3720,6 +3964,12 @@ StateReturnType AIFollowWaypointPathStateAndEvacuate::onEnter()
 // FUNCTION: BFME2 0x0034F01B size=312 name=?onEnter@AIFollowWaypointPathExactState@@UAE?AW4StateReturnType@@XZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x0034F153 size=113 name=??0AIAttackFollowWaypointPathState@@QAE@PAVStateMachine@@_N@Z evidence=N:ledger tier=A
+AIAttackFollowWaypointPathState::AIAttackFollowWaypointPathState(StateMachine *machine, Bool asGroup)
+	: AIFollowWaypointPathState(machine, asGroup, false)
+{
+	m_attackFollowMachine = new AIAttackMoveStateMachine(getMachineOwner(), 0x1B42B558);
+	m_attackFollowMachine->initDefaultState();
+}
 
 // FUNCTION: BFME2 0x0034F1C4 size=29 name=?onEnter@AIAttackFollowWaypointPathState@@UAE?AW4StateReturnType@@XZ evidence=N:ledger tier=A
 StateReturnType AIAttackFollowWaypointPathState::onEnter()
@@ -3855,6 +4105,52 @@ StateReturnType AIPanicState::onEnter()
 // FUNCTION: BFME2 0x0034FCAC size=97 name=?onEnter@AICombineState@@UAE?AW4StateReturnType@@XZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x0034FD0D size=259 name=?onEnter@AIEnterAndAttackState@@UAE?AW4StateReturnType@@XZ evidence=N:ledger tier=A
+StateReturnType AIEnterAndAttackState::onEnter()
+{
+	m_unk0x4C = INVALID_ID;
+	Object *obj = getMachineOwner();
+	Object *goal = getMachine()->getGoalObject();
+	AIUpdateInterface *ai = obj->getAI();
+	Object *victim = ai->getCurrentVictim();
+	if (victim)
+		m_unk0x50 = victim->getID();
+	else
+		m_unk0x50 = INVALID_ID;
+	if (goal)
+	{
+		if (!TheActionManager->canEnterObject(obj, goal, obj->getAI()->vslot143(), (CanEnterType)0, false, 0))
+			return STATE_FAILURE;
+
+		ContainModuleInterface *contain = goal->getContain();
+		if (contain)
+		{
+			m_goalPosition = *contain->containSlot86();
+			contain->onObjectWantsToEnterOrExit(obj, WANTS_TO_ENTER);
+			m_unk0x4C = goal->getID();
+		}
+		else
+		{
+			m_goalPosition = *goal->getPosition();
+		}
+	}
+	else
+	{
+		return STATE_FAILURE;
+	}
+
+	ai->ignoreObstacle(getMachine()->getGoalObject());
+	Locomotor *locomotor = ai->m_curLocomotor;
+	if (locomotor)
+		locomotor->m_flags |= 2;
+	if (g_bfmeCritterDesyncLog)
+	{
+		Rva002CEC0A *log = theLogicRandomLogFile;
+		if (log)
+			log->addLine("CritterDesync: setAdjustDestination(FALSE) 59");
+	}
+	m_adjustDestinations = false;
+	return AIInternalMoveToState::onEnter();
+}
 
 // FUNCTION: BFME2 0x0034FE10 size=94 name=?update@AIRampageState@@UAE?AW4StateReturnType@@XZ evidence=N:ledger tier=A
 StateReturnType AIRampageState::update()
@@ -4174,6 +4470,28 @@ void AIStateMachine::setGoalSquad(const Squad *squad)
 // FUNCTION: BFME2 0x00352CC8 size=330 name=?update@AIBackAwayState@@UAE?AW4StateReturnType@@XZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x00352E12 size=184 name=?onEnter@AIChargeTargetState@@UAE?AW4StateReturnType@@XZ evidence=N:ledger tier=A
+StateReturnType AIChargeTargetState::onEnter()
+{
+	Object *source = getMachineOwner();
+	AIUpdateInterface *ai = source->getAI();
+	Object *victim = getMachine()->getGoalObject();
+	if (!ai || !victim)
+		return STATE_FAILURE;
+
+	m_adjustDestinations = false;
+	m_goalPosition = *victim->getPosition();
+	source->setWeaponLock(PRIMARY_WEAPON, LOCKED_TEMPORARILY);
+
+	Drawable *drawable = source->getDrawable();
+	if (drawable)
+	{
+		DrawableList list;
+		list.push_back(drawable);
+		pickAndPlayUnitVoiceResponse(&list, (GameMessage::Type)0x7EA, NULL);
+	}
+
+	return AIInternalMoveToState::onEnter();
+}
 
 // FUNCTION: BFME2 0x00352ECA size=101 name=?aiMoveToObject@AICommandInterface@@QAEXPAVObject@@W4CommandSourceType@@@Z evidence=N:ledger tier=A
 

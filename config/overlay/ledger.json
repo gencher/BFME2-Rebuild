@@ -2,6 +2,25 @@
   "schema": 1,
   "entries": [
     {
+      "id": "bfmegoqc-typed-bounds",
+      "rva": "0x000453D6",
+      "op": "add_name",
+      "name": "?bfmeGoQC@@YGXABVMinMaxAABoxClass@@@Z",
+      "change": "add accepted name: the stdcall helper forwards its argument unchanged to the 3D scene's Set_Spatial_Bounds (vtable slot 18, which takes const MinMaxAABoxClass &) and then Set_Spatial_Level(8); the ledger spells the parameter as a void * stand-in (PAX), which G4 refuses in source",
+      "pin": {
+        "size": 31,
+        "role": "owned",
+        "name": "?bfmeGoQC@@YGXPAX@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "the judge pairs the compiled body with retail: bytes equal, only the name differs (MISNAMED); the body is two virtual calls through RTS3DScene's SceneClass slots 18 (+0x48) and 19 (+0x4C)",
+        "verified": "verify_tu --overlay-effect W3DDisplay.cpp"
+      },
+      "before": "MISNAMED",
+      "after": "MATCH"
+    },
+    {
       "id": "null3dobjclass-deleting-dtor",
       "rva": "0x001811B0",
       "op": "add_name",
@@ -176,6 +195,82 @@
       },
       "before": "0x00329AEA MISNAMED (compiled ?xfer@SidesList@@UAEXPAVXfer@@@Z, all 212 bytes equal)",
       "after": "0x00329AEA MATCH"
+    },
+    {
+      "id": "aiattackstate-notifynewvictimchosen",
+      "rva": "0x003413FD",
+      "op": "add_name",
+      "name": "?notifyNewVictimChosen@AIAttackState@@UAEXPAVObject@@@Z",
+      "change": "add accepted name: the NotifyWeaponFiredInterface slot 1 override takes Object *; the ledger spells the parameter as void * (PAX), which G4 refuses in source",
+      "pin": {
+        "size": 34,
+        "role": "owned",
+        "name": "?bfmeGoFAC@AIAttackState@@UAEXPAX@Z"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "vtable-slot: ??_7AIAttackState@@6BNotifyWeaponFiredInterface@@@ slot 1 -> 0x003413FD; retail body forwards its argument to the machine's and the attack machine's setGoalObject; compiled bytes equal retail",
+        "verified": "verify_tu --overlay AIStates.cpp: row MISSING -> MATCH with the source body"
+      },
+      "before": "MISNAMED with the body written (bytes identical)",
+      "after": "MATCH"
+    },
+    {
+      "id": "aicombinestate-update",
+      "rva": "0x0034BA64",
+      "op": "add_name",
+      "name": "?update@AICombineState@@UAE?AW4StateReturnType@@XZ",
+      "change": "add accepted name: the body is AICombineState::update (it returns the StateReturnType of internalUpdate or of AIInternalMoveToState::update); the ledger spells it as a void bfmeGo932E",
+      "pin": {
+        "size": 22,
+        "role": "owned",
+        "name": "?bfmeGo932E@AICombineState@@UAEXXZ"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "vtable-slot: AICombineState table 0x00C12EE8 slot 6 -> 0x0034BA64; the body calls internalUpdate 0x0034612C and, when that returns 0, tail-jumps to AIInternalMoveToState::update 0x00347460",
+        "verified": "verify_tu --overlay AIStates.cpp: row MISSING -> MATCH with the source body"
+      },
+      "before": "MISNAMED with the body written (bytes identical)",
+      "after": "MATCH"
+    },
+    {
+      "id": "aifollowwaypointpathstate-implicit-dtor",
+      "rva": "0x00368793",
+      "op": "add_name",
+      "name": "??1AIFollowWaypointPathState@@UAE@XZ",
+      "change": "add accepted name: AIFollowWaypointPathState has no destructor of its own, so its (implicit) destructor is the shared thunk that jumps to AIInternalMoveToState's; constructors of derived states call it from their unwind code",
+      "pin": {
+        "size": 5,
+        "role": "thunk",
+        "name": "??1AIFollowWaypointPathExactState@@UAE@XZ"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "identical-copy: the 5-byte thunk jmp to AIInternalMoveToState's destructor (0x0033FF2B) is the body of every trivially-derived state's destructor; AIFollowWaypointPathState (table 0x00C12930) adds no destructor logic",
+        "verified": "verify_tu --overlay AIStates.cpp: row MISSING -> MATCH with the source body"
+      },
+      "before": "0x0034F153 WRONG_REFERENCE with the constructor body written",
+      "after": "0x0034F153 MATCH"
+    },
+    {
+      "id": "aimovetostate-implicit-dtor",
+      "rva": "0x00368793",
+      "op": "add_name",
+      "name": "??1AIMoveToState@@UAE@XZ",
+      "change": "add accepted name: AIMoveToState has no destructor of its own, so its implicit destructor is the shared thunk to AIInternalMoveToState's; AIAttackMoveToState's constructor calls it from its unwind code",
+      "pin": {
+        "size": 5,
+        "role": "thunk",
+        "name": "??1AIFollowWaypointPathExactState@@UAE@XZ"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "identical-copy: the 5-byte thunk jmp to AIInternalMoveToState's destructor (0x0033FF2B) is the body of every trivially-derived state's destructor; AIMoveToState (ctor 0x0034005D, table 0x00C11EB8) adds no destructor logic",
+        "verified": "verify_tu --overlay AIStates.cpp: row MISSING -> MATCH with the source body"
+      },
+      "before": "0x0034EBE8 WRONG_REFERENCE with the constructor body written",
+      "after": "0x0034EBE8 MATCH"
     },
     {
       "id": "livingworldregion-canbuildbuilding-plot",
@@ -393,25 +488,6 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
-    },
-    {
-      "id": "bfmegoqc-typed-bounds",
-      "rva": "0x000453D6",
-      "op": "add_name",
-      "name": "?bfmeGoQC@@YGXABVMinMaxAABoxClass@@@Z",
-      "change": "add accepted name: the stdcall helper forwards its argument unchanged to the 3D scene's Set_Spatial_Bounds (vtable slot 18, which takes const MinMaxAABoxClass &) and then Set_Spatial_Level(8); the ledger spells the parameter as a void * stand-in (PAX), which G4 refuses in source",
-      "pin": {
-        "size": 31,
-        "role": "owned",
-        "name": "?bfmeGoQC@@YGXPAX@Z"
-      },
-      "evidence": {
-        "kind": "judge-reason",
-        "detail": "the judge pairs the compiled body with retail: bytes equal, only the name differs (MISNAMED); the body is two virtual calls through RTS3DScene's SceneClass slots 18 (+0x48) and 19 (+0x4C)",
-        "verified": "verify_tu --overlay-effect W3DDisplay.cpp"
-      },
-      "before": "MISNAMED",
-      "after": "MATCH"
     }
   ]
 }
