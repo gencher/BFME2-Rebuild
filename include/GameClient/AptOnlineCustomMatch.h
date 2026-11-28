@@ -58,6 +58,7 @@ public:
   virtual void enableSetupUI(); // slot 15, 0x005A1D32 (the map holds it as rva005A1D32)
   virtual void setBusy(bool); // slot 16, 0x005A1C87 (the map holds it as rva005A1C87)
   void rva0059ECAD(int); // State 2 moves on to 9
+  bool handleSlashCommands(UnicodeString); // the lobby chat's /host and /me commands
   unsigned char rva0059EF33() const; // Whether the state is 6 or 0xC
   void rva0059EE87();
   void resetState(); // State back to 0
