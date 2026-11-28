@@ -991,6 +991,16 @@ BfmePod248::BfmePod248()
 }
 
 // FUNCTION: BFME2 0x000C6B17 size=317 name=??0BfmePod248@@QAE@ABU0@@Z evidence=N:ledger tier=A
+BfmePod248::BfmePod248(const BfmePod248 &src)
+	: m_name(src.m_name), m_conditions(src.m_conditions), m_records(src.m_records),
+	  m_unk0x5C(src.m_unk0x5C), m_unk0x60(src.m_unk0x60), m_unk0x64(src.m_unk0x64), m_unk0x68(src.m_unk0x68),
+	  m_label(src.m_label), m_unk0x70(src.m_unk0x70), m_list(src.m_list),
+	  m_vector78(src.m_vector78), m_vector84(src.m_vector84), m_vector90(src.m_vector90),
+	  m_unk0x9C(src.m_unk0x9C), m_unk0x9D(src.m_unk0x9D), m_bones(src.m_bones), m_unk0xF4(src.m_unk0xF4)
+{
+	for (Int i = 0; i < 6; ++i)
+		m_fixedObjects[i] = src.m_fixedObjects[i];
+}
 
 // FUNCTION: BFME2 0x000C6C54 size=240 name=??4BfmePod248@@QAEAAU0@ABU0@@Z evidence=N:ledger tier=A
 

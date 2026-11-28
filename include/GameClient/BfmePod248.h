@@ -32,9 +32,15 @@ struct BfmeAnimRefRecord24
 struct BfmeStringRecord12 { Byte m_unk0x00[12]; };
 struct PristineBoneInfo { Byte m_unk0x00[0x34]; };
 
+// Retail's copy constructor calls the vector's assignment out of line; its body is not instantiated per user.
+namespace _STL {
+template <> vector<BfmeFixedObject60> &vector<BfmeFixedObject60>::operator=(const vector<BfmeFixedObject60> &__x);
+}
+
 struct BfmePod248
 {
 	BfmePod248();
+	BfmePod248(const BfmePod248 &src);
 
 	AsciiString m_name;												// 0x00
 	BitFlags<591> m_conditions;										// 0x04
