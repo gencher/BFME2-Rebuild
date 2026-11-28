@@ -113,6 +113,11 @@ void ParticleSystem::attachToObject(const Object *object)
 // FUNCTION: BFME2 0x001F3D2E size=674 name=?parse@ParticleSystemTemplate@FXParticleSystem@@SAXPAVINI@@PAX1PBX@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x001F3FD0 size=26 name=?setSlaveSystemName@ParticleSystemTemplate@FXParticleSystem@@QAEXABVAsciiString@@@Z evidence=N:ledger tier=A
+void FXParticleSystem::ParticleSystemTemplate::setSlaveSystemName(const AsciiString &name)
+{
+	m_slaveSystemName = name;
+	m_slaveTemplate = NULL;
+}
 
 // FUNCTION: BFME2 0x001F3FEA size=24 name=?init@Rva001F3FEA@@UAEXXZ evidence=?:placeholder tier=A
 
@@ -556,6 +561,9 @@ ParticleSystemHandle ParticleSystemManager::findParticleSystemByID(ParticleSyste
 // FUNCTION: BFME2 0x001FBF37 size=22 name=??0ParticleSystemTemplateTail@FXParticleSystem@@QAE@XZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x001FBF4D size=80 name=??1ParticleSystemTemplate@FXParticleSystem@@UAE@XZ evidence=N:ledger tier=A
+FXParticleSystem::ParticleSystemTemplate::~ParticleSystemTemplate()
+{
+}
 
 // FUNCTION: BFME2 0x001FBFC6 size=36 name=?rva001FBFC6@Rva001FBFC6@@QAEXPAX0@Z evidence=?:placeholder tier=A
 
@@ -566,6 +574,11 @@ ParticleSystemHandle ParticleSystemManager::findParticleSystemByID(ParticleSyste
 // FUNCTION: BFME2 0x001FC179 size=6 name=?name@Rva001FC179Named@@QBEPBDXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x001FC1E0 size=81 name=??0ParticleSystemTemplate@FXParticleSystem@@QAE@ABVAsciiString@@@Z evidence=N:ledger tier=A
+FXParticleSystem::ParticleSystemTemplate::ParticleSystemTemplate(const AsciiString &name)
+	: m_name(name)
+{
+	m_slaveTemplate = NULL;
+}
 
 // FUNCTION: BFME2 0x001FC25A size=217 name=?newTemplate@ParticleSystemManager@@QAEPAVParticleSystemTemplate@@ABVAsciiString@@@Z evidence=N:ledger tier=A
 
@@ -590,8 +603,20 @@ ParticleSystemHandle ParticleSystemManager::findParticleSystemByID(ParticleSyste
 // FUNCTION: BFME2 0x001FCC73 size=504 name=?createParticle@ParticleSystem@FXParticleSystem@@QAE_NPBVRva001F376E@@HPBVParticleSystemTemplate@@_N@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x001FCE6B size=102 name=??0ParticleSystemTemplate@FXParticleSystem@@QAE@ABV01@@Z evidence=N:ledger tier=B hypothesis:K
+FXParticleSystem::ParticleSystemTemplate::ParticleSystemTemplate(const ParticleSystemTemplate &that)
+	: ParticleSystemInfo(that), m_name(that.m_name), m_slaveTemplate(NULL), m_tail(that.m_tail)
+{
+}
 
 // FUNCTION: BFME2 0x001FCED1 size=64 name=??4ParticleSystemTemplate@FXParticleSystem@@QAEAAV01@ABV01@@Z evidence=N:ledger tier=B hypothesis:K
+FXParticleSystem::ParticleSystemTemplate &FXParticleSystem::ParticleSystemTemplate::operator=(const ParticleSystemTemplate &that)
+{
+	ParticleSystemInfo::operator=(that);
+	m_name = that.m_name;
+	m_slaveTemplate = NULL;
+	m_tail = that.m_tail;
+	return *this;
+}
 
 // FUNCTION: BFME2 0x001FCF11 size=261 name=?rva001FCF11@ParticleSystemManager@@QAEXABVAsciiString@@PAVParticleSystemTemplate@FXParticleSystem@@@Z evidence=?:placeholder tier=B hypothesis:K
 

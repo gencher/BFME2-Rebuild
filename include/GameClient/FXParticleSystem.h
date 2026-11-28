@@ -15,9 +15,61 @@
 #ifndef BFME2_FXPARTICLESYSTEM_H
 #define BFME2_FXPARTICLESYSTEM_H
 
+#include "Common/AsciiString.h"
+
 class INI;
+class Xfer;
 
 namespace FXParticleSystem {
+
+// ParticleSystemInfo: the particle system parameters ParticleSystemTemplate extends.
+// Retail's table 0x007BB5C8: slot 0 the deleting destructor, slot 1 the folded empty
+// body, slot 2 GetSnapshotName 0x00001272, slot 3 DoXfer 0x001F4F5A. The slave system
+// name sits at +0x68; the block after it, up to the 0x9C the derived template's own
+// members start at, is not recovered.
+class ParticleSystemInfo
+{
+public:
+	ParticleSystemInfo();										// 0x001F4E82
+	ParticleSystemInfo(const ParticleSystemInfo &that);			// 0x00002459
+	ParticleSystemInfo &operator=(const ParticleSystemInfo &that);	// 0x0000200D
+	virtual ~ParticleSystemInfo();								// 0x0000240E
+	virtual void loadPostProcess() {}							// slot 1, the folded empty body
+	virtual const char *GetSnapshotName();						// 0x00001272
+	virtual void DoXfer(Xfer &xfer);							// 0x001F4F5A
+
+	UnsignedByte m_unk0x04[0x64];
+	AsciiString m_slaveSystemName;								// 0x68
+	UnsignedByte m_unk0x6C[0x30];
+};
+
+// The tail of a particle system template: two bases (at +0 and +4) and a member at +8;
+// the rest is not recovered.
+class ParticleSystemTemplateTail
+{
+public:
+	ParticleSystemTemplateTail() throw();						// 0x001FBF37
+	ParticleSystemTemplateTail(const ParticleSystemTemplateTail &that);	// 0x001FC3BF
+	~ParticleSystemTemplateTail();								// 0x001FBEB7
+	ParticleSystemTemplateTail &operator=(const ParticleSystemTemplateTail &that);	// 0x001FC404
+
+	UnsignedByte m_unk0x00[0x0C];
+};
+
+// ParticleSystemTemplate (the INI-loaded template): table 0x00BE1A28.
+class ParticleSystemTemplate : public ParticleSystemInfo
+{
+public:
+	ParticleSystemTemplate(const AsciiString &name);			// 0x001FC1E0
+	ParticleSystemTemplate(const ParticleSystemTemplate &that);	// 0x001FCE6B
+	virtual ~ParticleSystemTemplate();							// 0x001FBF4D
+	ParticleSystemTemplate &operator=(const ParticleSystemTemplate &that);	// 0x001FCED1
+	void setSlaveSystemName(const AsciiString &name);			// 0x001F3FD0
+
+	AsciiString m_name;											// 0x9C
+	ParticleSystemTemplate *m_slaveTemplate;					// 0xA0 the slave's template, looked up on first use
+	ParticleSystemTemplateTail m_tail;							// 0xA4
+};
 
 template <int Category> class CategoryModuleClass;
 template <int Category> class CategoryModuleTemplate;
