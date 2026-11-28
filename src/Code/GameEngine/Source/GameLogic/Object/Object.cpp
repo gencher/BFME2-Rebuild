@@ -39,6 +39,8 @@
 #include "GameLogic/TerrainLogic.h"
 #include "GameLogic/AIGroup.h"
 #include "Common/Player.h"
+#include "debug/Debug.h"
+#include "GameLogic/Module/SpawnBehaviorInterface.h"
 #include "GameLogic/WeaponTemplate.h"
 #include "GameClient/ControlBar.h"
 #include "GameLogic/LuaScriptEngine.h"
@@ -290,6 +292,18 @@ void Object::setSpecialModelConditionState(ModelConditionFlagType flag, Unsigned
 }
 
 // FUNCTION: BFME2 0x0028AEF5 size=54 name=?getAmmoPipShowingInfo@Object@@QBE_NPAPAXPAI@Z evidence=N:ledger tier=A
+Bool Object::getAmmoPipShowingInfo(Int &numTotal, Int &numFull) const
+{
+	const Weapon *weapon = m_weaponSet.findAmmoPipShowingWeapon();
+	if (weapon != NULL)
+	{
+		numTotal = weapon->getTemplate()->m_clipSize;
+		numFull = weapon->getRemainingAmmo(true);
+		return true;
+	}
+	return false;
+}
+
 
 // FUNCTION: BFME2 0x0028AF2B size=31 name=?getAbleToUseWeaponAgainstTarget@Object@@QBE?AW4CanAttackResult@@W4AbleToAttackType@@PBV1@PBVCoord3D@@W4CommandSourceType@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 CanAttackResult Object::getAbleToUseWeaponAgainstTarget(AbleToAttackType attackType, const Object *victim, const Coord3D *pos, CommandSourceType commandSource) const
@@ -1732,6 +1746,50 @@ void Object::doSpecialPowerAtLocation(const SpecialPowerTemplate *spt, const Coo
 // FUNCTION: BFME2 0x0028E151 size=91 name=?doSpecialPowerAtMultipleLocations@Object@@QAEXPBVSpecialPowerTemplate@@PBVCoord3D@@HI_N@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
 // FUNCTION: BFME2 0x0028E1AC size=994 name=?getSingleLogicalBonePositionOnTurret@Object@@QBE_NW4WhichTurretType@@PBDPAVCoord3D@@PAVMatrix3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+Bool Object::getSingleLogicalBonePositionOnTurret(WhichTurretType whichTurret, const char *boneName, Coord3D *position, Matrix3D *transform) const
+{
+	Coord3D turretPosition;
+	Coord3D bonePosition;
+	AIUpdateInterface *ai = m_ai;
+	Drawable *drawable = m_drawable;
+	if (drawable == NULL || ai == NULL)
+		return false;
+
+	drawable->getProjectileLaunchOffset(PRIMARY_WEAPON, 1, NULL, whichTurret, &turretPosition, NULL);
+	if (drawable->getPristineBonePositions(boneName, 0, &bonePosition, NULL, 1, 0) != 1)
+		return false;
+
+	Real turretRotation;
+	ai->getTurretRotAndPitch(whichTurret, &turretRotation, NULL);
+
+	Matrix3D boneOffset(true);
+	boneOffset.Translate(bonePosition.x, bonePosition.y, bonePosition.z);
+
+	Matrix3D turnAdjustment(true);
+	turnAdjustment.Translate(turretPosition.x, turretPosition.y, turretPosition.z);
+	turnAdjustment.In_Place_Pre_Rotate_Z(turretRotation);
+	turnAdjustment.Translate(-turretPosition.x, -turretPosition.y, -turretPosition.z);
+
+	Matrix3D boneLogicTransform;
+	boneLogicTransform.mul(turnAdjustment, boneOffset);
+
+	Matrix3D worldTransform;
+	convertBonePosToWorldPos(NULL, &boneLogicTransform, NULL, &worldTransform);
+
+	Vector3 tmp = worldTransform.Get_Translation();
+	if (position)
+	{
+		Coord3D worldPos;
+		worldPos.x = tmp.X;
+		worldPos.y = tmp.Y;
+		worldPos.z = tmp.Z;
+		*position = worldPos;
+	}
+	if (transform)
+		*transform = worldTransform;
+
+	return true;
+}
 
 // FUNCTION: BFME2 0x0028E58E size=60 name=?rva0028E58E@Rva0028E58E@@QAEHXZ evidence=?:placeholder tier=A
 RadarPriorityType Object::getRadarPriority() const
@@ -1761,8 +1819,80 @@ void Object::enterGroup(AIGroup *group)
 }
 
 // FUNCTION: BFME2 0x0028E5E0 size=405 name=?ShroudGetValueRangeAndMask@Object@@UBEMHPAI0@Z evidence=N:ledger tier=A
+Real Object::ShroudGetValueRangeAndMask(Int valueIndex, UnsignedInt *count, UnsignedInt *mask) const
+{
+	if (!m_isRegisteredInWorld)
+		return -1.0f;
+
+	if (getControllingPlayer() == NULL || (m_privateStatus & 1) || getShroudClearingRange() <= 0.0f || testStatus((ObjectStatusTypes)38))
+	{
+		*count = 0;
+		return -1.0f;
+	}
+
+	switch (valueIndex)
+	{
+	case 2:
+		if (getTemplate()->isKindOf(KINDOF_STRUCTURE))
+		{
+			*count = getTemplate()->m_campnessValue;
+			if (*count > 0)
+			{
+				*mask = ThePlayerList->getPlayersWithRelationship(getControllingPlayer()->getPlayerIndex(), 3, false);
+				return getTemplate()->m_campnessValueRadius;
+			}
+			return -1.0f;
+		}
+		break;
+
+	case 1:
+		if (testStatus(OBJECT_STATUS_UNDER_CONSTRUCTION))
+			break;
+		{
+			*count = getTemplate()->m_threatValue;
+			*mask = 1 << getControllingPlayer()->getPlayerIndex();
+			Real range = getTemplate()->m_threatRadius;
+			if (range == -1.0f && !getTemplate()->isKindOf(KINDOF_STRUCTURE))
+			{
+				*count = m_body->getHealth();
+				range = getTemplate()->m_visionRange;
+			}
+			return range;
+		}
+
+	case 0:
+		if (testStatus(OBJECT_STATUS_UNDER_CONSTRUCTION))
+			break;
+		*count = getTemplate()->m_buildCost;
+		*mask = 1 << getControllingPlayer()->getPlayerIndex();
+		return getVisionRange();
+	}
+
+	*count = 0;
+	return -1.0f;
+}
 
 // FUNCTION: BFME2 0x0028E775 size=131 name=?ShroudHideIfFogged@Object@@UBE_NH@Z evidence=N:ledger tier=A
+Bool Object::ShroudHideIfFogged(Int playerIndex) const
+{
+	if (m_partitionData == NULL)
+		return false;
+	if (isKindOf(KINDOF_DONT_HIDE_IF_FOGGED))
+		return false;
+
+	Player *player = ThePlayerList->getNthPlayer(playerIndex);
+	if (player->getRelationship(m_team) == NEUTRAL)
+	{
+		if (!isKindOf(KINDOF_IMMOBILE) || isKindOf(KINDOF_HIDE_IF_FOGGED))
+			return true;
+	}
+	else
+	{
+		if (!isKindOf(KINDOF_IMMOBILE) || !m_partitionData->EverSeenByPlayer(playerIndex) || isKindOf(KINDOF_HIDE_IF_FOGGED))
+			return true;
+	}
+	return false;
+}
 
 // FUNCTION: BFME2 0x0028E7F8 size=82 name=?PartitionGetPlayerIndex@Object@@UBEHXZ evidence=N:ledger tier=A
 
@@ -1982,6 +2112,29 @@ UpdateSleepTime ObjectWeaponStatusHelper::update()
 }
 
 // FUNCTION: BFME2 0x0028F982 size=335 name=?DescribeObject@@YA?AVAsciiString@@PBVObject@@@Z evidence=N:ledger tier=A
+AsciiString DescribeObject(const Object *obj)
+{
+	if (obj == NULL)
+		return AsciiString("<No Object>");
+
+	Player *owner = obj->getControllingPlayer();
+	AsciiString result;
+	if (!obj->m_name.isEmpty())
+	{
+		result.format("Object %d (%s) [%s, owned by player %d (%ls)]",
+			obj->getID(), obj->m_name.str(), obj->getTemplate()->getName().str(),
+			owner ? owner->getPlayerIndex() : 0,
+			owner ? owner->getPlayerDisplayName().str() : L"<unknown>");
+	}
+	else
+	{
+		result.format("Object %d [%s, owned by player %d (%ls)]",
+			obj->getID(), obj->getTemplate()->getName().str(),
+			owner ? obj->getControllingPlayer()->getPlayerIndex() : 0,
+			owner ? obj->getControllingPlayer()->getPlayerDisplayName().str() : L"<unknown>");
+	}
+	return result;
+}
 
 // FUNCTION: BFME2 0x0028FAD1 size=158 name=?onContainedBy@Object@@QAEXPAV1@@Z evidence=N:ledger tier=A
 
@@ -2216,6 +2369,89 @@ Bool Object::setWeaponLock(WeaponSlotType weaponSlot, WeaponLockType lockType)
 }
 
 // FUNCTION: BFME2 0x00290B73 size=440 name=?isAbleToAttack@Object@@QBE_NXZ evidence=N:ledger tier=A
+Bool Object::isAbleToAttack() const
+{
+	if (testStatus(OBJECT_STATUS_NO_ATTACK))
+		return false;
+	if (testModelConditionState((ModelConditionFlagType)0x81))
+		return false;
+
+	const Object *containedBy = m_containedBy;
+	if (containedBy && containedBy->getTemplate()->isKindOf(KINDOF_HORDE))
+		containedBy = containedBy->m_containedBy;
+	if (containedBy)
+	{
+		ContainModuleInterface *contain = containedBy->m_contain;
+		if (contain && !testStatus(OBJECT_STATUS_CONTESTING_BUILDING))
+		{
+			if (!contain->getObjectStatusOfContained(this).test(1))
+				return false;
+			if (m_ai)
+			{
+				Object *victim = m_ai->getCurrentVictim();
+				if (victim && contain->containSlot48(this, victim))
+					return false;
+			}
+		}
+	}
+
+	if (testStatus(OBJECT_STATUS_UNDER_CONSTRUCTION))
+		return false;
+	if (testStatus(OBJECT_STATUS_SOLD))
+		return false;
+
+	const ThingTemplate *tmpl = getTemplate();
+	if (tmpl->isKindOf(KINDOF_PORTABLE_STRUCTURE) || tmpl->isKindOf(KINDOF_SPAWNS_ARE_THE_WEAPONS))
+	{
+		if (isDisabledByType(DISABLED_EMP))
+			return false;
+	}
+
+	AIUpdateInterface *ai = m_ai;
+	Bool anyEnabled = false;
+	Bool anyWeapon = false;
+	if (ai && !tmpl->isKindOf(KINDOF_CAN_ATTACK))
+	{
+		for (Int i = 0; i < WeaponSet::WEAPONSLOT_COUNT; ++i)
+		{
+			if (m_weaponSet.getWeaponInSlot((WeaponSlotType)i) == NULL)
+				continue;
+			anyWeapon = true;
+			Real dummy;
+			WhichTurretType turret = ai->getWhichTurretForWeaponSlot((WeaponSlotType)i, &dummy, NULL);
+			if (turret == TURRET_INVALID)
+			{
+				anyEnabled = true;
+				break;
+			}
+			if (ai->isTurretEnabled(turret))
+			{
+				anyEnabled = true;
+				break;
+			}
+		}
+		if (anyWeapon && !anyEnabled)
+			return false;
+	}
+
+	if (getTemplate()->isKindOf(KINDOF_CAN_ATTACK))
+		return true;
+	if (testStatus(OBJECT_STATUS_CAN_ATTACK))
+		return true;
+
+	ContainModuleInterface *contain = m_contain;
+	if (contain && contain->isPassengerAllowedToFire() && contain->getCount(false) > 0)
+		return true;
+
+	if (m_ai && m_weaponSet.hasAnyWeapon())
+		return true;
+
+	SpawnBehaviorInterface *spawn = getSpawnBehaviorInterface();
+	if (spawn && spawn->canAnySlavesAttack())
+		return true;
+
+	return false;
+}
 
 // FUNCTION: BFME2 0x00290D2B size=23 name=?hasUpgrade@Object@@QBE_NPBVUpgradeTemplate@@@Z evidence=N:ledger tier=A
 bool Object::hasUpgrade(const UpgradeTemplate *upgradeT) const
@@ -2311,6 +2547,11 @@ AsciiString Object::ShroudGetName()
 // FUNCTION: BFME2 0x00291793 size=19 name=?rva00291793@Rva00291793@@QAEHXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002917A6 size=66 name=??6@YAAAVDebug@@AAV0@PBVObject@@@Z evidence=N:ledger tier=A
+Debug &operator<<(Debug &debug, const Object *obj)
+{
+	debug << DescribeObject(obj);
+	return debug;
+}
 
 // FUNCTION: BFME2 0x002917E8 size=79 name=?rva002917E8@Rva002917E8@@QAE_NXZ evidence=?:placeholder tier=A
 
@@ -2392,6 +2633,12 @@ void Object::setDisabled(DisabledType type)
 // FUNCTION: BFME2 0x00291EB1 size=1016 name=?setTriggerAreaFlagsForChangeInPosition@Object@@QAEXXZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x002922A9 size=48 name=?goDownOnCorpse@Object@@QAEXPAV1@@Z evidence=N:ledger tier=A
+void Object::goDownOnCorpse(Object *corpse)
+{
+	SpecialPowerModuleInterface *power = findSpecialPowerModuleInterface((SpecialPowerType)0x8B);
+	if (power)
+		doSpecialPowerAtLocation(power->getSpecialPowerTemplate(), corpse->getPosition(), 2, false);
+}
 
 // FUNCTION: BFME2 0x002922D9 size=87 name=?rva002922D9@Object@@QAE_NPBVCommandButton@@@Z evidence=?:placeholder tier=A
 Bool Object::hasCommandButton(const CommandButton *button)
@@ -2992,6 +3239,11 @@ const char *Object::GetSnapshotName() const
 }
 
 // FUNCTION: BFME2 0x00299C99 size=7 name=?slot@Object@@UBEPAXXZ evidence=N:ledger tier=A
+const GeometryInfo *Object::ShroudGetGeometryInfo() const
+{
+	return &m_geometryInfo;
+}
+
 
 // FUNCTION: BFME2 0x00299CA0 size=8 name=?rva00299CA0@Rva00299CA0@@QAEXH@Z evidence=?:placeholder tier=A
 

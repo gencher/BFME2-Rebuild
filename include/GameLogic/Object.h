@@ -86,6 +86,7 @@ class PartitionData
 public:
 	void makeDirty();						// 0x0073A0F0
 	void friend_updateCellsTouched();		// 0x0073B250 (Object::updateShroudNow 0x0028C11A)
+	Char EverSeenByPlayer(Int playerIndex);	// 0x0073A0C0
 	ObjectShroudStatus getShroudedStatus(Int playerIndex);	// 0x0073A6D0
 };
 class ObjectSMCHelper;
@@ -368,6 +369,7 @@ public:
 	void setBuilder(const Object *builder);		// 0x0028AFE7: +0x7C = builder's ID or 0
 	void reloadAllAmmo(Bool now);				// 0x0028ADC2: the weapon set at +0x330
 	Bool hasAnyWeapon() const;					// 0x0028ADE0
+	Bool getAmmoPipShowingInfo(Int &numTotal, Int &numFull) const;	// 0x0028AEF5
 	Bool testStatus(ObjectStatusTypes bit) const;
 	Bool testBit(Int bit) const;	// 0x0028D891 (map ?testBit@Object@@QBE_NH@Z; ScriptConditions::evaluateUnitHasToggledWeapon 0x003E89A9 calls it with 0x18, 0x19, 0x1A)
 	void setStatus(ObjectStatusTypes bit, Bool set);
@@ -390,6 +392,7 @@ public:
 	// 0x0028E0F9 (Zero Hour's, without the angle): not when disabled; the store's check
 	// unless forced; then rva0028C4B6 and the module's doSpecialPowerAtLocation (slot 12).
 	void doSpecialPowerAtLocation(const SpecialPowerTemplate *spt, const Coord3D *loc, UnsignedInt commandOptions, Bool forceUsable);
+	void goDownOnCorpse(Object *corpse);	// 0x002922A9
 	void doSpecialPower(const SpecialPowerTemplate *spt, UnsignedInt commandOptions, Bool forceUsable);
 	void doSpecialPowerAtObject(const SpecialPowerTemplate *spt, Object *target, UnsignedInt commandOptions, Bool forceUsable);
 	void rva0028C4B6();								// 0x0028C4B6
@@ -775,5 +778,7 @@ public:
 // The delayed-damage list must fit the Object's single-word storage.
 typedef char ObjectDelayedDamageLayout[
 	(sizeof(_STL::list<DamageInfo>) == sizeof(void *) && offsetof(Object, m_delayedDamage) == 0x440) ? 1 : -1];
+
+AsciiString DescribeObject(const Object *obj);	// 0x0028F982
 
 #endif
