@@ -8,6 +8,7 @@
 // Hypothesis rules: hypothesis:cohesion, hypothesis:init-votes
 #include <windows.h>
 #include <stdio.h>
+#include <algorithm>
 #include "GameLogic/GameLogic.h"
 #include "GameClient/Display.h"
 #include "GameClient/W3DDisplay.h"
@@ -446,6 +447,12 @@ unsigned int SubTitleManager::GetColor(int index)
 // FUNCTION: BFME2 0x0004802C size=193 name=?update@Rva006EE520@@QAEXH@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000480ED size=47 name=?bfmeForgetCC@BfmeRegistryCC@@QAEXPAX@Z evidence=N:ledger tier=A
+void W3DDisplay::unregisterVideoBuffer(VideoBuffer *buffer)
+{
+	_STL::vector<VideoBuffer *>::iterator it = _STL::find(m_videoBuffers.begin(), m_videoBuffers.end(), buffer);
+	if (it != m_videoBuffers.end())
+		m_videoBuffers.erase(it);
+}
 
 // FUNCTION: BFME2 0x0004811C size=29 name=?copyRecordRangeWithScratch@@YAPAUBfmeContainerRecord00048139@@PBD0PAU1@PAX@Z evidence=N:ledger tier=A
 

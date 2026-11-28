@@ -7,6 +7,7 @@
 // The 0x0004D6B3 row (W3DDisplayDrawImageMode.cpp) is the image draw with a blend mode that the window transitions call.
 #include "GameClient/Display.h"
 #include "Common/IRegion2D.h"
+#include <vector>
 
 class Image;
 class DisplayString;
@@ -30,6 +31,7 @@ public:
 	void rva0004D664(float, float, float, float, float, int);						// 0x0004D664: draws a line (start, end, width, colour); ShellMenuScheme::draw 0x00200506 calls it
 	void rva0008EEF0(float, float, float, float, float, int);						// 0x0008EEF0: outlined rectangle (x, y, w, h, line width, colour)
 	void rva0004D6B3(Image *, float, float, float, float, int, int);								// 0x0004D6B3
+	void unregisterVideoBuffer(VideoBuffer *);													// 0x000480ED
 	void takeScreenShot(const char *);																// 0x00049B3A
 	void updateAverageFPS();																		// 0x000437A1
 	void drawAnimStats();																			// 0x00043BF9
@@ -103,7 +105,8 @@ public:
 	DisplayString *m_unk0x234[17];												// +0x234..0x278 (the destructor releases 17)
 	unsigned int m_unk0x278;													// +0x278
 	unsigned int m_unk0x27C;													// +0x27C
-	unsigned char m_unk0x280[0x30];												// +0x280..0x2B0 (a 0x24-byte object constructed by 0x00045984 and a 12-byte vector)
+	unsigned char m_unk0x280[0x24];												// +0x280..0x2A4 (a 0x24-byte object constructed by 0x00045984)
+	_STL::vector<VideoBuffer *> m_videoBuffers;									// +0x2A4 (the buffers the display has handed out; a buffer's destructor removes itself)
 
 	static RTS3DScene *m_3DScene;																	// VA 0x00DE1B34 (W3DDebrisDraw dtor 0x000B1CE2 removes its render object through it)
 };
