@@ -22,4 +22,17 @@ public:
 
 typedef char FontCharsGdiStateSize[(sizeof(FontCharsClassGdiState) == 0x14) ? 1 : -1];
 
+// Selects a GDI object into a device context for one scope and restores the previous selection when the scope
+// ends (FontCharsClass::loadCharBitmap and Store_Thai_GDI_Glyph select the font into the shared DC this way).
+class FontGlyphDCSelection
+{
+public:
+	FontGlyphDCSelection(HDC dc, HGDIOBJ object) : DeviceContext(dc), PreviousObject(SelectObject(dc, object)) {}
+	~FontGlyphDCSelection() { SelectObject(DeviceContext, PreviousObject); }
+
+private:
+	HDC DeviceContext;
+	HGDIOBJ PreviousObject;
+};
+
 #endif

@@ -9,6 +9,8 @@
 // Extents and edges are hypotheses; byte verification alone does not establish original TU boundaries.
 // Edges: left=unknown-rows right=no-edge-evidence; proof_first=false
 // Hypothesis rules: hypothesis:K, hypothesis:Z, hypothesis:padding
+// loadCharBitmap asks GDI for glyph indices (GetGlyphIndicesW, a Windows 2000 function).
+#define _WIN32_WINNT 0x0500
 // _strcmpi (StringClass::Compare_No_Case) is imported from the CRT DLL in retail (ds:0x00BBA518).
 #undef _CRTIMP
 #define _CRTIMP __declspec(dllimport)
@@ -21,6 +23,9 @@
 #include "WW3D2/FontCharsClassGdiState.h"
 
 FontCharsClassGdiState *g_fontCharsGdiState = 0;
+
+// A glyph table entry with this value marks a character the font is known not to have.
+#define MISSING_GLYPH ((FontCharsClassCharDataStruct *)-1)
 
 // FUNCTION: BFME2 0x001542D0 size=45 name=?Set_Font@Render2DSentenceClass@@QAEXPAVFontCharsClass@@@Z evidence=N:ledger tier=B hypothesis:Z
 void Render2DSentenceClass::Set_Font(FontCharsClass *font)
@@ -123,7 +128,7 @@ void FontCharsClass::Free_Character_Arrays()
     if (UnicodeCharArray) {
         int count = (LastUnicodeChar - FirstUnicodeChar) + 1;
         for (int i = 0; i < count; i++) {
-            if (UnicodeCharArray[i] && UnicodeCharArray[i] != (FontCharsClassCharDataStruct *)-1) {
+            if (UnicodeCharArray[i] && UnicodeCharArray[i] != MISSING_GLYPH) {
                 delete UnicodeCharArray[i];
                 UnicodeCharArray[i] = 0;
             }
@@ -132,7 +137,7 @@ void FontCharsClass::Free_Character_Arrays()
         UnicodeCharArray = 0;
     }
     for (int i = 0; i < 256; i++) {
-        if (ASCIICharArray[i] && ASCIICharArray[i] != (FontCharsClassCharDataStruct *)-1) {
+        if (ASCIICharArray[i] && ASCIICharArray[i] != MISSING_GLYPH) {
             delete ASCIICharArray[i];
             ASCIICharArray[i] = 0;
         }
@@ -235,6 +240,121 @@ void FontCharsClass::ensureCharPage(unsigned short c)
 // FUNCTION: BFME2 0x00156A10 size=73 name=??0PendingSurfaceStruct@Render2DSentenceClass@@QAE@XZ evidence=N:ledger tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x00156A60 size=1299 name=?loadCharBitmap@FontCharsClass@@AAEPBUFontCharsClassCharDataStruct@@G@Z evidence=N:ledger tier=B hypothesis:K
+const FontCharsClassCharDataStruct *FontCharsClass::loadCharBitmap(unsigned short ch)
+{
+	FontGlyphDCSelection selection(g_fontCharsGdiState->DeviceContext, (HGDIOBJ)GDIFont);
+
+	// A character the font has no glyph for is remembered as missing.
+	WORD glyph_index = 0xFFFF;
+	GetGlyphIndicesW(g_fontCharsGdiState->DeviceContext, &ch, 1, &glyph_index, GGI_MARK_NONEXISTING_GLYPHS);
+	if (glyph_index == 0xFFFF) {
+		if (ch < 256) {
+			ASCIICharArray[ch] = MISSING_GLYPH;
+		} else {
+			UnicodeCharArray[ch - FirstUnicodeChar] = MISSING_GLYPH;
+		}
+		return MISSING_GLYPH;
+	}
+
+	// The glyph is drawn Grid times larger than the cell and box-filtered down, one 64x64 tile of the DIB at a time.
+	int area = Grid * Grid;
+	int half_area = area >> 1;
+	int tile_x = 64 / Grid;
+	int tile_y = 64 / Grid;
+	SIZE tile_size = { Grid * tile_x, Grid * tile_y };
+
+	SIZE char_size;
+	if (!GetTextExtentPoint32W(g_fontCharsGdiState->DeviceContext, &ch, 1, &char_size)) {
+		char_size.cx = char_size.cy = 1;
+	}
+
+	SIZE cell_size;
+	cell_size.cx = (Grid + char_size.cx - 1) / Grid + PixelOverlap;
+	cell_size.cy = (Grid + char_size.cy - 1) / Grid;
+
+	// Get a pointer to the surface that this character should use
+	Update_Current_Buffer(cell_size.cx);
+	unsigned short *pixels = Buffers[Buffers.Count() - 1]->Pixels + CurrPixelOffset;
+
+	// Clear the rows above and below the glyph.
+	int top = CharAscent / 2;
+	int bottom = CharAscent - top;
+	unsigned short *start = pixels;
+	pixels += top * cell_size.cx;
+	memset(start, 0, top * cell_size.cx * sizeof(unsigned short));
+	memset(pixels + cell_size.cx * cell_size.cy, 0, bottom * cell_size.cx * sizeof(unsigned short));
+
+	SIZE tile_count;
+	tile_count.cx = (cell_size.cx + tile_x - 1) / tile_x;
+	tile_count.cy = (cell_size.cy + tile_y - 1) / tile_y;
+
+	POINT tile_pos;
+	for (tile_pos.y = 0; tile_pos.y < tile_count.cy; ++tile_pos.y) {
+		for (tile_pos.x = 0; tile_pos.x < tile_count.cx; ++tile_pos.x) {
+
+			// Draw the character into the memory DC
+			RECT rect = { 0, 0, tile_size.cx, tile_size.cy };
+			POINT tile_origin;
+			tile_origin.x = tile_size.cx * tile_pos.x;
+			tile_origin.y = tile_size.cy * tile_pos.y;
+			ExtTextOutW(g_fontCharsGdiState->DeviceContext, -tile_origin.x, -tile_origin.y, ETO_OPAQUE, &rect, &ch, 1, NULL);
+
+			POINT cell_start;
+			cell_start.x = tile_x * tile_pos.x;
+			cell_start.y = tile_y * tile_pos.y;
+			POINT cell_end;
+			cell_end.x = cell_start.x + tile_x;
+			if (cell_end.x > cell_size.cx) cell_end.x = cell_size.cx;
+			cell_end.y = cell_start.y + tile_y;
+			if (cell_end.y > cell_size.cy) cell_end.y = cell_size.cy;
+
+			for (int y = cell_start.y; y < cell_end.y; ++y) {
+				unsigned short *dest = pixels + y * cell_size.cx + cell_start.x;
+				int src_top = Grid * y;
+				int src_bottom = src_top + Grid;
+				if (src_bottom > char_size.cy) src_bottom = char_size.cy;
+
+				for (int x = cell_start.x; x < cell_end.x; ++x) {
+					unsigned int intensity = 0;
+					int src_left = Grid * x;
+					int src_right = src_left + Grid;
+					if (src_right > char_size.cx) src_right = char_size.cx;
+
+					for (int row = src_top; row < src_bottom; ++row) {
+						int index = (row - tile_origin.y) * 192 + (src_left - tile_origin.x) * 3;
+						for (int col = src_left; col < src_right; ++col) {
+							unsigned char pixel_value = static_cast<const unsigned char *>(g_fontCharsGdiState->Bits)[index];
+							index += 3;
+							intensity += (pixel_value >> 4) & 0xF;
+						}
+					}
+
+					// Average the samples into a 4-bit alpha.
+					unsigned short alpha_value = (unsigned short)((intensity + half_area) / area);
+					*dest++ = (unsigned short)((alpha_value << 12) | 0x0FFF);
+				}
+			}
+		}
+	}
+
+	// Save information about this character in our list
+	FontCharsClassCharDataStruct *char_data = new FontCharsClassCharDataStruct;
+	char_data->Value = ch;
+	char_data->Columns = (short)cell_size.cx;
+	char_data->Advance = 0;
+	char_data->Pixels = Buffers[Buffers.Count() - 1]->Pixels + CurrPixelOffset;
+
+	// Insert this character into our array
+	if (ch < 256) {
+		ASCIICharArray[ch] = char_data;
+	} else {
+		UnicodeCharArray[ch - FirstUnicodeChar] = char_data;
+	}
+
+	// Advance the character position
+	CurrPixelOffset += (cell_size.cx + PixelOverlap) * CharHeight;
+	return char_data;
+}
 
 // FUNCTION: BFME2 0x00157390 size=347 name=??1FontCharsClass@@UAE@XZ evidence=N:ledger tier=B hypothesis:K
 FontCharsClass::~FontCharsClass()
