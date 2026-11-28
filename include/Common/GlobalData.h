@@ -62,6 +62,15 @@ public:
 		UnsignedInt millisecondsAfterStartToStartFadeUp;	// +0x20 ...TutorialMillisecondsAfterStartToStartFadeUp; duration, frames
 	};
 
+	// Two ints the constructor sets together in place (the ICoord2D-parsed offsets and the
+	// command point pairs that parseCommandPoints fills).
+	struct IntPair
+	{
+		Int x;
+		Int y;
+		IntPair(Int ax, Int ay) : x(ax), y(ay) {}
+	};
+
 	GlobalData();				// 0x0023631C
 	virtual ~GlobalData();			// 0x002376CC
 
@@ -200,16 +209,11 @@ public:
 	RGBColor m_terrainAmbient[MAX_GLOBAL_LIGHTS];		// +0x8D8
 	RGBColor m_terrainDiffuse[MAX_GLOBAL_LIGHTS];		// +0x8FC
 	Coord3D m_terrainLightPos[MAX_GLOBAL_LIGHTS];		// +0x920
-	unsigned char m_unk0x944[12];
+	RGBColor m_unk0x944;									// +0x944 three components the constructor sets to 1.0
 	Real m_unk0x950;
-	Real m_humanSoloPlayerHealthBonusEasy;                 // +0x954 HumanSoloPlayerHealthBonus_Easy; percent
-	Real m_humanSoloPlayerHealthBonusNormal;               // +0x958 HumanSoloPlayerHealthBonus_Normal; percent
-	Real m_humanSoloPlayerHealthBonusHard;                 // +0x95C HumanSoloPlayerHealthBonus_Hard; percent
-	unsigned char m_unk0x960[0x4];
-	Real m_aiSoloPlayerHealthBonusEasy;                    // +0x964 AISoloPlayerHealthBonus_Easy; percent
-	Real m_aiSoloPlayerHealthBonusNormal;                  // +0x968 AISoloPlayerHealthBonus_Normal; percent
-	Real m_aiSoloPlayerHealthBonusHard;                    // +0x96C AISoloPlayerHealthBonus_Hard; percent
-	unsigned char m_unk0x970[0x4];
+	// +0x954: [human, AI][easy, normal, hard, unused], the HumanSoloPlayerHealthBonus_* and
+	// AISoloPlayerHealthBonus_* tokens (percent); the constructor sets all eight to 1.0 in one loop.
+	Real m_soloPlayerHealthBonusForDifficulty[2][4];
 	Int m_maxTranslucentObjects;                           // +0x974 MaxTranslucentObjects
 	Int m_unk0x978;
 	Int m_unk0x97C;
@@ -333,11 +337,10 @@ public:
 	Int m_maxParticleCount;                                // +0xAC8 MaxParticleCount
 	Int m_maxFieldParticleCount;                           // +0xACC MaxFieldParticleCount
 	WeaponBonusSet * m_weaponBonus;                        // +0xAD0 WeaponBonus
-	Real m_healthBonusRegular;	// +0xAD4 HealthBonus_Regular (ActiveBody::onVeterancyLevelChanged 0x004BE47D indexes it with the level)
-	Real getHealthBonus(Int veterancyLevel) const { return (&m_healthBonusRegular)[veterancyLevel]; }
-	Real m_healthBonusVeteran;                             // +0xAD8 HealthBonus_Veteran; percent
-	Real m_healthBonusElite;                               // +0xADC HealthBonus_Elite; percent
-	Real m_healthBonusHeroic;                              // +0xAE0 HealthBonus_Heroic; percent
+	// +0xAD4: HealthBonus_Regular, _Veteran, _Elite and _Heroic (percent), by veterancy level
+	// (ActiveBody::onVeterancyLevelChanged indexes it with the level).
+	Real m_healthBonus[4];
+	Real getHealthBonus(Int veterancyLevel) const { return m_healthBonus[veterancyLevel]; }
 	Real m_defaultStructureRubbleHeight;                   // +0xAE4 DefaultStructureRubbleHeight
 	Real m_attributeModifierArmorMaxBonus;                 // +0xAE8 AttributeModifierArmorMaxBonus; percent
 	AsciiString m_shellMapName;                            // +0xAEC ShellMapName
@@ -524,9 +527,9 @@ public:
 	GameClientRandomVariable m_particleCursorParticleSize; // +0xDA4 ParticleCursorParticleSize
 	Bool m_particleCursorPerFrameSize;                     // +0xDB0 ParticleCursorPerFrameSize
 	Int m_particleCursorAlpha;                             // +0xDB4 ParticleCursorAlpha
-	ICoord2D m_particleCursorOffset;                       // +0xDB8 ParticleCursorOffset
-	ICoord2D m_progressMovieOffset;                        // +0xDC0 ProgressMovieOffset
-	ICoord2D m_progressMovieSize;                          // +0xDC8 ProgressMovieSize
+	IntPair m_particleCursorOffset;                       // +0xDB8 ParticleCursorOffset
+	IntPair m_progressMovieOffset;                        // +0xDC0 ProgressMovieOffset
+	IntPair m_progressMovieSize;                          // +0xDC8 ProgressMovieSize
 	Bool m_useHelpTextSystem;                              // +0xDD0 UseHelpTextSystem
 	Bool m_guiTextureFiltering;                            // +0xDD1 GuiTextureFiltering
 	Real m_cameraLockHeightDelta;                          // +0xDD4 CameraLockHeightDelta
@@ -536,26 +539,26 @@ public:
 	Real m_unk0xDE4;
 	Bool m_unk0xDE8;
 	unsigned char m_unk0xDE9[3];
-	Int m_goodCommandPoints[2];                            // +0xDEC GoodCommandPoints; two ints, parseCommandPoints 0x0023528E
-	Int m_evilCommandPoints[2];                            // +0xDF4 EvilCommandPoints; two ints, parseCommandPoints 0x0023528E
+	IntPair m_goodCommandPoints;                               // +0xDEC GoodCommandPoints; two ints, parseCommandPoints 0x0023528E
+	IntPair m_evilCommandPoints;                               // +0xDF4 EvilCommandPoints; two ints, parseCommandPoints 0x0023528E
 	Int m_goodCommandPointsBonus;                          // +0xDFC GoodCommandPointsBonus
 	Int m_evilCommandPointsBonus;                          // +0xE00 EvilCommandPointsBonus
-	Int m_goodCommandPointsAI[2];                          // +0xE04 GoodCommandPointsAI; two ints, parseCommandPoints 0x0023528E
-	Int m_evilCommandPointsAI[2];                          // +0xE0C EvilCommandPointsAI; two ints, parseCommandPoints 0x0023528E
-	Int m_goodCommandPointsMP2[2];                         // +0xE14 GoodCommandPointsMP2; two ints, parseCommandPoints 0x0023528E
-	Int m_evilCommandPointsMP2[2];                         // +0xE1C EvilCommandPointsMP2; two ints, parseCommandPoints 0x0023528E
-	Int m_goodCommandPointsMP3[2];                         // +0xE24 GoodCommandPointsMP3; two ints, parseCommandPoints 0x0023528E
-	Int m_evilCommandPointsMP3[2];                         // +0xE2C EvilCommandPointsMP3; two ints, parseCommandPoints 0x0023528E
-	Int m_goodCommandPointsMP4[2];                         // +0xE34 GoodCommandPointsMP4; two ints, parseCommandPoints 0x0023528E
-	Int m_evilCommandPointsMP4[2];                         // +0xE3C EvilCommandPointsMP4; two ints, parseCommandPoints 0x0023528E
-	Int m_goodCommandPointsMP5[2];                         // +0xE44 GoodCommandPointsMP5; two ints, parseCommandPoints 0x0023528E
-	Int m_evilCommandPointsMP5[2];                         // +0xE4C EvilCommandPointsMP5; two ints, parseCommandPoints 0x0023528E
-	Int m_goodCommandPointsMP6[2];                         // +0xE54 GoodCommandPointsMP6 (also GoodCommandPointsMP56); two ints, parseCommandPoints 0x0023528E
-	Int m_evilCommandPointsMP6[2];                         // +0xE5C EvilCommandPointsMP6 (also EvilCommandPointsMP56); two ints, parseCommandPoints 0x0023528E
-	Int m_goodCommandPointsMP7[2];                         // +0xE64 GoodCommandPointsMP7; two ints, parseCommandPoints 0x0023528E
-	Int m_evilCommandPointsMP7[2];                         // +0xE6C EvilCommandPointsMP7; two ints, parseCommandPoints 0x0023528E
-	Int m_goodCommandPointsMP8[2];                         // +0xE74 GoodCommandPointsMP8 (also GoodCommandPointsMP78); two ints, parseCommandPoints 0x0023528E
-	Int m_evilCommandPointsMP8[2];                         // +0xE7C EvilCommandPointsMP8 (also EvilCommandPointsMP78); two ints, parseCommandPoints 0x0023528E
+	IntPair m_goodCommandPointsAI;                             // +0xE04 GoodCommandPointsAI; two ints, parseCommandPoints 0x0023528E
+	IntPair m_evilCommandPointsAI;                             // +0xE0C EvilCommandPointsAI; two ints, parseCommandPoints 0x0023528E
+	IntPair m_goodCommandPointsMP2;                            // +0xE14 GoodCommandPointsMP2; two ints, parseCommandPoints 0x0023528E
+	IntPair m_evilCommandPointsMP2;                            // +0xE1C EvilCommandPointsMP2; two ints, parseCommandPoints 0x0023528E
+	IntPair m_goodCommandPointsMP3;                            // +0xE24 GoodCommandPointsMP3; two ints, parseCommandPoints 0x0023528E
+	IntPair m_evilCommandPointsMP3;                            // +0xE2C EvilCommandPointsMP3; two ints, parseCommandPoints 0x0023528E
+	IntPair m_goodCommandPointsMP4;                            // +0xE34 GoodCommandPointsMP4; two ints, parseCommandPoints 0x0023528E
+	IntPair m_evilCommandPointsMP4;                            // +0xE3C EvilCommandPointsMP4; two ints, parseCommandPoints 0x0023528E
+	IntPair m_goodCommandPointsMP5;                            // +0xE44 GoodCommandPointsMP5; two ints, parseCommandPoints 0x0023528E
+	IntPair m_evilCommandPointsMP5;                            // +0xE4C EvilCommandPointsMP5; two ints, parseCommandPoints 0x0023528E
+	IntPair m_goodCommandPointsMP6;                            // +0xE54 GoodCommandPointsMP6 (also GoodCommandPointsMP56); two ints, parseCommandPoints 0x0023528E
+	IntPair m_evilCommandPointsMP6;                            // +0xE5C EvilCommandPointsMP6 (also EvilCommandPointsMP56); two ints, parseCommandPoints 0x0023528E
+	IntPair m_goodCommandPointsMP7;                            // +0xE64 GoodCommandPointsMP7; two ints, parseCommandPoints 0x0023528E
+	IntPair m_evilCommandPointsMP7;                            // +0xE6C EvilCommandPointsMP7; two ints, parseCommandPoints 0x0023528E
+	IntPair m_goodCommandPointsMP8;                            // +0xE74 GoodCommandPointsMP8 (also GoodCommandPointsMP78); two ints, parseCommandPoints 0x0023528E
+	IntPair m_evilCommandPointsMP8;                            // +0xE7C EvilCommandPointsMP8 (also EvilCommandPointsMP78); two ints, parseCommandPoints 0x0023528E
 	Int m_initialMaxRingLevel;                             // +0xE84 InitialMaxRingLevel
 	Real m_resourceBonusMultiplier;                        // +0xE88 ResourceBonusMultiplier
 	Int m_goodCommandPointLimit;                           // +0xE8C GoodCommandPointLimit
@@ -578,26 +581,8 @@ public:
 	ObjectFilter m_victoryConditionStructureObjectFilter;  // +0xEBC VictoryConditionStructureObjectFilter; iniParseObjectFilter 0x00361CA5
 	ObjectFilter m_victoryConditionUnitObjectFilter;       // +0xEC0 VictoryConditionUnitObjectFilter; iniParseObjectFilter 0x00361CA5
 	MultiPlayMults m_multiPlayMults;                       // +0xEC4 MultiPlayMoneyMult (also MultiPlayUnitXPMult, MultiPlayBuildingXPMult, MultiPlayUnitSpeedMult, MultiPlayBuildingSpeedMult); the five parseMultiPlay*Mult parsers (MultiPlay*Mult tokens)
-	Real m_handicapBuildSpeed5;                            // +0x10A4 HandicapBuildSpeed5; percent
-	Real m_handicapBuildSpeed10;                           // +0x10A8 HandicapBuildSpeed10; percent
-	Real m_handicapBuildSpeed15;                           // +0x10AC HandicapBuildSpeed15; percent
-	Real m_handicapBuildSpeed20;                           // +0x10B0 HandicapBuildSpeed20; percent
-	Real m_handicapBuildSpeed25;                           // +0x10B4 HandicapBuildSpeed25; percent
-	Real m_handicapBuildSpeed30;                           // +0x10B8 HandicapBuildSpeed30; percent
-	Real m_handicapBuildSpeed35;                           // +0x10BC HandicapBuildSpeed35; percent
-	Real m_handicapBuildSpeed40;                           // +0x10C0 HandicapBuildSpeed40; percent
-	Real m_handicapBuildSpeed45;                           // +0x10C4 HandicapBuildSpeed45; percent
-	Real m_handicapBuildSpeed50;                           // +0x10C8 HandicapBuildSpeed50; percent
-	Real m_handicapBuildSpeed55;                           // +0x10CC HandicapBuildSpeed55; percent
-	Real m_handicapBuildSpeed60;                           // +0x10D0 HandicapBuildSpeed60; percent
-	Real m_handicapBuildSpeed65;                           // +0x10D4 HandicapBuildSpeed65; percent
-	Real m_handicapBuildSpeed70;                           // +0x10D8 HandicapBuildSpeed70; percent
-	Real m_handicapBuildSpeed75;                           // +0x10DC HandicapBuildSpeed75; percent
-	Real m_handicapBuildSpeed80;                           // +0x10E0 HandicapBuildSpeed80; percent
-	Real m_handicapBuildSpeed85;                           // +0x10E4 HandicapBuildSpeed85; percent
-	Real m_handicapBuildSpeed90;                           // +0x10E8 HandicapBuildSpeed90; percent
-	Real m_handicapBuildSpeed95;                           // +0x10EC HandicapBuildSpeed95; percent
-	Real m_handicapBuildSpeed100;                          // +0x10F0 HandicapBuildSpeed100; percent
+	// +0x10A4: HandicapBuildSpeed5 .. HandicapBuildSpeed100 (percent), one per 5% step.
+	Real m_handicapBuildSpeed[20];
 	_STL::vector<AsciiString> m_scriptDebugFilter;	// +0x10F4 message prefixes the script debug window ignores
 	Bool m_fastGamePlay;			// +0x1100 the game report lists it as -fastGamePlay
 	unsigned char m_pad0x1101[3];	// +0x1101
@@ -613,26 +598,32 @@ public:
 	Int m_unk0x1160;
 	Int m_unk0x1164;
 	ObjectFilter m_objectsThatScore;                       // +0x1168 ObjectsThatScore; iniParseObjectFilter 0x00361CA5
-	Real m_scoreKeeperUnitsBuiltMultiplier;                // +0x116C ScoreKeeper_UnitsBuiltMultiplier
-	Real m_scoreKeeperUnitsDestroyedMultiplier;            // +0x1170 ScoreKeeper_UnitsDestroyedMultiplier
-	Real m_scoreKeeperStructuresBuiltMultiplier;           // +0x1174 ScoreKeeper_StructuresBuiltMultiplier
-	Real m_scoreKeeperStructuresDestroyedMultiplier;       // +0x1178 ScoreKeeper_StructuresDestroyedMultiplier
-	Real m_scoreKeeperHeroesVettedMultiplier;              // +0x117C ScoreKeeper_HeroesVettedMultiplier
-	Real m_scoreKeeperUnitsVettedMultiplier;               // +0x1180 ScoreKeeper_UnitsVettedMultiplier
-	Real m_scoreKeeperObjectivesCompletedMultiplier;       // +0x1184 ScoreKeeper_ObjectivesCompletedMultiplier
-	Real m_scoreKeeperSuppliesCollectedMultiplier;         // +0x1188 ScoreKeeper_SuppliesCollectedMultiplier
-	Real m_scoreKeeperPowerPointsMultiplier;               // +0x118C ScoreKeeper_PowerPointsMultiplier
-	Real m_scoreKeeperRegionCommandPointsMultiplier;       // +0x1190 ScoreKeeper_RegionCommandPointsMultiplier
-	Real m_scoreKeeperRegionResourcesMultiplier;           // +0x1194 ScoreKeeper_RegionResourcesMultiplier
-	Real m_scoreKeeperRegionPowerPointsMultiplier;         // +0x1198 ScoreKeeper_RegionPowerPointsMultiplier
-	Real m_scoreKeeperTimeTakenMultiplier;                 // +0x119C ScoreKeeper_TimeTakenMultiplier
-	Real m_scoreKeeperTimeTakenMaximumScore;               // +0x11A0 ScoreKeeper_TimeTakenMaximumScore
-	Real m_scoreKeeperTimeTakenMinimumScore;               // +0x11A4 ScoreKeeper_TimeTakenMinimumScore
-	Real m_scoreKeeperTotalVictoryRequiredScore;           // +0x11A8 ScoreKeeper_TotalVictoryRequiredScore
-	Real m_scoreKeeperNormalVictoryRequiredScore;          // +0x11AC ScoreKeeper_NormalVictoryRequiredScore
-	Real m_scoreKeeperNormalVictoryRequiredObjectivesPercentage;// +0x11B0 ScoreKeeper_NormalVictoryRequiredObjectivesPercentage
-	Real m_scoreKeeperSkillPointsMultiplier;               // +0x11B4 ScoreKeeper_SkillPointsMultiplier
-	Real m_scoreKeeperPlayerEliminatedMultiplier;          // +0x11B8 ScoreKeeper_PlayerEliminatedMultiplier
+	// +0x116C: the ScoreKeeper_<Name> values, indexed by ScoreKeeperValue in parse-table order.
+	enum ScoreKeeperValue
+	{
+		SCOREKEEPER_UNITS_BUILT_MULTIPLIER,
+		SCOREKEEPER_UNITS_DESTROYED_MULTIPLIER,
+		SCOREKEEPER_STRUCTURES_BUILT_MULTIPLIER,
+		SCOREKEEPER_STRUCTURES_DESTROYED_MULTIPLIER,
+		SCOREKEEPER_HEROES_VETTED_MULTIPLIER,
+		SCOREKEEPER_UNITS_VETTED_MULTIPLIER,
+		SCOREKEEPER_OBJECTIVES_COMPLETED_MULTIPLIER,
+		SCOREKEEPER_SUPPLIES_COLLECTED_MULTIPLIER,
+		SCOREKEEPER_POWER_POINTS_MULTIPLIER,
+		SCOREKEEPER_REGION_COMMAND_POINTS_MULTIPLIER,
+		SCOREKEEPER_REGION_RESOURCES_MULTIPLIER,
+		SCOREKEEPER_REGION_POWER_POINTS_MULTIPLIER,
+		SCOREKEEPER_TIME_TAKEN_MULTIPLIER,
+		SCOREKEEPER_TIME_TAKEN_MAXIMUM_SCORE,
+		SCOREKEEPER_TIME_TAKEN_MINIMUM_SCORE,
+		SCOREKEEPER_TOTAL_VICTORY_REQUIRED_SCORE,
+		SCOREKEEPER_NORMAL_VICTORY_REQUIRED_SCORE,
+		SCOREKEEPER_NORMAL_VICTORY_REQUIRED_OBJECTIVES_PERCENTAGE,
+		SCOREKEEPER_SKILL_POINTS_MULTIPLIER,
+		SCOREKEEPER_PLAYER_ELIMINATED_MULTIPLIER,
+		SCOREKEEPER_VALUE_COUNT
+	};
+	Real m_scoreKeeperMultipliers[SCOREKEEPER_VALUE_COUNT];
 	Bool m_unk0x11BC;
 	unsigned char m_unk0x11BD[3];
 	Int m_tintUnitIfPathingForMoreThan;                    // +0x11C0 TintUnitIfPathingForMoreThan

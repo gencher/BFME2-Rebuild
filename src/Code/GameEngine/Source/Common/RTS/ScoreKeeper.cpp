@@ -206,8 +206,8 @@ Int ScoreKeeper::rva0039B9D1()
 Int ScoreKeeper::getTimeTakenScore()
 {
 	GlobalData *data = TheWritableGlobalData;
-	Real score = (Real)(Int)data->m_scoreKeeperTimeTakenMaximumScore - (Real)rva0039B9D1() * data->m_scoreKeeperTimeTakenMultiplier;
-	const Real &minimum = data->m_scoreKeeperTimeTakenMinimumScore;
+	Real score = (Real)(Int)data->m_scoreKeeperMultipliers[GlobalData::SCOREKEEPER_TIME_TAKEN_MAXIMUM_SCORE] - (Real)rva0039B9D1() * data->m_scoreKeeperMultipliers[GlobalData::SCOREKEEPER_TIME_TAKEN_MULTIPLIER];
+	const Real &minimum = data->m_scoreKeeperMultipliers[GlobalData::SCOREKEEPER_TIME_TAKEN_MINIMUM_SCORE];
 	if (minimum > (Real)(Int)score)
 		return (Int)minimum;
 	return (Int)score;
@@ -507,20 +507,20 @@ void ScoreKeeper::updateFrame(int frame)
 			stats.m_unitsBuilt = (short)m_unk0x108;
 			stats.m_buildingsBuilt = (short)m_unk0x10C;
 			stats.m_unk0x10 = (unsigned short)m_unk0xF8;
-			stats.m_score = TheWritableGlobalData->m_scoreKeeperSkillPointsMultiplier * m_unk0xF8;
-			stats.m_score += (m_totalMoneyEarned - m_unk0x0C) * TheWritableGlobalData->m_scoreKeeperSuppliesCollectedMultiplier;
-			stats.m_score += m_totalBuildingsBuilt * TheWritableGlobalData->m_scoreKeeperStructuresBuiltMultiplier;
-			stats.m_score += m_totalUnitsBuilt * TheWritableGlobalData->m_scoreKeeperUnitsBuiltMultiplier;
+			stats.m_score = TheWritableGlobalData->m_scoreKeeperMultipliers[GlobalData::SCOREKEEPER_SKILL_POINTS_MULTIPLIER] * m_unk0xF8;
+			stats.m_score += (m_totalMoneyEarned - m_unk0x0C) * TheWritableGlobalData->m_scoreKeeperMultipliers[GlobalData::SCOREKEEPER_SUPPLIES_COLLECTED_MULTIPLIER];
+			stats.m_score += m_totalBuildingsBuilt * TheWritableGlobalData->m_scoreKeeperMultipliers[GlobalData::SCOREKEEPER_STRUCTURES_BUILT_MULTIPLIER];
+			stats.m_score += m_totalUnitsBuilt * TheWritableGlobalData->m_scoreKeeperMultipliers[GlobalData::SCOREKEEPER_UNITS_BUILT_MULTIPLIER];
 			for (Int i = 0; i < 20; ++i)
 			{
 				if (i == m_myPlayerIndex)
 					continue;
-				stats.m_score += m_totalUnitsDestroyed[i] * TheWritableGlobalData->m_scoreKeeperUnitsDestroyedMultiplier;
-				stats.m_score += m_totalBuildingsDestroyed[i] * TheWritableGlobalData->m_scoreKeeperStructuresDestroyedMultiplier;
+				stats.m_score += m_totalUnitsDestroyed[i] * TheWritableGlobalData->m_scoreKeeperMultipliers[GlobalData::SCOREKEEPER_UNITS_DESTROYED_MULTIPLIER];
+				stats.m_score += m_totalBuildingsDestroyed[i] * TheWritableGlobalData->m_scoreKeeperMultipliers[GlobalData::SCOREKEEPER_STRUCTURES_DESTROYED_MULTIPLIER];
 			}
-			stats.m_score += m_unk0xD8 * TheWritableGlobalData->m_scoreKeeperPowerPointsMultiplier;
-			stats.m_score += m_unk0xD0 * TheWritableGlobalData->m_scoreKeeperHeroesVettedMultiplier;
-			stats.m_score += m_unk0xD4 * TheWritableGlobalData->m_scoreKeeperUnitsVettedMultiplier;
+			stats.m_score += m_unk0xD8 * TheWritableGlobalData->m_scoreKeeperMultipliers[GlobalData::SCOREKEEPER_POWER_POINTS_MULTIPLIER];
+			stats.m_score += m_unk0xD0 * TheWritableGlobalData->m_scoreKeeperMultipliers[GlobalData::SCOREKEEPER_HEROES_VETTED_MULTIPLIER];
+			stats.m_score += m_unk0xD4 * TheWritableGlobalData->m_scoreKeeperMultipliers[GlobalData::SCOREKEEPER_UNITS_VETTED_MULTIPLIER];
 			stats.m_score += m_unk0xFC;
 		}
 
