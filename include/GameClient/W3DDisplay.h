@@ -110,6 +110,7 @@ public:
 	unsigned char m_unk0x280[0x24];												// +0x280..0x2A4 (a 0x24-byte object constructed by 0x00045984)
 	_STL::vector<VideoBuffer *> m_videoBuffers;									// +0x2A4 (the buffers the display has handed out; a buffer's destructor removes itself)
 
+	static RTS3DScene *m_3DInterfaceScene;															// VA 0x00DE1B3C (W3DMouse::setCursor adds and removes its cursor model through it)
 	static RTS3DScene *m_3DScene;																	// VA 0x00DE1B34 (W3DDebrisDraw dtor 0x000B1CE2 removes its render object through it)
 };
 typedef char W3DDisplaySize[(sizeof(W3DDisplay) == 0x2B0) ? 1 : -1];

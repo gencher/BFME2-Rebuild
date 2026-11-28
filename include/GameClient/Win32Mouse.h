@@ -8,7 +8,7 @@ public:
     Win32Mouse();
     virtual ~Win32Mouse();
     virtual void init();
-    virtual void reset() { Mouse::reset(); }   // slot 9: retail 0x00041A06, a tail jump to Mouse::reset
+    virtual void reset();   // slot 9: retail 0x00041A06, a tail jump to Mouse::reset (called out of line by W3DMouse::reset)
     virtual void update();
     virtual void initCursorResources();
     virtual void setPosition(int x, int y);

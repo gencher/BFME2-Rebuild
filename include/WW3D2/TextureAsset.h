@@ -126,6 +126,7 @@ public:
 	void SetQualityLevel(int level);						// 0x00132C9D
 	void SetQualityEnabled(bool enabled);						// 0x00132FE9 (forwards 1 or 0 to SetQualityLevel; role name)
 	static void Register(const char *name);						// 0x00132BD2
+	static TextureAsset Get(const char *name, int mip_level_count, int format);	// 0x00132D89
 };
 
 class ChunkLoadClass;

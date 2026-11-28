@@ -870,6 +870,44 @@
       },
       "before": "0x000B3885 MISSING/MISNAMED, so the static bone pass 0x000B3094 (register-passed render object, needs an in-unit caller) cannot be paired",
       "after": "0x000B3094 and 0x000B3885 MATCH"
+    },
+    {
+      "id": "w3dmouse-released3dcursortextures-nested-enum",
+      "rva": "0x00098F52",
+      "op": "add_name",
+      "name": "?releaseD3DCursorTextures@W3DMouse@@AAE_NW4MouseCursor@Mouse@@@Z",
+      "change": "add accepted name: the cursor-texture release function takes the cursor enum as Mouse::MouseCursor; the ledger spells the parameter with a global-scope MouseCursor",
+      "pin": {
+        "size": 111,
+        "role": "owned",
+        "name": "?releaseD3DCursorTextures@W3DMouse@@AAE_NW4MouseCursor@@@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "the enum is Mouse's nested type: W3DMouse's vtable (0x007C86D8) slot 19 setCursor and 0x0009910E setCursorDirection are ledger-named with W4MouseCursor@Mouse@@, and setCursor 0x00099DCC passes this function the same value it passes them. Compiled bytes equal retail; the judge reports MISNAMED on the row and WRONG_REFERENCE on its callers.",
+        "verified": "verify_tu --overlay=config/overlay/ledger.json --overlay-effect W3DMouse.cpp"
+      },
+      "before": "0x00098F52 MISNAMED; 0x00099DCC WRONG_REFERENCE (code target identity)",
+      "after": "0x00098F52 MATCH; 0x00099DCC MATCH"
+    },
+    {
+      "id": "w3dmouse-loadd3dcursortextures-nested-enum",
+      "rva": "0x000999CE",
+      "op": "add_name",
+      "name": "?loadD3DCursorTextures@W3DMouse@@AAE_NW4MouseCursor@Mouse@@@Z",
+      "change": "add accepted name: the cursor-texture load function takes the cursor enum as Mouse::MouseCursor; the ledger spells the parameter with a global-scope MouseCursor",
+      "pin": {
+        "size": 417,
+        "role": "owned",
+        "name": "?loadD3DCursorTextures@W3DMouse@@AAE_NW4MouseCursor@@@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "the enum is Mouse's nested type: W3DMouse's vtable (0x007C86D8) slot 19 setCursor and 0x0009910E setCursorDirection are ledger-named with W4MouseCursor@Mouse@@, and setCursor 0x00099DCC passes this function the same value it passes them. Compiled bytes equal retail; the judge reports MISNAMED on the row and WRONG_REFERENCE on its callers.",
+        "verified": "verify_tu --overlay=config/overlay/ledger.json --overlay-effect W3DMouse.cpp"
+      },
+      "before": "0x000999CE MISNAMED; 0x00099DCC WRONG_REFERENCE (code target identity)",
+      "after": "0x000999CE MATCH; 0x00099DCC MATCH"
     }
   ]
 }

@@ -14,13 +14,14 @@ public:
 		unsigned Height;
 	};
 
-	SurfaceClass();
+	SurfaceClass() : m_surface(0) {}	// the trivial constructor 0x00326BE6 is shared with other one-pointer classes
 	explicit SurfaceClass(IDirect3DSurface9 *surface);
 	SurfaceClass(const SurfaceClass &other);
 	~SurfaceClass();
 	SurfaceClass &operator=(const SurfaceClass &other);
 
 	void Get_Description(SurfaceDescription &description);
+	IDirect3DSurface9 *Peek_D3D_Surface() const { return m_surface; }
 
 private:
 	IDirect3DSurface9 *m_surface;
