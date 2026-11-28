@@ -9,6 +9,8 @@
 #include "GameLogic/BuildListInfo.h"
 #include "GameLogic/SidesInfo.h"
 #include "GameLogic/SidesList.h"
+#include "GameLogic/SidesListNotifier.h"
+#include "Common/LatchRestore.h"
 #include "Common/Xfer.h"
 #include "Common/XferException.h"
 #include "Common/StaticNameKey.h"
@@ -291,8 +293,30 @@ AsciiString BuildListInfo::getScript() const
 // FUNCTION: BFME2 0x0032ACFC size=45 name=?Rva0032ACFCConstruct@@YAXPAXPBX@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0032AE25 size=109 name=?dispatch@SidesListNotifier@@QAEXPBUPost@1@@Z evidence=N:ledger tier=A
+void SidesListNotifier::dispatch(const Post *post)
+{
+	UnsignedInt i = 0;
+	LatchRestore<UnsignedInt> latch(m_walkIndex, i);
+	while (i < (UnsignedInt)m_listeners.size())
+	{
+		m_walkIndex++;
+		(m_listeners[i]->*post->callback)(post->owner);
+		i = m_walkIndex;
+	}
+}
 
 // FUNCTION: BFME2 0x0032AE92 size=112 name=?dispatchIndexed@SidesListNotifier@@QAEXPBUPostIndexed@1@@Z evidence=N:ledger tier=A
+void SidesListNotifier::dispatchIndexed(const PostIndexed *post)
+{
+	UnsignedInt i = 0;
+	LatchRestore<UnsignedInt> latch(m_walkIndex, i);
+	while (i < (UnsignedInt)m_listeners.size())
+	{
+		m_walkIndex++;
+		(m_listeners[i]->*post->callback)(post->owner, post->index);
+		i = m_walkIndex;
+	}
+}
 
 // FUNCTION: BFME2 0x0032AF02 size=84 name=?Rva0032AF02Compare@@YAHHHH@Z evidence=?:placeholder tier=A
 
