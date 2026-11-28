@@ -21,8 +21,19 @@
 #include "Common/Xfer.h"
 #include "WW3D2/DX8DeviceLock.h"
 #include "WW3D2/dxwrapper.h"
+#include "WW3D2/RayCollisionTestClass.h"
+#include "WW3D2/w3d_file.h"
+#include "WWMath/AABoxClass.h"
+#include "WWMath/CollisionMath.h"
+#include "WWMath/FloatToLong.h"
+#include "WWMath/TriClass.h"
 #include <math.h>
 #include <stdlib.h>
+
+// Height-map cell index to world coordinate (Zero Hour's BaseHeightMap.cpp).
+#define ADJUST_FROM_INDEX_TO_REAL(k) ((k-m_map->getBorderSize())*MAP_XY_FACTOR)
+#define REAL_TO_INT_FLOOR(x) Float_To_Long(floor(x))
+#define REAL_TO_INT_CEIL(x) Float_To_Long(ceil(x))
 // FUNCTION: BFME2 0x000664BE size=49 name=?Rva006C5BE0@@YANNH@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
 // FUNCTION: BFME2 0x000664EF size=5 name=?enable@Rva000664EFOneSetter@@QAEXXZ evidence=?:placeholder tier=B hypothesis:mm1-contiguity-callers
 // FUNCTION: BFME2 0x000664F4 size=21 name=?rva000664F4@BaseHeightMap@@QAEXPBUGapQuad@@@Z evidence=P:provisional (wb-file) tier=B hypothesis:mm1-contiguity-callers
@@ -414,6 +425,33 @@ void BaseHeightMapRenderObjClass::Get_Obj_Space_Bounding_Box(AABoxClass &box) co
 // FUNCTION: BFME2 0x0006A3D1 size=350 name=?Transpose@Matrix4x4@@QBE?AV1@XZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x0006A553 size=1042 name=?Set_Transform@DXWrapper@@SAXW4_D3DTRANSFORMSTATETYPE@@ABVMatrix3D@@@Z evidence=N:ledger tier=A
+void DXWrapper::Set_Transform(D3DTRANSFORMSTATETYPE transform, const Matrix3D &m)
+{
+	Matrix4x4 m2(m);
+	switch ((int)transform) {
+	case D3DTS_WORLD:
+		render_state.world = m2.Transpose();
+		render_state_changed = (render_state_changed & ~(unsigned)WORLD_IDENTITY) | (unsigned)WORLD_CHANGED;
+		break;
+	case D3DTS_VIEW:
+		render_state.view = m2.Transpose();
+		render_state_changed = (render_state_changed & ~(unsigned)VIEW_IDENTITY) | (unsigned)VIEW_CHANGED;
+		break;
+	case D3DTS_PROJECTION:
+		DeviceProjectionMatrix = ProjectionMatrix = m2.Transpose();
+		ZFar = 0.0f;
+		ZNear = 0.0f;
+		DX8_SET_TRANSFORM(_Get_D3D_Device8(), D3DTS_PROJECTION, &DeviceProjectionMatrix);
+		number_of_DX8_calls++;
+		break;
+	default:
+		matrix_changes++;
+		m2 = m2.Transpose();
+		DX8_SET_TRANSFORM(_Get_D3D_Device8(), transform, &m2);
+		number_of_DX8_calls++;
+		break;
+	}
+}
 
 // FUNCTION: BFME2 0x0006A965 size=183 name=?Normalized_Cross_Product@Vector3@@SAXABV1@0PAV1@@Z evidence=N:ledger tier=A
 
@@ -475,6 +513,166 @@ Bool BaseHeightMapRenderObjClass::getMaximumVisibleBox(const FrustumClass &frust
 // FUNCTION: BFME2 0x0006BEF9 size=49 name=?Set@LineSegClass@@QAEXABVVector3@@0@Z evidence=N:ledger tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x0006BF62 size=1857 name=?Cast_Ray@BaseHeightMapRenderObjClass@@UAE_NAAVRayCollisionTestClass@@@Z evidence=N:ledger tier=B hypothesis:cohesion
+bool BaseHeightMapRenderObjClass::Cast_Ray(RayCollisionTestClass &raytest)
+{
+	TriClass tri;
+	Bool hit = false;
+	Int X, Y;
+	Vector3 normal, P0, P1, P2, P3;
+
+	if (!m_map)
+		return false;	//need valid pointer to heightmap samples
+
+	//Clip ray to extents of heightfield
+	AABoxClass hbox;
+	LineSegClass lineseg, lineseg2;
+	CastResultStruct result;
+	Int StartCellX = 0;
+	Int EndCellX = 0;
+	Int StartCellY = 0;
+	Int EndCellY = 0;
+	const Int overhang = 2*32 + m_map->getBorderSize(); // Allow picking past the edge for scrolling & objects.
+	Vector3 minPt(MAP_XY_FACTOR*(-overhang), MAP_XY_FACTOR*(-overhang), -MAP_XY_FACTOR);
+	Vector3 maxPt(MAP_XY_FACTOR*(m_map->getXExtent()+overhang),
+		MAP_XY_FACTOR*(m_map->getYExtent()+overhang), MAP_HEIGHT_SCALE*65535+MAP_XY_FACTOR);
+	MinMaxAABoxClass mmbox(minPt, maxPt);
+	hbox.Init(mmbox);
+
+	lineseg = raytest.Ray;
+
+	//Set initial ray endpoints
+	P0 = raytest.Ray.P0;
+	P1 = raytest.Ray.P1;
+	result.ComputeContactPoint = true;
+
+	Int p;
+	for (p = 0; p < 3; p++) {
+		//find intersection point of ray and terrain bounding box
+		result.Reset();
+		result.ComputeContactPoint = true;
+		if (CollisionMath::Collide(lineseg, hbox, &result))
+		{	//ray intersects terrain or starts inside the terrain.
+			if (!result.StartBad)	//check if start point inside terrain
+				P0 = result.ContactPoint;			//make intersection point the new start of the ray.
+
+			//reverse direction of original ray and clip again to extent of
+			//heightmap
+			result.Fraction = 1.0f;	//reset the result
+			result.StartBad = false;
+			lineseg2.Set(lineseg.P1, lineseg.P0);	//reverse line segment
+			if (CollisionMath::Collide(lineseg2, hbox, &result))
+			{	if (!result.StartBad)	//check if end point inside terrain
+					P1 = result.ContactPoint;	//make intersection point the new end pont of ray
+			}
+		} else {
+			if (p == 0) return(false);
+			break;
+		}
+
+		// Take the 2D bounding box of ray and check heights
+		// inside this box for intersection.
+		if (P0.X > P1.X) {	//flip start/end points
+			StartCellX = REAL_TO_INT_FLOOR(P1.X/MAP_XY_FACTOR);
+			EndCellX = REAL_TO_INT_CEIL(P0.X/MAP_XY_FACTOR);
+		} else {
+			StartCellX = REAL_TO_INT_FLOOR(P0.X/MAP_XY_FACTOR);
+			EndCellX = REAL_TO_INT_CEIL(P1.X/MAP_XY_FACTOR);
+		}
+		if (P0.Y > P1.Y) {	//flip start/end points
+			StartCellY = REAL_TO_INT_FLOOR(P1.Y/MAP_XY_FACTOR);
+			EndCellY = REAL_TO_INT_CEIL(P0.Y/MAP_XY_FACTOR);
+		} else {
+			StartCellY = REAL_TO_INT_FLOOR(P0.Y/MAP_XY_FACTOR);
+			EndCellY = REAL_TO_INT_CEIL(P1.Y/MAP_XY_FACTOR);
+		}
+
+		Int i, j, minHt, maxHt;
+
+		minHt = 65535;
+		maxHt = 0;
+
+		for (j = StartCellY; j <= EndCellY; j++) {
+			for (i = StartCellX; i <= EndCellX; i++) {
+				Short cur = m_map->getClipHeight(i+m_map->getBorderSize(), j+m_map->getBorderSize());
+				if (cur < minHt) minHt = cur;
+				if (maxHt < cur) maxHt = cur;
+			}
+		}
+		Vector3 minPt(MAP_XY_FACTOR*(StartCellX-1), MAP_XY_FACTOR*(StartCellY-1), MAP_HEIGHT_SCALE*(minHt-1));
+		Vector3 maxPt(MAP_XY_FACTOR*(EndCellX+1), MAP_XY_FACTOR*(EndCellY+1), MAP_HEIGHT_SCALE*(maxHt+1));
+		MinMaxAABoxClass mmbox(minPt, maxPt);
+		hbox.Init(mmbox);
+	}
+
+	raytest.Result->ComputeContactPoint = true;	//tell CollisionMath that we need point.
+
+	// Adjust indexes into the bordered height map.
+
+	StartCellX += m_map->getBorderSize();
+	EndCellX += m_map->getBorderSize();
+	StartCellY += m_map->getBorderSize();
+	EndCellY += m_map->getBorderSize();
+
+	Int offset;
+	for (offset = 1; offset < 5; offset *= 3) {
+		for (Y = StartCellY-offset; Y <= EndCellY+offset; Y++) {
+
+			for (X = StartCellX-offset; X <= EndCellX+offset; X++) {
+				//test the 2 triangles in this cell
+				//	3-----2
+				//  |    /|
+				//  |  /  |
+				//	|/    |
+				//  0-----1
+
+				//bottom triangle first
+				P0.X = ADJUST_FROM_INDEX_TO_REAL(X);
+				P0.Y = ADJUST_FROM_INDEX_TO_REAL(Y);
+				P0.Z = MAP_HEIGHT_SCALE*(float)m_map->getClipHeight(X, Y);
+
+				P1.X = ADJUST_FROM_INDEX_TO_REAL(X+1);
+				P1.Y = ADJUST_FROM_INDEX_TO_REAL(Y);
+				P1.Z = MAP_HEIGHT_SCALE*(float)m_map->getClipHeight(X+1, Y);
+
+				P2.X = ADJUST_FROM_INDEX_TO_REAL(X+1);
+				P2.Y = ADJUST_FROM_INDEX_TO_REAL(Y+1);
+				P2.Z = MAP_HEIGHT_SCALE*(float)m_map->getClipHeight(X+1, Y+1);
+
+				P3.X = ADJUST_FROM_INDEX_TO_REAL(X);
+				P3.Y = ADJUST_FROM_INDEX_TO_REAL(Y+1);
+				P3.Z = MAP_HEIGHT_SCALE*(float)m_map->getClipHeight(X, Y+1);
+
+				tri.V[0] = &P0;
+				tri.V[1] = &P1;
+				tri.V[2] = &P2;
+
+				tri.N = &normal;
+
+				tri.Compute_Normal();
+
+				hit = CollisionMath::Collide(raytest.Ray, tri, raytest.Result) || hit;
+
+				if (raytest.Result->StartBad)
+					return true;
+
+				//top triangle
+				tri.V[0] = &P2;
+				tri.V[1] = &P3;
+				tri.V[2] = &P0;
+
+				tri.N = &normal;
+
+				tri.Compute_Normal();
+
+				hit = CollisionMath::Collide(raytest.Ray, tri, raytest.Result) || hit;
+
+				if (hit)
+					raytest.Result->SurfaceType = SURFACE_TYPE_DEFAULT;
+			}
+		}
+	}
+	return hit;
+}
 
 // FUNCTION: BFME2 0x0006C6A3 size=63 name=?showAsVisibleCliff@BaseHeightMapRenderObjClass@@QBE_NHH@Z evidence=N:ledger tier=B hypothesis:cohesion
 Bool BaseHeightMapRenderObjClass::showAsVisibleCliff(Int xIndex, Int yIndex) const

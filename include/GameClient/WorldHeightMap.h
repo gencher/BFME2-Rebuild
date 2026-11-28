@@ -12,6 +12,8 @@
 
 // World units per height-map cell.
 #define MAP_XY_FACTOR (10.0f)
+// World units per height step (16-bit samples).
+#define MAP_HEIGHT_SCALE (MAP_XY_FACTOR / 256.0f)
 
 struct DataChunkInfo;
 class DataChunkInput;
@@ -32,6 +34,20 @@ public:
 	Int getBorderSize() const { return m_borderSize; }
 	Int getDataSize() const { return m_dataSize; }
 	UnsignedShort *getDataPtr() const { return m_data; }
+
+	// The height sample with each index pinned to the map (Zero Hour's BaseHeightMapRenderObjClass::getClipHeight).
+	UnsignedShort getClipHeight(Int x, Int y)
+	{
+		if (x < 0)
+			x = 0;
+		else if (x >= m_width)
+			x = m_width - 1;
+		if (y < 0)
+			y = 0;
+		else if (y >= m_height)
+			y = m_height - 1;
+		return m_data[x + y * m_width];
+	}
 
 	Int m_width;
 	Int m_height;
