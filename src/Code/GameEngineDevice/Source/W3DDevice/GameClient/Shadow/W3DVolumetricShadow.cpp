@@ -158,6 +158,84 @@ PolyNeighbor *W3DShadowGeometryMesh::GetPolyNeighbor(Int polyIndex)
 }
 
 // FUNCTION: BFME2 0x000F2D25 size=422 name=?buildSilhouette@W3DVolumetricShadow@@IAEXHPAVVector3@@@Z evidence=N:ledger tier=A
+void W3DVolumetricShadow::buildSilhouette(Int meshIndex, Vector3 *lightPosWorld)
+{
+	PolyNeighbor *polyNeighbor;
+	Vector3 lightVector;
+	Bool visibleNeighborless;
+	Int numPolys;
+	W3DShadowGeometryMesh *geomMesh;
+	Int i, j;
+	Int meshEdgeStart = 0;
+
+	geomMesh = m_geometry->getMesh(meshIndex);
+	if (!geomMesh->m_polygonNormals)
+		geomMesh->buildPolygonNormals();
+
+	meshEdgeStart = m_numSilhouetteIndices[meshIndex];
+
+	numPolys = geomMesh->GetNumPolygon();
+	for (i = 0; i < numPolys; i++)
+	{
+		Short poly[3];
+
+		polyNeighbor = geomMesh->GetPolyNeighbor(i);
+		polyNeighbor->status = 0;
+
+		const Vector3 &normal = geomMesh->GetPolygonNormal(i);
+		geomMesh->GetPolygonIndex(i, poly);
+
+		const Vector3 &vertex = geomMesh->GetVertex(poly[0]);
+		lightVector = vertex - *lightPosWorld;
+
+		if (Vector3::Dot_Product(lightVector, normal) < 0.0f)
+			polyNeighbor->status = POLY_VISIBLE;
+	}
+
+	for (i = 0; i < numPolys; i++)
+	{
+		PolyNeighbor *otherNeighbor;
+
+		polyNeighbor = geomMesh->GetPolyNeighbor(i);
+		visibleNeighborless = FALSE;
+
+		for (j = 0; j < MAX_POLYGON_NEIGHBORS; j++)
+		{
+			otherNeighbor = NULL;
+
+			if (polyNeighbor->neighbor[j].neighborIndex != NO_NEIGHBOR)
+			{
+				otherNeighbor = geomMesh->GetPolyNeighbor(polyNeighbor->neighbor[j].neighborIndex);
+
+				if (otherNeighbor->status & POLY_PROCESSED)
+					continue;
+			}
+
+			if (polyNeighbor->status & POLY_VISIBLE)
+			{
+				if (otherNeighbor == NULL)
+				{
+					visibleNeighborless = TRUE;
+				}
+				else if ((otherNeighbor->status & POLY_VISIBLE) == FALSE)
+				{
+					addSilhouetteEdge(meshIndex, polyNeighbor, otherNeighbor);
+				}
+			}
+			else if (otherNeighbor != NULL && (otherNeighbor->status & POLY_VISIBLE))
+			{
+				addSilhouetteEdge(meshIndex, otherNeighbor, polyNeighbor);
+			}
+		}
+
+		if (visibleNeighborless == TRUE)
+			addNeighborlessEdges(meshIndex, polyNeighbor);
+
+		polyNeighbor->status |= POLY_PROCESSED;
+	}
+
+	m_numIndicesPerMesh[meshIndex] = m_numSilhouetteIndices[meshIndex] - meshEdgeStart;
+}
 
 // FUNCTION: BFME2 0x000F2FFA size=3369 name=?updateMeshVolume@W3DVolumetricShadow@@IAEXHHPBVMatrix3D@@ABVAABoxClass@@M@Z evidence=N:ledger tier=A
 
