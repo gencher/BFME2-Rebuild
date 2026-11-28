@@ -214,11 +214,11 @@ bool MeshModelClass::read_Rva00188AF0(ChunkLoadClass &cload, MeshLoadContextClas
 	unsigned long shaderid;
 	if (cload.Cur_Chunk_Length() == 1 * sizeof(unsigned long)) {
 		cload.Read(&shaderid, sizeof(shaderid));
-		matdesc->Set_Single_FXShader((RefCountClass *)context->Peek_Texture(shaderid), context->CurPass);
+		matdesc->Set_Single_FXShader(context->Peek_FX_Shader(shaderid), context->CurPass);
 	} else {
 		for (int i = 0; i < Get_Polygon_Count(); i++) {
 			cload.Read(&shaderid, sizeof(unsigned long));
-			matdesc->Set_FXShader(i, (RefCountClass *)context->Peek_Texture(shaderid), context->CurPass);
+			matdesc->Set_FXShader(i, context->Peek_FX_Shader(shaderid), context->CurPass);
 		}
 	}
 

@@ -28,6 +28,7 @@
 
 class VertexMaterialClass;
 class TextureClass;
+class RefCountClass;
 
 class MeshLoadContextClass
 {
@@ -58,6 +59,8 @@ private:
 	VertexMaterialClass *Peek_Vertex_Material(int index);
 	TextureAsset Peek_Texture_Handle(int index);
 	TextureClass *Peek_Texture(int index);
+	// The pool at +0xF4 holds the FX shader objects read_fx_shaders stores (counted RefCountClass objects, not texture handles).
+	RefCountClass *Peek_FX_Shader(int index) { return (RefCountClass *)Textures[index]; }
 
 	// Legacy material support.
 	ShaderClass Peek_Legacy_Shader(int legacy_material_index);
