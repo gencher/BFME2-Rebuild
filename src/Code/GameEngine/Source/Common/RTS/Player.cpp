@@ -42,6 +42,8 @@ extern LivingWorldLogic *TheLivingWorldLogic;
 #include "Common/BuildAssistant.h"
 #include "GameLogic/Module/SupplyTruckAIUpdate.h"
 #include "GameLogic/Module/ContainModule.h"
+#include "GameLogic/Module/BodyModule.h"
+#include "GameLogic/ObjectFilter.h"
 #include "Common/TunnelTracker.h"
 #include "GameClient/InGameUI.h"
 #include "GameLogic/Module/AutoDepositUpdate.h"
@@ -1216,7 +1218,61 @@ UnsignedInt Player::getOrStartSpecialPowerReadyFrame(const SpecialPowerTemplate 
 }
 
 
+// Indices into Object's weapon bonus condition bits.
+enum
+{
+	WEAPONBONUSCONDITION_BATTLEPLAN_BOMBARDMENT = 12,
+	WEAPONBONUSCONDITION_BATTLEPLAN_HOLDTHELINE = 13,
+	WEAPONBONUSCONDITION_BATTLEPLAN_SEARCHANDDESTROY = 14
+};
+
 // FUNCTION: BFME2 0x002AC7E6 size=305 name=?localApplyBattlePlanBonusesToObject@@YAHPAVObject@@PAX@Z evidence=N:ledger tier=A
+int localApplyBattlePlanBonusesToObject(Object *obj, void *userData)
+{
+	const BattlePlanBonuses *bonus = static_cast<const BattlePlanBonuses *>(userData);
+	Object *objectToValidate = obj;
+	Object *objectToModify = obj;
+
+	Bool isProjectile = obj->getTemplate()->isKindOf(KINDOF_PROJECTILE);
+	if (isProjectile)
+	{
+		objectToValidate = TheGameLogic->findObjectByID(obj->getProducerID());
+	}
+	if (objectToValidate && objectToValidate->isAnyKindOf(bonus->m_validMemberKindOf))
+	{
+		if (!objectToValidate->isAnyKindOf(bonus->m_invalidMemberKindOf))
+		{
+			if (!isProjectile)
+			{
+				if (bonus->m_armorDamageFactor != 1.0f)
+				{
+					BodyModuleInterface *body = objectToModify->getBodyModule();
+					UnicodeString unusedDisplayName;
+					body->applyDamageScalar(bonus->m_armorDamageFactor);
+				}
+				if (bonus->m_sightRangeFactor != 1.0f)
+				{
+					objectToModify->setVisionRange(obj->getVisionRange() * bonus->m_sightRangeFactor);
+					objectToModify->setShroudClearingRange(obj->getShroudClearingRange() * bonus->m_sightRangeFactor);
+				}
+			}
+
+			if (bonus->m_bombardmentActive > 0)
+				objectToModify->setWeaponBonusCondition(WEAPONBONUSCONDITION_BATTLEPLAN_BOMBARDMENT);
+			else
+				objectToModify->clearWeaponBonusCondition(WEAPONBONUSCONDITION_BATTLEPLAN_BOMBARDMENT);
+			if (bonus->m_holdLineActive > 0)
+				objectToModify->setWeaponBonusCondition(WEAPONBONUSCONDITION_BATTLEPLAN_HOLDTHELINE);
+			else
+				objectToModify->clearWeaponBonusCondition(WEAPONBONUSCONDITION_BATTLEPLAN_HOLDTHELINE);
+			if (bonus->m_searchActive > 0)
+				objectToModify->setWeaponBonusCondition(WEAPONBONUSCONDITION_BATTLEPLAN_SEARCHANDDESTROY);
+			else
+				objectToModify->clearWeaponBonusCondition(WEAPONBONUSCONDITION_BATTLEPLAN_SEARCHANDDESTROY);
+		}
+	}
+	return 1;
+}
 
 // FUNCTION: BFME2 0x002AC917 size=20 name=?applyBattlePlanBonusesForObject@Player@@QBEXPAVObject@@@Z evidence=N:ledger tier=A
 void Player::applyBattlePlanBonusesForObject(Object *unit) const
@@ -1343,6 +1399,29 @@ void Player::addAIGroupToCurrentSelection(AIGroup *group)
 // FUNCTION: BFME2 0x002ACD09 size=98 name=?rva002ACD09@Player@@QAEXPAXH@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002ACD6B size=192 name=?getProductionCostChangeBasedOnTemplate@Player@@QAEMPBVThingTemplate@@_N@Z evidence=N:ledger tier=A
+float Player::getProductionCostChangeBasedOnTemplate(const ThingTemplate *thingTemplate, bool all)
+{
+	if (!thingTemplate)
+		return 1.0f;
+
+	UnsignedInt count = 0;
+	Real change = 0.0f;
+	for (_STL::list<ProductionCostModifier *>::iterator it = m_productionCostModifiers.begin(); it != m_productionCostModifiers.end(); ++it)
+	{
+		ProductionCostModifier *modifier = *it;
+		Object *owner = TheGameLogic->findObjectByID(modifier->m_objectID);
+		if (owner && !owner->testModelConditionState((ModelConditionFlagType)0x44) && !owner->testStatus(OBJECT_STATUS_SOLD))
+		{
+			if ((all && modifier->m_appliesToAll) || modifier->m_filter->testTemplate(thingTemplate, 0, 0))
+			{
+				if (count < modifier->m_changes.size())
+					change = modifier->m_changes[count];
+				++count;
+			}
+		}
+	}
+	return change + 1.0f;
+}
 
 // FUNCTION: BFME2 0x002ACE2B size=161 name=?getProductionCostChangeByObjectFilterID@Player@@QAEHPAX@Z evidence=N:ledger tier=A
 
