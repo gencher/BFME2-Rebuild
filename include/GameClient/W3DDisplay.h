@@ -63,7 +63,7 @@ public:
 	virtual void drawOpenRect(float, float, float, float, float, unsigned int);
 	virtual void drawFillRect(float, float, float, float, unsigned int);
 	virtual void slot58();
-	virtual void slot59();
+	virtual void drawRectClock(float, float, float, float, float, unsigned int);
 	virtual void drawRemainingRectClock(float, float, float, float, float, unsigned int);	// 0x000463B5
 	virtual void slot61();
 	virtual void drawImage(const Image *, float, float, float, float, unsigned int, int);
