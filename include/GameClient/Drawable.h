@@ -37,6 +37,8 @@
 #include "GameClient/DrawableInterpolationHistory.h"
 #include "WWMath/Matrix3D.h"
 enum DrawableStatus;
+enum WeaponSlotType;
+enum WhichTurretType;
 class ClientUpdateModule;
 class Image;
 class ModelConditionFlags;
@@ -236,6 +238,8 @@ public:
  void rva00274176(Bool set);
  // DockUpdate::loadDockPositions 0x005897FB fills up to `maxBones` bone
  // positions from a named pristine bone and returns how many it wrote.
+ Bool getProjectileLaunchOffset(WeaponSlotType weaponSlot, Int specificBarrel, Matrix3D *launchPos,
+  WhichTurretType turret, Coord3D *turretRotPos, Coord3D *turretPitchPos) const;	// 0x00275376
  Int getPristineBonePositions(const char *boneName, Int startIndex, Coord3D *positions,
   Matrix3D *transforms, Int maxBones, Int unused) const;
 

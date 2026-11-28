@@ -176,6 +176,7 @@ public:
     void Set_Translation(const Vector3 &v) { Row[0][3]=v.X;Row[1][3]=v.Y;Row[2][3]=v.Z; }
 	// Post-multiplying translations and rotations (Zero Hour's matrix3d.h).
 	void Translate(const Vector3 &t);
+	void Translate(float x, float y, float z);
 	void mul(const Matrix3D &a, const Matrix3D &b);
 	void Rotate_X(float theta);
 	void Rotate_X(float s, float c);
@@ -219,6 +220,13 @@ inline void Matrix3D::Translate(const Vector3 &t)
 	Row[0][3] += Row[0][0] * t[0] + Row[0][1] * t[1] + Row[0][2] * t[2];
 	Row[1][3] += Row[1][0] * t[0] + Row[1][1] * t[1] + Row[1][2] * t[2];
 	Row[2][3] += Row[2][0] * t[0] + Row[2][1] * t[1] + Row[2][2] * t[2];
+}
+
+inline void Matrix3D::Translate(float x, float y, float z)
+{
+	Row[0][3] += (float)(Row[0][0] * x + Row[0][1] * y + Row[0][2] * z);
+	Row[1][3] += (float)(Row[1][0] * x + Row[1][1] * y + Row[1][2] * z);
+	Row[2][3] += (float)(Row[2][0] * x + Row[2][1] * y + Row[2][2] * z);
 }
 
 inline void Matrix3D::Rotate_X(float s, float c)

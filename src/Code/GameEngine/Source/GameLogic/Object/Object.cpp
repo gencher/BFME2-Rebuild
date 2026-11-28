@@ -1734,6 +1734,50 @@ void Object::doSpecialPowerAtLocation(const SpecialPowerTemplate *spt, const Coo
 // FUNCTION: BFME2 0x0028E151 size=91 name=?doSpecialPowerAtMultipleLocations@Object@@QAEXPBVSpecialPowerTemplate@@PBVCoord3D@@HI_N@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
 // FUNCTION: BFME2 0x0028E1AC size=994 name=?getSingleLogicalBonePositionOnTurret@Object@@QBE_NW4WhichTurretType@@PBDPAVCoord3D@@PAVMatrix3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+Bool Object::getSingleLogicalBonePositionOnTurret(WhichTurretType whichTurret, const char *boneName, Coord3D *position, Matrix3D *transform) const
+{
+	Coord3D turretPosition;
+	Coord3D bonePosition;
+	AIUpdateInterface *ai = m_ai;
+	Drawable *drawable = m_drawable;
+	if (drawable == NULL || ai == NULL)
+		return false;
+
+	drawable->getProjectileLaunchOffset(PRIMARY_WEAPON, 1, NULL, whichTurret, &turretPosition, NULL);
+	if (drawable->getPristineBonePositions(boneName, 0, &bonePosition, NULL, 1, 0) != 1)
+		return false;
+
+	Real turretRotation;
+	ai->getTurretRotAndPitch(whichTurret, &turretRotation, NULL);
+
+	Matrix3D boneOffset(true);
+	boneOffset.Translate(bonePosition.x, bonePosition.y, bonePosition.z);
+
+	Matrix3D turnAdjustment(true);
+	turnAdjustment.Translate(turretPosition.x, turretPosition.y, turretPosition.z);
+	turnAdjustment.In_Place_Pre_Rotate_Z(turretRotation);
+	turnAdjustment.Translate(-turretPosition.x, -turretPosition.y, -turretPosition.z);
+
+	Matrix3D boneLogicTransform;
+	boneLogicTransform.mul(turnAdjustment, boneOffset);
+
+	Matrix3D worldTransform;
+	convertBonePosToWorldPos(NULL, &boneLogicTransform, NULL, &worldTransform);
+
+	Vector3 tmp = worldTransform.Get_Translation();
+	if (position)
+	{
+		Coord3D worldPos;
+		worldPos.x = tmp.X;
+		worldPos.y = tmp.Y;
+		worldPos.z = tmp.Z;
+		*position = worldPos;
+	}
+	if (transform)
+		*transform = worldTransform;
+
+	return true;
+}
 
 // FUNCTION: BFME2 0x0028E58E size=60 name=?rva0028E58E@Rva0028E58E@@QAEHXZ evidence=?:placeholder tier=A
 RadarPriorityType Object::getRadarPriority() const
