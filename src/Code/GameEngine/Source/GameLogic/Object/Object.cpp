@@ -40,6 +40,7 @@
 #include "GameLogic/AIGroup.h"
 #include "Common/Player.h"
 #include "debug/Debug.h"
+#include "GameLogic/Module/SpawnBehaviorInterface.h"
 #include "GameLogic/WeaponTemplate.h"
 #include "GameClient/ControlBar.h"
 #include "GameLogic/LuaScriptEngine.h"
@@ -2260,6 +2261,89 @@ Bool Object::setWeaponLock(WeaponSlotType weaponSlot, WeaponLockType lockType)
 }
 
 // FUNCTION: BFME2 0x00290B73 size=440 name=?isAbleToAttack@Object@@QBE_NXZ evidence=N:ledger tier=A
+Bool Object::isAbleToAttack() const
+{
+	if (testStatus(OBJECT_STATUS_NO_ATTACK))
+		return false;
+	if (testModelConditionState((ModelConditionFlagType)0x81))
+		return false;
+
+	const Object *containedBy = m_containedBy;
+	if (containedBy && containedBy->getTemplate()->isKindOf(KINDOF_HORDE))
+		containedBy = containedBy->m_containedBy;
+	if (containedBy)
+	{
+		ContainModuleInterface *contain = containedBy->m_contain;
+		if (contain && !testStatus(OBJECT_STATUS_CONTESTING_BUILDING))
+		{
+			if (!contain->getObjectStatusOfContained(this).test(1))
+				return false;
+			if (m_ai)
+			{
+				Object *victim = m_ai->getCurrentVictim();
+				if (victim && contain->containSlot48(this, victim))
+					return false;
+			}
+		}
+	}
+
+	if (testStatus(OBJECT_STATUS_UNDER_CONSTRUCTION))
+		return false;
+	if (testStatus(OBJECT_STATUS_SOLD))
+		return false;
+
+	const ThingTemplate *tmpl = getTemplate();
+	if (tmpl->isKindOf(KINDOF_PORTABLE_STRUCTURE) || tmpl->isKindOf(KINDOF_SPAWNS_ARE_THE_WEAPONS))
+	{
+		if (isDisabledByType(DISABLED_EMP))
+			return false;
+	}
+
+	AIUpdateInterface *ai = m_ai;
+	Bool anyEnabled = false;
+	Bool anyWeapon = false;
+	if (ai && !tmpl->isKindOf(KINDOF_CAN_ATTACK))
+	{
+		for (Int i = 0; i < WeaponSet::WEAPONSLOT_COUNT; ++i)
+		{
+			if (m_weaponSet.getWeaponInSlot((WeaponSlotType)i) == NULL)
+				continue;
+			anyWeapon = true;
+			Real dummy;
+			WhichTurretType turret = ai->getWhichTurretForWeaponSlot((WeaponSlotType)i, &dummy, NULL);
+			if (turret == TURRET_INVALID)
+			{
+				anyEnabled = true;
+				break;
+			}
+			if (ai->isTurretEnabled(turret))
+			{
+				anyEnabled = true;
+				break;
+			}
+		}
+		if (anyWeapon && !anyEnabled)
+			return false;
+	}
+
+	if (getTemplate()->isKindOf(KINDOF_CAN_ATTACK))
+		return true;
+	if (testStatus(OBJECT_STATUS_CAN_ATTACK))
+		return true;
+
+	ContainModuleInterface *contain = m_contain;
+	if (contain && contain->isPassengerAllowedToFire() && contain->getCount(false) > 0)
+		return true;
+
+	if (m_ai && m_weaponSet.hasAnyWeapon())
+		return true;
+
+	SpawnBehaviorInterface *spawn = getSpawnBehaviorInterface();
+	if (spawn && spawn->canAnySlavesAttack())
+		return true;
+
+	return false;
+}
 
 // FUNCTION: BFME2 0x00290D2B size=23 name=?hasUpgrade@Object@@QBE_NPBVUpgradeTemplate@@@Z evidence=N:ledger tier=A
 bool Object::hasUpgrade(const UpgradeTemplate *upgradeT) const
