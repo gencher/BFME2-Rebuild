@@ -5,6 +5,10 @@
 // Extents and edges are hypotheses; byte verification alone does not establish original TU boundaries.
 // Edges: left=unknown-rows right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:K, hypothesis:padding
+#include <math.h>
+#include "GameLogic/TaintManagerImpl.h"
+#include "WWMath/FloatToLong.h"
+
 // FUNCTION: BFME2 0x006C07F0 size=8 name=?rva006C07F0@BfmeTaintManager@@QAEXXZ evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x006C0800 size=8 name=?rva006C0800@Rva006C0800@@QAEXW4PointModeEnum@PointGroupClass@@@Z evidence=?:placeholder tier=B hypothesis:K
@@ -40,6 +44,16 @@
 // FUNCTION: BFME2 0x006C0BC0 size=15 name=?rva006C0BC0@BfmeCellFC@@QBEHPAH@Z evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x006C0BD0 size=135 name=?bfmeCellAtWorld@TaintManagerImpl@@QBEPAVBfmeCellFC@@MM@Z evidence=N:ledger tier=B hypothesis:K
+BfmeCellFC *TaintManagerImpl::bfmeCellAtWorld(Real worldX, Real worldY) const
+{
+	int x = Float_To_Long(floorf((worldX - m_bfmeRegion.lo.x) * m_bfmeCellSizeInv));
+	if (x < 0 || x >= m_bfmeWidth)
+		return 0;
+	int y = Float_To_Long(floorf((worldY - m_bfmeRegion.lo.y) * m_bfmeCellSizeInv));
+	if (y < 0 || y >= m_bfmeHeight)
+		return 0;
+	return &m_bfmeCells[y * m_bfmeWidth + x];
+}
 
 // FUNCTION: BFME2 0x006C0C60 size=53 name=?rva006C0C60@TaintManagerImpl@@QAEPAVBfmeCellFC@@HH@Z evidence=?:placeholder tier=B hypothesis:K
 
@@ -70,6 +84,19 @@
 // FUNCTION: BFME2 0x006C1500 size=123 name=?SetExtents@TaintManagerImpl@@QAEXPBURegion3D@@M@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x006C1580 size=86 name=?ChangeTaintLevel@TaintManagerImpl@@QAEXHHHH_NH@Z evidence=N:ledger tier=B hypothesis:K
+void TaintManagerImpl::ChangeTaintLevel(int x, int y, int radius, int amount, bool absolute, int mode)
+{
+	if (radius < 0)
+		return;
+	if (amount == 0 && !absolute)
+		return;
+	BfmeRangeUpdaterFC updater;
+	updater.m_bfmeGrid = this;
+	updater.m_bfmeAmount = amount;
+	updater.m_bfmeMode = mode;
+	updater.m_bfmeAbsolute = absolute;
+	bfmeRasterCircleFC(x, y, radius, updater);
+}
 
 // FUNCTION: BFME2 0x006C15E0 size=101 name=?bfmeUpdate@BfmeCellFC@@QAEXH_NH@Z evidence=N:ledger tier=B hypothesis:K
 
