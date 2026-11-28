@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <vector>
 #include "GameLogic/ScriptEngine.h"
+#include "GameLogic/BfmeDualVtableReleaseDtor.h"
 // Joins a scope name and a script name for the debug messages (retail 0x0032B389).
 AsciiString Rva0032B389Join(const AsciiString &scope, const AsciiString &name);
 #include "GameLogic/ScriptAction.h"
@@ -160,8 +161,16 @@ SidesInfo *SidesList::getSideInfo(int index)
 // FUNCTION: BFME2 0x00203611 size=7 name=?apply@Rva00203611DwordImmSetter@@QAEXXZ evidence=?:placeholder tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x00203618 size=17 name=??0BfmeDualVtableReleaseDtor@@QAE@XZ evidence=N:ledger tier=B hypothesis:cohesion
+BfmeDualVtableReleaseDtor::BfmeDualVtableReleaseDtor() : m_target(0)
+{
+}
 
 // FUNCTION: BFME2 0x00203629 size=60 name=??1BfmeDualVtableReleaseDtor@@UAE@XZ evidence=N:ledger tier=B hypothesis:cohesion
+BfmeDualVtableReleaseDtor::~BfmeDualVtableReleaseDtor()
+{
+	if (m_module)
+		m_target->bfmeRelease();
+}
 
 // FUNCTION: BFME2 0x00203665 size=12 name=?rva00203665@Rva00203665@@QAEHXZ evidence=?:placeholder tier=B hypothesis:cohesion
 
