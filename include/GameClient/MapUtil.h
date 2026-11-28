@@ -6,10 +6,12 @@
 
 #include "Common/GameType.h"
 #include "Common/AsciiString.h"
+#include "Common/Coord3D.h"
 
 class GameInfo;
 class GameWindow;
 class MapMetaData;
+class Image;
 struct Region3D;
 struct ICoord2D;
 
@@ -18,6 +20,9 @@ void positionStartSpots(GameInfo *myGame, GameWindow **buttonMapStartPositions, 
 
 void findDrawPositions(Int startX, Int startY, Int width, Int height, Region3D extent, ICoord2D *ul, ICoord2D *lr);
 void positionAdditionalImages(MapMetaData *mmd, GameWindow *mapWindow, Bool force);
+
+Image *getMapPreviewImage(AsciiString mapName);
+void positionStartSpotControls(GameWindow *button, GameWindow *mapWindow, Coord3D *pos, MapMetaData *mmd, GameWindow *buttonMapStartPositions[]);
 
 Bool Rva00300E42Check(GameInfo *game);										// map-transfer eligibility check
 bool isValidMap(AsciiString mapName, bool isMultiplayer);
