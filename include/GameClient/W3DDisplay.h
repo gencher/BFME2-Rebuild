@@ -17,6 +17,8 @@ class VideoBuffer;
 class RTS3DScene;
 class LightClass;
 
+bool ClipLine2D(ICoord2D *p1, ICoord2D *p2, ICoord2D *c1, ICoord2D *c2, IRegion2D *clipRegion);	// 0x0025F406
+
 class W3DDisplay : public Display {
 public:
 	W3DDisplay();															// 0x00049DEA (the factory 0x0004C45D allocates 0x2B0 bytes)
@@ -56,8 +58,8 @@ public:
 	virtual void slot51(float, float, float, float);
 	virtual void slot52(float);
 	virtual void slot53();
-	virtual void slot54();
-	virtual void slot55();
+	virtual void drawLine(float, float, float, float, float, unsigned int);	// 0x000448CF
+	virtual void drawLine(float, float, float, float, float, unsigned int, unsigned int);	// 0x00044928
 	virtual void drawOpenRect(float, float, float, float, float, unsigned int);
 	virtual void drawFillRect(float, float, float, float, unsigned int);
 	virtual void slot58();

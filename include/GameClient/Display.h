@@ -74,8 +74,8 @@ public:
     virtual void slot51(float, float, float, float) = 0;
     virtual void slot52(float) = 0;
     virtual void slot53() = 0;
-    virtual void slot54() = 0;
-    virtual void slot55() = 0;
+    virtual void drawLine(float, float, float, float, float, unsigned int) = 0;	// slot 55 (+0xDC; the compiler numbers overloads in reverse declaration order, so this one is declared first): the single-colour form drawOpenRect calls for each clipped edge
+    virtual void drawLine(float, float, float, float, float, unsigned int, unsigned int) = 0;	// slot 54 (+0xD8)
     void rva0004263F(float, float, float, float, int); // 0x0004263F: filled rectangle (x, y, w, h, colour)
     virtual void drawOpenRect(float, float, float, float, float, unsigned int) = 0;
     virtual void drawFillRect(float, float, float, float, unsigned int) = 0;

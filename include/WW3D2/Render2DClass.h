@@ -10,6 +10,12 @@ class Render2DClass
 {
 public:
 	void Set_Coordinate_Range(const RectClass &range);	// 0x001188C0
+	void Enable_Texturing(bool b) { m_texturing = b; }	// retail writes the byte inline
+	void Add_Outline(const RectClass &rect, float width = 1.0f, unsigned long color = 0xFFFFFFFF);	// 0x0011C1C0
+
+private:
+	char m_pad0x00[0x48];
+	bool m_texturing;		// +0x48 (the constructor stores 1)
 };
 
 #endif

@@ -279,6 +279,44 @@ void NetworkDebugDisplay(DebugDisplayInterface *, void *, FILE *fp)
 // FUNCTION: BFME2 0x00044928 size=242 name=?drawLine@W3DDisplay@@UAEXMMMMMKK@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x00044A1A size=640 name=?drawOpenRect@W3DDisplay@@UAEXMMMMMI@Z evidence=N:ledger tier=A
+void W3DDisplay::drawOpenRect(Real startX, Real startY, Real width, Real height, Real lineWidth, UnsignedInt lineColor)
+{
+	if (m_isClippedEnabled)
+	{
+		ICoord2D start, end, returnStart, returnEnd;
+		start.x = startX;
+		start.y = startY;
+
+		end.x = start.x;
+		end.y = start.y + height;
+		if (ClipLine2D(&start, &end, &returnStart, &returnEnd, &m_clipRegion))
+			drawLine(returnStart.x, returnStart.y, returnEnd.x, returnEnd.y, lineWidth, lineColor);
+
+		end.x = start.x + width;
+		end.y = start.y;
+		if (ClipLine2D(&start, &end, &returnStart, &returnEnd, &m_clipRegion))
+			drawLine(returnStart.x, returnStart.y, returnEnd.x, returnEnd.y, lineWidth, lineColor);
+
+		start.x = startX + width;
+		start.y = startY;
+		end.x = start.x;
+		end.y = start.y + height;
+		if (ClipLine2D(&start, &end, &returnStart, &returnEnd, &m_clipRegion))
+			drawLine(returnStart.x, returnStart.y, returnEnd.x, returnEnd.y, lineWidth, lineColor);
+
+		start.x = startX;
+		start.y = startY + height;
+		end.x = start.x + width;
+		end.y = start.y;
+		if (ClipLine2D(&start, &end, &returnStart, &returnEnd, &m_clipRegion))
+			drawLine(returnStart.x, returnStart.y, returnEnd.x, returnEnd.y, lineWidth, lineColor);
+	}
+	else
+	{
+		m_2DRender->Enable_Texturing(false);
+		m_2DRender->Add_Outline(RectClass(startX, startY, startX + width, startY + height), lineWidth, lineColor);
+	}
+}
 
 // FUNCTION: BFME2 0x00044C9A size=229 name=?rva00044C9A@Rva00044C9A@@UAEXMMMMK@Z evidence=?:placeholder tier=A
 
