@@ -27,37 +27,12 @@ class ParticleSystemTemplate;
 class ParticleSystemManager;
 class ParticleSystemHandle;
 
-class ParticleSystem
-{
-public:
-	void setPosition(const Coord3D *pos);
-	void attachToDrawable(const Drawable *drawable); // 0x001F3C20
-	void attachToObject(const Object *object); // 0x001F3C43
-	void stop(); // 0x001F3852
-	void rotateLocalTransformX(Real x);	// 0x001F392E
-	void rotateLocalTransformY(Real y);	// 0x001F3A25
-	void rotateLocalTransformZ(Real z);	// 0x001F3B1C
-	void destroy(); // 0x001F462C (ledger name; ActiveBody::deleteAllParticleSystems 0x004BE3EF calls it)
-
-	UnsignedByte m_unk0x00[0x9C];
-	ParticleSystemHandle *m_firstHandle;					// 0x9C
-	ParticleSystemHandle *m_lastHandle;					// 0xA0
-	UnsignedByte m_unk0xA4[4];
-	ParticleSystemID m_systemID;						// 0xA8
-	UnsignedByte m_unk0xAC[4];
-	DrawableID m_attachedToDrawableID;					// 0xB0 (attachToDrawable)
-	ObjectID m_attachedToObjectID;						// 0xB4 (attachToObject)
-	UnsignedByte m_unk0xB8[4];
-	Matrix3D m_localTransform;							// 0xBC (setPosition writes its translation column)
-	UnsignedByte m_unk0xEC[0xB4];
-	Bool m_isLocalIdentity;								// 0x1A0 (setPosition clears it)
-	UnsignedByte m_unk0x1A1[2];
-	Bool m_isStopped;									// 0x1A3 (stop sets it)
-};
-// Declared through 0x1A3; the full size is not recovered.
-
+namespace FXParticleSystem { class CPUParticle; }
+class ParticleSystem;
 ParticleSystem *Make001FCBD7(); // Default object for an empty particle-system handle.
 
+// The two links to the slave and master systems are handles; their IDs are kept beside them for the
+// save game (loadPostProcess reconnects them).
 // The twelve-byte intrusive handle retail returns from the manager.
 class ParticleSystemHandle
 {
@@ -70,13 +45,56 @@ public:
 	void unlink() throw();								// 0x0004CBC0
 
 	operator bool() const { return m_system != 0; }
-	ParticleSystem *operator->() const { return m_system ? m_system : Make001FCBD7(); }
+	ParticleSystem *operator->() const { if (m_system == 0) return Make001FCBD7(); return m_system; }
 
 	ParticleSystem *m_system;							// 0x00
 	ParticleSystemHandle *m_previous;					// 0x04
 	ParticleSystemHandle *m_next;						// 0x08
 };
 // SIZE 0xC
+
+class ParticleSystem : public Snapshot
+{
+public:
+	void setPosition(const Coord3D *pos);
+	void attachToDrawable(const Drawable *drawable); // 0x001F3C20
+	void attachToObject(const Object *object); // 0x001F3C43
+	void stop(); // 0x001F3852
+	void rotateLocalTransformX(Real x);	// 0x001F392E
+	void rotateLocalTransformY(Real y);	// 0x001F3A25
+	void rotateLocalTransformZ(Real z);	// 0x001F3B1C
+	void destroy(); // 0x001F462C (ledger name; ActiveBody::deleteAllParticleSystems 0x004BE3EF calls it)
+
+	UnsignedByte m_unk0x04[0x98];
+	ParticleSystemHandle *m_firstHandle;					// 0x9C
+	ParticleSystemHandle *m_lastHandle;					// 0xA0
+	UnsignedByte m_unk0xA4[4];
+	ParticleSystemID m_systemID;						// 0xA8
+	UnsignedByte m_unk0xAC[4];
+	DrawableID m_attachedToDrawableID;					// 0xB0 (attachToDrawable)
+	ObjectID m_attachedToObjectID;						// 0xB4 (attachToObject)
+	UnsignedByte m_unk0xB8[4];
+	Matrix3D m_localTransform;							// 0xBC (setPosition writes its translation column)
+	UnsignedByte m_unk0xEC[0x70];
+	ParticleSystemHandle m_slaveSystem;					// 0x15C
+	ParticleSystemID m_slaveSystemID;					// 0x168
+	ParticleSystemHandle m_masterSystem;				// 0x16C
+	ParticleSystemID m_masterSystemID;					// 0x178
+	UnsignedByte m_unk0x17C[0x20];
+	FXParticleSystem::CPUParticle *m_owner;				// 0x19C the CPU particle this system belongs to (CPUParticle::LoadPostProcess sets it)
+	Bool m_isLocalIdentity;								// 0x1A0 (setPosition clears it)
+	UnsignedByte m_unk0x1A1[2];
+	Bool m_isStopped;									// 0x1A3 (stop sets it)
+	Bool m_isDestroyed;									// 0x1A4
+
+protected:
+	virtual void loadPostProcess();						// 0x001F628F
+	virtual const char *GetSnapshotName() const;
+	virtual void xfer(Xfer *xfer);
+};
+// Declared through 0x1A4; the full size is not recovered.
+
+
 
 class ParticleSystemManager : public SubsystemInterface, public Snapshot
 {

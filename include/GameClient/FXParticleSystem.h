@@ -16,17 +16,33 @@
 #define BFME2_FXPARTICLESYSTEM_H
 
 #include "Common/AsciiString.h"
+#include "Common/Coord3D.h"
+#include "Common/RandomValue.h"
+#include "GameClient/ParticleSys.h"
 
 class INI;
 class Xfer;
+struct IDirect3DVertexDeclaration9;
+
+// Xfer helpers the particle code shares: the enum transfers (0x00306052, 0x00306022, 0x0030603A) and
+// the random variable transfer (0x00306183).
+void XferParticleShaderType(Xfer *xfer, Int *value);
+void XferParticleType(Xfer *xfer, Int *value);
+void XferParticlePriorityType(Xfer *xfer, Int *value);
+Xfer &xferRandomVariable(Xfer &xfer, GameClientRandomVariable &variable);
+
+// The INI index lists the particle system template's Priority, Shader and Type use (.rdata).
+extern const char *const ParticlePriorityNames[];
+extern const char *const ParticleShaderTypeNames[];
+extern const char *const ParticleTypeNames[];
 
 namespace FXParticleSystem {
 
 // ParticleSystemInfo: the particle system parameters ParticleSystemTemplate extends.
 // Retail's table 0x007BB5C8: slot 0 the deleting destructor, slot 1 the folded empty
-// body, slot 2 GetSnapshotName 0x00001272, slot 3 DoXfer 0x001F4F5A. The slave system
-// name sits at +0x68; the block after it, up to the 0x9C the derived template's own
-// members start at, is not recovered.
+// body, slot 2 GetSnapshotName 0x00001272, slot 3 DoXfer 0x001F4F5A. Layout from DoXfer's
+// transfers; the bytes it does not name, up to the 0x9C the derived template's own members
+// start at, are not recovered.
 class ParticleSystemInfo
 {
 public:
@@ -38,9 +54,30 @@ public:
 	virtual const char *GetSnapshotName();						// 0x00001272
 	virtual void DoXfer(Xfer &xfer);							// 0x001F4F5A
 
-	UnsignedByte m_unk0x04[0x64];
-	AsciiString m_slaveSystemName;								// 0x68
-	UnsignedByte m_unk0x6C[0x30];
+	Bool m_isOneShot;											// 0x04 IsOneShot
+	Int m_shaderType;											// 0x08 Shader
+	Int m_particleType;											// 0x0C Type
+	AsciiString m_particleName;									// 0x10 ParticleName
+	GameClientRandomVariable m_lifetime;						// 0x14 Lifetime
+	UnsignedInt m_systemLifetime;								// 0x20 SystemLifetime
+	UnsignedInt m_sortLevel;									// 0x24 SortLevel
+	GameClientRandomVariable m_size;							// 0x28 Size
+	GameClientRandomVariable m_startSizeRate;					// 0x34 StartSizeRate
+	UnsignedInt m_unk0x40;										// 0x40 (version 2 of the transfer)
+	GameClientRandomVariable m_burstDelay;						// 0x44 BurstDelay
+	GameClientRandomVariable m_burstCount;						// 0x50 BurstCount
+	GameClientRandomVariable m_initialDelay;					// 0x5C InitialDelay
+	AsciiString m_slaveSystemName;								// 0x68 SlaveSystem
+	Coord3D m_slavePosOffset;									// 0x6C SlavePosOffset
+	AsciiString m_attachedSystemName;							// 0x78 PerParticleAttachedSystem
+	Int m_priority;												// 0x7C Priority
+	Bool m_isGroundAligned;										// 0x80 IsGroundAligned
+	Bool m_isEmitAboveGroundOnly;								// 0x81 IsEmitAboveGroundOnly
+	Bool m_isParticleUpTowardsEmitter;							// 0x82 IsParticleUpTowardsEmitter
+	Bool m_useMaximumHeight;									// 0x83 UseMaximumHeight
+	Bool m_shroudEmitter;										// 0x84 ShroudEmitter
+	UnsignedByte m_unk0x85[0x13];
+	UnsignedByte m_unk0x98[4];									// 0x98 version 2 transfers these raw
 };
 
 // The tail of a particle system template: two bases (at +0 and +4) and a member at +8;
@@ -56,6 +93,27 @@ public:
 	UnsignedByte m_unk0x00[0x0C];
 };
 
+// ParticleSystemManager (this namespace's, not the global one): only the lazily created vertex declaration is known.
+class ParticleSystemManager
+{
+public:
+	IDirect3DVertexDeclaration9 *GetVertexDeclaration();		// 0x001F4002
+
+	UnsignedByte m_unk0x00[0x78];
+	IDirect3DVertexDeclaration9 *m_vertexDeclaration;			// 0x78
+};
+
+// CPUParticle: the CPU-simulated particle group; only the reconnection to its system is known.
+class CPUParticle
+{
+public:
+	void LoadPostProcess();										// 0x001F6201
+
+	UnsignedByte m_unk0x00[0x78];
+	ParticleSystemHandle m_system;								// 0x78
+	ParticleSystemID m_systemID;								// 0x84
+};
+
 // ParticleSystemTemplate (the INI-loaded template): table 0x00BE1A28.
 class ParticleSystemTemplate : public ParticleSystemInfo
 {
@@ -65,6 +123,7 @@ public:
 	virtual ~ParticleSystemTemplate();							// 0x001FBF4D
 	ParticleSystemTemplate &operator=(const ParticleSystemTemplate &that);	// 0x001FCED1
 	void setSlaveSystemName(const AsciiString &name);			// 0x001F3FD0
+	static void parse(INI *ini, void *instance, void *store, const void *userData);	// 0x001F3D2E
 
 	AsciiString m_name;											// 0x9C
 	ParticleSystemTemplate *m_slaveTemplate;					// 0xA0 the slave's template, looked up on first use
