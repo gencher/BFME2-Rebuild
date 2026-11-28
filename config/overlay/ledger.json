@@ -393,6 +393,25 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
+    },
+    {
+      "id": "bfmegoqc-typed-bounds",
+      "rva": "0x000453D6",
+      "op": "add_name",
+      "name": "?bfmeGoQC@@YGXABVMinMaxAABoxClass@@@Z",
+      "change": "add accepted name: the stdcall helper forwards its argument unchanged to the 3D scene's Set_Spatial_Bounds (vtable slot 18, which takes const MinMaxAABoxClass &) and then Set_Spatial_Level(8); the ledger spells the parameter as a void * stand-in (PAX), which G4 refuses in source",
+      "pin": {
+        "size": 31,
+        "role": "owned",
+        "name": "?bfmeGoQC@@YGXPAX@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "the judge pairs the compiled body with retail: bytes equal, only the name differs (MISNAMED); the body is two virtual calls through RTS3DScene's SceneClass slots 18 (+0x48) and 19 (+0x4C)",
+        "verified": "verify_tu --overlay-effect W3DDisplay.cpp"
+      },
+      "before": "MISNAMED",
+      "after": "MATCH"
     }
   ]
 }
