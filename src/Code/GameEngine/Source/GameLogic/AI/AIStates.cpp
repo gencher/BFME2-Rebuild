@@ -3778,6 +3778,72 @@ StateReturnType AIPickUpCrateState::update()
 
 
 // FUNCTION: BFME2 0x0034DEF8 size=396 name=?onEnter@AIFollowPathState@@UAE?AW4StateReturnType@@XZ evidence=N:ledger tier=A
+StateReturnType AIFollowPathState::onEnter()
+{
+	Object *obj = getMachineOwner();
+	AIUpdateInterface *ai = obj->getAI();
+
+	m_unk0x4C = 0;
+	const Coord3D *pos = ai->getStateMachine()->getGoalPathPosition(0);
+	if (pos == NULL)
+		return STATE_FAILURE;
+
+	m_goalPosition = *pos;
+	const Coord3D *nextPos = ai->getStateMachine()->getGoalPathPosition(1);
+	m_unk0x50 = true;
+
+	ai->m_unk0x194 = 0;
+
+	if (getID() == 7)
+	{
+		ai->setCanPathThroughUnits(true);
+		if (g_bfmeCritterDesyncLog)
+		{
+			Rva002CEC0A *log = theLogicRandomLogFile;
+			if (log)
+				log->addLine("CritterDesync: setAdjustDestination(FALSE) 39");
+		}
+		m_adjustDestinations = false;
+		m_unk0x50 = true;
+	}
+	StateReturnType ret = AIInternalMoveToState::onEnter();
+	if (nextPos)
+	{
+		Coord2D delta;
+		delta.x = nextPos->x - pos->x;
+		delta.y = nextPos->y - pos->y;
+		Real offset = delta.length();
+		const Coord3D *followingPos = ai->getStateMachine()->getGoalPathPosition(m_unk0x4C + 2);
+		if (followingPos)
+			offset += 40.0f;
+		ai->setPathExtraDistance(offset);
+		if (g_bfmeCritterDesyncLog)
+		{
+			Rva002CEC0A *log = theLogicRandomLogFile;
+			if (log)
+				log->addLine("CritterDesync: setAdjustDestination(FALSE) 40");
+		}
+		m_adjustDestinations = false;
+	}
+	else
+	{
+		if (g_bfmeCritterDesyncLog)
+		{
+			Rva002CEC0A *log = theLogicRandomLogFile;
+			if (log)
+				log->addLine("CritterDesync: setAdjustDestination(m_adjustFinal=%s) 41", m_unk0x50 ? "TRUE" : "FALSE");
+		}
+		m_adjustDestinations = m_unk0x50;
+		ai->setPathExtraDistance(0);
+
+		if (obj->getTemplate()->isKindOf(KINDOF_PROJECTILE))
+		{
+			if (ai && ai->m_curLocomotor)
+				ai->m_curLocomotor->m_flags |= 8;
+		}
+	}
+	return ret;
+}
 
 // FUNCTION: BFME2 0x0034E084 size=643 name=?update@AIFollowPathState@@UAE?AW4StateReturnType@@XZ evidence=N:ledger tier=A
 
