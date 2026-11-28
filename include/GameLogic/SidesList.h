@@ -7,6 +7,7 @@
 #include "Common/Snapshot.h"
 #include "Common/SubsystemInterface.h"
 #include "GameLogic/SidesInfo.h"
+#include "GameLogic/SidesListNotifier.h"
 #include <list>
 
 class DataChunkOutput;
@@ -45,7 +46,7 @@ public:
 private:
 	virtual void loadPostProcess() {}			// Snapshot slot 1: bare ret at 0x000B3FD0.
 
-	UnsignedByte m_unk0x10[0x10];				// Constructed by 0x00330757, fields unconfirmed.
+	SidesListNotifier m_notifier;				// +0x10, constructed by 0x00330757.
 	_STL::list<Int> m_unk0x20;					// Typed list constructor 0x004EC36C.
 	UnsignedByte m_unk0x24[0xC];					// Map constructed by 0x00413727, element type unrecovered.
 	UnsignedByte m_unk0x30[0xC];					// Second map constructed by 0x00413727.

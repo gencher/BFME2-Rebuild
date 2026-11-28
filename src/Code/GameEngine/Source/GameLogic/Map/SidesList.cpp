@@ -421,6 +421,14 @@ Bool SidesList::validateAllyEnemyList(const AsciiString &tname, AsciiString &all
 // FUNCTION: BFME2 0x0032B3EB size=194 name=?Rva0032B3EBTeamPath@@YA?AVAsciiString@@PBVDict@@PA_N@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0032B540 size=37 name=?post@SidesListNotifier@@QAEXP6AXXZPAXH@Z evidence=N:ledger tier=A
+void SidesListNotifier::post(void (SidesListListener::*callback)(SidesList *owner, Int index), SidesList *owner, Int index)
+{
+	PostIndexed posted;
+	posted.callback = callback;
+	posted.owner = owner;
+	posted.index = index;
+	dispatchIndexed(&posted);
+}
 
 // FUNCTION: BFME2 0x0032B610 size=31 name=?Rva0032B610Compare@@YAHHH@Z evidence=?:placeholder tier=A
 
@@ -654,6 +662,16 @@ void SidesList::emptySides()
 }
 
 // FUNCTION: BFME2 0x0032D850 size=119 name=?removeSide@SidesList@@QAEXH@Z evidence=N:ledger tier=A
+void SidesList::removeSide(Int index)
+{
+	Int i;
+	for (i = index; i < m_numSides - 1; i++)
+		m_sides[i].swap(&m_sides[i + 1]);
+	for (; i < 20; i++)
+		m_sides[i].clear();
+	m_numSides--;
+	m_notifier.post(&SidesListListener::notify08, this, index);
+}
 
 // FUNCTION: BFME2 0x0032D8C7 size=221 name=?removeSideAndTeams@SidesList@@QAEXH@Z evidence=N:ledger tier=A
 void SidesList::removeSideAndTeams(Int index)

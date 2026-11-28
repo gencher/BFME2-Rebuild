@@ -37,6 +37,7 @@ public:
 
 	void dispatch(const Post *post);
 	void dispatchIndexed(const PostIndexed *post);
+	void post(void (SidesListListener::*callback)(SidesList *owner, Int index), SidesList *owner, Int index);
 
 private:
 	_STL::vector<SidesListListener *> m_listeners;			// +0x00
