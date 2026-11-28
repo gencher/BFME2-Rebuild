@@ -2287,6 +2287,34 @@ Bool AIInternalMoveToState::computePath()
 // FUNCTION: BFME2 0x00344249 size=645 name=?rva00344249@AIMoveToStateSA@@QAE_NPAVCoord3D@@PAVObject@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
 // FUNCTION: BFME2 0x00344598 size=157 name=?onEnter@AICowerState@@UAE?AW4StateReturnType@@XZ evidence=N:ledger tier=A
+StateReturnType AICowerState::onEnter()
+{
+	Object *owner = getMachineOwner();
+	if (owner == NULL)
+		return STATE_FAILURE;
+	Object *goal = getMachineGoalObject();
+	if (goal == NULL)
+		return STATE_FAILURE;
+	AIUpdateInterface *ai = owner->getAI();
+	if (ai == NULL)
+		return STATE_FAILURE;
+	ai->rva00267E46();
+	ContainModuleInterface *contain = owner->getContain();
+	HordeContainInterface *horde = contain ? contain->getHordeContainInterface() : NULL;
+	if (horde != NULL)
+	{
+		horde->backAwaySomeMembersFrom(goal);
+		horde->hordeSlot104(true);
+		horde->hordeSlot116();
+	}
+	else
+	{
+		Real angle = owner->GetRelativeAngle(goal->getPosition());
+		owner->setOrientation(angle + owner->getOrientation());
+	}
+	State::onEnter();
+	return STATE_CONTINUE;
+}
 
 // FUNCTION: BFME2 0x00344635 size=276 name=?canPursue@@YA_NPAVObject@@PAVWeapon@@0@Z evidence=N:ledger tier=A
 
