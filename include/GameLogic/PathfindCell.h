@@ -27,8 +27,12 @@ class Xfer;
 class PathfindCellInfo
 {
 public:
+	void unlink();									// 0x002E6BE2 (the map files it under a placeholder class): leaves the list the info sits in
 	UnsignedByte m_unk0x00[0x28];					// +0x00 (Zero Hour: open-list links, path parent, cell, costs, position, goal and position unit IDs)
 	ObjectID m_obstacleID;							// +0x28
+	UnsignedByte m_unk0x2C[0x8];					// +0x2C
+	PathfindCellInfo *m_next;						// +0x34 the next info in the list
+	PathfindCellInfo **m_prevLink;					// +0x38 the link that points at this info (the previous info's m_next, or the list head)
 };
 
 class PathfindCell

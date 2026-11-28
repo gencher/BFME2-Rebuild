@@ -10,6 +10,7 @@
 #include "GameLogic/Path.h"
 #include "GameLogic/PathNode.h"
 #include "debug/Debug.h"
+#include "Common/INI.h"
 #include "Common/Coord3D.h"
 #include "Common/Xfer.h"
 #include "Common/XferException.h"
@@ -26,6 +27,17 @@ extern Bool ClipLine2D(ICoord2D *p1, ICoord2D *p2, ICoord2D *c1, ICoord2D *c2, I
 // Hypothesis rules: hypothesis:init-votes
 // FUNCTION: BFME2 0x002E6BA1 size=65 name=?rva002E6BA1@Rva002E6BA1@@QAEXHPAUIn002E6BA1@@@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
 // FUNCTION: BFME2 0x002E6BE2 size=34 name=?bfmeUnlink@MixFileInfoBuffer@@AAEXXZ evidence=N:ledger tier=A
+void PathfindCellInfo::unlink()
+{
+	if (m_prevLink)
+	{
+		*m_prevLink = m_next;
+		if (m_next)
+			m_next->m_prevLink = m_prevLink;
+		m_prevLink = NULL;
+		m_next = NULL;
+	}
+}
 
 // FUNCTION: BFME2 0x002E6C04 size=10 name=?get@Rva002E6C04ShrNMaskField@@QBEHXZ evidence=?:placeholder tier=A
 
@@ -404,6 +416,11 @@ Debug &operator<<(Debug &debug, const Path &path)
 }
 
 // FUNCTION: BFME2 0x002E7D28 size=23 name=?parsePathfinderDefinition@@YAXPAVBfmeSub939E@@@Z evidence=N:ledger tier=A
+void parsePathfinderDefinition(INI *ini)
+{
+	Int scratch;
+	ini->initFromINI(&scratch, PathfinderFieldParse);
+}
 
 // FUNCTION: BFME2 0x002E7D3F size=46 name=?rva002E7D3F@Rva002E7D6DInfo@@QAEPAU1@PAVRva002E6DC4@@PAVCoord3D@@HABURva002E7D3FQuery@@_N@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 FlingStruct::FlingStruct(Pathfinder *pathfinder, Coord3D *dest, Int layer, const PathfindMoveCheck &check, Bool checkMovement) :

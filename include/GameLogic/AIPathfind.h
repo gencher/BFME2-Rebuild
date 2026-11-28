@@ -31,6 +31,7 @@ class Xfer;
 #include "GameLogic/PathfindLayer.h"
 #include "GameLogic/PathfindZoneManager.h"
 #include "GameLogic/PathfindCell.h"
+#include "Common/INI/FieldParse.h"
 
 // Layers: getCell 0x002E6D62 indexes m_layers only for 1 < layer <= 15 and
 // otherwise reads the ground grid.
@@ -106,6 +107,11 @@ typedef char PathfindRequestRingSize[(sizeof(PathfindRequestRing) == 0x808) ? 1 
 // Wall layers: 17..64 (0x002E6E8A; IsPointOnWall 0x002E940F treats any layer
 // above 16 as a wall and GetWallHeight 0x002EF68C calls this).
 Bool isWallLayer(Int layer);
+
+// The Pathfinder block's INI definition (0x002E7D28): hands a scratch word and the
+// definition's field table to INI::initFromINI.
+extern const FieldParse PathfinderFieldParse[];		// 0x009BD2F8 (0x1DC bytes)
+void parsePathfinderDefinition(INI *ini);
 
 // A cell's world position (0x002E79A8): the cell's centre (or near corner when
 // centerInCell is false) at the terrain or layer height.
