@@ -53,7 +53,6 @@ protected:
 	void updateTreadPositions(Real uvDelta);
 	const W3DTankDrawModuleData *getW3DTankDrawModuleData() const { const ModuleData *data = getModuleData(); return static_cast<const W3DTankDrawModuleData *>(data); }
 
-	Byte m_baseTail[0x7C];													// 0x26C: the base's remaining members
 	ParticleSystemHandle m_treadDebrisLeft;									// 0x2E8
 	ParticleSystemHandle m_treadDebrisRight;								// 0x2F4
 	RenderObjClass *m_prevRenderObj;										// 0x300

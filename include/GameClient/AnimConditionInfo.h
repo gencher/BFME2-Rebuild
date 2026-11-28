@@ -7,6 +7,7 @@
 
 #include <vector>
 #include "Common/GameType.h"
+#include "GameClient/ParticleBoneInfo.h"
 
 struct AnimConditionAnimation
 {
@@ -23,6 +24,8 @@ struct AnimConditionInfo
 
 	Byte m_unk0x00[0x50];
 	std::vector<AnimConditionAnimation> m_animations;		// 0x50
+	Byte m_unk0x5C[0x74 - 0x5C];
+	ParticleBoneList m_particleBones;						// 0x74
 };
 
 #endif

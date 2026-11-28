@@ -10,8 +10,13 @@
 class DX8VertexBufferClass;
 class DX8IndexBufferClass;
 class VertexMaterialClass;
-class TerrainTracksRenderObjClass;
 class RenderObjClass;
+
+class TerrainTracksRenderObjClass
+{
+public:
+	void addCapEdgeToTrack(Real x, Real y);	// 0x00084271
+};
 
 class TerrainTracksRenderObjClassSystem
 {

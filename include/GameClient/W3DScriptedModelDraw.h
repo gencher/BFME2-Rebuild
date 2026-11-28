@@ -19,10 +19,12 @@
 
 #include "GameClient/DrawModule.h"
 #include "WW3D2/Shadow.h"
+#include "GameClient/ParticleBoneInfo.h"
 
 class INI;
 class ModelConditionFlags;
 class RenderObjClass;
+class TerrainTracksRenderObjClass;
 
 // One model condition state of the draw module data. Only the fields the recovered code touches are named.
 struct ModelConditionInfo
@@ -32,6 +34,15 @@ struct ModelConditionInfo
 	Byte m_unk0x00[0x24];
 	Real m_animMinSpeedFactor;		// 0x24
 	Real m_animMaxSpeedFactor;		// 0x28
+	Byte m_unk0x2C[0xB4 - 0x2C];
+	ParticleBoneList m_particleBones;	// 0xB4
+};
+
+// What the sub object show/hide pass reads of one entry: the hide flag at +0x04.
+struct SubObjectVisibility
+{
+	Byte m_unk0x00[4];
+	Bool m_hide;			// 0x04
 };
 
 // The one-slot interface at +0x10 of the model draw module.
@@ -168,22 +179,31 @@ protected:
 	virtual Int slot66();													// 66: 0x000C124C returns 100000
 	virtual Int slot67(Int count);											// 67: 0x000B3E96, a client random value in [0, count - 1]
 
+	void doStartOrStopParticleSys();										// 0x000B6EDE
+public:
+	void applySubObjectVisibility(SubObjectVisibility *info, RenderObjClass *subObject, Int subObjectIndex);	// 0x000B3885
+protected:
+
 	Byte m_unk0x14[0x36];			// 0x14
 	Bool m_shadowEnabled;			// 0x4A
 	Bool m_unk0x4B;					// 0x4B
-	Bool m_unk0x4C;					// 0x4C
+	Bool m_hidden;					// 0x4C
 	Bool m_unk0x4D;					// 0x4D
 	Byte m_unk0x4E[2];				// 0x4E
 	RenderObjClass *m_renderObject;	// 0x50
 	Byte m_unk0x54[4];				// 0x54
 	Shadow *m_shadow;				// 0x58
 	Shadow *m_terrainDecal;			// 0x5C
-	Byte m_unk0x60[0x21];			// 0x60
+	TerrainTracksRenderObjClass *m_trackRenderObject;	// 0x60
+	Byte m_unk0x64[0x1D];			// 0x64
 	Bool m_pauseAnimation;			// 0x81
 	Byte m_unk0x82[2];				// 0x82
 	Int m_animationMode;			// 0x84
 	Byte m_unk0x88[0x1DC];			// 0x88
 	AsciiString m_rampNames[2];		// 0x264
+	Byte m_unk0x26C[0x22];			// 0x26C
+	Bool m_unk0x28E;				// 0x28E
+	Byte m_unk0x28F[0x59];			// 0x28F
 };
 
 #endif

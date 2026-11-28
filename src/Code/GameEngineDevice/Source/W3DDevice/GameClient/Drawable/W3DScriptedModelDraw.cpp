@@ -26,12 +26,30 @@ void rva000C48DB(void*,void*,void*,void*);
 #include "Common/BfmeThingVKE.h"
 #include "GameClient/AnimConditionInfo.h"
 #include "Common/AsciiStringRef.h"
+#include "Common/AsciiStringPlusText.h"
 #include "GameClient/BfmeStringTailRecord180.h"
 #include "Common/RandomValue.h"
 #include "Lib/trig.h"
 #include "WW3D2/RenderObjClass.h"
 #include "WW3D2/HLodClass.h"
+#include "WW3D2/htree.h"
+#include "GameClient/Drawable.h"
+#include "GameClient/W3DTerrainTracks.h"
 #include <math.h>
+#include <string.h>
+#include <stdlib.h>
+#include "Common/INIException.h"
+static const char *ParticleBoneTriggerNames[] = { "NONE", "CATAPULT_ROCK", "TREBUCHET_ROCK", 0 };
+static const char *ParticleBonePersistNames[] = { "NONE", "HOLD", "KILL", "SPAWN", 0 };
+
+static const FieldParse s_attachModelFieldParse[] =
+{
+	{ "Bone", INI::parseAsciiString, 0, offsetof(BfmeStringTailRecord180, m_name) },
+	{ "Offset", INI::parseCoord3D, 0, offsetof(BfmeStringTailRecord180, m_offset) },
+	{ "Model", W3DModelDrawModuleData::AttachModelStruct::parseModel, 0, 0 },
+	{ 0, 0, 0, 0 }
+};
+
 // FUNCTION: BFME2 0x000B2B3B size=7 name=?get@LivingWorldBuildPlotIconSubObject@@UBEHXZ evidence=X:proven (vtable) tier=B hypothesis:mm1-neighbour-pointers-mixed
 // FUNCTION: BFME2 0x000B2B42 size=58 name=?Rva000B2B42Clamp@@YAXPAH0H@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
 // FUNCTION: BFME2 0x000B2B7C size=11 name=?millisecondsToSeconds@@YAMM@Z evidence=N:ledger tier=B hypothesis:mm1-contiguity-callers
@@ -91,6 +109,32 @@ void W3DScriptedModelDraw::setShadowsEnabled(Bool enable)
 // FUNCTION: BFME2 0x000B304B size=73 name=?setMuzzleFlashHidden@Rva000B304B@@QAEXPAX_N@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000B3094 size=159 name=?doHideShowBoneSubObjs@@YAX_NHHPAVRenderObjClass@@PBVHTreeClass@@@Z evidence=N:ledger tier=A
+static void doHideShowBoneSubObjs(Bool state, Int numSubObjects, Int boneIdx, RenderObjClass *fullObject, const HTreeClass *htree)
+{
+	for (Int i = 0; i < numSubObjects; i++)
+	{
+		RenderObjClass *childObject = fullObject->Get_Sub_Object(i);
+		if (childObject)
+		{
+			Int parentBoneIndex = fullObject->Get_Sub_Object_Bone_Index(childObject);
+			childObject->Release_Ref();
+			while (parentBoneIndex > 0 && parentBoneIndex < fullObject->Get_Num_Bones())
+			{
+				parentBoneIndex = htree->Get_Parent_Index(parentBoneIndex);
+				if (parentBoneIndex == boneIdx)
+				{
+					childObject = fullObject->Get_Sub_Object(i);
+					if (childObject)
+					{
+						childObject->Set_Hidden(state);
+						childObject->Release_Ref();
+					}
+					break;
+				}
+			}
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x000B3133 size=24 name=?rva000B3133@Rva000B3133Module@@UAEPAVRva000B3133Part@@XZ evidence=?:placeholder tier=A
 
@@ -177,6 +221,20 @@ Bool W3DScriptedModelDraw::isVisible() const
 // FUNCTION: BFME2 0x000B3814 size=113 name=?rva000B3814@Rva000B3814@@QAEXPAVRva000B3814Arg@@M@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000B3885 size=116 name=?rva000B3885@W3DModelDraw@@QAEXPAURva000B3885HideShowInfo@@PAVRenderObjClass@@H@Z evidence=?:placeholder tier=A
+void W3DScriptedModelDraw::applySubObjectVisibility(SubObjectVisibility *info, RenderObjClass *subObject, Int subObjectIndex)
+{
+	subObject->Set_Hidden(info->m_hide);
+
+	const HTreeClass *tree = m_renderObject->Get_HTree();
+	if (tree == 0)
+		return;
+
+	Int boneIndex = m_renderObject->Get_Sub_Object_Bone_Index(0, subObjectIndex);
+	if (boneIndex <= 0 || boneIndex >= m_renderObject->Get_Num_Bones())
+		return;
+
+	doHideShowBoneSubObjs(info->m_hide, m_renderObject->Get_Num_Sub_Objects(), boneIndex, m_renderObject, tree);
+}
 
 // FUNCTION: BFME2 0x000B38F9 size=308 name=?rva000B38F9@W3DModelDraw@@QAEXPAURva000B3885HideShowInfo@@PAVRenderObjClass@@H@Z evidence=?:placeholder tier=A
 
@@ -504,6 +562,35 @@ const char *DelayedLuaEventList::GetSnapshotName() const
 // FUNCTION: BFME2 0x000B6EDE size=143 name=?doStartOrStopParticleSys@W3DModelDraw@@AAEXXZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x000B6F6D size=145 name=?setHidden@W3DModelDraw@@UAEX_N@Z evidence=N:ledger tier=A
+void W3DScriptedModelDraw::setHidden(Bool hidden)
+{
+	if (!hidden && m_unk0x4D)
+		return;
+	const W3DModelDrawModuleData *moduleData = static_cast<const W3DModelDrawModuleData *>(m_moduleData);
+	if (m_unk0x28E && !moduleData->m_affectedByStealth)
+		return;
+
+	m_hidden = hidden;
+
+	if (m_renderObject)
+		m_renderObject->Set_Hidden(hidden);
+
+	if (m_shadow)
+		m_shadow->enableShadowRender(!hidden);
+
+	m_shadowEnabled = !hidden;
+
+	if (m_terrainDecal)
+		m_terrainDecal->enableShadowRender(!hidden);
+
+	if (m_trackRenderObject && hidden)
+	{
+		const Coord3D *pos = getDrawable()->getPosition();
+		m_trackRenderObject->addCapEdgeToTrack(pos->x, pos->y);
+	}
+
+	doStartOrStopParticleSys();
+}
 
 // FUNCTION: BFME2 0x000B6FFE size=43 name=?setFullyObscuredByShroud@W3DModelDraw@@UAEX_N@Z evidence=N:ledger tier=A
 
@@ -611,6 +698,11 @@ int AsciiStringPlusString::write(char *dst)
 }
 
 // FUNCTION: BFME2 0x000BBD41 size=37 name=?write@AsciiStringPlusText@@QAEHPAD@Z evidence=N:ledger tier=A
+int AsciiStringPlusText::write(char *dst)
+{
+	int written = AsciiStringRef::write(dst);
+	return written + m_right.write(dst + written);
+}
 
 // FUNCTION: BFME2 0x000BBD66 size=25 name=?rva000BBD66@Rva000BBD66@@QAEHPAD@Z evidence=?:placeholder tier=A
 
@@ -645,10 +737,57 @@ int AsciiStringPlusString::write(char *dst)
 // FUNCTION: BFME2 0x000BD268 size=37 name=?write@Rva000BD268@@QAEHPAD@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000BD4A7 size=490 name=?parseParticleSysBone@@YAXPAVINI@@PAX1@Z evidence=N:ledger tier=A
+static void parseParticleSysBone(INI *ini, void *instance, void *list)
+{
+	ParticleBoneInfo info;
+	info.m_unk0x14 = 0;
+	info.m_boneName = ini->getNextAsciiString();
+	info.m_boneName.toLower();
+	INI::parseParticleSystemTemplate(ini, instance, &info.m_particleSystem, 0);
+	info.m_followBone = false;
+	info.m_houseColor = false;
+	info.m_trigger = 0;
+	info.m_persist = 0;
+	info.m_persistID = 0;
+	const char *token = ini->getNextTokenOrNull(ini->getSepsColon());
+	while (token)
+	{
+		if (strcmp(token, "FollowBone") == 0)
+			info.m_followBone = ini->scanBool(ini->getNextToken(ini->getSepsColon()));
+		else if (strcmp(token, "HouseColor") == 0)
+			info.m_houseColor = ini->scanBool(ini->getNextToken(ini->getSepsColon()));
+		else if (strcmp(token, "FXTrigger") == 0)
+		{
+			const char *value = ini->getNextToken(ini->getSepsColon());
+			info.m_trigger = ini->scanIndexList(value, ParticleBoneTriggerNames);
+		}
+		else if (strcmp(token, "Persist") == 0)
+		{
+			const char *value = ini->getNextToken(ini->getSepsColon());
+			info.m_persist = ini->scanIndexList(value, ParticleBonePersistNames);
+		}
+		else if (strcmp(token, "PersistID") == 0)
+			info.m_persistID = ini->scanInt(ini->getNextToken(ini->getSepsColon()));
+		else if (strcmp(token, "OnlyIfOnWater") == 0)
+			info.m_onlyIfOnWater = ini->scanBool(ini->getNextToken(ini->getSepsColon()));
+		else if (strcmp(token, "OnlyIfOnLand") == 0)
+			info.m_onlyIfOnLand = ini->scanBool(ini->getNextToken(ini->getSepsColon()));
+		token = ini->getNextTokenOrNull(ini->getSepsColon());
+	}
+	static_cast<ParticleBoneList *>(list)->push_back(info);
+}
 
 // FUNCTION: BFME2 0x000BD691 size=23 name=?ParseScriptedAnimationParticleSysBone@@YAXPAVINI@@PAX1PBX@Z evidence=N:ledger tier=A
+void ParseScriptedAnimationParticleSysBone(INI *ini, void *instance, void *, const void *)
+{
+	parseParticleSysBone(ini, instance, &static_cast<AnimConditionInfo *>(instance)->m_particleBones);
+}
 
 // FUNCTION: BFME2 0x000BD6A8 size=26 name=?ParseScriptedModelParticleSysBone@@YAXPAVINI@@PAX1PBX@Z evidence=N:ledger tier=A
+void ParseScriptedModelParticleSysBone(INI *ini, void *instance, void *, const void *)
+{
+	parseParticleSysBone(ini, instance, &static_cast<ModelConditionInfo *>(instance)->m_particleBones);
+}
 
 // FUNCTION: BFME2 0x000BD6C2 size=894 name=?rva000BD6C2@W3DScriptedModelDraw@@QAEXXZ evidence=?:placeholder tier=A
 
@@ -781,6 +920,29 @@ Int W3DScriptedModelDraw::slot66()
 // FUNCTION: BFME2 0x000C3C59 size=167 name=?Rva000C3C59Parse@INI@@SAXPAV1@PAX1PBX@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000C3D00 size=218 name=?parseModel@AttachModelStruct@W3DModelDrawModuleData@@SAXPAVINI@@PAX1PBX@Z evidence=X:map request tier=A
+void W3DModelDrawModuleData::AttachModelStruct::parseModel(INI *ini, void *instance, void *, const void *)
+{
+	AttachModelStruct *attach = static_cast<AttachModelStruct *>(instance);
+	if (!attach)
+		return;
+
+	WeightedModel model;
+	model.m_name = ini->getNextAsciiString();
+
+	const char *token = ini->getNextTokenOrNull(ini->getSepsColon());
+	if (token && _strcmpi(token, "prob") == 0)
+	{
+		model.m_probability = atoi(ini->getNextToken(ini->getSepsColon()));
+		if (model.m_probability < 1 || model.m_probability > 100)
+			throw INIException(3, "*** ASSET ERROR: probability must be between 1 and 100 (not %i)", model.m_probability);
+	}
+	else
+	{
+		model.m_probability = -1;
+	}
+
+	attach->m_models.push_back(model);
+}
 
 // FUNCTION: BFME2 0x000C3DDA size=655 name=?getProjectileLaunchOffset@W3DScriptedModelDraw@@UBE_NABVModelConditionFlags@@W4WeaponSlotType@@HPAVMatrix3D@@W4WhichTurretType@@PAVCoord3D@@4@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
@@ -842,6 +1004,69 @@ void parseFXEvent(INI *ini, void *instance, void *store, const void *userData)
 // FUNCTION: BFME2 0x000C855C size=187 name=?Rva000C855CParseRecord@@YAXPAVINI@@PAVRva000C8492RecordOwner@@@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000C8748 size=378 name=?parseAttachModel@W3DModelDrawModuleData@@SAXPAVINI@@PAX1PBX@Z evidence=X:map request tier=A
+void W3DModelDrawModuleData::parseAttachModel(INI *ini, void *instance, void *, const void *)
+{
+	W3DModelDrawModuleData *moduleData = static_cast<W3DModelDrawModuleData *>(instance);
+	if (!moduleData)
+		return;
+
+	BfmeStringTailRecord180 info;
+	info.m_offset.x = 0.0f;
+	info.m_offset.y = 0.0f;
+	info.m_offset.z = 0.0f;
+	parseModelConditionFlags(ini, &info.m_conditionFlags, &info.m_unk0x68);
+	ini->initFromINI(&info, s_attachModelFieldParse);
+
+	if (info.m_name.isEmpty())
+		throw INIException(3, "*** ASSET ERROR: you must specify then bone name");
+
+	if (info.m_models.begin() == info.m_models.end())
+		throw INIException(3, "*** ASSET ERROR: you must specify at least one model name");
+
+	Int totalProbability = 0;
+	Int unassignedCount = 0;
+	for (_STL::vector<WeightedModel>::iterator it = info.m_models.begin(); it != info.m_models.end(); ++it)
+	{
+		if (it->m_probability <= 0)
+			++unassignedCount;
+		else
+			totalProbability += it->m_probability;
+	}
+
+	if (totalProbability > 100)
+		throw INIException(3, "*** ASSET ERROR: combined probability may not be higher than 100 (it's %i)", totalProbability);
+
+	if (totalProbability + unassignedCount > 100)
+		throw INIException(3, "*** ASSET ERROR: can't auto-assign probabilities, specified probabilities must be %i or less", 100 - unassignedCount);
+
+	if (unassignedCount != 0)
+	{
+		Int remainder = 100 - totalProbability;
+		Int share = remainder / unassignedCount;
+		for (_STL::vector<WeightedModel>::iterator it = info.m_models.begin(); it != info.m_models.end(); ++it)
+		{
+			if (it->m_probability <= 0)
+			{
+				--unassignedCount;
+				if (unassignedCount == 0)
+				{
+					it->m_probability = remainder;
+				}
+				else
+				{
+					it->m_probability = share;
+					remainder -= share;
+				}
+				totalProbability += it->m_probability;
+			}
+		}
+	}
+
+	if (totalProbability > 100)
+		throw INIException(3, "*** ASSET ERROR: combined probability must be 100 (it's %i)", totalProbability);
+
+	moduleData->m_attachModels.push_back(info);
+}
 
 // FUNCTION: BFME2 0x000C8914 size=623 name=?parseConditionState@W3DScriptedModelDrawModuleData@@SAXPAVINI@@PAX1PBX@Z evidence=N:ledger tier=A
 
