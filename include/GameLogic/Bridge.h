@@ -72,6 +72,8 @@ public:
 	void updateDamageState();
 	Object *createTower(Coord3D *worldPos, BridgeTowerType towerType, const ThingTemplate *towerTemplate, Object *bridge);	// 0x0027EDBC
 	Bool isCellOnEnd(const Region2D *cell);	// 0x0027C79C
+	Bool isCellOnSide(const Region2D *cell);	// 0x0027C95B
+	Bool isCellEntryPoint(const Region2D *cell, Real *distance);	// 0x0027CB7F
 	Real getBridgeHeight(const Coord3D *pos, Coord3D *normal);	// 0x0027FD2A
 
 	Bridge *getNext() const { return m_next; }
@@ -95,6 +97,8 @@ typedef char Bridge_off_m_bridgeInfo[(offsetof(Bridge, m_bridgeInfo) == 0x0C) ? 
 typedef char Bridge_off_m_bounds[(offsetof(Bridge, m_bounds) == 0xB4) ? 1 : -1];
 typedef char Bridge_off_m_layer[(offsetof(Bridge, m_layer) == 0xC4) ? 1 : -1];
 typedef char Bridge_off_m_polygonTrigger[(offsetof(Bridge, m_polygonTrigger) == 0xC8) ? 1 : -1];
+// 0x0027C4F4: whether the segment crosses the region.
+bool LineInRegion(const Coord2D *p1, const Coord2D *p2, const Region2D *clipRegion);
 // 0x0027EAFC: the 2D point-in-triangle test (Zero Hour's Point_In_Triangle_2D); the last argument receives the edge flags.
 Bool Point_In_Triangle_2D(const Vector3 &a, const Vector3 &b, const Vector3 &c, const Vector3 &point, Int axis0, Int axis1, UnsignedByte &flags);
 
