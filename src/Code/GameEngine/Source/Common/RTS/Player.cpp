@@ -42,6 +42,7 @@ extern LivingWorldLogic *TheLivingWorldLogic;
 #include "Common/BuildAssistant.h"
 #include "GameLogic/Module/SupplyTruckAIUpdate.h"
 #include "GameLogic/Module/ContainModule.h"
+#include "GameLogic/Module/BodyModule.h"
 #include "Common/TunnelTracker.h"
 #include "GameClient/InGameUI.h"
 #include "GameLogic/Module/AutoDepositUpdate.h"
@@ -1216,7 +1217,61 @@ UnsignedInt Player::getOrStartSpecialPowerReadyFrame(const SpecialPowerTemplate 
 }
 
 
+// Indices into Object's weapon bonus condition bits.
+enum
+{
+	WEAPONBONUSCONDITION_BATTLEPLAN_BOMBARDMENT = 12,
+	WEAPONBONUSCONDITION_BATTLEPLAN_HOLDTHELINE = 13,
+	WEAPONBONUSCONDITION_BATTLEPLAN_SEARCHANDDESTROY = 14
+};
+
 // FUNCTION: BFME2 0x002AC7E6 size=305 name=?localApplyBattlePlanBonusesToObject@@YAHPAVObject@@PAX@Z evidence=N:ledger tier=A
+int localApplyBattlePlanBonusesToObject(Object *obj, void *userData)
+{
+	const BattlePlanBonuses *bonus = static_cast<const BattlePlanBonuses *>(userData);
+	Object *objectToValidate = obj;
+	Object *objectToModify = obj;
+
+	Bool isProjectile = obj->getTemplate()->isKindOf(KINDOF_PROJECTILE);
+	if (isProjectile)
+	{
+		objectToValidate = TheGameLogic->findObjectByID(obj->getProducerID());
+	}
+	if (objectToValidate && objectToValidate->isAnyKindOf(bonus->m_validMemberKindOf))
+	{
+		if (!objectToValidate->isAnyKindOf(bonus->m_invalidMemberKindOf))
+		{
+			if (!isProjectile)
+			{
+				if (bonus->m_armorDamageFactor != 1.0f)
+				{
+					BodyModuleInterface *body = objectToModify->getBodyModule();
+					UnicodeString unusedDisplayName;
+					body->applyDamageScalar(bonus->m_armorDamageFactor);
+				}
+				if (bonus->m_sightRangeFactor != 1.0f)
+				{
+					objectToModify->setVisionRange(obj->getVisionRange() * bonus->m_sightRangeFactor);
+					objectToModify->setShroudClearingRange(obj->getShroudClearingRange() * bonus->m_sightRangeFactor);
+				}
+			}
+
+			if (bonus->m_bombardmentActive > 0)
+				objectToModify->setWeaponBonusCondition(WEAPONBONUSCONDITION_BATTLEPLAN_BOMBARDMENT);
+			else
+				objectToModify->clearWeaponBonusCondition(WEAPONBONUSCONDITION_BATTLEPLAN_BOMBARDMENT);
+			if (bonus->m_holdLineActive > 0)
+				objectToModify->setWeaponBonusCondition(WEAPONBONUSCONDITION_BATTLEPLAN_HOLDTHELINE);
+			else
+				objectToModify->clearWeaponBonusCondition(WEAPONBONUSCONDITION_BATTLEPLAN_HOLDTHELINE);
+			if (bonus->m_searchActive > 0)
+				objectToModify->setWeaponBonusCondition(WEAPONBONUSCONDITION_BATTLEPLAN_SEARCHANDDESTROY);
+			else
+				objectToModify->clearWeaponBonusCondition(WEAPONBONUSCONDITION_BATTLEPLAN_SEARCHANDDESTROY);
+		}
+	}
+	return 1;
+}
 
 // FUNCTION: BFME2 0x002AC917 size=20 name=?applyBattlePlanBonusesForObject@Player@@QBEXPAVObject@@@Z evidence=N:ledger tier=A
 void Player::applyBattlePlanBonusesForObject(Object *unit) const
