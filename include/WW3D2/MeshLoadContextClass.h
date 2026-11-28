@@ -28,6 +28,7 @@
 
 class VertexMaterialClass;
 class TextureClass;
+class RefCountClass;
 
 class MeshLoadContextClass
 {
@@ -42,6 +43,7 @@ public:
 	int Shader_Count(void) const;							// 0x00188730
 	int Vertex_Material_Count(void) const;						// 0x00188740
 	int Texture_Count(void) const;							// 0x00188750
+	int Add_Texture(const TextureAsset &texture);					// 0x0018A350
 private:
 
 	// The DIG chunk flag (+0x248): the first diffuse-illumination chunk of a mesh goes to the default description, a second one to
@@ -51,11 +53,14 @@ private:
 
 	int Add_Shader(ShaderClass shader);
 	int Add_Vertex_Material(VertexMaterialClass *vmat);
+	int Add_Texture(TextureClass *tex);
 
 	ShaderClass Peek_Shader(int index);
 	VertexMaterialClass *Peek_Vertex_Material(int index);
 	TextureAsset Peek_Texture_Handle(int index);
 	TextureClass *Peek_Texture(int index);
+	// The pool at +0xF4 holds the FX shader objects read_fx_shaders stores (counted RefCountClass objects, not texture handles).
+	RefCountClass *Peek_FX_Shader(int index) { return (RefCountClass *)Textures[index]; }
 
 	// Legacy material support.
 	ShaderClass Peek_Legacy_Shader(int legacy_material_index);

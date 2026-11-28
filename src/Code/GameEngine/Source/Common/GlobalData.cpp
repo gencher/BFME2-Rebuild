@@ -4,6 +4,7 @@
 #include <shlobj.h>
 #include "Common/INI.h"
 #include "Common/AsciiString.h"
+#include "Common/AsciiStringCharPlusText.h"
 #include "Common/UnicodeString.h"
 #include <string.h>
 #include "Common/MultiPlayMults.h"
@@ -151,18 +152,82 @@ Bool setUnsignedIntInRegistry(void *root, AsciiString path, AsciiString key, uns
 }
 // FUNCTION: BFME2 0x00234788 size=99 name=??BRva000B3F84Pair@@QAE?AVUnicodeString@@XZ evidence=N:ledger tier=B hypothesis:mm1-held-object-same-path
 // FUNCTION: BFME2 0x002347EB size=24 name=?length@AsciiStringCharPlusText@@QBEHXZ evidence=N:ledger tier=B hypothesis:mm1-held-object-same-path
+int AsciiStringCharPlusText::length() const
+{
+	return m_string->getLength() + 1 + m_right.m_length;
+}
 // FUNCTION: BFME2 0x00234803 size=37 name=?convertTitleSegments@Rva002343C3TitleSegment@@QAEHPAG@Z evidence=?:placeholder tier=B hypothesis:mm1-held-object-same-path
 // FUNCTION: BFME2 0x00234828 size=37 name=?convertTitlePair@WinMainTitlePair@@QAEHPAG@Z evidence=N:ledger tier=B hypothesis:mm1-held-object-same-path
+int WinMainTitlePair::convertTitlePair(unsigned short *dst)
+{
+	int first = m_first.convertToWideBuffer(dst);
+	int second = m_second.copyWchars(dst + first);
+	return first + second;
+}
 // FUNCTION: BFME2 0x0023484D size=191 name=?bfmeGetMainWindowTitle@@YA?AVUnicodeString@@XZ evidence=N:ledger tier=B hypothesis:mm1-held-object-same-path
+UnicodeString bfmeGetMainWindowTitle()
+{
+	UnicodeString title = makeStringRef(GetRegistryGameName());
+	getStringFromRegistry(HKEY_LOCAL_MACHINE, makeStringRef(GetRegistryInstallerRegPath()), L"DisplayName", title);
+	return title;
+}
 // FUNCTION: BFME2 0x0023490C size=103 name=??BRva002343C3TitleSegment@@QAE?AVUnicodeString@@XZ evidence=N:ledger tier=B hypothesis:mm1-held-object-same-path
 // FUNCTION: BFME2 0x00234973 size=101 name=??BWinMainTitlePair@@QAE?AVUnicodeString@@XZ evidence=N:ledger tier=B hypothesis:mm1-held-object-same-path
 // FUNCTION: BFME2 0x002349D8 size=37 name=?write@AsciiStringCharPlusText@@QAEHPAD@Z evidence=N:ledger tier=B hypothesis:mm1-held-object-same-path
+int AsciiStringCharPlusText::write(char *dst)
+{
+	int written = AsciiStringRefWithChar::write(dst);
+	return written + m_right.write(dst + written);
+}
 // FUNCTION: BFME2 0x002349FD size=224 name=?buildGameRegistryPath@@YA?AVUnicodeString@@PBG@Z evidence=N:ledger tier=B hypothesis:mm1-held-object-same-path
+UnicodeString buildGameRegistryPath(const unsigned short *subPath)
+{
+	UnicodeString path;
+	if (subPath && *subPath && *subPath != L'\\')
+		path = makeStringRef(GetRegistryGameRegPath()) + L'\\' + subPath;
+	else
+		path = makeStringRef(GetRegistryGameRegPath()) + subPath;
+	return path;
+}
 // FUNCTION: BFME2 0x00234ADD size=271 name=?GetStringFromRegistry@@YA_NVUnicodeString@@0AAV1@@Z evidence=N:ledger tier=B hypothesis:mm1-held-object-same-path
+Bool GetStringFromRegistry(UnicodeString path, UnicodeString key, UnicodeString &value)
+{
+	UnicodeString fullPath = buildGameRegistryPath(path.str());
+
+	if (getStringFromRegistry((HKEY)0x80000002, fullPath.str(), key.str(), value))
+		return TRUE;
+
+	return getStringFromRegistry((HKEY)0x80000001, fullPath.str(), key.str(), value);
+}
 // FUNCTION: BFME2 0x00234BEC size=186 name=?getUserDataLeafName@@YA?AVUnicodeString@@XZ evidence=N:ledger tier=B hypothesis:mm1-held-object-same-path
+UnicodeString getUserDataLeafName()
+{
+	UnicodeString leafName;
+	if (GetStringFromRegistry(L"", L"UserDataLeafName", leafName))
+		return leafName;
+	return makeStringRef(GetRegistryUserDataLeafName());
+}
 // FUNCTION: BFME2 0x00234CA6 size=98 name=??BAsciiStringCharPlusText@@QAE?AVAsciiString@@XZ evidence=N:ledger tier=B hypothesis:mm1-held-object-same-path
 // FUNCTION: BFME2 0x00234D08 size=259 name=?buildGameRegistryPath@@YA?AVAsciiString@@PBD@Z evidence=N:ledger tier=B hypothesis:mm1-held-object-same-path
+AsciiString buildGameRegistryPath(const char *subPath)
+{
+	AsciiString path;
+	if (subPath && *subPath && *subPath != '\\')
+		path = makeAsciiString(GetRegistryGameRegPath()) + '\\' + subPath;
+	else
+		path = static_cast<const AsciiString &>(makeAsciiString(GetRegistryGameRegPath()) + subPath);
+	return path;
+}
 // FUNCTION: BFME2 0x00234E0B size=271 name=?GetStringFromRegistry@@YA_NVAsciiString@@0AAV1@@Z evidence=N:ledger tier=B hypothesis:mm1-held-object-same-path
+Bool GetStringFromRegistry(AsciiString path, AsciiString key, AsciiString &value)
+{
+	AsciiString fullPath = buildGameRegistryPath(path.str());
+
+	if (getStringFromRegistry((HKEY)0x80000002, fullPath.str(), key.str(), value))
+		return TRUE;
+
+	return getStringFromRegistry((HKEY)0x80000001, fullPath.str(), key.str(), value);
+}
 // FUNCTION: BFME2 0x00234F1A size=271 name=?GetUnsignedIntFromRegistry@@YA_NVAsciiString@@0AAI@Z evidence=N:ledger tier=B hypothesis:mm1-held-object-same-path
 Bool GetUnsignedIntFromRegistry(AsciiString path, AsciiString key, unsigned int &value)
 {
