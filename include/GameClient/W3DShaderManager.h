@@ -13,9 +13,11 @@
 #define BFME2_W3DSHADERMANAGER_H
 
 #include "WW3D2/TextureAsset.h"
+#include "Common/Coord2D.h"
 
 struct IDirect3DTexture9;
 struct IDirect3DSurface9;
+struct IDirect3DPixelShader9;
 // Zero Hour's filter list (view.h): the four entries match the four-dword filter table the constructor clears.
 enum FilterTypes
 {
@@ -24,6 +26,91 @@ enum FilterTypes
 	FT_VIEW_MOTION_BLUR_FILTER,
 	FT_VIEW_CROSSFADE,
 	FT_MAX
+};
+
+// The render pass a custom scene pass is in (Zero Hour's CustomScenePassModes).
+enum CustomScenePassModes
+{
+	SCENE_PASS_DEFAULT = 0,
+	SCENE_PASS_ALPHA_MASK
+};
+
+// The screen filter modes. Retail's list is Zero Hour's with two more entries (one before the motion blur group, one
+// after the default mode); the values the filters compare against (setup 0x000FD4E1) place the motion blur modes at 7..13
+// and the pan mode at 16.
+enum FilterModes
+{
+	FM_NULL_MODE = 0,
+	FM_VIEW_BW_BLACK_AND_WHITE,
+	FM_VIEW_BW_RED_AND_WHITE,
+	FM_VIEW_BW_GREEN_AND_WHITE,
+	FM_VIEW_CROSSFADE_CIRCLE,
+	FM_VIEW_CROSSFADE_FB_MASK,
+	FM_UNKNOWN_6,
+	FM_VIEW_MB_IN_AND_OUT_ALPHA,
+	FM_VIEW_MB_IN_AND_OUT_SATURATE,
+	FM_VIEW_MB_IN_ALPHA,
+	FM_VIEW_MB_OUT_ALPHA,
+	FM_VIEW_MB_IN_SATURATE,
+	FM_VIEW_MB_OUT_SATURATE,
+	FM_VIEW_MB_END_PAN_ALPHA,
+	FM_VIEW_DEFAULT,
+	FM_UNKNOWN_15,
+	FM_VIEW_MB_PAN_ALPHA
+};
+
+// The screen filters' dispatch table, in retail's slot order (the filters' tables hold init, shutdown, preRender,
+// postRender, setup, set and reset at slots 0..6).
+class W3DFilterInterface
+{
+public:
+	virtual int init(void);
+	virtual int shutdown(void);
+	virtual bool preRender(bool &skipRender, CustomScenePassModes &scenePassMode);
+	virtual bool postRender(FilterModes mode, Coord2D &scrollDelta, bool &doExtraRender, Coord2D *delta);
+	virtual bool setup(FilterModes mode);
+	virtual int set(FilterModes mode);
+	virtual void reset(void);
+};
+
+// Blurs the view with the previous frames (Zero Hour's ScreenMotionBlurFilter; the member order is Zero Hour's).
+class ScreenMotionBlurFilter : public W3DFilterInterface
+{
+public:
+	virtual int init(void);
+	virtual int shutdown(void);
+	virtual bool preRender(bool &skipRender, CustomScenePassModes &scenePassMode);
+	virtual bool postRender(FilterModes mode, Coord2D &scrollDelta, bool &doExtraRender, Coord2D *delta);
+	virtual bool setup(FilterModes mode);
+	virtual int set(FilterModes mode);
+	virtual void reset(void);
+
+protected:
+	enum { MAX_COUNT = 60, DEFAULT_PAN_FACTOR = 30 };
+	int m_maxCount;			// +0x04
+	int m_lastFrame;		// +0x08
+	bool m_decrement;		// +0x0C
+	bool m_skipRender;		// +0x0D
+	bool m_additive;		// +0x0E
+	bool m_doZoomTo;		// +0x0F
+	Coord2D m_priorDelta;	// +0x10
+	int m_panFactor;		// +0x18
+};
+
+// Converts the view to black and white (Zero Hour's ScreenBWFilter).
+class ScreenBWFilter : public W3DFilterInterface
+{
+public:
+	virtual int init(void);
+	virtual int shutdown(void);
+	virtual bool preRender(bool &skipRender, CustomScenePassModes &scenePassMode);
+	virtual bool postRender(FilterModes mode, Coord2D &scrollDelta, bool &doExtraRender, Coord2D *delta);
+	virtual bool setup(FilterModes mode);
+	virtual int set(FilterModes mode);
+	virtual void reset(void);
+
+protected:
+	IDirect3DPixelShader9 *m_pixelShader;	// +0x04: the shader that tints the texture to black and white
 };
 
 // Custom shader dispatch table. ShroudTextureShader installs these four slots in 0x000F5B56.

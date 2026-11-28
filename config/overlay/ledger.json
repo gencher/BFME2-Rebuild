@@ -21,6 +21,25 @@
       "after": "MATCH"
     },
     {
+      "id": "scriptedmodeldraw-applysubobjectvisibility",
+      "rva": "0x000B3885",
+      "op": "add_name",
+      "name": "?applySubObjectVisibility@W3DScriptedModelDraw@@QAEXPAUSubObjectVisibility@@PAVRenderObjClass@@H@Z",
+      "change": "descriptive name for the placeholder-named row: sets one sub object hidden, then hides or shows the sub objects attached below its bone",
+      "pin": {
+        "size": 116,
+        "role": "owned",
+        "name": "?rva000B3885@W3DScriptedModelDraw@@QAEXPAURva000B3885HideShowInfo@@PAVRenderObjClass@@H@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x000B3885 is a 116-byte member of the scripted model draw module (this+0x50 is its render object): Set_Hidden (slot 101) on the sub object from the byte at info+4, then Get_HTree (58), Get_Sub_Object_Bone_Index (35), Get_Num_Bones (48) and Get_Num_Sub_Objects (28) feeding the bone sub object pass 0x000B3094. The ledger spelling carries an address-derived name and an address-named argument type.",
+        "verified": "verify_tu laptop/t2 W3DScriptedModelDraw.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --why"
+      },
+      "before": "0x000B3885 MISSING/MISNAMED, so the static bone pass 0x000B3094 (register-passed render object, needs an in-unit caller) cannot be paired",
+      "after": "0x000B3094 and 0x000B3885 MATCH"
+    },
+    {
       "id": "null3dobjclass-deleting-dtor",
       "rva": "0x001811B0",
       "op": "add_name",
@@ -673,6 +692,26 @@
       "after": "0x0049DD0B MATCH"
     },
     {
+      "id": "particleboneinfo-dtor-fold",
+      "rva": "0x0048BA39",
+      "op": "add_name",
+      "name": "??1ParticleBoneInfo@@QAE@XZ",
+      "change": "add fold alias: ParticleBoneInfo's implicit destructor is a jmp to StringBase::releaseBuffer, the 5-byte body every AsciiString-first record destructor folds into here",
+      "pin": {
+        "size": 5,
+        "role": "icf_fold",
+        "name": "??1?$pair@VAsciiString@@VCoord3D@@@_STL@@QAE@XZ",
+        "fold_group": "F0048BA39"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x0048BA39 is 'jmp 0x00436410' (StringBase::releaseBuffer); ParticleBoneInfo {AsciiString m_boneName; then plain fields} has only the string to destroy, so its implicit destructor compiles to the same jmp. The retail unwind funclet of the ParticleSysBone INI reader (0x000BD4A7) calls this row.",
+        "verified": "verify_tu laptop/t2 W3DScriptedModelDraw.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --why"
+      },
+      "before": "0x000BD4A7 parseParticleSysBone and its wrappers 0x000BD691, 0x000BD6A8 WRONG_REFERENCE (hand-written stand-in at 0x48BA39)",
+      "after": "0x000BD4A7, 0x000BD691, 0x000BD6A8 MATCH"
+    },
+    {
       "id": "quantitymodifier-dtor-fold",
       "rva": "0x0048BA39",
       "op": "add_name",
@@ -693,6 +732,26 @@
       "after": "0x0049FDF9 MATCH, 0x0049FE6A MATCH"
     },
     {
+      "id": "weightedmodel-dtor-fold",
+      "rva": "0x0048BA39",
+      "op": "add_name",
+      "name": "??1WeightedModel@@QAE@XZ",
+      "change": "add fold alias: WeightedModel's implicit destructor is a jmp to StringBase::releaseBuffer, the 5-byte body every AsciiString-first record destructor folds into here",
+      "pin": {
+        "size": 5,
+        "role": "icf_fold",
+        "name": "??1?$pair@VAsciiString@@VCoord3D@@@_STL@@QAE@XZ",
+        "fold_group": "F0048BA39"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x0048BA39 is 'jmp 0x00436410' (StringBase::releaseBuffer); WeightedModel {AsciiString m_name; Int m_probability;} has only the string to destroy, so its implicit destructor compiles to the same jmp. The retail unwind funclets of AttachModelStruct::parseModel (0x000C3D00) and parseAttachModel (0x000C8748) call this row.",
+        "verified": "verify_tu laptop/t2 W3DScriptedModelDraw.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --why"
+      },
+      "before": "0x000C3D00 AttachModelStruct::parseModel and 0x000C8748 parseAttachModel WRONG_REFERENCE (hand-written stand-in at 0x48BA39)",
+      "after": "0x000C3D00 and 0x000C8748 MATCH"
+    },
+    {
       "id": "detachableriderupdate-update-virtual",
       "rva": "0x004AEC9B",
       "op": "add_name",
@@ -710,6 +769,25 @@
       },
       "before": "0x004AEC9B MISNAMED; 0x004AE883 WRONG_REFERENCE (code target identity at 0x4AEC9B)",
       "after": "0x004AEC9B MATCH; 0x004AE883 MATCH"
+    },
+    {
+      "id": "aptonlinecustommatch-getlocalplayername-slot14",
+      "rva": "0x0059EBAF",
+      "op": "add_name",
+      "name": "?MpOwnerGetLocalPlayerName@AptOnlineCustomMatch@@UAEXAAVUnicodeString@@@Z",
+      "change": "add accepted name: the row is MpGameSetupOwner::MpOwnerGetLocalPlayerName (slot 14) overridden by AptOnlineCustomMatch; the ledger spells it non-virtual (QAE), but the declaration is a virtual override, so the compiled symbol is UAE",
+      "pin": {
+        "size": 47,
+        "role": "owned",
+        "name": "?MpOwnerGetLocalPlayerName@AptOnlineCustomMatch@@QAEXAAVUnicodeString@@@Z"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "AptOnlineCustomMatch's MpGameSetupOwner table at 0x008713B8: slot 3 0x005A1DCE, slot 4 0x005A0F4B (MpOwnerSelectColor), slot 9 0x005A168D, slot 14 0x0059EBAF, slot 17 0x0059F043; MpGameSetupOwner.h declares slot 14 as virtual void MpOwnerGetLocalPlayerName(UnicodeString &)",
+        "verified": "verify_tu --overlay-effect AptOnlineCustomMatch.cpp"
+      },
+      "before": "0x0059EBAF MISNAMED (bytes equal)",
+      "after": "0x0059EBAF MATCH"
     },
     {
       "id": "waypointmap-tree-ctor",
@@ -811,65 +889,6 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
-    },
-    {
-      "id": "particleboneinfo-dtor-fold",
-      "rva": "0x0048BA39",
-      "op": "add_name",
-      "name": "??1ParticleBoneInfo@@QAE@XZ",
-      "change": "add fold alias: ParticleBoneInfo's implicit destructor is a jmp to StringBase::releaseBuffer, the 5-byte body every AsciiString-first record destructor folds into here",
-      "pin": {
-        "size": 5,
-        "role": "icf_fold",
-        "name": "??1?$pair@VAsciiString@@VCoord3D@@@_STL@@QAE@XZ",
-        "fold_group": "F0048BA39"
-      },
-      "evidence": {
-        "kind": "identical-copy",
-        "detail": "0x0048BA39 is 'jmp 0x00436410' (StringBase::releaseBuffer); ParticleBoneInfo {AsciiString m_boneName; then plain fields} has only the string to destroy, so its implicit destructor compiles to the same jmp. The retail unwind funclet of the ParticleSysBone INI reader (0x000BD4A7) calls this row.",
-        "verified": "verify_tu laptop/t2 W3DScriptedModelDraw.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --why"
-      },
-      "before": "0x000BD4A7 parseParticleSysBone and its wrappers 0x000BD691, 0x000BD6A8 WRONG_REFERENCE (hand-written stand-in at 0x48BA39)",
-      "after": "0x000BD4A7, 0x000BD691, 0x000BD6A8 MATCH"
-    },
-    {
-      "id": "weightedmodel-dtor-fold",
-      "rva": "0x0048BA39",
-      "op": "add_name",
-      "name": "??1WeightedModel@@QAE@XZ",
-      "change": "add fold alias: WeightedModel's implicit destructor is a jmp to StringBase::releaseBuffer, the 5-byte body every AsciiString-first record destructor folds into here",
-      "pin": {
-        "size": 5,
-        "role": "icf_fold",
-        "name": "??1?$pair@VAsciiString@@VCoord3D@@@_STL@@QAE@XZ",
-        "fold_group": "F0048BA39"
-      },
-      "evidence": {
-        "kind": "identical-copy",
-        "detail": "0x0048BA39 is 'jmp 0x00436410' (StringBase::releaseBuffer); WeightedModel {AsciiString m_name; Int m_probability;} has only the string to destroy, so its implicit destructor compiles to the same jmp. The retail unwind funclets of AttachModelStruct::parseModel (0x000C3D00) and parseAttachModel (0x000C8748) call this row.",
-        "verified": "verify_tu laptop/t2 W3DScriptedModelDraw.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --why"
-      },
-      "before": "0x000C3D00 AttachModelStruct::parseModel and 0x000C8748 parseAttachModel WRONG_REFERENCE (hand-written stand-in at 0x48BA39)",
-      "after": "0x000C3D00 and 0x000C8748 MATCH"
-    },
-    {
-      "id": "scriptedmodeldraw-applysubobjectvisibility",
-      "rva": "0x000B3885",
-      "op": "add_name",
-      "name": "?applySubObjectVisibility@W3DScriptedModelDraw@@QAEXPAUSubObjectVisibility@@PAVRenderObjClass@@H@Z",
-      "change": "descriptive name for the placeholder-named row: sets one sub object hidden, then hides or shows the sub objects attached below its bone",
-      "pin": {
-        "size": 116,
-        "role": "owned",
-        "name": "?rva000B3885@W3DScriptedModelDraw@@QAEXPAURva000B3885HideShowInfo@@PAVRenderObjClass@@H@Z"
-      },
-      "evidence": {
-        "kind": "retail-bytes",
-        "detail": "0x000B3885 is a 116-byte member of the scripted model draw module (this+0x50 is its render object): Set_Hidden (slot 101) on the sub object from the byte at info+4, then Get_HTree (58), Get_Sub_Object_Bone_Index (35), Get_Num_Bones (48) and Get_Num_Sub_Objects (28) feeding the bone sub object pass 0x000B3094. The ledger spelling carries an address-derived name and an address-named argument type.",
-        "verified": "verify_tu laptop/t2 W3DScriptedModelDraw.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --why"
-      },
-      "before": "0x000B3885 MISSING/MISNAMED, so the static bone pass 0x000B3094 (register-passed render object, needs an in-unit caller) cannot be paired",
-      "after": "0x000B3094 and 0x000B3885 MATCH"
     }
   ]
 }
