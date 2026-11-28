@@ -4,12 +4,14 @@
 // 0x007CA090 it overrides slots 0-4, 11 (doDrawModule 0x000CC80E), 16 (setHidden 0x000CC781),
 // 35 (setFullyObscuredByShroud 0x000CDF0A) and 63 (onRenderObjRecreated 0x000CC7A1). The map spells
 // two of these bodies W3DTankTruckDraw (Zero Hour's class); in retail they are only in this table.
-// Data members are not recovered yet.
+// The class is 0x488 bytes (friend_newModuleInstance 0x00064AB5 news 0x488). updateBones 0x000CB8CB
+// stores the bone indices at +0x320..+0x368, the bone count at +0x370 and the render object at +0x484.
 #pragma once
 #ifndef BFME2_W3DTRUCKDRAW_H
 #define BFME2_W3DTRUCKDRAW_H
 
 #include "GameClient/W3DScriptedModelDraw.h"
+#include "GameLogic/Module/W3DTruckDrawModuleData.h"
 
 class W3DTruckDraw : public W3DScriptedModelDraw
 {
@@ -27,6 +29,35 @@ protected:
 	virtual void loadPostProcess();											// 1: 0x000CDE47
 	virtual const char *GetSnapshotName() const;							// 2: 0x000CB5BD
 	virtual void xfer(Xfer *xfer);											// 3: 0x000CB14E
+
+	const W3DTruckDrawModuleData *getW3DTruckDrawModuleData() const { return static_cast<const W3DTruckDrawModuleData *>(m_moduleData); }
+	void updateBones();														// 0x000CB8CB
+
+	Byte m_unk0x26C[0x320 - 0x26C];		// 0x26C
+	Int m_frontLeftTireBone;			// 0x320
+	Int m_frontRightTireBone;			// 0x324
+	Int m_rearLeftTireBone;				// 0x328
+	Int m_rearRightTireBone;			// 0x32C
+	Int m_midFrontLeftTireBone;			// 0x330
+	Int m_midFrontRightTireBone;		// 0x334
+	Int m_midRearLeftTireBone;			// 0x338
+	Int m_midRearRightTireBone;			// 0x33C
+	Int m_midMidLeftTireBone;			// 0x340
+	Int m_midMidRightTireBone;			// 0x344
+	Int m_frontLeftTireBone2;			// 0x348
+	Int m_frontRightTireBone2;			// 0x34C
+	Int m_rearLeftTireBone2;			// 0x350
+	Int m_rearRightTireBone2;			// 0x354
+	Int m_midMidLeftTireBone2;			// 0x358
+	Int m_midMidRightTireBone2;			// 0x35C
+	Int m_cabBone;						// 0x360
+	Byte m_unk0x364[4];					// 0x364
+	Int m_trailerBone;					// 0x368
+	Byte m_unk0x36C[4];					// 0x36C
+	Int m_prevNumBones;					// 0x370
+	Byte m_unk0x374[0x484 - 0x374];		// 0x374
+	RenderObjClass *m_prevRenderObj;	// 0x484
 };
+// SIZE 0x488
 
 #endif

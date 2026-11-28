@@ -8,6 +8,11 @@
 #include "Common/NameKeyGenerator.h"
 #include "GameClient/W3DTruckDraw.h"
 #include "GameLogic/Module/W3DTruckDrawModuleData.h"
+#include "WW3D2/RenderObjClass.h"
+#include "debug/Debug.h"
+
+bool bfmeRva000387C0();
+void _bfme_debugRecordCallsite(int kind);
 // FUNCTION: BFME2 0x000CB14E size=113 name=?xfer@W3DTruckDraw@@MAEXPAVXfer@@@Z evidence=N:ledger tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x000CB1BF size=10 name=?get@Rva000CB1BFShrNAndField@@QBEHXZ evidence=?:placeholder tier=B hypothesis:cohesion
@@ -48,7 +53,108 @@ const char *W3DTruckDraw::GetSnapshotName() const
 
 // FUNCTION: BFME2 0x000CB826 size=165 name=?enableEmitters@W3DTankTruckDraw@@IAEX_N@Z evidence=N:ledger tier=A
 
+// The debug check after a bone lookup: report the bone name and the model's name.
+#define TRUCK_BONE_ASSERT(condition, format, boneName) do { \
+	if (!(condition) && bfmeRva000387C0()) { \
+		_bfme_debugRecordCallsite(1); \
+		theDebug->SkipNext(); \
+		RenderObjClass *model = getRenderObject(); \
+		const char *name = boneName; \
+		Debug &report = theDebug->CrashBegin(0, 0, 0); \
+		report << Debug::Format(format, name, model->Get_Name()); \
+		report.CrashDone(2); \
+	} \
+} while (0)
+
 // FUNCTION: BFME2 0x000CB8CB size=3766 name=?updateBones@W3DTruckDraw@@IAEXXZ evidence=N:ledger tier=A
+void W3DTruckDraw::updateBones()
+{
+	if (getW3DTruckDrawModuleData()) {
+		if (!getW3DTruckDrawModuleData()->m_leftFrontTireBone.isEmpty()) {
+			m_frontLeftTireBone = getRenderObject()->Get_Bone_Index(getW3DTruckDrawModuleData()->m_leftFrontTireBone.str());
+			TRUCK_BONE_ASSERT(m_frontLeftTireBone, "Missing front-left tire bone %s in model %s\n", getW3DTruckDrawModuleData()->m_leftFrontTireBone.str());
+			m_frontRightTireBone = getRenderObject()->Get_Bone_Index(getW3DTruckDrawModuleData()->m_rightFrontTireBone.str());
+			TRUCK_BONE_ASSERT(m_frontRightTireBone, "Missing front-right tire bone %s in model %s\n", getW3DTruckDrawModuleData()->m_rightFrontTireBone.str());
+			if (!m_frontRightTireBone)
+				m_frontLeftTireBone = 0;
+		}
+		if (!getW3DTruckDrawModuleData()->m_leftRearTireBone.isEmpty()) {
+			m_rearLeftTireBone = getRenderObject()->Get_Bone_Index(getW3DTruckDrawModuleData()->m_leftRearTireBone.str());
+			TRUCK_BONE_ASSERT(m_rearLeftTireBone, "Missing rear-left tire bone %s in model %s\n", getW3DTruckDrawModuleData()->m_leftRearTireBone.str());
+			m_rearRightTireBone = getRenderObject()->Get_Bone_Index(getW3DTruckDrawModuleData()->m_rightRearTireBone.str());
+			TRUCK_BONE_ASSERT(m_rearRightTireBone, "Missing rear-left tire bone %s in model %s\n", getW3DTruckDrawModuleData()->m_rightRearTireBone.str());
+			if (!m_rearRightTireBone)
+				m_rearLeftTireBone = 0;
+		}
+		if (!getW3DTruckDrawModuleData()->m_midLeftFrontTireBone.isEmpty()) {
+			m_midFrontLeftTireBone = getRenderObject()->Get_Bone_Index(getW3DTruckDrawModuleData()->m_midLeftFrontTireBone.str());
+			TRUCK_BONE_ASSERT(m_midFrontLeftTireBone, "Missing mid-front-left tire bone %s in model %s\n", getW3DTruckDrawModuleData()->m_midLeftFrontTireBone.str());
+			m_midFrontRightTireBone = getRenderObject()->Get_Bone_Index(getW3DTruckDrawModuleData()->m_midRightFrontTireBone.str());
+			TRUCK_BONE_ASSERT(m_midFrontRightTireBone, "Missing mid-front-right tire bone %s in model %s\n", getW3DTruckDrawModuleData()->m_midRightFrontTireBone.str());
+			if (!m_midFrontRightTireBone)
+				m_midFrontLeftTireBone = 0;
+		}
+		if (!getW3DTruckDrawModuleData()->m_midLeftRearTireBone.isEmpty()) {
+			m_midRearLeftTireBone = getRenderObject()->Get_Bone_Index(getW3DTruckDrawModuleData()->m_midLeftRearTireBone.str());
+			TRUCK_BONE_ASSERT(m_midRearLeftTireBone, "Missing mid-rear-left tire bone %s in model %s\n", getW3DTruckDrawModuleData()->m_midLeftRearTireBone.str());
+			m_midRearRightTireBone = getRenderObject()->Get_Bone_Index(getW3DTruckDrawModuleData()->m_midRightRearTireBone.str());
+			TRUCK_BONE_ASSERT(m_midRearRightTireBone, "Missing mid-rear-right tire bone %s in model %s\n", getW3DTruckDrawModuleData()->m_midRightRearTireBone.str());
+			if (!m_midRearRightTireBone)
+				m_midRearLeftTireBone = 0;
+		}
+		if (!getW3DTruckDrawModuleData()->m_midLeftMidTireBone.isEmpty()) {
+			m_midMidLeftTireBone = getRenderObject()->Get_Bone_Index(getW3DTruckDrawModuleData()->m_midLeftMidTireBone.str());
+			TRUCK_BONE_ASSERT(m_midMidLeftTireBone, "Missing mid-mid-left tire bone %s in model %s\n", getW3DTruckDrawModuleData()->m_midLeftMidTireBone.str());
+			m_midMidRightTireBone = getRenderObject()->Get_Bone_Index(getW3DTruckDrawModuleData()->m_midRightMidTireBone.str());
+			TRUCK_BONE_ASSERT(m_midMidRightTireBone, "Missing mid-mid-right tire bone %s in model %s\n", getW3DTruckDrawModuleData()->m_midRightMidTireBone.str());
+			if (!m_midMidRightTireBone)
+				m_midMidLeftTireBone = 0;
+		}
+		if (!getW3DTruckDrawModuleData()->m_leftFrontTireBone2.isEmpty()) {
+			m_frontLeftTireBone2 = getRenderObject()->Get_Bone_Index(getW3DTruckDrawModuleData()->m_leftFrontTireBone2.str());
+			TRUCK_BONE_ASSERT(!m_frontLeftTireBone2, "Missing secondary front-left tire bone %s in model %s\n", getW3DTruckDrawModuleData()->m_leftFrontTireBone2.str());
+			m_frontRightTireBone2 = getRenderObject()->Get_Bone_Index(getW3DTruckDrawModuleData()->m_rightFrontTireBone2.str());
+			TRUCK_BONE_ASSERT(!m_frontRightTireBone2, "Missing secondary front-right tire bone %s in model %s\n", getW3DTruckDrawModuleData()->m_rightFrontTireBone2.str());
+			if (!m_frontRightTireBone2)
+				m_frontLeftTireBone2 = 0;
+			if (m_frontLeftTireBone2 && !m_frontLeftTireBone)
+				m_frontLeftTireBone2 = 0;
+			if (m_frontRightTireBone2 && !m_frontRightTireBone)
+				m_frontRightTireBone2 = 0;
+		}
+		if (!getW3DTruckDrawModuleData()->m_leftRearTireBone2.isEmpty()) {
+			m_rearLeftTireBone2 = getRenderObject()->Get_Bone_Index(getW3DTruckDrawModuleData()->m_leftRearTireBone2.str());
+			TRUCK_BONE_ASSERT(!m_rearLeftTireBone2, "Missing secondary rear-left tire bone %s in model %s\n", getW3DTruckDrawModuleData()->m_leftRearTireBone2.str());
+			m_rearRightTireBone2 = getRenderObject()->Get_Bone_Index(getW3DTruckDrawModuleData()->m_rightRearTireBone2.str());
+			TRUCK_BONE_ASSERT(!m_rearRightTireBone2, "Missing rear-left tire bone %s in model %s\n", getW3DTruckDrawModuleData()->m_rightRearTireBone2.str());
+			if (!m_rearRightTireBone2)
+				m_rearLeftTireBone2 = 0;
+			if (m_rearLeftTireBone2 && !m_rearLeftTireBone)
+				m_rearLeftTireBone2 = 0;
+			if (m_rearRightTireBone2 && !m_rearRightTireBone)
+				m_rearRightTireBone2 = 0;
+		}
+		if (!getW3DTruckDrawModuleData()->m_midLeftMidTireBone2.isEmpty()) {
+			m_midMidLeftTireBone2 = getRenderObject()->Get_Bone_Index(getW3DTruckDrawModuleData()->m_midLeftMidTireBone2.str());
+			TRUCK_BONE_ASSERT(!m_midMidLeftTireBone2, "Missing secondary mid-mid-left tire bone %s in model %s\n", getW3DTruckDrawModuleData()->m_midLeftMidTireBone2.str());
+			m_midMidRightTireBone2 = getRenderObject()->Get_Bone_Index(getW3DTruckDrawModuleData()->m_midRightMidTireBone2.str());
+			TRUCK_BONE_ASSERT(!m_midMidRightTireBone2, "Missing secondary mid-mid-right tire bone %s in model %s\n", getW3DTruckDrawModuleData()->m_midRightMidTireBone2.str());
+			if (!m_midMidRightTireBone2)
+				m_midMidLeftTireBone2 = 0;
+			if (m_midMidLeftTireBone2 && !m_midMidLeftTireBone)
+				m_midMidLeftTireBone2 = 0;
+			if (m_midMidRightTireBone2 && !m_midMidRightTireBone)
+				m_midMidRightTireBone2 = 0;
+		}
+		if (!getW3DTruckDrawModuleData()->m_cabBone.isEmpty()) {
+			m_cabBone = getRenderObject()->Get_Bone_Index(getW3DTruckDrawModuleData()->m_cabBone.str());
+			TRUCK_BONE_ASSERT(!m_cabBone, "Missing cab bone %s in model %s\n", getW3DTruckDrawModuleData()->m_cabBone.str());
+			m_trailerBone = getRenderObject()->Get_Bone_Index(getW3DTruckDrawModuleData()->m_trailerBone.str());
+		}
+	}
+	m_prevRenderObj = getRenderObject();
+	m_prevNumBones = m_prevRenderObj->Get_Num_Bones();
+}
 
 // FUNCTION: BFME2 0x000CC781 size=32 name=?setHidden@W3DTruckDraw@@UAEX_N@Z evidence=N:ledger tier=A
 
