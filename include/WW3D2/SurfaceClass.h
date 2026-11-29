@@ -21,6 +21,7 @@ public:
 	SurfaceClass &operator=(const SurfaceClass &other);
 
 	void Get_Description(SurfaceDescription &description);
+	void TintSurface(float red, float green, float blue);	// 0x00116990
 	IDirect3DSurface9 *Peek_D3D_Surface() const { return m_surface; }
 
 private:

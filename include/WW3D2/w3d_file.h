@@ -147,6 +147,30 @@ enum
 	W3D_CHUNK_PER_FACE_TEXCOORD_IDS = 0x4B
 };
 
+// The texture chunk's info record (W3D_CHUNK_TEXTURE_INFO, 12 bytes) and the bits of its Attributes that Load_Texture tests.
+enum
+{
+	W3DTEXTURE_NO_LOD = 0x0004,
+	W3DTEXTURE_CLAMP_U = 0x0008,
+	W3DTEXTURE_CLAMP_V = 0x0010,
+	W3DTEXTURE_MIP_LEVELS_MASK = 0x00C0,
+	W3DTEXTURE_MIP_LEVELS_ALL = 0x0000,
+	W3DTEXTURE_MIP_LEVELS_2 = 0x0040,
+	W3DTEXTURE_MIP_LEVELS_3 = 0x0080,
+	W3DTEXTURE_MIP_LEVELS_4 = 0x00C0,
+	W3DTEXTURE_TYPE_MASK = 0x1000,
+	W3DTEXTURE_TYPE_COLORMAP = 0x0000,
+	W3DTEXTURE_TYPE_BUMPMAP = 0x1000
+};
+
+struct W3dTextureInfoStruct
+{
+	unsigned short Attributes;	// +0x00
+	unsigned short AnimType;	// +0x02 (not read by the loader)
+	unsigned long FrameCount;	// +0x04 (not read by the loader)
+	float FrameRate;		// +0x08 (not read by the loader)
+};
+
 struct W3dVertexMaterialStruct
 {
 	unsigned long Attributes;	// +0x00

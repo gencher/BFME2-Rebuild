@@ -116,6 +116,82 @@
       "after": "0x000B3094 and 0x000B3885 MATCH"
     },
     {
+      "id": "textureasset-get-surface-level-int",
+      "rva": "0x0013289D",
+      "op": "add_name",
+      "name": "?Get_Surface_Level@TextureAsset@@QAE?AVSurfaceClass@@H@Z",
+      "change": "add accepted name: the row is the texture handle's Get_Surface_Level(level); the ledger spells the owner CursorTextureSlot and the returned one-pointer surface W3DRadarResetSurface, which is SurfaceClass (its constructor 0x00116600 and destructor 0x00176CB0 already list SurfaceClass names); TextureAsset is the one-pointer texture handle (a TextureBaseClass); Zero Hour's TextureClass::Get_Surface_Level(level) is the same member",
+      "pin": {
+        "size": 236,
+        "role": "owned",
+        "name": "?Get_Surface_Level@CursorTextureSlot@@QAE?AVW3DRadarResetSurface@@H@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "bytes equal, only the name differs (MISNAMED): level below zero or no factory gives an empty surface; the factory's slot 10 (IsLoaded) and 11 (LoadNow); the loaded data's texture at +8 is queried for IDirect3DTexture9 (QueryInterface, slot 0), GetSurfaceLevel is slot 18 (+0x48), a failure goes to Log_DX8_ErrorCode 0x0011F450, the surface is built by 0x00116600 and handed out through the copy constructor 0x000425A9; the name is not listed at any other RVA",
+        "verified": "verify_tu laptop/t5 texture.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --why"
+      },
+      "before": "0x0013289D MISNAMED",
+      "after": "0x0013289D MATCH"
+    },
+    {
+      "id": "textureasset-fill-level-surfaces",
+      "rva": "0x00132989",
+      "op": "add_name",
+      "name": "?FillLevelSurfaces@TextureAsset@@QAEXXZ",
+      "change": "add accepted name: the row tints each mip level of the texture handle (TextureAsset, the same handle as the Get_Surface_Level rows 0x0013289D and 0x00132D70); the ledger spells the owner CursorTextureSlot",
+      "pin": {
+        "size": 266,
+        "role": "owned",
+        "name": "?FillLevelSurfaces@CursorTextureSlot@@QAEXXZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "returns unless the factory is loaded and has a data object with a texture; loops level 1 up to GetLevelCount (slot 13 of the base texture); one colour triple per level (1: 1,0,0; 2: 0,1,0; 3: 0,0,1; else 1,1,0) passed to TintSurface 0x00116990 on the surface Get_Surface_Level 0x0013289D returns; bytes equal, only the name differs (MISNAMED); the name is not listed at any other RVA",
+        "verified": "verify_tu laptop/t5 texture.cpp --base 731bbf60f --overlay=config/overlay/ledger.json --overlay-effect --why"
+      },
+      "before": "0x00132989 MISNAMED",
+      "after": "0x00132989 MATCH"
+    },
+    {
+      "id": "textureasset-get-surface-level",
+      "rva": "0x00132D70",
+      "op": "add_name",
+      "name": "?Get_Surface_Level@TextureAsset@@QAE?AVSurfaceClass@@XZ",
+      "change": "add accepted name: the zero-argument overload forwards level 0 to the row above (same owner and surface-type spelling as 0x0013289D)",
+      "pin": {
+        "size": 25,
+        "role": "owned",
+        "name": "?Get_Surface_Level@CursorTextureSlot@@QAE?AVW3DRadarResetSurface@@XZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "push 0 (the level), the hidden return slot and this to 0x0013289D, returns the slot; bytes equal, only the name differs (MISNAMED); the name is not listed at any other RVA",
+        "verified": "verify_tu laptop/t5 texture.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --why"
+      },
+      "before": "0x00132D70 MISNAMED",
+      "after": "0x00132D70 MATCH"
+    },
+    {
+      "id": "load-texture-textureasset",
+      "rva": "0x00132FFB",
+      "op": "add_name",
+      "name": "?Load_Texture@@YA?AVTextureAsset@@AAVChunkLoadClass@@@Z",
+      "change": "add accepted name: the row is Zero Hour's Load_Texture(ChunkLoadClass &) (texture.cpp); the ledger spells the returned one-pointer texture handle BFME2ParticleTextureHandle, which is TextureAsset (the handle TextureAsset::Get hands out)",
+      "pin": {
+        "size": 648,
+        "role": "owned",
+        "name": "?Load_Texture@@YA?AVBFME2ParticleTextureHandle@@AAVChunkLoadClass@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "opens the W3D_CHUNK_TEXTURE chunk, reads the name (0x32) and info (0x33) records, maps a .tga the asset registry knows as .dds or .jpg, then Get(name, mip count, format) through the hidden return slot and the filter setters: mip mapping none for NO_LOD, U and V address clamp from attribute bits 3 and 4; the handle is copied out with an inline reference count; bytes equal, only the name differs (MISNAMED); the name is not listed at any other RVA",
+        "verified": "verify_tu laptop/t5 texture.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --why"
+      },
+      "before": "0x00132FFB MISNAMED",
+      "after": "0x00132FFB MATCH"
+    },
+    {
       "id": "null3dobjclass-deleting-dtor",
       "rva": "0x001811B0",
       "op": "add_name",

@@ -38,6 +38,7 @@
 #include "WWLib/wwstring.h"
 
 struct IDirect3DBaseTexture9;
+class SurfaceClass;
 class File;
 
 class TextureAsset : public TextureBaseClass
@@ -51,6 +52,7 @@ public:
 		virtual ~Impl(void);							// 1: 0x00131E52 / 0x001310CF
 		virtual void Release_Device_Resources(void) {}				// 2: 0x000B3FD0 (role name)
 
+		void CreateTexture(int width, int height, int format, int levels, int pool, int usage, int quality);	// 0x001310E3 (role names)
 		void PreLoad(const char *name);						// 0x00131259
 		void Load(void);							// 0x0013132D (the file contents; role name)
 		unsigned int GetMemorySize(void);					// 0x00131B1F (the texture's memory size; role name)
@@ -121,6 +123,11 @@ public:
 		virtual bool Is_Recolor(void) { return true; }		// 17: 0x0050B5C6
 	};
 
+	TextureFilterClass &Get_Filter(void);						// 0x00132856 (the loaded factory's filter)
+	void Apply(unsigned int stage);							// 0x00132AF8 (the stage's texture: the loaded data's Apply, then the factory's filter; no factory clears the stage)
+	void FillLevelSurfaces(void);							// 0x00132989 (tints each mip level a different colour)
+	SurfaceClass Get_Surface_Level(int level);					// 0x0013289D (an empty surface for a level below zero, an unloaded or non-surface texture)
+	SurfaceClass Get_Surface_Level();						// 0x00132D70 (level 0)
 	void SetFactoryField30(int value);						// 0x00132C7D (the factory's +0x30, copied to the Impl's +0x44; role name)
 	void SetFactoryField34(int value);						// 0x00132C8D (the factory's +0x34, copied to the Impl's +0x4C; role name)
 	void SetQualityLevel(int level);						// 0x00132C9D
