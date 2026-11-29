@@ -1231,6 +1231,25 @@
       },
       "before": "SidesList.cpp 0x0032ACFC WRONG_REFERENCE once SidesInfo's copy constructor instantiates vector<AsciiString>'s copy",
       "after": "the instance is paired with 0x0002C485 by name"
+    },
+    {
+      "id": "librarymapsparser-parse-struct-tag",
+      "rva": "0x0032D742",
+      "op": "add_name",
+      "name": "?parse@LibraryMapsParser@@UAE_NAAVDataChunkInput@@PAUDataChunkInfo@@@Z",
+      "change": "add accepted name: the ledger spells the DataChunkInfo parameter with the class tag (PAV); DataChunkInfo is a struct everywhere else (137 ledger names use PAU, include/Common/DataChunk.h defines it as a struct), so the struct-tag spelling is the same function",
+      "pin": {
+        "size": 153,
+        "role": "owned",
+        "name": "?parse@LibraryMapsParser@@UAE_NAAVDataChunkInput@@PAVDataChunkInfo@@@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "the judge pairs the compiled body with retail byte for byte (153 bytes, only the exception-handler relocation differs); the only remaining difference is the name: compiled ?parse@LibraryMapsParser@@UAE_NAAVDataChunkInput@@PAUDataChunkInfo@@@Z is MISNAMED against the class-tag spelling. The vtable slot is LibraryMapsParser slot 1 (table installed by the constructor); the body reads an int count, reads that many AsciiStrings into a vector and swaps it into the caller's list array.",
+        "verified": "verify_tu laptop/t4 SidesList.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "SidesList.cpp 0x0032D742 MISNAMED",
+      "after": "SidesList.cpp 0x0032D742 MATCH"
     }
   ]
 }
