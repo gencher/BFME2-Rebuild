@@ -172,6 +172,7 @@ public:
   virtual void vfunc_0x1B8(); // slot=0x1B8 target=0x000541DB mangled=?rva000541DB@MilesAudioManager@@UAEXXZ
   bool shouldUseDolbyProvider(); // 0x00051525: whether the selected speaker layout and audio detail level allow a Dolby provider
   void *get3DSampleHandleForPlayingAudio(PlayingAudioRef &playing);
+  void getAppropriateSampleHandleForPlayingAudio(PlayingAudioRef &playing, void **sample, void **sample3D);
   void *get2DSampleHandleForPlayingAudio(void *ref);
   void setMaxAmbientStreams(); // 0x00051565: caps the ambient stream count by the audio detail level
   AsciiString getProviderName(unsigned int providerNum) const; // 0x000547F3
