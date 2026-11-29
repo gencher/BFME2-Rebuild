@@ -131,6 +131,42 @@ Real BaseHeightMapRenderObjClass::getMaxCellHeight(Real x, Real y) const
 // FUNCTION: BFME2 0x0006730B size=115 name=?rva0006730B@BaseHeightMapRenderObjClass@@QAEEMM@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0006737E size=278 name=?evaluateAsVisibleCliff@BaseHeightMapRenderObjClass@@QAE_NHHM@Z evidence=N:ledger tier=A
+Bool BaseHeightMapRenderObjClass::evaluateAsVisibleCliff(Int xIndex, Int yIndex, Real valuesGreaterThanRad)
+{
+	static const Real distance[4] =
+	{
+		0.0f,
+		1.0f * MAP_XY_FACTOR,
+		sqrt(2.0f) * MAP_XY_FACTOR,
+		1.0f * MAP_XY_FACTOR,
+	};
+
+	WorldHeightMap *map = m_map;
+	UnsignedShort bytes[4] =
+	{
+		map->getHeight(xIndex + 0, yIndex + 0),
+		map->getHeight(xIndex + 1, yIndex + 0),
+		map->getHeight(xIndex + 1, yIndex + 1),
+		map->getHeight(xIndex + 0, yIndex + 1),
+	};
+
+	Real heights[4] =
+	{
+		((Real)bytes[0]) * MAP_HEIGHT_SCALE,
+		((Real)bytes[1]) * MAP_HEIGHT_SCALE,
+		((Real)bytes[2]) * MAP_HEIGHT_SCALE,
+		((Real)bytes[3]) * MAP_HEIGHT_SCALE,
+	};
+
+	Bool anyImpassable = false;
+	for (Int i = 1; i < 4 && !anyImpassable; ++i) {
+		if (fabs((heights[i] - heights[0]) / distance[i]) > valuesGreaterThanRad) {
+			anyImpassable = true;
+		}
+	}
+
+	return anyImpassable;
+}
 
 // FUNCTION: BFME2 0x00067494 size=822 name=?CheckCorners@BaseHeightMapRenderObjClass@@QAEXHHHHHHPA_N0@Z evidence=N:ledger tier=A
 void BaseHeightMapRenderObjClass::CheckCorners(Int x, Int y, Int heightMax, Int heightMin, Int slopeMax, Int slopeMin, Bool *heightIn, Bool *slopeIn)

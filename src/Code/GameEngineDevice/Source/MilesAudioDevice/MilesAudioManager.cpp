@@ -10,6 +10,7 @@
 #include "Common/Xfer.h"
 #include "Common/INI.h"
 #include "Draft/MilesAudioManager.h"
+#include "Draft/Win32GameEngine.h"
 #include "Common/ICoord2D.h"
 #include "GameClient/Display.h"
 #include "GameClient/LivingWorld.h"
@@ -469,12 +470,49 @@ void bfmeRepeatAT(void *a, void *b)
 // FUNCTION: BFME2 0x000524EE size=36 name=?setGlobalSystemVolume@GlobalVolumeData@MilesAudioManager@@SAXHM@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x00052568 size=125 name=??0LoopBuffer@MilesAudioManager@@QAE@XZ evidence=N:ledger tier=A
+MilesAudioManager::LoopBuffer::LoopBuffer()
+	: m_isValid(false), m_heldPaused(false), m_is3D(true), m_completionCheckPending(false), m_3DSample(0), m_sample(0),
+	  m_unk0x10(false), m_playingAudio(0), m_unk0x18(0), m_unk0x1C(0),
+	  m_unk0x2C(0), m_unk0x30(0), m_unk0x34(0), m_unk0x38(0), m_unk0x3C(0), m_unk0x40(0), m_unk0x44(false)
+{
+}
 
 // FUNCTION: BFME2 0x000525E5 size=125 name=??1LoopBuffer@MilesAudioManager@@QAE@XZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x00052662 size=52 name=?get3DSampleHandleForPlayingAudio@MilesAudioManager@@QAEPAXAAVPlayingAudioRef@@@Z evidence=N:ledger tier=A
+void *MilesAudioManager::get3DSampleHandleForPlayingAudio(PlayingAudioRef &playing)
+{
+	switch (playing->m_type) {
+	case 2:
+		return playing->m_sample;
+	case 3:
+		if (m_loopBuffers[playing->m_loopIndex].m_is3D) {
+			return m_loopBuffers[playing->m_loopIndex].m_3DSample;
+		}
+		return 0;
+	case 5:
+		return 0;
+	}
+	return 0;
+}
 
 // FUNCTION: BFME2 0x00052696 size=47 name=?get2DSampleHandleForPlayingAudio@MilesAudioManager@@QAEPAXPAX@Z evidence=N:ledger tier=A
+void *MilesAudioManager::get2DSampleHandleForPlayingAudio(void *ref)
+{
+	PlayingAudioRef &playing = *static_cast<PlayingAudioRef *>(ref);
+	switch (playing->m_type) {
+	case 0:
+		return playing->m_sample;
+	case 1:
+		break;
+	default:
+		return 0;
+	}
+	if (!m_loopBuffers[playing->m_loopIndex].m_is3D) {
+		return m_loopBuffers[playing->m_loopIndex].m_sample;
+	}
+	return 0;
+}
 
 // FUNCTION: BFME2 0x000526C5 size=140 name=?getAppropriateSampleHandleForPlayingAudio@MilesAudioManager@@QAEXAAVPlayingAudioRef@@PAPAX1@Z evidence=N:ledger tier=A
 
@@ -1025,6 +1063,10 @@ void MilesAudioManager::moveUpMusicSystems(int newMusicSystem, int viewType, int
 // FUNCTION: BFME2 0x0005E3E5 size=1396 name=?xfer@MilesAudioManager@@UAEXPAVXfer@@@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x0005E959 size=53 name=?createAudioManager@Win32GameEngine@@UAEPAXXZ evidence=N:ledger tier=A
+void *Win32GameEngine::createAudioManager()
+{
+	return new MilesAudioManager;
+}
 
 // FUNCTION: BFME2 0x0005E98E size=257 name=?putFileIntoLoopBuffer@MilesAudioManager@@QAEXPAULoopBuffer@1@ABVAudioFileContainer@@H@Z evidence=N:ledger tier=A
 

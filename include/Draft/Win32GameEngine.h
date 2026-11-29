@@ -4,7 +4,6 @@
 #include <stddef.h>
 class MessageStream;
 class Xfer;
-#pragma pack(push,1) // DRAFT layout policy; all known offsets asserted below
 class Win32GameEngine {
 public:
   virtual ~Win32GameEngine(); // slot=0x0 target=0x00042105 mangled=??_GWin32GameEngine@@UAEPAXI@Z
@@ -47,8 +46,8 @@ public:
   virtual void vfunc_0x94(); // slot=0x94 target=0x00041E6A mangled=?rva00041E6A@Win32GameEngine@@UAEPAXXZ
   virtual void _bfme_updateNetworkAndLogic(int); // slot=0x98 target=0x0022634F mangled=?_bfme_updateNetworkAndLogic@GameEngine@@UAEXH@Z
   virtual void _bfme_updateClientSubsystems(void); // slot=0x9C target=0x00225C12 mangled=?_bfme_updateClientSubsystems@GameEngine@@UAEXXZ
+  virtual void * createAudioManager(void);
 };
-#pragma pack(pop)
 // DRAFT STILL NEEDS:
 // - binary allocation size unknown
 // - slot 0x18 target 0x000D43D0: target is not a C++ member declaration
