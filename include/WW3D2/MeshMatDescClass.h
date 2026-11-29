@@ -34,6 +34,7 @@
 #include "WW3D2/ShaderClass.h"
 #include "WW3D2/TextureAsset.h"
 #include "WW3D2/ShareBufferClass.h"
+#include "WW3D2/VertexMaterialClass.h"
 
 class UVBufferClass;
 class Vector2;
@@ -86,6 +87,7 @@ public:
 	// Per-vertex materials (+0xE8) override the single material (+0xA8).
 	bool Has_Material_Array(int pass) const { return MaterialArray[pass] != 0; }
 	VertexMaterialClass *Peek_Single_Material(int pass = 0) const { return Material[pass]; }
+	VertexMaterialClass *Get_Single_Material(int pass = 0) const;			// adds a reference
 	VertexMaterialClass *Peek_Material(int vidx, int pass = 0) const;		// 0x0015A8E0
 	void Set_Material(int vidx, VertexMaterialClass *vmat, int pass = 0);		// 0x0015D2A0
 	void Set_Single_Material(VertexMaterialClass *vmat, int pass = 0);		// 0x0015A760
@@ -134,6 +136,9 @@ public:
 	void Set_Single_FXShader(RefCountClass *object, int pass = 0);							// 0x0015A800
 	OpaqueRefBuffer *Get_FXShader_Array(int pass, bool create = true);					// 0x0015B7A0
 	void Set_FXShader(int pidx, RefCountClass *object, int pass = 0);						// 0x0015D300
+	bool Has_Texture_Array(int pass, int stage) const { return TextureArray[pass][stage] != NULL; }
+	TextureAsset Peek_Single_Texture(int pass = 0, int stage = 0) const { return Texture[pass][stage]; }
+	TextureAsset Get_Texture(int pidx, int pass = 0, int stage = 0) const;
 	TexBufferClass *Get_Texture_Array(int pass, int stage, bool create = true);						// 0x0015D360
 	ShaderClass *Get_Shader_Array(int pass, bool create = true);							// 0x0015D450
 
@@ -178,5 +183,13 @@ public:
 typedef char MeshMatDescRendererStateSize[(sizeof(MeshMatDescRendererState) == 0x10) ? 1 : -1];
 
 typedef char MeshMatDescClassSize[(sizeof(MeshMatDescClass) == 0x118) ? 1 : -1];
+
+inline VertexMaterialClass *MeshMatDescClass::Get_Single_Material(int pass) const
+{
+	if (Material[pass]) {
+		Material[pass]->Add_Ref();
+	}
+	return Material[pass];
+}
 
 #endif

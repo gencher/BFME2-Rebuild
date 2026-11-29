@@ -72,6 +72,10 @@ public:
 	Vector2 *Get_UV_Array_By_Index(int index, bool create = true) { return CurMatDesc->Get_UV_Array_By_Index(index, create); }
 	VertexMaterialClass *Peek_Material(int vidx, int pass = 0) const { return CurMatDesc->Peek_Material(vidx, pass); }
 	VertexMaterialClass *Peek_Single_Material(int pass = 0) const { return CurMatDesc->Peek_Single_Material(pass); }
+	VertexMaterialClass *Get_Single_Material(int pass = 0) const { return CurMatDesc->Get_Single_Material(pass); }
+	bool Has_Texture_Array(int pass, int stage) const { return CurMatDesc->Has_Texture_Array(pass, stage); }
+	TextureAsset Peek_Texture(int pidx, int pass = 0, int stage = 0) const;
+	TextureAsset Peek_Single_Texture(int pass = 0, int stage = 0) const { return CurMatDesc->Peek_Single_Texture(pass, stage); }
 	// Forwarders through CurMatDesc (+0x94), expanded by read_per_tri_materials 0x00189790.
 	void Set_Single_Material(VertexMaterialClass *vmat, int pass = 0) { CurMatDesc->Set_Single_Material(vmat, pass); }
 	void Set_Single_Texture(const TextureAsset &tex, int pass = 0, int stage = 0) { CurMatDesc->Set_Single_Texture(tex, pass, stage); }
