@@ -16,6 +16,7 @@ void rva000C48DB(void*,void*,void*,void*);
 // Hypothesis rules: hypothesis:padding
 #include "Common/NameKeyGenerator.h"
 #include "GameClient/W3DScriptedModelDraw.h"
+#include "GameClient/BfmePod248.h"
 #include "GameLogic/LuaScriptEngine.h"
 #include "Common/ModelConditionFlags.h"
 #include "Common/BitFlagsIO.h"
@@ -984,8 +985,22 @@ void parseFXEvent(INI *ini, void *instance, void *store, const void *userData)
 // FUNCTION: BFME2 0x000C6901 size=11 name=?clear@Rva000C24EAVector@@QAEXXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000C6A4D size=202 name=??0BfmePod248@@QAE@XZ evidence=N:ledger tier=A
+BfmePod248::BfmePod248()
+	: m_unk0x5C(0), m_unk0x60(0), m_unk0x64(false), m_unk0x68(0), m_unk0x70(-1), m_unk0x9C(false), m_unk0x9D(false), m_unk0xF4(false)
+{
+}
 
 // FUNCTION: BFME2 0x000C6B17 size=317 name=??0BfmePod248@@QAE@ABU0@@Z evidence=N:ledger tier=A
+BfmePod248::BfmePod248(const BfmePod248 &src)
+	: m_name(src.m_name), m_conditions(src.m_conditions), m_records(src.m_records),
+	  m_unk0x5C(src.m_unk0x5C), m_unk0x60(src.m_unk0x60), m_unk0x64(src.m_unk0x64), m_unk0x68(src.m_unk0x68),
+	  m_label(src.m_label), m_unk0x70(src.m_unk0x70), m_list(src.m_list),
+	  m_vector78(src.m_vector78), m_vector84(src.m_vector84), m_vector90(src.m_vector90),
+	  m_unk0x9C(src.m_unk0x9C), m_unk0x9D(src.m_unk0x9D), m_bones(src.m_bones), m_unk0xF4(src.m_unk0xF4)
+{
+	for (Int i = 0; i < 6; ++i)
+		m_fixedObjects[i] = src.m_fixedObjects[i];
+}
 
 // FUNCTION: BFME2 0x000C6C54 size=240 name=??4BfmePod248@@QAEAAU0@ABU0@@Z evidence=N:ledger tier=A
 
@@ -1071,8 +1086,61 @@ void W3DModelDrawModuleData::parseAttachModel(INI *ini, void *instance, void *, 
 // FUNCTION: BFME2 0x000C8914 size=623 name=?parseConditionState@W3DScriptedModelDrawModuleData@@SAXPAVINI@@PAX1PBX@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x000C8BE0 size=292 name=??1W3DModelDrawModuleData@@UAE@XZ evidence=N:ledger tier=A
+W3DModelDrawModuleData::~W3DModelDrawModuleData()
+{
+}
 
 // FUNCTION: BFME2 0x000C8EEF size=599 name=??0W3DModelDrawModuleData@@QAE@XZ evidence=N:ledger tier=A
+W3DModelDrawModuleData::W3DModelDrawModuleData()
+	: m_unk0x4C(-1),
+	  m_minLODRequired(0),
+	  m_okToChangeModelColor(false),
+	  m_noRotate(false),
+	  m_useFiringArcRotation(false),
+	  m_animationsRequirePower(true),
+	  m_unk0x6C(false),
+	  m_randomTextureFixedRandomIndex(false),
+	  m_useProducerTexture(false),
+	  m_particlesAttachedToAnimatedBones(false),
+	  m_glowEnabled(false),
+	  m_glowEmissive(false),
+	  m_particleBonesCheckDrawable(false),
+	  m_shadowForceDisable(false),
+	  m_alphaCameraFadeOuterRadius(0.0f),
+	  m_alphaCameraFadeInnerRadius(0.0f),
+	  m_alphaCameraAtInnerRadius(1.0f),
+	  m_birthFadeTime(0),
+	  m_birthFadeAdditive(false),
+	  m_staticSortLevelWhileFading(-1),
+	  m_multiPlayerOnly(false),
+	  m_affectedByStealth(true),
+	  m_highDetailOnly(false)
+{
+	m_projectileBoneFeedbackEnabledSlots = 0;
+	m_initialRecoilSpeed = 2.0f;
+	m_maxRecoilDistance = 3.0f;
+	m_recoilDamping = 0.4f;
+	m_recoilSettleSpeed = 0.065f;
+
+	m_unk0x70.clear();
+	m_unk0x7C.clear();
+
+	m_highDetailLODThreshold = 0.0f;
+	m_lowDetailLODThreshold = 0.0f;
+	m_switchModelLODMode = false;
+	m_staticModelLODMode = false;
+	m_showShadowWhileContained = false;
+	m_useStandardModelNames = false;
+	m_useDefaultAnimation = false;
+
+	BfmePod248 defaultState;
+	defaultState.m_name.set("<DefaultEmptyIdleAnimationState>");
+	m_unk0x24.push_back(defaultState);
+
+	m_alphaRefAnimated = false;
+	m_alphaRefRange[0] = m_alphaRefRange[1] = 0x60;
+	m_zWriteDisableOverride = false;
+}
 
 // FUNCTION: BFME2 0x000C9146 size=250 name=?rva000C9146@@YAXPAVINI@@PAX1PBX@Z evidence=?:placeholder tier=A
 

@@ -22,14 +22,49 @@
 #include <vector>
 #include "GameLogic/Module/WeightedModel.h"
 #include "GameClient/BfmeStringTailRecord180.h"
+#include "GameClient/BfmePod248.h"
+#include "GameClient/AssetList.h"
 
 class INI;
 class MultiIniFieldParse;
+
+// Record types of the module data's vectors; only their sizes and destructors are recovered.
+struct BfmePod252
+{
+	~BfmePod252();
+	Byte m_unk0x00[0xFC];
+};
+
+struct BfmeRecord2C
+{
+	BfmeRecord2C();
+	~BfmeRecord2C();
+	Byte m_unk0x00[0x2C];
+};
+
+struct BfmeRecord14
+{
+	~BfmeRecord14();
+	Byte m_unk0x00[0x14];
+};
+
+// Retail keeps these vector members' range erases and the push_back out of line; the bodies are not instantiated per user.
+namespace _STL {
+template <> void vector<BfmePod248>::push_back(const BfmePod248 &__x);
+template <> vector<BfmeRecord2C>::iterator vector<BfmeRecord2C>::erase(iterator __first, iterator __last);
+template <> vector<BfmeRecord14>::iterator vector<BfmeRecord14>::erase(iterator __first, iterator __last);
+}
+
+struct EmbedPortalEntry
+{
+	Byte m_unk0x00[4];
+};
 
 class W3DModelDrawModuleData : public ModuleData
 {
 public:
 	W3DModelDrawModuleData();
+	virtual ~W3DModelDrawModuleData();
 	static void buildFieldParse(MultiIniFieldParse &parse);
 	static ModuleData *friend_newModuleData(INI *ini);
 	static void parseEmbedPortal(INI *ini, void *instance, void *store, const void *userData);
@@ -59,13 +94,14 @@ public:
 
 	std::vector<BfmeStringTailRecord180> m_attachModels;   // +0x08 AttachModel
 	AsciiString m_wadingParticleSys;                       // +0x14 WadingParticleSys
-	UnsignedByte m_unk0x18[0x18];
-	UnsignedByte m_extraPublicBone[0xC];                   // +0x30 ExtraPublicBone; unresolved: INI::parseAsciiStringVectorAppend
-	UnsignedByte m_trackMarks[0x4];                        // +0x3C TrackMarks; unresolved: INI::Rva000B6E5A_ParseLowercasedString
-	UnsignedByte m_attachToBoneInAnotherModule[0x4];       // +0x40 AttachToBoneInAnotherModule; unresolved: INI::Rva000B6E5A_ParseLowercasedString
+	std::vector<BfmePod252> m_unk0x18;                     // +0x18
+	std::vector<BfmePod248> m_unk0x24;                     // +0x24
+	std::vector<AsciiString> m_extraPublicBone;            // +0x30 ExtraPublicBone; INI::parseAsciiStringVectorAppend
+	AsciiString m_trackMarks;                              // +0x3C TrackMarks; INI::Rva000B6E5A_ParseLowercasedString
+	AsciiString m_attachToBoneInAnotherModule;             // +0x40 AttachToBoneInAnotherModule; INI::Rva000B6E5A_ParseLowercasedString
 	AsciiString m_trackMarksLeftBone;                      // +0x44 TrackMarksLeftBone
 	AsciiString m_trackMarksRightBone;                     // +0x48 TrackMarksRightBone
-	UnsignedByte m_unk0x4C[0x4];
+	Int m_unk0x4C;
 	UnsignedInt m_projectileBoneFeedbackEnabledSlots;      // +0x50 ProjectileBoneFeedbackEnabledSlots; bit string
 	Real m_initialRecoilSpeed;                             // +0x54 InitialRecoilSpeed; velocity
 	Real m_maxRecoilDistance;                              // +0x58 MaxRecoilDistance
@@ -76,9 +112,13 @@ public:
 	Bool m_noRotate;                                       // +0x69 NoRotate
 	Bool m_useFiringArcRotation;                           // +0x6A UseFiringArcRotation
 	Bool m_animationsRequirePower;                         // +0x6B AnimationsRequirePower
-	UnsignedByte m_unk0x6C[0x1C];
+	Bool m_unk0x6C;
+	UnsignedByte m_unk0x6D[3];
+	std::vector<BfmeRecord2C> m_unk0x70;                   // +0x70
+	std::vector<BfmeRecord14> m_unk0x7C;                   // +0x7C
 	Bool m_randomTextureFixedRandomIndex;                  // +0x88 RandomTextureFixedRandomIndex
-	UnsignedByte m_unk0x89[0x2F];
+	UnsignedByte m_unk0x89[3];
+	BfmeRecord2C m_unk0x8C;                                // +0x8C
 	Bool m_useProducerTexture;                             // +0xB8 UseProducerTexture
 	BitFlags<591> m_dependencySharedModelFlags;            // +0xBC DependencySharedModelFlags; BitFlags<591>
 	Bool m_particlesAttachedToAnimatedBones;               // +0x108 ParticlesAttachedToAnimatedBones
@@ -86,7 +126,7 @@ public:
 	AsciiString m_raisedWallMesh;                          // +0x110 RaisedWallMesh
 	AsciiString m_rampMesh1;                               // +0x114 RampMesh1
 	AsciiString m_rampMesh2;                               // +0x118 RampMesh2
-	UnsignedByte m_embedPortal[0xC];                       // +0x11C EmbedPortal; unresolved: W3DModelDrawModuleData::parseEmbedPortal
+	std::vector<EmbedPortalEntry> m_embedPortal;           // +0x11C EmbedPortal; W3DModelDrawModuleData::parseEmbedPortal
 	Bool m_glowEnabled;                                    // +0x128 GlowEnabled
 	Bool m_glowEmissive;                                   // +0x129 GlowEmissive
 	Bool m_particleBonesCheckDrawable;                     // +0x12A ParticleBonesCheckDrawable
@@ -100,7 +140,7 @@ public:
 	Bool m_useDefaultAnimation;                            // +0x138 UseDefaultAnimation
 	Bool m_alphaRefAnimated;                               // +0x139 AlphaRefAnimated
 	UnsignedByte m_unk0x13A[0x2];
-	UnsignedByte m_alphaRefRange[0x8];                     // +0x13C AlphaRefRange; unresolved: INI::parseICoord2D
+	Int m_alphaRefRange[2];                                    // +0x13C AlphaRefRange; unresolved: INI::parseICoord2D
 	Real m_alphaCameraFadeOuterRadius;                     // +0x144 AlphaCameraFadeOuterRadius; positive, non-zero
 	Real m_alphaCameraFadeInnerRadius;                     // +0x148 AlphaCameraFadeInnerRadius; positive, non-zero
 	Real m_alphaCameraAtInnerRadius;                       // +0x14C AlphaCameraAtInnerRadius; percent
@@ -111,7 +151,7 @@ public:
 	Bool m_multiPlayerOnly;                                // +0x15D MultiPlayerOnly
 	Bool m_affectedByStealth;                              // +0x15E AffectedByStealth
 	Bool m_highDetailOnly;                                 // +0x15F HighDetailOnly
-	UnsignedByte m_unk0x160[0x28];
+	AssetList m_unk0x160[2];                               // +0x160
 };
 // SIZE 0x188
 typedef char W3DModelDrawModuleData_size[(sizeof(W3DModelDrawModuleData) == 0x188) ? 1 : -1];
