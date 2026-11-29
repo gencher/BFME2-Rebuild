@@ -10,6 +10,7 @@ class Vector2;
 class Render2DClass
 {
 public:
+	void Reset();	// 0x00119F00
 	void Set_Coordinate_Range(const RectClass &range);	// 0x001188C0
 	void Enable_Texturing(bool b) { m_texturing = b; }	// retail writes the byte inline
 	void Add_Quad(const RectClass &rect, unsigned long color = 0xFFFFFFFF);

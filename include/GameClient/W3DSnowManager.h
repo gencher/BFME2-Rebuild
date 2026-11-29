@@ -7,6 +7,10 @@
 #define BFME2_W3DSNOWMANAGER_H
 
 #include "GameClient/SnowManager.h"
+#include "WW3D2/TextureAsset.h"
+
+struct IDirect3DVertexBuffer9;
+class IndexBufferClass;
 
 class W3DSnowManager : public SnowManager
 {
@@ -19,8 +23,15 @@ public:
 	virtual void updateIniSettings();										// slot 14, 0x00093ACB
 
 	Bool ReAcquireResources();												// 0x0009390F
+	void ReleaseResources();												// 0x000931D3
 
-	unsigned char m_unk0x74[0x3C];											// +0x74..0xB0
+	IndexBufferClass *m_indexBuffer;										// +0x74
+	TextureAsset m_snowTexture;										// +0x78
+	IDirect3DVertexBuffer9 *m_vertexBuffer;									// +0x7C
+	Int m_dwBase;													// +0x80 (4096 after ReAcquireResources)
+	Int m_dwFlush;													// +0x84 (2048)
+	Int m_dwDiscard;													// +0x88 (4096)
+	unsigned char m_unk0x8C[0x24];											// +0x8C..+0xB0
 };
 typedef char W3DSnowManagerSize[(sizeof(W3DSnowManager) == 0xB0) ? 1 : -1];
 
