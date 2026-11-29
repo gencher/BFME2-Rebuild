@@ -1309,6 +1309,44 @@
       },
       "before": "InGameUI.cpp 0x002A1316 WRONG_REFERENCE (the compiled insert is paired with the placeholder row of an unrelated identical copy) once addFloatingText is written",
       "after": "the instance is paired with the fold"
+    },
+    {
+      "id": "radar-alert-movie-callback",
+      "rva": "0x0029ACE3",
+      "op": "add_name",
+      "name": "?playRadarAlertMovie@@YGXPBVAsciiString@@@Z",
+      "change": "add accepted name: the ledger spells the one pointer parameter void *; it is the movie name (an AsciiString) that the callee opens in the radar window override's playback, so the typed spelling is the same function",
+      "pin": {
+        "size": 24,
+        "role": "owned",
+        "name": "?vfunc_0x15C@Rva0008EF3FProduct@@UAEXXZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x0029ACE3 loads TheRadarWindowOverrideSource (0x00DFF028); if non-null it calls 0x002D4341 with its single stack argument and a zero, then ret 4. 0x002D4341 passes that argument, as an AsciiString reference, to the movie-open call 0x00924D01 together with the flag 0x40 on the override window's playback object (+0x78 of the record at +0x10).",
+        "verified": "verify_tu laptop/t2 InGameUI.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "InGameUI.cpp 0x0029ACE3 MISSING (compiled symbol MISNAMED)",
+      "after": "InGameUI.cpp 0x0029ACE3 MATCH"
+    },
+    {
+      "id": "radar-alert-movie-method",
+      "rva": "0x002D4341",
+      "op": "add_name",
+      "name": "?playAlertMovie@RadarWindowOverrideSource@@QAEXPBVAsciiString@@H@Z",
+      "change": "add accepted name: 0x002D4341 is a method of the radar window override source (the record it reads at +0x10 is the one hasOverrideWindow tests); the ledger's BfmeSinkBLD is an invented owner. It opens the given movie name in the override window's playback, so the call from 0x0029ACE3 must name this method",
+      "pin": {
+        "size": 95,
+        "role": "owned",
+        "name": "?bfmeDoBLD@BfmeSinkBLD@@QAEXPAXH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x002D4341 calls hasOverrideWindow (0x002D35D6) on its this pointer, stores into the +0x10 record (+0x150 and +0x14C), calls 0x002D4240 when there is no override window, then the playback object at +0x78 (slot 9) and the movie-open 0x00924D01 with the name and 0x40. 0x0029ACE3 reaches it through TheRadarWindowOverrideSource.",
+        "verified": "verify_tu laptop/t2 InGameUI.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "InGameUI.cpp 0x0029ACE3 WRONG_REFERENCE (call names a method the ledger spells BfmeSinkBLD)",
+      "after": "InGameUI.cpp 0x0029ACE3 MATCH"
     }
   ]
 }
