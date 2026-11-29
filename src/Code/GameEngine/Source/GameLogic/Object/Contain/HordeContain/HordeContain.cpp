@@ -307,6 +307,12 @@ Bool HordeContain::containSlot11()
 }
 
 // FUNCTION: BFME2 0x00469647 size=37 name=?slot38@HordeContain@@UAE_NPAVObject@@HH@Z evidence=N:ledger tier=A
+Bool HordeContain::isValidContainerFor(Object *obj, Bool checkCapacity, Bool flag)
+{
+	if (obj->getTemplate()->isKindOf0x115())
+		return false;
+	return TransportContain::isValidContainerFor(obj, checkCapacity, flag);
+}
 
 // FUNCTION: BFME2 0x0046966C size=29 name=?rva0046966C@Rva0046966C@@QAEXXZ evidence=?:placeholder tier=A
 
