@@ -4,7 +4,7 @@
 #include <stddef.h>
 struct MilesSample;
 #pragma pack(push,1) // DRAFT layout policy; all known offsets asserted below
-class PlayingAudio {
+struct PlayingAudio {
 public:
   virtual ~PlayingAudio(); // slot=0x0 target=0x000A8E79 mangled=??_GPlayingAudio@@UAEPAXI@Z
   unsigned char m_unk0x04[4]; // not recovered

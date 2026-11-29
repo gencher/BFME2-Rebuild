@@ -7,6 +7,7 @@
 #include "Common/AtomicRefCounted.h"
 #include "Common/AsciiString.h"
 #include "Draft/PlayingAudio.h"
+#include "sys_util/SingleSyncObjectLock.h"
 class AsciiString;
 enum AudioAffect;
 struct AudioEventInfo;
@@ -172,6 +173,8 @@ public:
   virtual void vfunc_0x1B8(); // slot=0x1B8 target=0x000541DB mangled=?rva000541DB@MilesAudioManager@@UAEXXZ
   bool shouldUseDolbyProvider(); // 0x00051525: whether the selected speaker layout and audio detail level allow a Dolby provider
   void *get3DSampleHandleForPlayingAudio(PlayingAudioRef &playing);
+  void onPlayingAudioDeleted(PlayingAudio &playing);
+  void releaseMilesHandles(PlayingAudio &playing);
   void getAppropriateSampleHandleForPlayingAudio(PlayingAudioRef &playing, void **sample, void **sample3D);
   void *get2DSampleHandleForPlayingAudio(void *ref);
   void setMaxAmbientStreams(); // 0x00051565: caps the ambient stream count by the audio detail level
@@ -192,7 +195,9 @@ public:
   };
   Provider m_providers[64]; // +0x6CC the 3D audio providers found by buildProviderList
   unsigned int m_providerCount; // +0x9CC
-  unsigned char m_unk0x9D0[0xB3C - 0x9D0]; // not recovered
+  unsigned char m_unk0x9D0[0x9D4 - 0x9D0]; // not recovered
+  Mutex m_mutex; // +0x9D4 guards the playing audio and loop buffers
+  unsigned char m_unk0x9DC[0xB3C - 0x9DC]; // not recovered
   Int m_activeMusicSystem[2]; // +0xB3C one per view type (getActiveMusicSystem reads it)
   unsigned char m_unk0xB44[0xBD4 - 0xB44]; // not recovered
   struct LoopBuffer
