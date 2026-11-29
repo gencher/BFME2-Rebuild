@@ -183,6 +183,11 @@ bool AtomicRefCounted::tryAddRef()
 
 // FUNCTION: BFME2 0x00050F29 size=24 name=?worldToScreen@View@@QAE_NPBVCoord3D@@PAUICoord2D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=B hypothesis:cohesion
 
+Bool View::worldToScreen(const Coord3D *w, ICoord2D *s)
+{
+	return worldToScreenTriReturn(w, s) == WTS_INSIDE_FRUSTUM;
+}
+
 // FUNCTION: BFME2 0x00050F41 size=16 name=?rva00050F41@Rva00050F41@@QBE_NI@Z evidence=?:placeholder tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x00050F51 size=16 name=?rva00050F51@Rva00050F41@@QBE_NI@Z evidence=?:placeholder tier=B hypothesis:cohesion

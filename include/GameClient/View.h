@@ -160,7 +160,7 @@ public:
 	virtual Real getFieldOfView();	// slot 87, target 0x0008BD0F: returns the float at +0x6C that setFieldOfView (slot 86) stores
 	virtual WorldToScreenReturn worldToScreenTriReturn(const Coord3D *w, ICoord2D *s) = 0;	// slot 88, W3DView 0x0008619F
 	// 0x00050F29: true when the point is inside the frustum (the tri-state result is 0).
-	Bool worldToScreen(const Coord3D *w, ICoord2D *s) { return (Int)worldToScreenTriReturn(w, s) == 0; }
+	Bool worldToScreen(const Coord3D *w, ICoord2D *s);
 	virtual void slot89() = 0;	// slot 89, target 0x0003B810 (name and signature not evidenced)
 	virtual Bool screenToTerrain(const ICoord2D *screen, Coord3D *world, Bool flag) = 0;	// slot 90, W3DView 0x0008DE7A
 	virtual void screenToWorldAtZ(const ICoord2D *screen, Coord3D *world, Real z) = 0;	// slot 91, W3DView 0x0008A0E5
