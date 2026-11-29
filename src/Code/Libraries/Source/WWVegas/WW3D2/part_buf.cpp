@@ -897,6 +897,74 @@ void ParticleBufferClass::Get_New_Particles(void)
 }
 
 // FUNCTION: BFME2 0x001AB670 size=3923 name=?Update_Non_New_Particles@ParticleBufferClass@@IAEXI@Z evidence=N:ledger tier=A
+void ParticleBufferClass::Update_Non_New_Particles(unsigned int elapsed)
+{
+	// In the general case, a range in a circular buffer can be composed of up
+	// to two subranges. Find the Start - End subranges.
+	unsigned int sub1_end;		// End of subrange 1.
+	unsigned int sub2_start;	// Start of subrange 2.
+	unsigned int i;				// Loop index.
+	if ((Start < End) || ((Start == End) && NonNewNum == 0)) {
+		sub1_end = End;
+		sub2_start = End;
+	} else {
+		sub1_end = MaxNum;
+		sub2_start = 0;
+	}
+
+	float fp_elapsed_time = (float)elapsed;
+
+	// Update position and velocity for all particles.
+	if (PingPongPosition) {
+
+		int pingpong = WW3D::Get_Frame_Count() & 0x1;
+		Vector3 *position = Position[pingpong]->Get_Array();
+		Vector3 *prev_pos = Position[pingpong ^ 0x1]->Get_Array();
+
+		if (HasAccel) {
+			Vector3 delta_v = Accel * fp_elapsed_time;
+			Vector3 accel_p = Accel * (0.5f * fp_elapsed_time * fp_elapsed_time);
+			for (i = Start; i < sub1_end; i++) {
+				position[i] = prev_pos[i] + Velocity[i] * fp_elapsed_time + accel_p;
+				Velocity[i] += delta_v;
+			}
+			for (i = sub2_start; i < End; i++) {
+				position[i] = prev_pos[i] + Velocity[i] * fp_elapsed_time + accel_p;
+				Velocity[i] += delta_v;
+			}
+		} else {
+			for (i = Start; i < sub1_end; i++) {
+				position[i] += Velocity[i] * fp_elapsed_time;
+			}
+			for (i = sub2_start; i < End; i++) {
+				position[i] += Velocity[i] * fp_elapsed_time;
+			}
+		}
+	} else {
+
+		Vector3 *position = Position[0]->Get_Array();
+
+		if (HasAccel) {
+			Vector3 delta_v = Accel * fp_elapsed_time;
+			Vector3 accel_p = Accel * (0.5f * fp_elapsed_time * fp_elapsed_time);
+			for (i = Start; i < sub1_end; i++) {
+				position[i] += Velocity[i] * fp_elapsed_time + accel_p;
+				Velocity[i] += delta_v;
+			}
+			for (i = sub2_start; i < End; i++) {
+				position[i] += Velocity[i] * fp_elapsed_time + accel_p;
+				Velocity[i] += delta_v;
+			}
+		} else {
+			for (i = Start; i < sub1_end; i++) {
+				position[i] += Velocity[i] * fp_elapsed_time;
+			}
+			for (i = sub2_start; i < End; i++) {
+				position[i] += Velocity[i] * fp_elapsed_time;
+			}
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x001AC5D0 size=170 name=?Determine_Tail_Diffuse@ParticleBufferClass@@IAE?AW4TailDiffuseTypeEnum@1@XZ evidence=N:ledger tier=A
 ParticleBufferClass::TailDiffuseTypeEnum ParticleBufferClass::Determine_Tail_Diffuse()

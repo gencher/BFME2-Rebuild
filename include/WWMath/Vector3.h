@@ -142,9 +142,10 @@ public:
 };
 // SIZE 0xC
 
+// Zero Hour's text, inner parentheses included (they change the operand order of callers' expanded products).
 inline Vector3 operator*(const Vector3 &a, Real k)
 {
-	return Vector3(a.X * k, a.Y * k, a.Z * k);
+	return Vector3((a.X * k), (a.Y * k), (a.Z * k));
 }
 
 // Zero Hour's text: the scalar is the right operand here too (ParticleBufferClass::Get_New_Particles 0x001AB340
