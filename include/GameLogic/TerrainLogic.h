@@ -27,6 +27,7 @@
 
 #include <stddef.h>
 #include <map>
+#include <vector>
 #include "Common/GameType.h"
 #include "Common/AsciiString.h"
 #include "Common/Coord3D.h"
@@ -43,10 +44,12 @@ class Dict;
 class PolygonTrigger;
 class Vector3;
 class Waypoint;
+class MapObject;
 class WaterHandle;
 class Matrix3D;
 class Object;
 class Xfer;
+class TerrainRecord;
 class RiverArea;
 class StandingWaterArea;
 class StandingWaveArea;
@@ -62,6 +65,36 @@ struct TBridgeAttackInfo
 	Coord3D attackPoint2;
 };
 
+struct WaterToUpdate
+{
+	WaterHandle *waterTable;	// +0x00
+	Real changePerFrame;		// +0x04
+	Real targetHeight;			// +0x08
+	Real damageAmount;			// +0x0C
+	Real currentHeight;			// +0x10
+};
+
+class ThingTemplate;
+
+// One 0x30-byte record TerrainLogic keeps by pointer at +0x578.
+class TerrainRecord
+{
+public:
+	TerrainRecord(Int unk);		// the record constructor
+	void xfer(Xfer *xfer);		// transfers one record
+
+	Coord3D m_position;			// +0x00
+	DrawableID m_drawableID;	// +0x0C
+	Int m_unk0x10;				// +0x10
+	const ThingTemplate *m_template;	// +0x14
+	Bool m_unk0x18;				// +0x18
+	Coord3D m_unk0x1C;			// +0x1C
+	Int m_unk0x28;				// +0x28
+	Bool m_unk0x2C;				// +0x2C
+	Bool m_unk0x2D;				// +0x2D
+	short m_unk0x2E;			// +0x2E
+};
+
 class TerrainLogic : public Snapshot, public SubsystemInterface,
 	public AreaSetObserver<StandingWaterArea>, public AreaSetObserver<RiverArea>
 {
@@ -69,7 +102,7 @@ public:
 	TerrainLogic();												// 0x00283FAA
 	virtual ~TerrainLogic();									// 0x0028418A
 
-	virtual Bool loadMap(const AsciiString &filename, ChunkInputStream *stream, Bool a, Bool b);	// slot 4, 0x00282BBB
+	virtual Bool loadMap(const AsciiString &filename, ChunkInputStream *pStrm, Bool query, Bool addWaypoints);	// slot 4
 	virtual void newMap(Bool saveGame);							// slot 5, 0x00284290
 	virtual Real getGroundHeight(Real x, Real y, Coord3D *normal = 0) const;	// slot 6, 0x0027CE9A
 	virtual Real getLayerHeight(Real x, Real y, PathfindLayerEnum layer, Coord3D *normal = 0, Bool clip = true) const;	// slot 7, 0x0027CEBC
@@ -143,6 +176,8 @@ protected:
 	static Bool parseWaypointDataChunk(DataChunkInput &file, DataChunkInfo *info, void *userData);	// 0x002811CA (Zero Hour's name; tail of the registered chunk parser)
 	void buildBeacons();	// 0x00283E9C (newMap calls it)
 	Bool parseWaypointData(DataChunkInput &file, DataChunkInfo *info, void *userData);	// 0x0027FFF3 (Zero Hour's name; the links chunk: count, then pairs of waypoint IDs)
+	void rebuildRecordIndex();	// re-registers every record with the record index at +0x584
+	void addWaypoint(MapObject *pMapObj);	// Zero Hour's name
 	void addWaypointLink(Int id1, Int id2);	// 0x0027F009
 
 public:
@@ -161,6 +196,9 @@ public:
 	// ScriptConditions::evaluateBridgeBroken/Repaired (0x003E3D95, 0x003E3DC6)
 	// test the byte at +0x44 before asking about a bridge.
 	Bool anyBridgesDamageStatesChanged() const { return m_bridgeDamageStatesChanged; }
+	AreaSet<StandingWaterArea> *getStandingWaterAreas() const { return m_standingWaterAreas; }
+	AreaSet<RiverArea> *getRiverAreas() const { return m_riverAreas; }
+	AreaSet<StandingWaveArea> *getStandingWaveAreas() const { return m_unk0x5C; }
 
 	Int m_unk0x18[3];							// +0x18 (W3DTerrainLogic's ctor clears +0x18 again)
 	Int m_unk0x24[3];							// +0x24
@@ -168,21 +206,21 @@ public:
 	Int m_unk0x3C;								// +0x3C
 	Bridge *m_bridgeListHead;					// +0x40 (Zero Hour name; getFirstBridge, slot 40)
 	Bool m_bridgeDamageStatesChanged;			// +0x44
-	Int m_unk0x48;								// +0x48 (1 in the ctor)
-	Int m_unk0x4C;								// +0x4C
+	UnsignedInt m_unk0x48;						// +0x48 (1 in the ctor)
+	AsciiString m_filenameString;				// +0x4C the map loadMap was given
 	AreaSet<WaterArea> *m_waterAreas;			// +0x50 the observer overrides insert into it
 	AreaSet<StandingWaterArea> *m_standingWaterAreas;	// +0x54 this+0x10 observes it
 	AreaSet<RiverArea> *m_riverAreas;			// +0x58 this+0x14 observes it
 	AreaSet<StandingWaveArea> *m_unk0x5C;		// +0x5C the fourth set (same ctor; the wave set by elimination)
 	Bool m_unk0x60;								// +0x60
 	unsigned char m_unk0x64[0x4];				// +0x64 a _List_base
-	unsigned char m_unk0x68[0x500];				// +0x68 (an array the ctor fills from +0x6C)
-	Int m_unk0x568;								// +0x568
+	WaterToUpdate m_waterToUpdate[64];			// +0x68
+	Int m_numWaterToUpdate;				// +0x568
 	_STL::map<UnsignedInt, Waypoint *> m_waypointsByID;	// +0x56C the id cache getWaypointByID fills (hits and misses)
-	unsigned char m_unk0x578[0xC];				// +0x578 a vector
+	_STL::vector<TerrainRecord *> m_records;	// +0x578
 	void *m_unk0x584;							// +0x584 (new 0x00283081(Real, Int))
-	unsigned char m_unk0x588[0x1388];			// +0x588 (an array the ctor fills from here)
-	Int m_unk0x1910;							// +0x1910
+	short m_unk0x588[2500];			// +0x588 (an array the ctor fills from here)
+	UnsignedInt m_unk0x1910;					// +0x1910
 	Bool m_unk0x1914;							// +0x1914
 	Real m_unk0x1918;							// +0x1918
 };

@@ -23,7 +23,16 @@
 
 #include "Common/GameType.h"
 
+class WaterHandle;
 template <class AREA> class AreaSet;
+
+template <>
+class AreaSet<class WaterArea>
+{
+public:
+	Int getID(const WaterHandle *handle);		// the id the set keeps for a water handle
+	WaterHandle *getHandleByID(Int id);			// the handle for an id, null when the set does not know it
+};
 
 template <class AREA>
 class AreaSetObserver
