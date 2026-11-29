@@ -47,6 +47,7 @@ public:
 };
 class MilesAudioManager {
 public:
+  MilesAudioManager();
   virtual void vfunc_0x00(); // slot=0x0 target=0x00061AA1 mangled=??_GRva0060FE2@@UAEPAXI@Z
   virtual void init(void); // slot=0x4 target=0x00061ABD mangled=?init@MilesAudioManager@@UAEXXZ
   virtual bool loadIniFilesFromLegend(void); // slot=0x8 target=0x001B5384 mangled=?loadIniFilesFromLegend@SubsystemInterface@@UAE_NXZ
@@ -195,6 +196,7 @@ public:
   LoopBuffer *m_loopBuffers; // +0xBD4 the looping sample buffers
   unsigned char m_unk0xBD8[0xBF0 - 0xBD8]; // not recovered
   Int m_speakerType; // +0xBF0 1..5 when a speaker layout is selected
+  unsigned char m_unk0xBF4[0xC08 - 0xBF4]; // not recovered
 };
 typedef char MilesAudioManager_off_m_unk0x678[(offsetof(MilesAudioManager, m_unk0x678) == 0x678) ? 1 : -1];
 typedef char MilesAudioManager_off_m_maxAmbientStreams[(offsetof(MilesAudioManager, m_maxAmbientStreams) == 0x69C) ? 1 : -1];

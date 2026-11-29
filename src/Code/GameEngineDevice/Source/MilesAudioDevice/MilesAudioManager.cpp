@@ -10,6 +10,7 @@
 #include "Common/Xfer.h"
 #include "Common/INI.h"
 #include "Draft/MilesAudioManager.h"
+#include "Draft/Win32GameEngine.h"
 #include "Common/ICoord2D.h"
 #include "GameClient/Display.h"
 #include "GameClient/LivingWorld.h"
@@ -1056,6 +1057,10 @@ void MilesAudioManager::moveUpMusicSystems(int newMusicSystem, int viewType, int
 // FUNCTION: BFME2 0x0005E3E5 size=1396 name=?xfer@MilesAudioManager@@UAEXPAVXfer@@@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x0005E959 size=53 name=?createAudioManager@Win32GameEngine@@UAEPAXXZ evidence=N:ledger tier=A
+void *Win32GameEngine::createAudioManager()
+{
+	return new MilesAudioManager;
+}
 
 // FUNCTION: BFME2 0x0005E98E size=257 name=?putFileIntoLoopBuffer@MilesAudioManager@@QAEXPAULoopBuffer@1@ABVAudioFileContainer@@H@Z evidence=N:ledger tier=A
 
