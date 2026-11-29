@@ -135,4 +135,19 @@ private:
 };
 // SIZE 0x8
 
+class SingleSyncObjectLock
+{
+public:
+	SingleSyncObjectLock(SyncObject *object, int stayUnlocked = 0);	// 0x0004120E
+	~SingleSyncObjectLock();					// 0x0004122F
+
+	bool Lock(int timeout);						// 0x00041037
+	bool Unlock();								// 0x00041055
+
+private:
+	SyncObject *m_object;						// +0x00
+	bool m_locked;								// +0x04
+};
+// SIZE 0x8
+
 #endif

@@ -1125,6 +1125,15 @@ void *Win32GameEngine::createAudioManager()
 // FUNCTION: BFME2 0x0005FDCA size=752 name=?releaseMilesHandles@MilesAudioManager@@QAEXAAUPlayingAudio@@@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x000600BA size=105 name=?onPlayingAudioDeleted@MilesAudioManager@@QAEXAAUPlayingAudio@@@Z evidence=N:ledger tier=A
+void MilesAudioManager::onPlayingAudioDeleted(PlayingAudio &playingAudioBeingDeleted)
+{
+	SingleSyncObjectLock lock(&m_mutex, 0);
+	releaseMilesHandles(playingAudioBeingDeleted);
+	if (playingAudioBeingDeleted.m_type == 3 || playingAudioBeingDeleted.m_type == 1) {
+		LoopBuffer &buffer = m_loopBuffers[playingAudioBeingDeleted.m_loopIndex];
+		buffer.m_playingAudio = 0;
+	}
+}
 
 // FUNCTION: BFME2 0x00060123 size=486 name=?rva00060123@MilesAudioManager@@QAEXI@Z evidence=?:placeholder tier=A
 
