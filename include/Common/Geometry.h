@@ -117,7 +117,9 @@ public:
 	// 0x004BE8BD reads Object +0xD4). Evidence: the INI parsers 0x006BD590 / 0x006BEA60 take size() as (end - begin) / 36 and then
 	// back() through a second load of end, which compiles to retail's bytes only with a real vector.
 	_STL::vector<GeometryShape> m_shapes;
-	UnsignedByte m_unk0x38[0x5C - 0x38];
+	UnsignedByte m_unk0x38[0x44 - 0x38];
+	Coord3DBase m_unk0x44;								// 0x44 replaced by m_unk0x50 when its z is not below this one's (updateHeightOffsets)
+	Coord3DBase m_unk0x50;								// 0x50 (0, 0, two thirds of the highest point above the position)
 
 	// Role names; applyCrushingDamage 0x004A5EAC, beginStructureTopple 0x004A5C8C. Retail copies each into
 	// a stack temporary before the sin/cos call, which the inline accessor reproduces.
@@ -129,5 +131,8 @@ private:
 	void calcBoundingStuff();
 };
 // SIZE 0x5C
+
+// 0x006BE450 (the map spells the parameter as a BfmeObjEB class): refreshes the height-derived offsets of a geometry.
+void updateHeightOffsets(GeometryInfo *geometry);
 
 #endif
