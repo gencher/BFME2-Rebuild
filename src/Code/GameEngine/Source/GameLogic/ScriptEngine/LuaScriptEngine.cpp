@@ -28,6 +28,7 @@ extern FileSystem *TheFileSystem;
 // random helpers take are the retail source's, spelled out so the literals are
 // the ones in the image.
 #include "GameLogic/LuaScriptEngine.h"
+#include "GameLogic/XmlNameSlotList.h"
 #include "Common/RandomValue.h"
 #include "Common/File.h"
 #include "Common/FileSystem.h"
@@ -76,6 +77,26 @@ void LuaScriptEngine::InitializeInternalEvents()
 }
 
 // FUNCTION: BFME2 0x00332C7A size=117 name=?ProcessInternalEvent@LuaScriptEngine@@QAEXPAVXmlNameSlotList@@@Z evidence=N:ledger tier=B hypothesis:mm1-held-object-same-path
+void LuaScriptEngine::ProcessInternalEvent(XmlNameSlotList *xml)
+{
+	for (int i = 0; i < xml->count(); ++i)
+	{
+		if (strcmp(xml->tagAt(i), "Name") == 0)
+		{
+			NameKeyType key = TheNameKeyGenerator->nameToKey(xml->nameAt(i));
+			for (int j = 0; j < 17; ++j)
+			{
+				if (m_events[j].m_key == key)
+				{
+					m_events[j].m_flag = 1;
+					break;
+				}
+			}
+		}
+	}
+	xml->finish();
+}
+
 // FUNCTION: BFME2 0x00332CFB size=46 name=?GetFrame@@YAHPAUlua_State@@@Z evidence=N:ledger tier=B hypothesis:mm1-held-object-same-path
 // FUNCTION: BFME2 0x00332D29 size=76 name=?CurDrawableGetCurrentTargetHeight@@YAHPAUlua_State@@@Z evidence=N:ledger tier=B hypothesis:mm1-held-object-same-path
 // FUNCTION: BFME2 0x00332D75 size=103 name=?GetClientRandomNumberReal@@YAHPAUlua_State@@@Z evidence=N:ledger
@@ -599,6 +620,10 @@ void LuaScriptEngine::DispatchEvent(Int eventIndex, Object *object, void *list)
 // FUNCTION: BFME2 0x00337960 size=57 name=?Rva00337960Sort@@YAXPAVRva003371B1@@0H@Z evidence=?:placeholder
 
 // FUNCTION: BFME2 0x003379FD size=165 name=??0LuaScriptEngine@@QAE@XZ evidence=N:ledger
+LuaScriptEngine::LuaScriptEngine()
+	: m_luaState(0), m_luaStateShared(0), m_drawable(0), m_unk0xAC(false), m_unk0xD4(0), m_keepOpen(false), m_unk0xDC(0)
+{
+}
 
 // FUNCTION: BFME2 0x00337AA2 size=6 name=?GetSnapshotName@LuaScriptEngine@@UBEPBDXZ evidence=N:ledger
 const char *LuaScriptEngine::GetSnapshotName() const
@@ -617,8 +642,58 @@ const char *LuaScriptEngine::GetSnapshotName() const
 // FUNCTION: BFME2 0x00337EAA size=794 name=?ProcessEventList@LuaScriptEngine@@QAEXPAVBfmeLexEAN@@@Z evidence=N:ledger
 
 // FUNCTION: BFME2 0x003381C4 size=125 name=?ProcessSageElement@LuaScriptEngine@@QAEXPAVBfmeLexEAN@@@Z evidence=N:ledger
+void LuaScriptEngine::ProcessSageElement(XmlNameSlotList *xml)
+{
+	const char *root = xml->getTail();
+	if (strcmp(root, "SageLuaScriptSection") != 0)
+		return;
+
+	int status = xml->finish();
+	while (status != 0)
+	{
+		if (--status != 0)
+			return;
+
+		const char *tag = xml->getTail();
+		if (strcmp(tag, "Events") == 0)
+			ProcessEventsElement(xml);
+		else if (strcmp(tag, "EventList") == 0)
+			ProcessEventList(xml);
+		else
+			return;
+
+		status = xml->finish();
+	}
+}
 
 // FUNCTION: BFME2 0x00338241 size=214 name=?LoadXML@LuaScriptEngine@@QAEXPBD_N@Z evidence=N:ledger
+void LuaScriptEngine::LoadXML(const char *filename, bool keepOpen)
+{
+	File *file = TheFileSystem->openFile(filename, 0x41, 0);
+	if (file != 0)
+	{
+		int size = file->size();
+		char *source = new char[size + 10];
+		file->read(source, size);
+		source[size] = 0;
+		file->close();
+
+		m_keepOpen = keepOpen;
+		char buffer[0x1000];
+		XmlNameSlotList xml(source, buffer, 0xFFF);
+		for (;;)
+		{
+			int status = xml.finish();
+			if (status == 0)
+				break;
+			if (--status != 0)
+				return;
+			ProcessSageElement(&xml);
+		}
+		m_keepOpen = 0;
+		delete [] source;
+	}
+}
 
 
 // FUNCTION: BFME2 0x00338317 size=1221 name=?rva00338317RegisterScriptFunctions@LuaScriptEngine@@QAEXXZ evidence=?:placeholder tier=B hypothesis:mm1-held-object-same-path

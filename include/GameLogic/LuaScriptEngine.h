@@ -16,6 +16,7 @@
 #define BFME2_LUASCRIPTENGINE_H
 
 #include <stddef.h>
+#include <vector>
 #include "Common/GameType.h"
 #include "Common/AsciiString.h"
 #include "Common/SubsystemInterface.h"
@@ -24,6 +25,7 @@
 class Drawable;
 class Object;
 class Xfer;
+class XmlNameSlotList;
 struct lua_State;
 
 // One parameter of a delayed Lua event (a Snapshot). Table 0x007C9CD0: slot 0 the destructor
@@ -87,6 +89,7 @@ struct LuaDrawableLink
 // One of the seventeen internal-event records at LuaScriptEngine+0x14.
 struct EventFlagEntry
 {
+	EventFlagEntry() : m_key(0), m_flag(0) {}
 	void setKeyFromName(const char *name);		// 0x003316BA
 
 	int m_key;									// 0x00
@@ -108,6 +111,11 @@ public:
 	virtual void DoXfer(Xfer *xfer);							// slot 16, 0x00306A9B
 
 	void InitializeInternalEvents();							// 0x00332B7A
+	void ProcessEventsElement(XmlNameSlotList *xml);			// 0x003371F4
+	void ProcessEventList(XmlNameSlotList *xml);				// 0x00337EAA
+	void LoadXML(const char *filename, bool keepOpen);			// 0x00338241
+	void ProcessSageElement(XmlNameSlotList *xml);				// 0x003381C4: the SageLuaScriptSection element and its Events and EventList children
+	void ProcessInternalEvent(XmlNameSlotList *xml);			// 0x00332C7A: flags every internal event named by a Name attribute
 	void UnRegisterObject(Object *obj);							// 0x00333F37 (Object::setTeam 0x00298AE4 unregisters, then registers again)
 	void *findEvent(NameKeyType key);							// 0x00333918
 	void DispatchEvent(Int *event, Object *object, void *list);	// 0x00334634 (the ledger spells it ?DispatchEvent@LuaScriptEngine@@QAEXPAHPAVObject@@PAX@Z)
@@ -125,14 +133,14 @@ public:
 	lua_State *m_luaStateShared;				// 0x10
 	EventFlagEntry m_events[17];				// 0x14
 	LuaDrawableLink *m_drawable;				// 0x9C
-	unsigned char m_unk0xA0[0x0C];				// 0xA0 vector
+	_STL::vector<int> m_unk0xA0;				// 0xA0 vector
 	Bool m_unk0xAC;								// 0xAC
 	unsigned char m_pad0xAD[3];
-	unsigned char m_unk0xB0[0x0C];				// 0xB0 vector
-	unsigned char m_unk0xBC[0x0C];				// 0xBC vector
-	unsigned char m_unk0xC8[0x0C];				// 0xC8 vector
+	_STL::vector<int> m_unk0xB0;				// 0xB0 vector
+	_STL::vector<int> m_unk0xBC;				// 0xBC vector
+	_STL::vector<int> m_unk0xC8;				// 0xC8 vector
 	Int m_unk0xD4;								// 0xD4
-	Bool m_unk0xD8;								// 0xD8
+	Bool m_keepOpen;							// 0xD8 set while LoadXML parses a file
 	unsigned char m_pad0xD9[3];
 	Int m_unk0xDC;								// 0xDC
 };
