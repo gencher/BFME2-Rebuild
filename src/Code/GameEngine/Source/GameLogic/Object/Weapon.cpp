@@ -39,6 +39,7 @@
 #include "GameLogic/FXList.h"
 #include "GameClient/Drawable.h"
 #include "Common/ThingFactory.h"
+#include "GameLogic/ExperienceTracker.h"
 #include "Common/ThingTemplate.h"
 #include "Common/NameKeyGenerator.h"
 #include "GameLogic/Module/AssistedTargetingUpdate.h"
@@ -749,6 +750,23 @@ void Weapon::processRequestAssistance(const Object *source, Object *victim)
 }
 
 // FUNCTION: BFME2 0x002CA753 size=187 name=?positionProjectileForLaunch@Weapon@@SAXPAVObject@@PBV2@W4WeaponSlotType@@H@Z evidence=N:ledger tier=A
+/*static*/ void Weapon::positionProjectileForLaunch(Object *projectile, const Object *launcher, WeaponSlotType wslot, Int specificBarrelToUse)
+{
+	if (launcher == NULL)
+	{
+		TheGameLogic->destroyObject(projectile);
+		return;
+	}
+
+	Matrix3D attachTransform(true);
+	Coord3D launchPos;
+	calcProjectileLaunchPosition(launcher, wslot, specificBarrelToUse, attachTransform, launchPos);
+
+	projectile->getDrawable()->setDrawableHidden(false);
+	projectile->setTransformMatrix(&attachTransform);
+	projectile->setPosition(&launchPos);
+	projectile->getExperienceTracker()->setExperienceSink(launcher->getID());
+}
 
 // FUNCTION: BFME2 0x002CA80E size=14 name=?parseWeaponBonusSet@WeaponBonusSet@@SAXPAVINI@@PAX1PBX@Z evidence=N:ledger tier=A
 void WeaponBonusSet::parseWeaponBonusSet(INI *ini, void * /*instance*/, void *store, const void * /*userData*/)

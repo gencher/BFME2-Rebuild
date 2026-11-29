@@ -39,6 +39,7 @@ public:
 	Bool rva0039ABFF() const;											// 0x0039ABFF (placeholder-owned row in ExperienceTracker.cpp; VeterancyCrateCollide::isValidToExecute 0x004BCEF0 calls it)
 	Bool rva0039B4EC(Int levels, Bool a, Bool b);						// 0x0039B4EC (placeholder-owned row in ExperienceTracker.cpp; the crate collides call it to grant levels)
 	Bool isTrainable() const;											// 0x0039ADAF
+	void setExperienceSink(ObjectID sinkID);							// 0x003B23AF (ICF fold with AIUpdateInterface::setLastCommandSource): stores +0x38
 	Bool rva0039AE04() const;										// 0x0039AE04 (map: ?rva0039AE04@Rva0039ADF3@@QBE_NXZ; the object at +0x34 is in the right state and the tracker is trainable: SupplyCenterDockUpdate::action 0x004A0EAD and 8 more callers)
 	void rva0039B315(Real amount, Bool a, Bool b, Bool c, Bool d);
 	void rva0039B3D1(Real amount, Bool flag);	// 0x0039B3D1 (map: ?rva0039B3D1@ExperienceTracker@@QAEXM_N@Z; follows the +0x38 owner chain first)	// 0x0039B315 (map: ?rva0039B315@ExperienceTracker@@QAEXM_N000@Z; grants experience)
