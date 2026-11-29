@@ -54,7 +54,7 @@ public:
 	SmudgeManager();
 	virtual ~SmudgeManager();
 
-	virtual void init(void) {}
+	virtual void init(void);
 	virtual void reset(void);
 	virtual void ReleaseResources(void) {}
 	virtual void ReAcquireResources(void) {}

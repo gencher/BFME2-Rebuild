@@ -19,6 +19,11 @@ void SmudgeSet::reset(void)
 	}
 }
 
+// Zero Hour's empty base init; retail folds its body into the shared empty function.
+void SmudgeManager::init(void)
+{
+}
+
 // FUNCTION: BFME2 0x002D27CC size=58 name=?reset@SmudgeManager@@UAEXXZ evidence=N:ledger
 void SmudgeManager::reset(void)
 {
