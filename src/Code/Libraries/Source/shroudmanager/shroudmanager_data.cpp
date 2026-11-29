@@ -13,7 +13,7 @@
 // FUNCTION: BFME2 0x00739740 size=8 name=?setRegion@PartitionManager@@QAEXPBURegion3D@@M@Z evidence=N:ledger tier=B hypothesis:K
 void PartitionManager::setRegion(const Region3D *region, Real cellSize)
 {
-	((ShroudManager *)m_impl)->setRegion(region, cellSize);
+	m_shroudManager->setRegion(region, cellSize);
 }
 
 
@@ -28,7 +28,7 @@ void PartitionManager::setRegion(const Region3D *region, Real cellSize)
 // FUNCTION: BFME2 0x00739790 size=8 name=?revealMapForPlayerPermanently@PartitionManager@@QAEXH@Z evidence=N:ledger tier=B hypothesis:K
 void PartitionManager::revealMapForPlayerPermanently(Int playerIndex)
 {
-	((ShroudManagerImpl *)m_impl)->RevealMapForPlayerPermanently(playerIndex);
+	m_shroudImpl->RevealMapForPlayerPermanently(playerIndex);
 }
 
 
@@ -37,7 +37,7 @@ void PartitionManager::revealMapForPlayerPermanently(Int playerIndex)
 // FUNCTION: BFME2 0x007397B0 size=8 name=?undoRevealMapForPlayerPermanently@PartitionManager@@QAEXH@Z evidence=N:ledger tier=B hypothesis:K
 void PartitionManager::undoRevealMapForPlayerPermanently(Int playerIndex)
 {
-	((ShroudManager *)m_impl)->undoRevealMapForPlayerPermanently(playerIndex);
+	m_shroudManager->undoRevealMapForPlayerPermanently(playerIndex);
 }
 
 
@@ -50,7 +50,7 @@ void PartitionManager::undoRevealMapForPlayerPermanently(Int playerIndex)
 // FUNCTION: BFME2 0x007397F0 size=8 name=?getShroudStatusForPlayer@PartitionManager@@QBE?AW4CellShroudStatus@@HPBVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=B hypothesis:K
 CellShroudStatus PartitionManager::getShroudStatusForPlayer(Int playerIndex, const Coord3D *pos) const
 {
-	return ((ShroudManagerImpl *)m_impl)->GetShroudStatusForPlayer(playerIndex, pos);
+	return m_shroudImpl->GetShroudStatusForPlayer(playerIndex, pos);
 }
 
 

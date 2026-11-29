@@ -200,7 +200,7 @@ Bool AISkirmishPlayer::checkBridges(Object *unit, Waypoint *way)
 	{
 		if (TheAI->pathfinder()->QuickDoesPathExist(unit, &unitPos, curWay->getLocation(), 0))
 			continue;
-		ObjectID brokenBridge = (ObjectID)TheAI->pathfinder()->FindBrokenBridge(&locoSet, unitPos, curWay->getLocation());
+		ObjectID brokenBridge = TheAI->pathfinder()->FindBrokenBridge(&locoSet, unitPos, curWay->getLocation());
 		if (brokenBridge)
 		{
 			repairStructure(brokenBridge);
