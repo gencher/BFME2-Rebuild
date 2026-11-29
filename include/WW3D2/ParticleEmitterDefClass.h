@@ -20,6 +20,7 @@
 #include "WW3D2/W3dUtilityClass.h"
 #include "WWMath/Vector2.h"
 #include "WWMath/Vector3.h"
+#include "WWMath/v3_rnd.h"
 
 #define BYTE_TO_FLOAT(byte)		(((float)byte) / 255.0F)
 
@@ -85,6 +86,8 @@ public:
 	void Get_Shader(ShaderClass &shader) const { W3dUtilityClass::Convert_Shader(m_InfoV2.Shader, &shader); }
 	virtual void Set_Shader(const ShaderClass &shader);					// slot 19: 0x001B1610
 
+	Vector3Randomizer *Get_Creation_Volume() const { return m_pCreationVolume->Clone(); }
+	Vector3Randomizer *Get_Velocity_Random() const { return m_pVelocityRandomizer->Clone(); }
 	virtual void Set_Creation_Volume(Vector3Randomizer *randomizer);	// slot 20: 0x001AF800
 	virtual void Set_Velocity_Random(Vector3Randomizer *randomizer);	// slot 21: 0x001AF7B0
 
