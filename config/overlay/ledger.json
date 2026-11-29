@@ -961,6 +961,25 @@
       "after": "0x0059EBAF MATCH"
     },
     {
+      "id": "creditsmanager-load-slot2",
+      "rva": "0x005B736E",
+      "op": "add_name",
+      "name": "?loadIniFilesFromLegend@CreditsManager@@UAE_NXZ",
+      "change": "add accepted name: the ledger spells CreditsManager's slot 2 override ?load@, but slot 2 of SubsystemInterface is loadIniFilesFromLegend; the override keeps that name",
+      "pin": {
+        "size": 184,
+        "role": "owned",
+        "name": "?load@CreditsManager@@UAE_NXZ"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "CreditsManager vtable 0x00C73918 slot 2 -> 0x005B736E; SubsystemInterface vtable 0x007D77A0 slot 2 is loadIniFilesFromLegend; the body reads Data\\INI\\Credits.ini through INI::load with parseCredits and returns true",
+        "verified": "verify_tu --overlay-effect Credits.cpp"
+      },
+      "before": "0x005B736E MISNAMED",
+      "after": "0x005B736E MATCH"
+    },
+    {
       "id": "waypointmap-tree-ctor",
       "rva": "0x00603AE0",
       "op": "add_name",

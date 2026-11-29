@@ -67,6 +67,7 @@ public:
     static void parseVideoDefinition(INI *); // 0x0075A4DC
     static void parseTerrainDefinition(INI *); // 0x00200A65
     // Retail block callbacks 0x001EFFC6 and 0x001F0016.
+    static void parseCredits(INI *);
     static void parseObjectDefinition(INI *);
     static void parseObjectReskinDefinition(INI *);
     static void parseChildObjectDefinition(INI *);

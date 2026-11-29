@@ -21,9 +21,12 @@
 #include "Common/UnicodeString.h"
 #include "Common/ICoord2D.h"
 #include "Common/SubsystemInterface.h"
+#include "GameClient/DisplayStringManager.h"
+#include "Common/INI/FieldParse.h"
 
 class DisplayString;
 class INI;
+struct FieldParse;
 
 enum
 {
@@ -40,6 +43,30 @@ enum { CREDIT_SPACE_OFFSET = 2 };
 class CreditsLine
 {
 public:
+	CreditsLine()
+	{
+		m_useSecond = FALSE;
+		m_done = FALSE;
+		m_style = CREDIT_STYLE_BLANK;
+		m_displayString = NULL;
+		m_secondDisplayString = NULL;
+		m_pos.x = 0;
+		m_pos.y = 0;
+		m_height = 0;
+		m_color = 0;
+	}
+
+	~CreditsLine()
+	{
+		if (m_displayString)
+			TheDisplayStringManager->freeDisplayString(m_displayString);
+		if (m_secondDisplayString)
+			TheDisplayStringManager->freeDisplayString(m_secondDisplayString);
+
+		m_displayString = NULL;
+		m_secondDisplayString = NULL;
+	}
+
 	Int m_style;								// +0x00
 	UnicodeString m_text;						// +0x04
 	UnicodeString m_secondText;					// +0x08
@@ -56,7 +83,10 @@ public:
 class CreditsManager : public SubsystemInterface
 {
 public:
+	virtual Bool loadIniFilesFromLegend();		// slot 2
 	virtual void update();						// slot 10
+
+	static const FieldParse m_creditsFieldParseTable[];
 
 	static void parseBlank(INI *ini, void *instance, void *store, const void *userData);	// 0x005B7DF9
 	void addText(AsciiString text);				// 0x005B7E02
@@ -82,5 +112,7 @@ private:
 	Int m_displayWidth;							// +0x40
 	Int m_displayHeight;						// +0x44
 };
+
+extern CreditsManager *TheCredits;
 
 #endif
