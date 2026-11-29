@@ -428,6 +428,18 @@ Real Object::rva002C9856(const Coord3D *pos, const Object *other) const
 }
 
 // FUNCTION: BFME2 0x002C986B size=119 name=?Get2DBorderVectorTo@Object@@QBE?AVCoord3D@@PBU2@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+Coord3D Object::Get2DBorderVectorTo(const Coord3D *pos) const
+{
+	Coord3D center;
+	Get2DCenterVectorTo(&center, pos);
+	Real distance = center.length();
+	Real radius = getMajorRadius();
+	if (distance <= radius)
+		center.zero();
+	else
+		center.scale((distance - radius) / distance);
+	return center;
+}
 
 // FUNCTION: BFME2 0x002C98E2 size=123 name=?rva002C98E2@BfmeRangedWeaponTemplate@@QAEMPAX@Z evidence=?:placeholder tier=A
 Real WeaponTemplate::rva002C98E2(const Object *source) const
