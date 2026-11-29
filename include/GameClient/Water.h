@@ -43,6 +43,8 @@ public:
 };
 // SIZE 0x7C
 
+extern WaterSetting WaterSettings[TIME_OF_DAY_COUNT];
+
 #endif
 
 // Target ctor200D80/allocation200F0E: size5C. Overridable primary table7E2BA4

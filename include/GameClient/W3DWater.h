@@ -79,6 +79,8 @@ protected:
 		Real vScrollPerMs;
 	};
 
+	void loadSetting(Setting *setting, TimeOfDay timeOfDay);
+
 private:
 	SceneClass *m_parentScene;									// +0xD4
 	ShaderClass m_shaderClass;									// +0xD8
