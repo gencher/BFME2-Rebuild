@@ -95,6 +95,7 @@ class PartitionData
 {
 public:
 	void makeDirty();						// 0x0073A0F0
+	void UpdateCellsTouched();				// 0x0073AD90
 	void friend_updateCellsTouched();		// 0x0073B250 (Object::updateShroudNow 0x0028C11A)
 	Char EverSeenByPlayer(Int playerIndex);	// 0x0073A0C0
 	ObjectShroudStatus getShroudedStatus(Int playerIndex);	// 0x0073A6D0
