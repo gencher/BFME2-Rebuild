@@ -1269,6 +1269,46 @@
       },
       "before": "debug_except.cpp 0x0003CBC0 MISSING",
       "after": "debug_except.cpp 0x0003CBC0 MATCH"
+    },
+    {
+      "id": "list-floatingtextdata-insert",
+      "rva": "0x005925E2",
+      "op": "add_name",
+      "name": "?insert@?$list@PAVFloatingTextData@@V?$allocator@PAVFloatingTextData@@@_STL@@@_STL@@QAE?AU?$_List_iterator@PAVFloatingTextData@@U?$_Nonconst_traits@PAVFloatingTextData@@@_STL@@@2@U32@ABQAVFloatingTextData@@@Z",
+      "change": "add accepted name to ICF fold F005925E2: the shared list<T *>::insert(iterator, const value_type &) body also serves list<FloatingTextData *>, which InGameUI pushes into with push_front",
+      "pin": {
+        "size": 37,
+        "role": "icf_fold",
+        "name": "?insert@?$list@HV?$allocator@H@_STL@@@_STL@@QAE?AU?$_List_iterator@HU?$_Nonconst_traits@H@_STL@@@2@U32@ABH@Z",
+        "fold_group": "F005925E2"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "the fold at 0x005925E2 is the 37-byte node insert (call the node allocator with the list in ecx, link before the position, store the node through the hidden return slot, ret 0xC) already accepted for ten other list<T *> instantiations; the retail push_front fold 0x00392076 that InGameUI::addFloatingText and addWorldAnimation reach calls it. Compiled, the FloatingTextData instance has the same bytes.",
+        "verified": "verify_tu laptop/t2 InGameUI.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "InGameUI.cpp 0x002A1316 WRONG_REFERENCE (the compiled insert is paired with the placeholder row of an unrelated identical copy) once addFloatingText is written",
+      "after": "the instance is paired with the fold"
+    },
+    {
+      "id": "list-worldanimationdata-insert",
+      "rva": "0x005925E2",
+      "op": "add_name",
+      "name": "?insert@?$list@PAVWorldAnimationData@@V?$allocator@PAVWorldAnimationData@@@_STL@@@_STL@@QAE?AU?$_List_iterator@PAVWorldAnimationData@@U?$_Nonconst_traits@PAVWorldAnimationData@@@_STL@@@2@U32@ABQAVWorldAnimationData@@@Z",
+      "change": "add accepted name to ICF fold F005925E2: the shared list<T *>::insert(iterator, const value_type &) body also serves list<WorldAnimationData *>, which InGameUI pushes into with push_front",
+      "pin": {
+        "size": 37,
+        "role": "icf_fold",
+        "name": "?insert@?$list@HV?$allocator@H@_STL@@@_STL@@QAE?AU?$_List_iterator@HU?$_Nonconst_traits@H@_STL@@@2@U32@ABH@Z",
+        "fold_group": "F005925E2"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "the fold at 0x005925E2 is the 37-byte node insert (call the node allocator with the list in ecx, link before the position, store the node through the hidden return slot, ret 0xC) already accepted for ten other list<T *> instantiations; the retail push_front fold 0x00392076 that InGameUI::addFloatingText and addWorldAnimation reach calls it. Compiled, the WorldAnimationData instance has the same bytes.",
+        "verified": "verify_tu laptop/t2 InGameUI.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "InGameUI.cpp 0x002A1316 WRONG_REFERENCE (the compiled insert is paired with the placeholder row of an unrelated identical copy) once addFloatingText is written",
+      "after": "the instance is paired with the fold"
     }
   ]
 }
