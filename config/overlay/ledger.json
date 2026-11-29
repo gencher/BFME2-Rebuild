@@ -1098,6 +1098,25 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
+    },
+    {
+      "id": "object-get2dbordervectorto-class-arg",
+      "rva": "0x002C986B",
+      "op": "add_name",
+      "name": "?Get2DBorderVectorTo@Object@@QBE?AVCoord3D@@PBV2@@Z",
+      "change": "add the accepted name that spells the argument with the class tag; Coord3D is a class everywhere in the tree (and in the return type of this very row), and the sibling row getWorldspaceBestContactPoint already accepts the PBV2 spelling for its Coord3D argument",
+      "pin": {
+        "size": 119,
+        "role": "owned",
+        "name": "?Get2DBorderVectorTo@Object@@QBE?AVCoord3D@@PBU2@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the body is byte-identical to retail when written against the shared Coord3D class; only the struct/class tag of the const Coord3D * argument differs from the ledger spelling, and a mangled tag carries no code",
+        "verified": "verify_tu --overlay-effect Weapon.cpp"
+      },
+      "before": "0x002C986B MISSING (a body is MISNAMED)",
+      "after": "0x002C986B MATCH"
     }
   ]
 }
