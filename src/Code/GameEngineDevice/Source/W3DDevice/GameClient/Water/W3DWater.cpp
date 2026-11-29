@@ -1,6 +1,8 @@
 // cl: /O1
 // Portions derived from Command & Conquer Generals and Command & Conquer Generals Zero Hour, (c) Electronic Arts Inc., GPL-3.0-or-later; see LICENSE and NOTICE.
 #include "GameClient/W3DWater.h"
+#include "GameClient/Water.h"
+#include "WW3D2/SurfaceClass.h"
 #include "WWMath/SphereClass.h"
 #include "WWMath/AABoxClass.h"
 #include "WWMath/Vector3.h"
@@ -62,6 +64,41 @@ void WaterRenderObjClass::Get_Obj_Space_Bounding_Box(AABoxClass &box) const
 // FUNCTION: BFME2 0x0007EEBE size=119 name=?createTexture@RenderableRiverArea@@QAEXH@Z evidence=N:ledger tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x0007EF35 size=454 name=?loadSetting@WaterRenderObjClass@@IAEXPAUSetting@1@W4TimeOfDay@@@Z evidence=N:ledger tier=B hypothesis:K
+void WaterRenderObjClass::loadSetting(Setting *setting, TimeOfDay timeOfDay)
+{
+	setting->skyTexture = TextureAsset::Get(WaterSettings[timeOfDay].m_skyTextureFile.str(), 0, 0);
+	setting->waterTexture = TextureAsset::Get(WaterSettings[timeOfDay].m_waterTextureFile.str(), 0, 0);
+
+	setting->skyTexelsPerUnit = WaterSettings[timeOfDay].m_skyTexelsPerUnit;
+	SurfaceClass::SurfaceDescription surfaceDesc;
+	setting->waterTexture.Get_Surface_Level().Get_Description(surfaceDesc);
+	setting->skyTexelsPerUnit /= (Real)surfaceDesc.Width;
+
+	setting->waterRepeatCount = WaterSettings[timeOfDay].m_waterRepeatCount;
+	setting->uScrollPerMs = WaterSettings[timeOfDay].m_uScrollPerMs;
+	setting->vScrollPerMs = WaterSettings[timeOfDay].m_vScrollPerMs;
+
+	setting->vertex00Diffuse = (WaterSettings[timeOfDay].m_vertex00Diffuse.red << 16) |
+		(WaterSettings[timeOfDay].m_vertex00Diffuse.green << 8) |
+		WaterSettings[timeOfDay].m_vertex00Diffuse.blue;
+	setting->vertex01Diffuse = (WaterSettings[timeOfDay].m_vertex01Diffuse.red << 16) |
+		(WaterSettings[timeOfDay].m_vertex01Diffuse.green << 8) |
+		WaterSettings[timeOfDay].m_vertex01Diffuse.blue;
+	setting->vertex10Diffuse = (WaterSettings[timeOfDay].m_vertex10Diffuse.red << 16) |
+		(WaterSettings[timeOfDay].m_vertex10Diffuse.green << 8) |
+		WaterSettings[timeOfDay].m_vertex10Diffuse.blue;
+	setting->vertex11Diffuse = (WaterSettings[timeOfDay].m_vertex11Diffuse.red << 16) |
+		(WaterSettings[timeOfDay].m_vertex11Diffuse.green << 8) |
+		WaterSettings[timeOfDay].m_vertex11Diffuse.blue;
+	setting->waterDiffuse = (WaterSettings[timeOfDay].m_waterDiffuseColor.alpha << 24) |
+		(WaterSettings[timeOfDay].m_waterDiffuseColor.red << 16) |
+		(WaterSettings[timeOfDay].m_waterDiffuseColor.green << 8) |
+		WaterSettings[timeOfDay].m_waterDiffuseColor.blue;
+	setting->transparentWaterDiffuse = (WaterSettings[timeOfDay].m_transparentWaterDiffuse.alpha << 24) |
+		(WaterSettings[timeOfDay].m_transparentWaterDiffuse.red << 16) |
+		(WaterSettings[timeOfDay].m_transparentWaterDiffuse.green << 8) |
+		WaterSettings[timeOfDay].m_transparentWaterDiffuse.blue;
+}
 
 // FUNCTION: BFME2 0x0007F0FB size=1921 name=?rva0007F0FB@Rva0007F0FBOwner@@QAEXPAVCameraClass@@_N@Z evidence=?:placeholder tier=B hypothesis:K
 
