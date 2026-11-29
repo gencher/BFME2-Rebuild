@@ -310,6 +310,7 @@ public:
 	Real GetWallHeight(PathfindLayerEnum, const Coord3D *, Coord3D *);	// 0x002ef68c N:ledger
 	Path * BuildGroundPath(const Coord3D *, PathfindCell *, Bool, Int);	// 0x002ef908 N:ledger
 	Bool CheckDestination(Object *, Int, Int, PathfindLayerEnum, Int, Bool, Int *, Bool);	// 0x002f00e9 N:ledger
+	Bool checkDestination(Object *obj, Int cellX, Int cellY, PathfindLayerEnum layer, Int radius, Bool centerInCell);	// 0x002f1c25 (the ledger spells it bfmeWrapE6E90 over void pointers)
 	Path * BuildActualPath(Object *, Int, const Coord3D *, PathfindCell *, Bool, Bool, Bool);	// 0x002f0596 N:ledger
 	Bool IsValidHordeMemberRegularMovement(Object *, const Coord3D *, const Coord3D *, const Coord3D *);	// 0x002f06a3 N:ledger
 	void UpdateLayer(Object *, PathfindLayerEnum);	// 0x002f11a1 N:ledger
