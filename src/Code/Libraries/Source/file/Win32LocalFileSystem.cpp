@@ -5,15 +5,63 @@
 // Extents and edges are hypotheses; byte verification alone does not establish original TU boundaries.
 // Edges: left=unknown-rows right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:K, hypothesis:cohesion
+#include <io.h>
+#include "Common/Win32LocalFileSystem.h"
+
 // FUNCTION: BFME2 0x006047F3 size=62 name=?M7F3@Win32LocalFileSystem@@UAEHPBDPAXH@Z evidence=N:ledger tier=A
+File *Win32LocalFileSystem::M7F3(const char *filename, int access, int bufferSize)
+{
+	unsigned short wideName[260];
+	BFME2Utf8ToWide(filename, -1, wideName, 260);
+	return openFile(wideName, access, bufferSize);
+}
 
 // FUNCTION: BFME2 0x00604831 size=66 name=?M831@Win32LocalFileSystem@@UAE_NPBD@Z evidence=N:ledger tier=A
+bool Win32LocalFileSystem::M831(const char *filename)
+{
+	if (!filename)
+		return false;
+	unsigned short wideName[260];
+	BFME2Utf8ToWide(filename, -1, wideName, 260);
+	return Virt10(wideName);
+}
 
 // FUNCTION: BFME2 0x00604873 size=34 name=?Virt10@Win32LocalFileSystem@@UAE_NPAG@Z evidence=N:ledger tier=A
+bool Win32LocalFileSystem::Virt10(unsigned short *filename)
+{
+	if (!filename)
+		return false;
+	return _waccess(filename, 0) == 0 ? '\1' : '\0';
+}
 
 // FUNCTION: BFME2 0x00604895 size=179 name=?getFileListInDirectory@Win32LocalFileSystem@@UAEXPBD000PAX1@Z evidence=N:ledger tier=A
+void Win32LocalFileSystem::getFileListInDirectory(const char *directory, const char *search, const char *filter, const char *extra, FileNameList *list, int recursive)
+{
+	if (search == 0 || filter == 0 || extra == 0)
+		return;
+	unsigned short wideDirectory[260];
+	unsigned short wideSearch[260];
+	unsigned short wideFilter[260];
+	unsigned short wideExtra[260];
+	unsigned short *directoryPtr = 0;
+	if (directory != 0)
+	{
+		BFME2Utf8ToWide(directory, -1, wideDirectory, 260);
+		directoryPtr = wideDirectory;
+	}
+	BFME2Utf8ToWide(search, -1, wideSearch, 260);
+	BFME2Utf8ToWide(filter, -1, wideFilter, 260);
+	BFME2Utf8ToWide(extra, -1, wideExtra, 260);
+	getFileListInDirectory(directoryPtr, wideSearch, wideFilter, wideExtra, list, recursive);
+}
 
 // FUNCTION: BFME2 0x00604948 size=59 name=?M948@Win32LocalFileSystem@@UAEHPBDPAX@Z evidence=N:ledger tier=A
+int Win32LocalFileSystem::M948(const char *filename, FileInfo *info)
+{
+	unsigned short wideName[260];
+	BFME2Utf8ToWide(filename, -1, wideName, 260);
+	return Virt24(wideName, info);
+}
 
 // FUNCTION: BFME2 0x00604983 size=85 name=?Rva00604983Get@@YG_NPAGPAX@Z evidence=?:placeholder tier=A
 
