@@ -24,6 +24,7 @@
 class Drawable;
 class Object;
 class Xfer;
+class XmlNameSlotList;
 struct lua_State;
 
 // One parameter of a delayed Lua event (a Snapshot). Table 0x007C9CD0: slot 0 the destructor
@@ -108,6 +109,7 @@ public:
 	virtual void DoXfer(Xfer *xfer);							// slot 16, 0x00306A9B
 
 	void InitializeInternalEvents();							// 0x00332B7A
+	void ProcessInternalEvent(XmlNameSlotList *xml);			// 0x00332C7A: flags every internal event named by a Name attribute
 	void UnRegisterObject(Object *obj);							// 0x00333F37 (Object::setTeam 0x00298AE4 unregisters, then registers again)
 	void *findEvent(NameKeyType key);							// 0x00333918
 	void DispatchEvent(Int *event, Object *object, void *list);	// 0x00334634 (the ledger spells it ?DispatchEvent@LuaScriptEngine@@QAEXPAHPAVObject@@PAX@Z)

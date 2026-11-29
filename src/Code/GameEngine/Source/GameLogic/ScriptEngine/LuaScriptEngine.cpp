@@ -28,6 +28,7 @@ extern FileSystem *TheFileSystem;
 // random helpers take are the retail source's, spelled out so the literals are
 // the ones in the image.
 #include "GameLogic/LuaScriptEngine.h"
+#include "GameLogic/XmlNameSlotList.h"
 #include "Common/RandomValue.h"
 #include "Common/File.h"
 #include "Common/FileSystem.h"
@@ -76,6 +77,26 @@ void LuaScriptEngine::InitializeInternalEvents()
 }
 
 // FUNCTION: BFME2 0x00332C7A size=117 name=?ProcessInternalEvent@LuaScriptEngine@@QAEXPAVXmlNameSlotList@@@Z evidence=N:ledger tier=B hypothesis:mm1-held-object-same-path
+void LuaScriptEngine::ProcessInternalEvent(XmlNameSlotList *xml)
+{
+	for (int i = 0; i < xml->count(); ++i)
+	{
+		if (strcmp(xml->tagAt(i), "Name") == 0)
+		{
+			NameKeyType key = TheNameKeyGenerator->nameToKey(xml->nameAt(i));
+			for (int j = 0; j < 17; ++j)
+			{
+				if (m_events[j].m_key == key)
+				{
+					m_events[j].m_flag = 1;
+					break;
+				}
+			}
+		}
+	}
+	xml->finish();
+}
+
 // FUNCTION: BFME2 0x00332CFB size=46 name=?GetFrame@@YAHPAUlua_State@@@Z evidence=N:ledger tier=B hypothesis:mm1-held-object-same-path
 // FUNCTION: BFME2 0x00332D29 size=76 name=?CurDrawableGetCurrentTargetHeight@@YAHPAUlua_State@@@Z evidence=N:ledger tier=B hypothesis:mm1-held-object-same-path
 // FUNCTION: BFME2 0x00332D75 size=103 name=?GetClientRandomNumberReal@@YAHPAUlua_State@@@Z evidence=N:ledger
