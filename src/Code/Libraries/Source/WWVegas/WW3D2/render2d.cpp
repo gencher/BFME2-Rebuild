@@ -5,6 +5,10 @@
 // Extents and edges are hypotheses; byte verification alone does not establish original TU boundaries.
 // Edges: left=unknown-rows right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:K, hypothesis:Z, hypothesis:name:Z, hypothesis:padding
+#include "WW3D2/Render2DClass.h"
+#include "WWMath/RectClass.h"
+#include "WWMath/Vector2.h"
+
 // FUNCTION: BFME2 0x00118810 size=129 name=?Rva00118810@@YAXXZ evidence=?:placeholder tier=B hypothesis:mm1-neighbour-shared-data
 // FUNCTION: BFME2 0x001188A0 size=22 name=?Rva001188A0@@YAXXZ evidence=?:placeholder tier=B hypothesis:mm1-neighbour-shared-data
 // FUNCTION: BFME2 0x001188C0 size=202 name=?Set_Coordinate_Range@Render2DClass@@QAEXABVRectClass@@@Z evidence=N:ledger tier=B hypothesis:name:Z
@@ -58,4 +62,11 @@
 // FUNCTION: BFME2 0x0011C0F0 size=202 name=??0Render2DClass@@QAE@XZ evidence=N:ledger tier=B hypothesis:Z
 
 // FUNCTION: BFME2 0x0011C1C0 size=318 name=?Add_Outline@Render2DClass@@QAEXABVRectClass@@MK@Z evidence=N:ledger tier=B hypothesis:Z
+void Render2DClass::Add_Outline(const RectClass &rect, float width, unsigned long color)
+{
+	Add_Line(Vector2(rect.Left + 1, rect.Bottom), Vector2(rect.Left + 1, rect.Top + 1), width, color);
+	Add_Line(Vector2(rect.Left, rect.Top + 1), Vector2(rect.Right - 1, rect.Top + 1), width, color);
+	Add_Line(Vector2(rect.Right, rect.Top), Vector2(rect.Right, rect.Bottom - 1), width, color);
+	Add_Line(Vector2(rect.Right, rect.Bottom), Vector2(rect.Left + 1, rect.Bottom), width, color);
+}
 
