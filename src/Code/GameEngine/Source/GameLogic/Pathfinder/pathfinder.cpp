@@ -431,7 +431,7 @@ FlingStruct::FlingStruct(Pathfinder *pathfinder, Coord3D *dest, Int layer, const
 
 
 // FUNCTION: BFME2 0x002E7D6D size=136 name=?cellCallback@Rva002E7D6DInfo@@QAEHPAVPathfindCell@@0HH@Z evidence=?:placeholder tier=A
-Int FlingStruct::cellCallback(PathfindCell *, PathfindCell *to, Int toX, Int toY)
+inline Int FlingStruct::cellCallback(PathfindCell *, PathfindCell *to, Int toX, Int toY)
 {
 	UnsignedInt flags = to->m_flags;
 	UnsignedInt type = flags & 0xF;
