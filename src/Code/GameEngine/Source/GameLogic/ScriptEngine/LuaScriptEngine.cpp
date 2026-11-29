@@ -638,8 +638,58 @@ const char *LuaScriptEngine::GetSnapshotName() const
 // FUNCTION: BFME2 0x00337EAA size=794 name=?ProcessEventList@LuaScriptEngine@@QAEXPAVBfmeLexEAN@@@Z evidence=N:ledger
 
 // FUNCTION: BFME2 0x003381C4 size=125 name=?ProcessSageElement@LuaScriptEngine@@QAEXPAVBfmeLexEAN@@@Z evidence=N:ledger
+void LuaScriptEngine::ProcessSageElement(XmlNameSlotList *xml)
+{
+	const char *root = xml->getTail();
+	if (strcmp(root, "SageLuaScriptSection") != 0)
+		return;
+
+	int status = xml->finish();
+	while (status != 0)
+	{
+		if (--status != 0)
+			return;
+
+		const char *tag = xml->getTail();
+		if (strcmp(tag, "Events") == 0)
+			ProcessEventsElement(xml);
+		else if (strcmp(tag, "EventList") == 0)
+			ProcessEventList(xml);
+		else
+			return;
+
+		status = xml->finish();
+	}
+}
 
 // FUNCTION: BFME2 0x00338241 size=214 name=?LoadXML@LuaScriptEngine@@QAEXPBD_N@Z evidence=N:ledger
+void LuaScriptEngine::LoadXML(const char *filename, bool keepOpen)
+{
+	File *file = TheFileSystem->openFile(filename, 0x41, 0);
+	if (file != 0)
+	{
+		int size = file->size();
+		char *source = new char[size + 10];
+		file->read(source, size);
+		source[size] = 0;
+		file->close();
+
+		m_keepOpen = keepOpen;
+		char buffer[0x1000];
+		XmlNameSlotList xml(source, buffer, 0xFFF);
+		for (;;)
+		{
+			int status = xml.finish();
+			if (status == 0)
+				break;
+			if (--status != 0)
+				return;
+			ProcessSageElement(&xml);
+		}
+		m_keepOpen = 0;
+		delete [] source;
+	}
+}
 
 
 // FUNCTION: BFME2 0x00338317 size=1221 name=?rva00338317RegisterScriptFunctions@LuaScriptEngine@@QAEXXZ evidence=?:placeholder tier=B hypothesis:mm1-held-object-same-path

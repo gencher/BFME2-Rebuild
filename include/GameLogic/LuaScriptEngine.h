@@ -109,6 +109,10 @@ public:
 	virtual void DoXfer(Xfer *xfer);							// slot 16, 0x00306A9B
 
 	void InitializeInternalEvents();							// 0x00332B7A
+	void ProcessEventsElement(XmlNameSlotList *xml);			// 0x003371F4
+	void ProcessEventList(XmlNameSlotList *xml);				// 0x00337EAA
+	void LoadXML(const char *filename, bool keepOpen);			// 0x00338241
+	void ProcessSageElement(XmlNameSlotList *xml);				// 0x003381C4: the SageLuaScriptSection element and its Events and EventList children
 	void ProcessInternalEvent(XmlNameSlotList *xml);			// 0x00332C7A: flags every internal event named by a Name attribute
 	void UnRegisterObject(Object *obj);							// 0x00333F37 (Object::setTeam 0x00298AE4 unregisters, then registers again)
 	void *findEvent(NameKeyType key);							// 0x00333918
@@ -134,7 +138,7 @@ public:
 	unsigned char m_unk0xBC[0x0C];				// 0xBC vector
 	unsigned char m_unk0xC8[0x0C];				// 0xC8 vector
 	Int m_unk0xD4;								// 0xD4
-	Bool m_unk0xD8;								// 0xD8
+	Bool m_keepOpen;							// 0xD8 set while LoadXML parses a file
 	unsigned char m_pad0xD9[3];
 	Int m_unk0xDC;								// 0xDC
 };
