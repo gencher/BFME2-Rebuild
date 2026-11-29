@@ -515,7 +515,7 @@ void *MilesAudioManager::get2DSampleHandleForPlayingAudio(void *ref)
 }
 
 // FUNCTION: BFME2 0x000526C5 size=140 name=?getAppropriateSampleHandleForPlayingAudio@MilesAudioManager@@QAEXAAVPlayingAudioRef@@PAPAX1@Z evidence=N:ledger tier=A
-void MilesAudioManager::getAppropriateSampleHandleForPlayingAudio(PlayingAudioRef &playing, void **sample, void **sample3D)
+void MilesAudioManager::getAppropriateSampleHandleForPlayingAudio(PlayingAudioRef &playing, MilesSample **sample, MilesSample **sample3D)
 {
 	switch (playing->m_type) {
 	case 0:
