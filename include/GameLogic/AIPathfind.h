@@ -258,6 +258,8 @@ public:
  bool AdjustDestination(Object *,const LocomotorSet &,Coord3D *,const Coord3D * = 0);
  // Reachability test FlammableUpdate's flee scan asks (0x0023E1D0 family).
  bool QuickDoesPathExist(Object *,const Coord3D *,const Coord3D *,int);
+ // 0x002E99F9: the id of the broken bridge that blocks the way from one point to the other for this locomotor set, or 0 (AISkirmishPlayer::checkBridges 0x004EF6A0).
+ Int FindBrokenBridge(const LocomotorSet *locomotors, const Coord3D &from, const Coord3D *to);
  // Re-settles an object's pathfind layer (PhysicsBehavior::update 0x0039114B).
  void AdjustLayer(Object *obj);
  void AdjustFlingDestination(Object *obj, const Coord3D *from, Coord3D *dest);
