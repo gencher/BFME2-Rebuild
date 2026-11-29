@@ -470,6 +470,12 @@ void bfmeRepeatAT(void *a, void *b)
 // FUNCTION: BFME2 0x000524EE size=36 name=?setGlobalSystemVolume@GlobalVolumeData@MilesAudioManager@@SAXHM@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x00052568 size=125 name=??0LoopBuffer@MilesAudioManager@@QAE@XZ evidence=N:ledger tier=A
+MilesAudioManager::LoopBuffer::LoopBuffer()
+	: m_isValid(false), m_heldPaused(false), m_is3D(true), m_completionCheckPending(false), m_3DSample(0), m_sample(0),
+	  m_unk0x10(false), m_playingAudio(0), m_unk0x18(0), m_unk0x1C(0),
+	  m_unk0x2C(0), m_unk0x30(0), m_unk0x34(0), m_unk0x38(0), m_unk0x3C(0), m_unk0x40(0), m_unk0x44(false)
+{
+}
 
 // FUNCTION: BFME2 0x000525E5 size=125 name=??1LoopBuffer@MilesAudioManager@@QAE@XZ evidence=N:ledger tier=A
 

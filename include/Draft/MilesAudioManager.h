@@ -41,10 +41,21 @@ typedef char BfmePoolHolder88_off_m_refCount[(offsetof(BfmePoolHolder88, m_refCo
 class BfmePoolRef10
 {
 public:
+	BfmePoolRef10() : m_holder(0) {}
+	~BfmePoolRef10();
 	BfmePoolRef10(BfmePoolHolder88 *holder);
 	BfmePoolRef10(const BfmePoolRef10 &other);
 	BfmePoolHolder88 *m_holder;
 };
+// A counted handle to a loaded audio file; only the empty handle's constructor and the destructor are needed here.
+class AudioFileContainer
+{
+public:
+  AudioFileContainer();
+  ~AudioFileContainer();
+  unsigned char m_unk0x00[4]; // not recovered
+};
+
 class MilesAudioManager {
 public:
   MilesAudioManager();
@@ -185,13 +196,28 @@ public:
   unsigned char m_unk0xB44[0xBD4 - 0xB44]; // not recovered
   struct LoopBuffer
   {
+    LoopBuffer();
     bool m_isValid; // +0x00
     bool m_heldPaused; // +0x01
     bool m_is3D; // +0x02
     bool m_completionCheckPending; // +0x03
     MilesSample *m_3DSample; // +0x04
     MilesSample *m_sample; // +0x08
-    unsigned char m_unk0x0C[0x48 - 0x0C]; // not recovered
+    BfmePoolRef10 m_unk0x0C; // not recovered
+    bool m_unk0x10; // not recovered
+    PlayingAudio *m_playingAudio; // +0x14 the audio that owns this buffer
+    int m_unk0x18; // not recovered
+    int m_unk0x1C; // not recovered
+    AudioFileContainer m_unk0x20; // not recovered
+    AudioFileContainer m_unk0x24; // not recovered
+    AudioFileContainer m_unk0x28; // not recovered
+    int m_unk0x2C; // not recovered
+    int m_unk0x30; // not recovered
+    int m_unk0x34; // not recovered
+    int m_unk0x38; // not recovered
+    int m_unk0x3C; // not recovered
+    int m_unk0x40; // not recovered
+    bool m_unk0x44; // not recovered
   };
   LoopBuffer *m_loopBuffers; // +0xBD4 the looping sample buffers
   unsigned char m_unk0xBD8[0xBF0 - 0xBD8]; // not recovered
