@@ -385,6 +385,45 @@ SurfaceClass TextureAsset::Get_Surface_Level(int level)
 }
 
 // FUNCTION: BFME2 0x00132989 size=266 name=?FillLevelSurfaces@CursorTextureSlot@@QAEXXZ evidence=N:ledger tier=A
+void TextureAsset::FillLevelSurfaces()
+{
+	TextureAsset::Factory *factory = static_cast<TextureAsset::Factory *>(m_factory);
+	if (factory == NULL)
+		return;
+	if (!factory->IsLoaded())
+		return;
+	if (factory->m_impl->D3DTexture == NULL)
+		return;
+	int count = factory->m_impl->D3DTexture->GetLevelCount();
+	for (int level = 1; level < count; level++) {
+		float red;
+		float green;
+		float blue;
+		switch (level) {
+			case 1:
+				red = 1.0f;
+				green = 0.0f;
+				blue = 0.0f;
+				break;
+			case 2:
+				red = 0.0f;
+				green = 1.0f;
+				blue = 0.0f;
+				break;
+			case 3:
+				red = 0.0f;
+				green = 0.0f;
+				blue = 1.0f;
+				break;
+			default:
+				red = 1.0f;
+				green = 1.0f;
+				blue = 0.0f;
+				break;
+		}
+		Get_Surface_Level(level).TintSurface(red, green, blue);
+	}
+}
 
 // FUNCTION: BFME2 0x00132A93 size=101 name=?rva00132A93@Rva00132A93@@QAE_NPAX@Z evidence=?:placeholder tier=A
 

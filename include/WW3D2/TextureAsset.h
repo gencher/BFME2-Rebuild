@@ -125,6 +125,7 @@ public:
 
 	TextureFilterClass &Get_Filter(void);						// 0x00132856 (the loaded factory's filter)
 	void Apply(unsigned int stage);							// 0x00132AF8 (the stage's texture: the loaded data's Apply, then the factory's filter; no factory clears the stage)
+	void FillLevelSurfaces(void);							// 0x00132989 (tints each mip level a different colour)
 	SurfaceClass Get_Surface_Level(int level);					// 0x0013289D (an empty surface for a level below zero, an unloaded or non-surface texture)
 	SurfaceClass Get_Surface_Level();						// 0x00132D70 (level 0)
 	void SetFactoryField30(int value);						// 0x00132C7D (the factory's +0x30, copied to the Impl's +0x44; role name)
