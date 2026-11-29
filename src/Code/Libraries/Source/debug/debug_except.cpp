@@ -120,6 +120,14 @@ const char *DebugExceptionhandler::GetExceptionType(struct _EXCEPTION_POINTERS *
 
 
 // FUNCTION: BFME2 0x0003CBC0 size=85 name=?bfmeGoSZA@@YAXPAVBfmeStreamSZA@@PAUBfmeCtxSZA@@@Z evidence=N:ledger
+void DebugExceptionhandler::LogExceptionLocation(Debug &dbg, struct _EXCEPTION_POINTERS *exptr)
+{
+	struct _CONTEXT &ctx = *exptr->ContextRecord;
+
+	char buf[512];
+	DebugStackwalk::Signature::GetSymbol(ctx.Eip, buf, sizeof(buf));
+	dbg << "Exception occured at\n" << buf << ".";
+}
 
 // FUNCTION: BFME2 0x0003CC20 size=39 name=?initialize@Rva0088D8B0Owner@@QAEPAV1@PAXIIEE@Z evidence=?:placeholder
 

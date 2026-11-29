@@ -1250,6 +1250,25 @@
       },
       "before": "SidesList.cpp 0x0032D742 MISNAMED",
       "after": "SidesList.cpp 0x0032D742 MATCH"
+    },
+    {
+      "id": "debugexceptionhandler-logexceptionlocation",
+      "rva": "0x0003CBC0",
+      "op": "add_name",
+      "name": "?LogExceptionLocation@DebugExceptionhandler@@CAXAAVDebug@@PAU_EXCEPTION_POINTERS@@@Z",
+      "change": "add accepted name: the ledger names the row with invented stream and context types (BfmeStreamSZA, BfmeCtxSZA); the body is Zero Hour's DebugExceptionhandler::LogExceptionLocation, a private static taking the Debug stream and the exception pointers",
+      "pin": {
+        "size": 85,
+        "role": "owned",
+        "name": "?bfmeGoSZA@@YAXPAVBfmeStreamSZA@@PAUBfmeCtxSZA@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "retail reads ctx[4] (ContextRecord) +0xB8 (Eip), calls GetSymbol(Eip, buf[512], 512) and chains three Debug vtable slot 14 (operator<<(const char*)) calls with the strings 'Exception occured at\\n' and '.', matching Zero Hour LogExceptionLocation; the sibling LogRegisters/LogFPURegisters are private static members of the same class",
+        "verified": "verify_tu laptop/t4 debug_except.cpp debug_debug.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "debug_except.cpp 0x0003CBC0 MISSING",
+      "after": "debug_except.cpp 0x0003CBC0 MATCH"
     }
   ]
 }

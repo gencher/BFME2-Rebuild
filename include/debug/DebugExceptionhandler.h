@@ -18,6 +18,7 @@ public:
 	static long __stdcall ExceptionFilter(struct _EXCEPTION_POINTERS *exptr);
 
 private:
+	static void LogExceptionLocation(Debug &dbg, struct _EXCEPTION_POINTERS *exptr);
 	static void LogFPURegisters(Debug &dbg, struct _EXCEPTION_POINTERS *exptr);
 	static void LogRegisters(Debug &dbg, struct _EXCEPTION_POINTERS *exptr);
 };
