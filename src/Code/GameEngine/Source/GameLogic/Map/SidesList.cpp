@@ -14,6 +14,8 @@
 #include "Common/Xfer.h"
 #include "Common/XferException.h"
 #include "Common/StaticNameKey.h"
+#include "Draft/LibraryMapsParser.h"
+#include "Common/DataChunk.h"
 
 // The sides list singleton (retail VA 0x00E01D58, .bss: followed by this object's DRAWABLE_FRAMES_PER_FLASH copy and its
 // readPlayerNames static; Zero Hour defines it in SidesList.cpp).
@@ -697,6 +699,22 @@ SidesInfo &SidesInfo::operator=(const SidesInfo &that)
 // FUNCTION: BFME2 0x0032D554 size=494 name=?rva0032D554@SidesList@@QAEXXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0032D742 size=153 name=?parse@LibraryMapsParser@@UAE_NAAVDataChunkInput@@PAVDataChunkInfo@@@Z evidence=N:ledger tier=A
+bool LibraryMapsParser::parse(DataChunkInput &file, DataChunkInfo *info)
+{
+	_STL::vector<AsciiString> names;
+	Int count = file.readInt();
+	if (count > 0)
+	{
+		names.reserve(count);
+		do
+		{
+			names.push_back(file.readAsciiString());
+			--count;
+		} while (count > 0);
+	}
+	m_lists[(*m_count)++].swap(names);
+	return true;
+}
 
 // FUNCTION: BFME2 0x0032D7DB size=64 name=?forward@Rva0019C520Owner@@QAEHVAsciiString@@H@Z evidence=?:placeholder tier=A
 

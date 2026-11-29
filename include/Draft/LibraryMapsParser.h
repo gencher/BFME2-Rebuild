@@ -2,6 +2,8 @@
 // DRAFT: X:vptr-store and retail slot targets
 #pragma once
 #include <stddef.h>
+#include "Common/AsciiString.h"
+#include "Common/Vector.h"
 class DataChunkInfo;
 class DataChunkInput;
 #pragma pack(push,1) // DRAFT layout policy; all known offsets asserted below
@@ -9,6 +11,9 @@ class LibraryMapsParser {
 public:
   virtual void vfunc_0x00(); // slot=0x0 target=0x0041E6F3 mangled=??_GRva003B241AOwner@@QAEPAXI@Z
   virtual bool parse(DataChunkInput &, DataChunkInfo *); // slot=0x4 target=0x0032D742 mangled=?parse@LibraryMapsParser@@UAE_NAAVDataChunkInput@@PAVDataChunkInfo@@@Z
+  unsigned char m_unk0x04[0xC - 0x4]; // not recovered
+  _STL::vector<AsciiString> *m_lists; // +0x0C the per-side map name lists being filled
+  int *m_count; // +0x10 how many lists have been read
 };
 #pragma pack(pop)
 // DRAFT STILL NEEDS:
