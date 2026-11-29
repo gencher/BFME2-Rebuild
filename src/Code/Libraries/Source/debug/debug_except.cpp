@@ -4,6 +4,7 @@
 #define NO_STRICT
 #include <windows.h>
 #include <tlhelp32.h>
+#include <commctrl.h>
 #include <string.h>
 #include "debug/Debug.h"
 #include "debug/DebugExceptionhandler.h"
@@ -146,6 +147,163 @@ void DebugExceptionhandler::LogExceptionLocation(Debug &dbg, struct _EXCEPTION_P
 // FUNCTION: BFME2 0x0003CD30 size=635 name=?LogFPURegisters@DebugExceptionhandler@@CAXAAVDebug@@PAU_EXCEPTION_POINTERS@@@Z evidence=N:ledger
 
 // FUNCTION: BFME2 0x0003CFB0 size=957 name=?ExceptionDlgProc@@YGHPAXIIJ@Z evidence=N:ledger
+// State the exception filter leaves for the dialog procedure.
+static struct _EXCEPTION_POINTERS *exPtrs;
+static char verInfo[256];
+static char regInfo[1024];
+static char *reportText;
+static DebugStackwalk::Signature sig;
+
+typedef BOOL (WINAPI *IsDebuggerPresentProc)();
+
+int __stdcall ExceptionDlgProc(HWND hWnd, unsigned int uMsg, unsigned int wParam, long lParam)
+{
+	switch (uMsg)
+	{
+	case WM_INITDIALOG:
+		break;
+	case WM_COMMAND:
+		if (LOWORD(wParam) == IDOK || LOWORD(wParam) == 4)
+			EndDialog(hWnd, LOWORD(wParam));
+		else if (LOWORD(wParam) == 9)
+			DebugCopyToClipboard(reportText);
+	default:
+		return 0;
+	}
+
+	// the debugger button only makes sense with a debugger attached
+	HMODULE kernel = LoadLibraryA("kernel32");
+	if (kernel)
+	{
+		IsDebuggerPresentProc isDebuggerPresent =
+			(IsDebuggerPresentProc)GetProcAddress(kernel, "IsDebuggerPresent");
+		if (isDebuggerPresent && !isDebuggerPresent())
+			ShowWindow(GetDlgItem(hWnd, 4), 0);
+	}
+
+	// version
+	SendDlgItemMessageA(hWnd, 103, WM_SETTEXT, 0, (LPARAM)verInfo);
+
+	// registers
+	char *p = regInfo;
+	for (char *q = p;; q++)
+	{
+		if (!*q || *q == '\n')
+		{
+			bool quit = !*q;
+			*q = 0;
+			SendDlgItemMessageA(hWnd, 105, LB_ADDSTRING, 0, (LPARAM)p);
+			if (quit)
+				break;
+			p = q + 1;
+		}
+		else if (*q == '\r')
+			*q = 0;
+	}
+
+	// yes, this generates a GDI leak but we're crashing anyway
+	SendDlgItemMessageA(hWnd, 105, WM_SETFONT, (WPARAM)CreateFontA(13, 0, 0, 0, FW_NORMAL,
+		FALSE, FALSE, FALSE, ANSI_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
+		DEFAULT_QUALITY, FIXED_PITCH | FF_MODERN, NULL), MAKELPARAM(TRUE, 0));
+
+	// exception type
+	SendDlgItemMessageA(hWnd, 100, WM_SETTEXT, 0, (LPARAM)
+		DebugExceptionhandler::GetExceptionType(exPtrs, regInfo));
+	SendDlgItemMessageA(hWnd, 101, WM_SETTEXT, 0, (LPARAM)regInfo);
+
+	// address
+	struct _CONTEXT &ctx = *exPtrs->ContextRecord;
+	DebugStackwalk::Signature::GetSymbol(ctx.Eip, regInfo, sizeof(regInfo));
+	SendDlgItemMessageA(hWnd, 102, WM_SETTEXT, 0, (LPARAM)regInfo);
+
+	// stack
+	// (this code is a little messy because we're dealing with a raw list control)
+	HWND list;
+	list = GetDlgItem(hWnd, 104);
+	if (!sig.Size())
+	{
+		LVCOLUMNA c;
+		c.mask = LVCF_TEXT | LVCF_WIDTH;
+		c.pszText = "";
+		c.cx = 690;
+		ListView_InsertColumn(list, 0, &c);
+
+		LVITEMA item;
+		item.iItem = 0;
+		item.iSubItem = 0;
+		item.mask = LVIF_TEXT;
+		item.pszText = "No stack data available - check for dbghelp.dll";
+
+		item.iItem = ListView_InsertItem(list, &item);
+	}
+	else
+	{
+		// add columns first
+		LVCOLUMNA c;
+		c.mask = LVCF_TEXT | LVCF_WIDTH;
+		c.pszText = "";
+		c.cx = 0; // first column is empty (can't right-align 1st column)
+		ListView_InsertColumn(list, 0, &c);
+
+		c.mask = LVCF_TEXT | LVCF_WIDTH | LVCF_FMT;
+		c.pszText = "Address";
+		c.cx = 60;
+		c.fmt = LVCFMT_RIGHT;
+		ListView_InsertColumn(list, 1, &c);
+
+		c.mask = LVCF_TEXT | LVCF_WIDTH;
+		c.pszText = "Module";
+		c.cx = 120;
+		ListView_InsertColumn(list, 2, &c);
+
+		c.pszText = "Symbol";
+		c.cx = 300;
+		ListView_InsertColumn(list, 3, &c);
+
+		c.pszText = "File";
+		c.cx = 130;
+		ListView_InsertColumn(list, 4, &c);
+
+		c.pszText = "Line";
+		c.cx = 80;
+		ListView_InsertColumn(list, 5, &c);
+
+		// now add stack walk lines
+		for (unsigned k = 0; k < sig.Size(); k++)
+		{
+			DebugStackwalk::Signature::GetSymbol(sig.GetAddress(k), regInfo, sizeof(regInfo));
+
+			LVITEMA item;
+			item.iItem = k;
+			item.iSubItem = 0;
+			item.mask = 0;
+			item.iItem = ListView_InsertItem(list, &item);
+			item.mask = LVIF_TEXT;
+
+			item.iSubItem++;
+			item.pszText = strtok(regInfo, " ");
+			ListView_SetItem(list, &item);
+
+			item.iSubItem++;
+			item.pszText = strtok(NULL, ",");
+			ListView_SetItem(list, &item);
+
+			item.iSubItem++;
+			item.pszText = strtok(NULL, ",");
+			ListView_SetItem(list, &item);
+
+			item.iSubItem++;
+			item.pszText = strtok(NULL, ":");
+			ListView_SetItem(list, &item);
+
+			item.iSubItem++;
+			item.pszText = strtok(NULL, "");
+			ListView_SetItem(list, &item);
+		}
+	}
+
+	return 1;
+}
 
 // FUNCTION: BFME2 0x0003D370 size=14 name=?rva0003D370@@YAPAXXZ evidence=?:placeholder
 
