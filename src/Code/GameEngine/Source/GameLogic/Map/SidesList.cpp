@@ -287,6 +287,35 @@ AsciiString BuildListInfo::getScript() const
 // FUNCTION: BFME2 0x0032AA60 size=142 name=?Rva0032AA60Split@@YAKAAKABVAsciiString@@K@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0032AAEE size=236 name=?swapNodes@IndexedList@@QAEXHH@Z evidence=N:ledger tier=A
+void TeamsInfoRec::swapNodes(Int firstIndex, Int secondIndex)
+{
+	if (firstIndex == secondIndex)
+		return;
+	if (m_teams[firstIndex].m_prev == secondIndex)
+	{
+		Int savedIndex = firstIndex;
+		firstIndex = secondIndex;
+		secondIndex = savedIndex;
+	}
+
+	BfmeThingUBB *first = &m_teams[firstIndex];
+	BfmeThingUBB *second = &m_teams[secondIndex];
+	Int beforeFirst = first->m_prev;
+	m_teams[beforeFirst].m_next = first->m_next;
+	m_teams[first->m_next].m_prev = (short)beforeFirst;
+	Int beforeSecond = second->m_prev;
+	m_teams[beforeSecond].m_next = second->m_next;
+	m_teams[second->m_next].m_prev = (short)beforeSecond;
+
+	first->m_next = m_teams[beforeSecond].m_next;
+	first->m_prev = (short)beforeSecond;
+	m_teams[beforeSecond].m_next = (short)firstIndex;
+	m_teams[first->m_next].m_prev = (short)firstIndex;
+	second->m_next = m_teams[beforeFirst].m_next;
+	second->m_prev = (short)beforeFirst;
+	m_teams[beforeFirst].m_next = (short)secondIndex;
+	m_teams[second->m_next].m_prev = (short)secondIndex;
+}
 
 // FUNCTION: BFME2 0x0032ABDA size=184 name=?Rva00194810@@YA?AUBfmePairEL@@ABVBfmeWordEL@@@Z evidence=?:placeholder tier=A
 

@@ -4,9 +4,10 @@
 class VideoStreamInterface;
 class SubtitleEntry;
 class SubtitleManager;
+class UnicodeString;
 struct FieldParse;
 typedef SubtitleEntry *(__cdecl *VideoPlayerSubtitleFactory)(AsciiString *,int,
-    const AsciiString &,unsigned int,int,int,int,int,int);
+    const UnicodeString &,unsigned int,int,int,int,int,int);
 // Target table8E48A0 has29 slots; ctor6892D0/dtor6892F0 establish this
 // 0xC-byte SubsystemInterface-derived interface. name: donor (ZH), supported
 // by identical service ordering and the concrete VideoPlayer's base stores.
@@ -61,6 +62,8 @@ public:
     virtual void notifyVideoPlayerOfNewProvider(bool);
     virtual SubtitleManager *getSubTitleMgrForVideo(const AsciiString &);
     virtual void preserveStreamsOnNextReset();
+    VideoStreamInterface *addStream(VideoStreamInterface *);
+    void remove(VideoStreamInterface *);
 protected:
     AsciiString (__cdecl *m_movieName)(); //C, invoked689596
     int m_provider; //10

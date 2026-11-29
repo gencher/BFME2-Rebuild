@@ -14,6 +14,5 @@ struct Video {
     SubtitleManager *m_subtitleManager;
     Video() : m_hasSubtitles(0),m_volume(1.0f),m_isDefault(0),m_subtitleManager(0) {}
     ~Video();
-    Video &operator=(const Video &); // 0x00689380
 };
 typedef char Video_size[(sizeof(Video)==28)?1:-1];
