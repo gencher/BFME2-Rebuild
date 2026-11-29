@@ -6,6 +6,7 @@
 // Edges: left=unknown-rows right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:K, hypothesis:Z, hypothesis:name:Z, hypothesis:padding
 #include "WW3D2/Render2DClass.h"
+#include "WW3D2/Render2DBatch.h"
 #include "WWMath/RectClass.h"
 #include "WWMath/Vector2.h"
 
@@ -46,6 +47,19 @@
 // FUNCTION: BFME2 0x00118DE0 size=22 name=?at@Rva009339F0Box@@QAEPAFH@Z evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x00118E50 size=209 name=??4BfmeRender2DBatch@@QAEAAV0@ABV0@@Z evidence=N:ledger tier=B hypothesis:K
+BfmeRender2DBatch &BfmeRender2DBatch::operator=(const BfmeRender2DBatch &other)
+{
+	Texture = other.Texture;
+	for (int i = 0; i < 7; ++i)
+		RangeA[i] = other.RangeA[i];
+	for (int j = 0; j < 7; ++j)
+		RangeB[j] = other.RangeB[j];
+	for (int k = 0; k < 7; ++k)
+		RangeC[k] = other.RangeC[k];
+	for (int l = 0; l < 7; ++l)
+		RangeD[l] = other.RangeD[l];
+	return *this;
+}
 
 // FUNCTION: BFME2 0x00118F50 size=2821 name=?Render@Rva00118F50@@QAEXXZ evidence=?:placeholder tier=B hypothesis:K
 
