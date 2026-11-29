@@ -184,6 +184,7 @@ public:
 	void Rotate_Y(float s, float c);
 	void Rotate_Z(float theta);
 	void Rotate_Z(float s, float c);
+	WWINLINE void Scale(float scale);
 	// Pre-multiplying the rotation part (Zero Hour's matrix3d.h): retail expands all of them in place.
 	void In_Place_Pre_Rotate_X(float theta);	// the map's out-of-line copy: 0x000E9E27
 	void In_Place_Pre_Rotate_Y(float theta);	// the map's out-of-line copy: 0x000E9EF3
@@ -195,6 +196,20 @@ public:
 	Vector4 Row[3];		// 0x0
 };
 // SIZE 0x30
+
+// Uniform scale of the three axes (Zero Hour's matrix3d.h; it leaves the translation alone).
+WWINLINE void Matrix3D::Scale(float scale)
+{
+	Row[0][0] *= scale;
+	Row[1][0] *= scale;
+	Row[2][0] *= scale;
+	Row[0][1] *= scale;
+	Row[1][1] *= scale;
+	Row[2][1] *= scale;
+	Row[0][2] *= scale;
+	Row[1][2] *= scale;
+	Row[2][2] *= scale;
+}
 
 // Elementwise comparison over the three rows (HLodClass::Set_Transform 0x0019B6F0 expands it: four
 // columns per row, the first unequal element ends it).
