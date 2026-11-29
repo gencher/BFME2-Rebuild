@@ -1212,6 +1212,44 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
+    },
+    {
+      "id": "construct-asciistring",
+      "rva": "0x0002C485",
+      "op": "add_name",
+      "name": "??$_Construct@VAsciiString@@V1@@_STL@@YAXPAVAsciiString@@ABV1@@Z",
+      "change": "add accepted name: the ledger stand-in AsciiStringCopyConstructAtRva0002C485 is STLport's _Construct<AsciiString, AsciiString>, the placement copy that __uninitialized_copy<const AsciiString*, AsciiString*> (0x0002C4B2) calls once per element",
+      "pin": {
+        "size": 45,
+        "role": "owned",
+        "name": "?AsciiStringCopyConstructAtRva0002C485@@YAXPAVAsciiString@@ABV1@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x0002C485 is the 45-byte eh-prolog function: test this; if non-null push src; call StringBase<char> copy constructor 0x000365F0. __uninitialized_copy 0x0002C4B2 (ledger comdat for AsciiString) loops calling it, and the vector<AsciiString> copy constructor 0x000BC07E reaches it through that. The judge currently pairs the compiled _Construct<AsciiString> instance in SidesList.cpp with the unrelated 45-byte placeholder row 0x0032ACFC and reports WRONG_REFERENCE.",
+        "verified": "verify_tu laptop/t4 SidesList.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "SidesList.cpp 0x0032ACFC WRONG_REFERENCE once SidesInfo's copy constructor instantiates vector<AsciiString>'s copy",
+      "after": "the instance is paired with 0x0002C485 by name"
+    },
+    {
+      "id": "librarymapsparser-parse-struct-tag",
+      "rva": "0x0032D742",
+      "op": "add_name",
+      "name": "?parse@LibraryMapsParser@@UAE_NAAVDataChunkInput@@PAUDataChunkInfo@@@Z",
+      "change": "add accepted name: the ledger spells the DataChunkInfo parameter with the class tag (PAV); DataChunkInfo is a struct everywhere else (137 ledger names use PAU, include/Common/DataChunk.h defines it as a struct), so the struct-tag spelling is the same function",
+      "pin": {
+        "size": 153,
+        "role": "owned",
+        "name": "?parse@LibraryMapsParser@@UAE_NAAVDataChunkInput@@PAVDataChunkInfo@@@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "the judge pairs the compiled body with retail byte for byte (153 bytes, only the exception-handler relocation differs); the only remaining difference is the name: compiled ?parse@LibraryMapsParser@@UAE_NAAVDataChunkInput@@PAUDataChunkInfo@@@Z is MISNAMED against the class-tag spelling. The vtable slot is LibraryMapsParser slot 1 (table installed by the constructor); the body reads an int count, reads that many AsciiStrings into a vector and swaps it into the caller's list array.",
+        "verified": "verify_tu laptop/t4 SidesList.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "SidesList.cpp 0x0032D742 MISNAMED",
+      "after": "SidesList.cpp 0x0032D742 MATCH"
     }
   ]
 }
