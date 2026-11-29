@@ -669,25 +669,6 @@
       "after": "MATCH"
     },
     {
-      "id": "pathfinder-iteratecells-flingstruct",
-      "rva": "0x002E85AD",
-      "op": "add_name",
-      "name": "??$iterateCellsAlongLine@UFlingStruct@@@Pathfinder@@QAEHPBUICoord2D@@0W4PathfindLayerEnum@@PAUFlingStruct@@@Z",
-      "change": "add accepted name: the Bresenham cell walk is a member template over the callback block type, so the compiled symbol is the template instance for FlingStruct (the walk that inlines the block's cellCallback); the ledger spells it as a non-template protected member over the placeholder type Rva002E85ADInfo",
-      "pin": {
-        "size": 454,
-        "role": "owned",
-        "name": "?iterateCellsAlongLine@Pathfinder@@AAEHPBUICoord2D@@0W4PathfindLayerEnum@@PAURva002E85ADInfo@@@Z"
-      },
-      "evidence": {
-        "kind": "judge-reason",
-        "detail": "the 454-byte walk is the shared Bresenham body with the block's 136-byte cellCallback inlined; every caller passes a FlingStruct, whose out-of-line cellCallback is the neighbouring 0x002E7D6D",
-        "verified": "verify_tu --overlay-effect pathfinder.cpp"
-      },
-      "before": "MISSING",
-      "after": "MATCH"
-    },
-    {
       "id": "pathfinder-iteratecells-examinecells",
       "rva": "0x002F6B22",
       "op": "add_name",

@@ -69,20 +69,13 @@ public:
 	UnsignedInt m_unk0x04;							// +0x04
 	UnsignedShort m_unk0x08;						// +0x08
 	UnsignedShort m_unk0x0A;						// +0x0A
-	union
-	{
-		UnsignedInt m_flags;							// +0x0C the whole word
-		struct
-		{
-		UnsignedInt m_type : 4;							// +0x0C bits 0..3
-		UnsignedInt m_layer : 6;						// +0x0C bits 4..9, the cell's PathfindLayerEnum: 0x0052DED3 resets it to 1 (ground), 0x002E8251 compares (word & 0x3F0) with 0x10, 0x002E7ED6 and 0x002ED01E read (word >> 4) & 0x3F
-		UnsignedInt m_unkBits10 : 6;					// +0x0C bits 10..15 (0x0052DED3 clears them with the layer in one dword op)
-		UnsignedInt m_pinched : 1;						// +0x0C bit 16
-		UnsignedInt m_unkBits17 : 6;					// +0x0C bits 17..22
-		UnsignedInt m_flag23 : 1;						// +0x0C bit 23 (setFlag23 0x0052E0CE)
-		UnsignedInt m_unkBits24 : 8;					// +0x0C bits 24..31
-		};
-	};
+	UnsignedInt m_type : 4;							// +0x0C bits 0..3
+	UnsignedInt m_layer : 6;						// +0x0C bits 4..9, the cell's PathfindLayerEnum: 0x0052DED3 resets it to 1 (ground), 0x002E8251 compares (word & 0x3F0) with 0x10, 0x002E7ED6 and 0x002ED01E read (word >> 4) & 0x3F
+	UnsignedInt m_unkBits10 : 6;					// +0x0C bits 10..15 (0x0052DED3 clears them with the layer in one dword op)
+	UnsignedInt m_pinched : 1;						// +0x0C bit 16
+	UnsignedInt m_unkBits17 : 6;					// +0x0C bits 17..22
+	UnsignedInt m_flag23 : 1;						// +0x0C bit 23 (setFlag23 0x0052E0CE)
+	UnsignedInt m_unkBits24 : 8;					// +0x0C bits 24..31
 };
 
 typedef char PathfindCellSize[(sizeof(PathfindCell) == 0x10) ? 1 : -1];
