@@ -225,6 +225,7 @@ public:
 	Bool getWorldspaceBestContactPoint(Coord3D *result, const Coord3D *from, const char *boneName, Int a, Int b, Bool c) const;	// 0x002904DC (SpecialAbilityUpdate::isWithinStartAbilityRange 0x0044F28E)
 	Real Get3DCenterDistanceSquared(const Coord3D *point) const;	// 0x001E435D (map spells the parameter with the provisional class BfmeVec3EJ)
 	Coord3D rva00265514(const Object *other) const;	// 0x00265514: the 2D border vector from other to this object (Weapon::computeApproachTarget 0x002CAEA3)
+	void Get2DCenterVectorTo(Coord3D *vectorOut, const Coord3D *pos) const;	// 0x0026382B
 	Coord3D Get2DBorderVectorTo(const Coord3D *pos) const;	// 0x002C986B (Weapon::computeApproachTarget 0x002CAEA3)
 	Real rva002C9856(const Coord3D *pos, const Object *other) const;
 	Real rva002636F6(const Coord3D *pos, const void *other, const Coord3D *otherPos) const;	// 0x002636F6

@@ -39,6 +39,9 @@
 #include "GameLogic/FXList.h"
 #include "GameClient/Drawable.h"
 #include "Common/ThingFactory.h"
+#include "Common/Xfer.h"
+#include "Common/XferException.h"
+#include "GameLogic/ExperienceTracker.h"
 #include "Common/ThingTemplate.h"
 #include "Common/NameKeyGenerator.h"
 #include "GameLogic/Module/AssistedTargetingUpdate.h"
@@ -428,6 +431,18 @@ Real Object::rva002C9856(const Coord3D *pos, const Object *other) const
 }
 
 // FUNCTION: BFME2 0x002C986B size=119 name=?Get2DBorderVectorTo@Object@@QBE?AVCoord3D@@PBU2@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+Coord3D Object::Get2DBorderVectorTo(const Coord3D *pos) const
+{
+	Coord3D center;
+	Get2DCenterVectorTo(&center, pos);
+	Real distance = center.length();
+	Real radius = getMajorRadius();
+	if (distance <= radius)
+		center.zero();
+	else
+		center.scale((distance - radius) / distance);
+	return center;
+}
 
 // FUNCTION: BFME2 0x002C98E2 size=123 name=?rva002C98E2@BfmeRangedWeaponTemplate@@QAEMPAX@Z evidence=?:placeholder tier=A
 Real WeaponTemplate::rva002C98E2(const Object *source) const
@@ -737,6 +752,23 @@ void Weapon::processRequestAssistance(const Object *source, Object *victim)
 }
 
 // FUNCTION: BFME2 0x002CA753 size=187 name=?positionProjectileForLaunch@Weapon@@SAXPAVObject@@PBV2@W4WeaponSlotType@@H@Z evidence=N:ledger tier=A
+/*static*/ void Weapon::positionProjectileForLaunch(Object *projectile, const Object *launcher, WeaponSlotType wslot, Int specificBarrelToUse)
+{
+	if (launcher == NULL)
+	{
+		TheGameLogic->destroyObject(projectile);
+		return;
+	}
+
+	Matrix3D attachTransform(true);
+	Coord3D launchPos;
+	calcProjectileLaunchPosition(launcher, wslot, specificBarrelToUse, attachTransform, launchPos);
+
+	projectile->getDrawable()->setDrawableHidden(false);
+	projectile->setTransformMatrix(&attachTransform);
+	projectile->setPosition(&launchPos);
+	projectile->getExperienceTracker()->setExperienceSink(launcher->getID());
+}
 
 // FUNCTION: BFME2 0x002CA80E size=14 name=?parseWeaponBonusSet@WeaponBonusSet@@SAXPAVINI@@PAX1PBX@Z evidence=N:ledger tier=A
 void WeaponBonusSet::parseWeaponBonusSet(INI *ini, void * /*instance*/, void *store, const void * /*userData*/)
@@ -1389,6 +1421,68 @@ void Weapon::preFireWeapon(const Object *source, const Object *victim, const Coo
 }
 
 // FUNCTION: BFME2 0x002CDD47 size=579 name=?xfer@Weapon@@UAEXPAVXfer@@@Z evidence=N:ledger tier=A
+void Weapon::xfer(Xfer *xfer)
+{
+	Xfer::Version version(1, 3);
+	*xfer == version;
+
+	AsciiString templateName = m_template ? m_template->m_name : AsciiString("");
+	*xfer == templateName;
+	if (xfer->IsLoading())
+	{
+		m_template = TheWeaponStore->findWeaponTemplate(templateName);
+		if (m_template == NULL)
+			throw XferException(5, 0);
+	}
+
+	XferObjectID(xfer, &m_ownerID);
+	XferWeaponSlotType(xfer, &m_wslot);
+	*xfer == m_ammoInClip;
+	*xfer == m_whenWeCanFireAgain;
+	*xfer == m_whenPreAttackFinished;
+	*xfer == m_unk0x20;
+	*xfer == m_lastFireFrame;
+	*xfer == m_whenLastReloadStarted;
+	*xfer == m_unk0x2C;
+	*xfer == m_maxShotCount;
+	*xfer == m_curBarrel;
+	*xfer == m_numShotsForCurBarrel;
+
+	UnsignedShort scatterCount = m_scatterTargetsUnused.size();
+	*xfer == scatterCount;
+	Int targetIndex;
+	if (xfer->IsStoring())
+	{
+		for (_STL::vector<Int>::iterator it = m_scatterTargetsUnused.begin(); it != m_scatterTargetsUnused.end(); ++it)
+		{
+			targetIndex = *it;
+			*xfer == targetIndex;
+		}
+	}
+	else
+	{
+		m_scatterTargetsUnused.clear();
+		UnsignedShort i;
+		for (i = 0; i < scatterCount; ++i)
+		{
+			*xfer == targetIndex;
+			m_scatterTargetsUnused.push_back(targetIndex);
+		}
+	}
+
+	*xfer == m_pitchLimited;
+	*xfer == m_unk0x50;
+	*xfer == m_unk0x54;
+	if (!xfer->IsLightCRC())
+	{
+		XferWeaponStatus(xfer, &m_status);
+		*xfer == m_suspendFXFrame;
+	}
+	if (version.m_minimum >= 2)
+		*xfer == m_unk0x58;
+	if (version.m_minimum >= 3)
+		XferObjectID(xfer, &m_projectileStreamID);
+}
 
 // FUNCTION: BFME2 0x002CE063 size=159 name=?newOverride@WeaponStore@@QAEPAVWeaponTemplate@@PAV2@@Z evidence=N:ledger tier=A
 WeaponTemplate *WeaponStore::newOverride(WeaponTemplate *tmpl)

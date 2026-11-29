@@ -183,6 +183,10 @@ struct AssistanceRequestData
 	Real m_requestDistanceSquared;		// 0x8
 };
 
+// Free helpers that move a Weapon's slot and status through the Xfer int overload (Weapon::xfer).
+void XferWeaponSlotType(Xfer *xfer, WeaponSlotType *slotType);	// 0x00305CF2
+void XferWeaponStatus(Xfer *xfer, Int *status);					// 0x00305D82
+
 class Weapon : public Snapshot
 {
 	friend class WeaponStore;
