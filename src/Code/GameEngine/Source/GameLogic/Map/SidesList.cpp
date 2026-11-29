@@ -553,6 +553,28 @@ SidesInfo::SidesInfo() : m_pBuildList(NULL), m_dict(0)
 }
 
 // FUNCTION: BFME2 0x0032C6AD size=204 name=??0SidesInfo@@QAE@ABV0@@Z evidence=N:ledger tier=A
+SidesInfo::SidesInfo(const SidesInfo &that) : m_pBuildList(NULL), m_dict(that.m_dict), m_scripts(that.m_scripts), m_unk0x54(that.m_unk0x54)
+{
+	try
+	{
+		BuildListInfo *tail = NULL;
+		for (BuildListInfo *source = that.m_pBuildList; source != NULL; source = source->m_next)
+		{
+			BuildListInfo *copy = new BuildListInfo(*source);
+			copy->m_next = NULL;
+			if (tail != NULL)
+				tail->m_next = copy;
+			else
+				m_pBuildList = copy;
+			tail = copy;
+		}
+	}
+	catch (...)
+	{
+		::delete m_pBuildList;
+		throw;
+	}
+}
 
 // FUNCTION: BFME2 0x0032C779 size=214 name=?parseLibraryMapListsChunk@SidesList@@QAE_NAAVDataChunkInput@@PAUDataChunkInfo@@@Z evidence=N:ledger tier=A
 
