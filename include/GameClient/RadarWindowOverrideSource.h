@@ -6,6 +6,7 @@
 // is its pointer at +0x64). TheRadarWindowOverrideSource's VA is 0x00DFF028.
 #include "Common/GameType.h"
 class GameWindow;
+class AsciiString;
 
 class RadarWindowOverrideSource
 {
@@ -20,6 +21,9 @@ public:
 	void flashPlanningModeButton(Int frames);	// 0x002D383F
 	void flashHeroSelectButton(Int slot, Int frames);	// 0x002D36AE
 	void flashSelectBuilderButton(Int frames);	// 0x002D36C3 (the map types its parameter void *)
+	void playAlertMovie(const AsciiString *movie, Int value);	// 0x002D4341: opens the named movie in the override window's playback
 };
 
 extern RadarWindowOverrideSource *theRadarWindowOverrideSource;
+
+void __stdcall playRadarAlertMovie(const AsciiString *movie);	// 0x0029ACE3: forwards to TheRadarWindowOverrideSource's playAlertMovie when it exists

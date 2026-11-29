@@ -94,6 +94,7 @@ extern PlayerList *ThePlayerList;
 #include "Common/ICoord2D.h"
 #include "Common/MessageStream.h"
 #include "GameClient/Mouse.h"
+#include "GameClient/RadarWindowOverrideSource.h"
 #include "GameClient/SuperweaponInfo.h"
 // Edges: left=unknown-rows right=rests-on:veto; proof_first=false
 // Hypothesis rules: hypothesis:K, hypothesis:Z, hypothesis:name:invented
@@ -379,6 +380,11 @@ void InGameUI::expireAllHints(int type)
 }
 
 // FUNCTION: BFME2 0x0029ACE3 size=24 name=?bfmeGoBLD@@YGXPAX@Z evidence=N:ledger tier=B hypothesis:Z
+void __stdcall playRadarAlertMovie(const AsciiString *movie)
+{
+	if (theRadarWindowOverrideSource)
+		theRadarWindowOverrideSource->playAlertMovie(movie, 0);
+}
 
 // FUNCTION: BFME2 0x0029ACFB size=23 name=?rva0029ACFB@Rva0029ACFB@@UAEHXZ evidence=?:placeholder tier=B hypothesis:Z
 
