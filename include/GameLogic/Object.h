@@ -81,6 +81,16 @@ class Module;
 // the map spells it PartitionData). Only the call Object makes is declared.
 enum ObjectShroudStatus;
 enum CellShroudStatus;
+class PartitionData;
+// The shroud manager part that keeps the list of dirty per-object data (head at +0x34 of the manager implementation).
+class PartitionDirtyListOwner
+{
+public:
+	void prependDirtyModule(PartitionData *node);	// 0x0073B2A0
+
+	UnsignedInt m_unk0x00[13];						// 0x00
+	PartitionData *m_dirtyHead;						// 0x34
+};
 class PartitionData
 {
 public:
@@ -88,6 +98,13 @@ public:
 	void friend_updateCellsTouched();		// 0x0073B250 (Object::updateShroudNow 0x0028C11A)
 	Char EverSeenByPlayer(Int playerIndex);	// 0x0073A0C0
 	ObjectShroudStatus getShroudedStatus(Int playerIndex);	// 0x0073A6D0
+
+	PartitionDirtyListOwner *m_owner;		// 0x00
+	UnsignedInt m_unk0x04[4];				// 0x04
+	PartitionData **m_prevDirty;			// 0x14 the link in the dirty list that points at this node
+	PartitionData *m_nextDirty;				// 0x18
+	UnsignedInt m_unk0x1C[63];				// 0x1C
+	Bool m_isDirty;							// 0x118
 };
 class ObjectSMCHelper;
 class FoundationAIUpdateInterface;

@@ -5,6 +5,8 @@
 // Extents and edges are hypotheses; byte verification alone does not establish original TU boundaries.
 // Edges: left=unknown-rows right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:K, hypothesis:padding
+#include "GameLogic/Object.h"
+
 // FUNCTION: BFME2 0x00739730 size=8 name=?rva00739730@Rva00739730@@QAEXHH@Z evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x00739740 size=8 name=?setRegion@PartitionManager@@QAEXPBURegion3D@@M@Z evidence=N:ledger tier=B hypothesis:K
@@ -126,6 +128,16 @@
 // FUNCTION: BFME2 0x0073B280 size=17 name=?set@Rva008F8C30@@QAEXHH@Z evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x0073B2A0 size=31 name=?prependDirtyModule@PartitionDirtyListOwner@@QAEXPAVPartitionData@@@Z evidence=N:ledger tier=B hypothesis:K
+void PartitionDirtyListOwner::prependDirtyModule(PartitionData *node)
+{
+	PartitionData *oldHead = m_dirtyHead;
+	node->m_nextDirty = oldHead;
+	if (oldHead)
+		oldHead->m_prevDirty = &node->m_nextDirty;
+	node->m_prevDirty = &m_dirtyHead;
+	m_dirtyHead = node;
+}
+
 
 // FUNCTION: BFME2 0x0073B2C0 size=136 name=?rva008F8C70@ShroudManagerImpl@@QAEXPAVCDEProvider@@0@Z evidence=?:placeholder tier=B hypothesis:K
 
