@@ -22,6 +22,7 @@
 
 class ParticleBufferClass;
 class ParticleEmitterDefClass;
+class TextureAsset;
 class Vector3Randomizer;
 class ChunkSaveClass;
 struct NewParticleStruct;
@@ -29,6 +30,17 @@ struct NewParticleStruct;
 class ParticleEmitterClass : public RenderObjClass
 {
 public:
+	ParticleEmitterClass(float emit_rate, unsigned int burst_size, Vector3Randomizer *pos_rnd,
+		Vector3 base_vel, Vector3Randomizer *vel_rnd, float out_vel, float vel_inherit_factor,
+		ParticlePropertyStruct<Vector3> &color,
+		ParticlePropertyStruct<float> &opacity,
+		ParticlePropertyStruct<float> &size,
+		ParticlePropertyStruct<float> &rotation, float orient_rnd,
+		ParticlePropertyStruct<float> &frames,
+		ParticlePropertyStruct<float> &blur_times,
+		Vector3 accel, float max_age, float future_start, const TextureAsset &tex,
+		ShaderClass shader, int max_particles, int max_buffer_size, bool pingpong,
+		int render_mode, int frame_mode, const W3dEmitterLinePropertiesStruct *line_props);
 	ParticleEmitterClass(const ParticleEmitterClass &src);
 	ParticleEmitterClass &operator=(const ParticleEmitterClass &that);
 	virtual ~ParticleEmitterClass();									// slot 1: 0x001A1720
