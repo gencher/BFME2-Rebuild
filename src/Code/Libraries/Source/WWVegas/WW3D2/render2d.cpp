@@ -39,8 +39,17 @@
 // FUNCTION: BFME2 0x00118CC0 size=121 name=?rva00118CC0@Render2DRawArray@@QAEPAXH@Z evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x00118D40 size=31 name=??ARender2DRawArray@@QAEAAUBfmeRenderVertex@@I@Z evidence=N:ledger tier=B hypothesis:K
+BfmeRenderVertex &Render2DRawArray::operator[](unsigned int index)
+{
+	if (index >= Count)
+		return Data[0];
+	return Data[index];
+}
 
 // FUNCTION: BFME2 0x00118D60 size=20 name=??0Render2DRawArray@@QAE@XZ evidence=N:ledger tier=B hypothesis:K
+Render2DRawArray::Render2DRawArray() : Data(0), Size(0), Count(0), GrowthStep(16)
+{
+}
 
 // FUNCTION: BFME2 0x00118D80 size=90 name=?Add@Render2DRawArray@@QAEPAURender2DCharElement@@H@Z evidence=N:ledger tier=B hypothesis:K
 
@@ -66,8 +75,27 @@ BfmeRender2DBatch &BfmeRender2DBatch::operator=(const BfmeRender2DBatch &other)
 // FUNCTION: BFME2 0x00119A80 size=78 name=??0BfmeRender2DBatch@@QAE@ABV0@@Z evidence=N:ledger tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x00119D00 size=101 name=??1Render2DClass@@QAE@XZ evidence=N:ledger tier=B hypothesis:K
+Render2DClass::~Render2DClass()
+{
+}
 
 // FUNCTION: BFME2 0x00119F00 size=317 name=?Reset@Render2DClass@@QAEXXZ evidence=N:ledger tier=B hypothesis:K
+void Render2DClass::Reset()
+{
+	ArrayA.Reset_Active();
+	ArrayB.Reset_Active();
+	Batches.clear();
+	BfmeRender2DBatch batch;
+	for (int i = 0; i < 7; ++i) {
+		batch.RangeB[i] = -1;
+		batch.RangeC[i] = -1;
+		batch.RangeA[i] = -1;
+	}
+	for (int j = 0; j < 7; ++j)
+		batch.RangeD[j] = 0;
+	Batches.push_back(batch);
+	CurrentBatch = Texture.Has_Factory() ? -1 : 0;
+}
 
 // FUNCTION: BFME2 0x0011A040 size=7476 name=?Render@Render2DClass@@QAEXXZ evidence=N:ledger tier=B hypothesis:K
 
