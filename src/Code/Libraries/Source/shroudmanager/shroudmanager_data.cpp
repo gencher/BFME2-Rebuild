@@ -145,6 +145,17 @@ CellShroudStatus PartitionManager::getShroudStatusForPlayer(Int playerIndex, con
 // FUNCTION: BFME2 0x0073B220 size=38 name=?bfmeGoCDE@BfmeThingCDE@@QAEXXZ evidence=N:ledger tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x0073B250 size=37 name=?friend_updateCellsTouched@PartitionData@@QAEXXZ evidence=N:ledger tier=B hypothesis:K
+void PartitionData::friend_updateCellsTouched()
+{
+	if (m_prevDirty != NULL)
+	{
+		*m_prevDirty = m_nextDirty;
+		if (m_nextDirty != NULL)
+			m_nextDirty->m_prevDirty = m_prevDirty;
+		m_prevDirty = NULL;
+	}
+	UpdateCellsTouched();
+}
 
 // FUNCTION: BFME2 0x0073B280 size=17 name=?set@Rva008F8C30@@QAEXHH@Z evidence=?:placeholder tier=B hypothesis:K
 
