@@ -2,11 +2,25 @@
 // DRAFT: X:vptr-store and retail slot targets
 #pragma once
 #include <stddef.h>
+struct MilesSample;
 #pragma pack(push,1) // DRAFT layout policy; all known offsets asserted below
 class PlayingAudio {
 public:
   virtual ~PlayingAudio(); // slot=0x0 target=0x000A8E79 mangled=??_GPlayingAudio@@UAEPAXI@Z
+  unsigned char m_unk0x04[4]; // not recovered
+  union {
+    MilesSample *m_sample; // a sample handle for the plain 2D and 3D types
+    int m_loopIndex; // the loop buffer index for the looping types
+  }; // +0x08
+  unsigned char m_unk0x0C[8]; // not recovered
+  int m_type; // +0x14 0 2D sample, 1 looping 2D, 2 3D sample, 3 looping 3D, 4 and 5 stream
 };
 #pragma pack(pop)
+// A counted reference to a PlayingAudio.
+class PlayingAudioRef {
+public:
+  PlayingAudio *operator->() const { return m_audio; }
+  PlayingAudio *m_audio;
+};
 // DRAFT STILL NEEDS:
 // - binary allocation size unknown

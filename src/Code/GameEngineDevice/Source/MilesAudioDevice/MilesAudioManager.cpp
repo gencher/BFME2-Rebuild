@@ -473,8 +473,39 @@ void bfmeRepeatAT(void *a, void *b)
 // FUNCTION: BFME2 0x000525E5 size=125 name=??1LoopBuffer@MilesAudioManager@@QAE@XZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x00052662 size=52 name=?get3DSampleHandleForPlayingAudio@MilesAudioManager@@QAEPAXAAVPlayingAudioRef@@@Z evidence=N:ledger tier=A
+void *MilesAudioManager::get3DSampleHandleForPlayingAudio(PlayingAudioRef &playing)
+{
+	switch (playing->m_type) {
+	case 2:
+		return playing->m_sample;
+	case 3:
+		if (m_loopBuffers[playing->m_loopIndex].m_is3D) {
+			return m_loopBuffers[playing->m_loopIndex].m_3DSample;
+		}
+		return 0;
+	case 5:
+		return 0;
+	}
+	return 0;
+}
 
 // FUNCTION: BFME2 0x00052696 size=47 name=?get2DSampleHandleForPlayingAudio@MilesAudioManager@@QAEPAXPAX@Z evidence=N:ledger tier=A
+void *MilesAudioManager::get2DSampleHandleForPlayingAudio(void *ref)
+{
+	PlayingAudioRef &playing = *static_cast<PlayingAudioRef *>(ref);
+	switch (playing->m_type) {
+	case 0:
+		return playing->m_sample;
+	case 1:
+		break;
+	default:
+		return 0;
+	}
+	if (!m_loopBuffers[playing->m_loopIndex].m_is3D) {
+		return m_loopBuffers[playing->m_loopIndex].m_sample;
+	}
+	return 0;
+}
 
 // FUNCTION: BFME2 0x000526C5 size=140 name=?getAppropriateSampleHandleForPlayingAudio@MilesAudioManager@@QAEXAAVPlayingAudioRef@@PAPAX1@Z evidence=N:ledger tier=A
 

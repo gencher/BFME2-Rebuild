@@ -6,6 +6,7 @@
 #include "Common/Coord3D.h"
 #include "Common/AtomicRefCounted.h"
 #include "Common/AsciiString.h"
+#include "Draft/PlayingAudio.h"
 class AsciiString;
 enum AudioAffect;
 struct AudioEventInfo;
@@ -44,7 +45,6 @@ public:
 	BfmePoolRef10(const BfmePoolRef10 &other);
 	BfmePoolHolder88 *m_holder;
 };
-#pragma pack(push,1) // DRAFT layout policy; all known offsets asserted below
 class MilesAudioManager {
 public:
   virtual void vfunc_0x00(); // slot=0x0 target=0x00061AA1 mangled=??_GRva0060FE2@@UAEPAXI@Z
@@ -159,6 +159,8 @@ public:
   virtual void vfunc_0x1B4(); // slot=0x1B4 target=0x0005121F mangled=?rva0005121F@MilesAudioManager@@UAEMXZ
   virtual void vfunc_0x1B8(); // slot=0x1B8 target=0x000541DB mangled=?rva000541DB@MilesAudioManager@@UAEXXZ
   bool shouldUseDolbyProvider(); // 0x00051525: whether the selected speaker layout and audio detail level allow a Dolby provider
+  void *get3DSampleHandleForPlayingAudio(PlayingAudioRef &playing);
+  void *get2DSampleHandleForPlayingAudio(void *ref);
   void setMaxAmbientStreams(); // 0x00051565: caps the ambient stream count by the audio detail level
   AsciiString getProviderName(unsigned int providerNum) const; // 0x000547F3
   unsigned int getProviderIndex(const AsciiString &providerName) const; // 0x00056634
@@ -179,15 +181,27 @@ public:
   unsigned int m_providerCount; // +0x9CC
   unsigned char m_unk0x9D0[0xB3C - 0x9D0]; // not recovered
   Int m_activeMusicSystem[2]; // +0xB3C one per view type (getActiveMusicSystem reads it)
-  unsigned char m_unk0xB44[0xBF0 - 0xB44]; // not recovered
+  unsigned char m_unk0xB44[0xBD4 - 0xB44]; // not recovered
+  struct LoopBuffer
+  {
+    bool m_isValid; // +0x00
+    bool m_heldPaused; // +0x01
+    bool m_is3D; // +0x02
+    bool m_completionCheckPending; // +0x03
+    MilesSample *m_3DSample; // +0x04
+    MilesSample *m_sample; // +0x08
+    unsigned char m_unk0x0C[0x48 - 0x0C]; // not recovered
+  };
+  LoopBuffer *m_loopBuffers; // +0xBD4 the looping sample buffers
+  unsigned char m_unk0xBD8[0xBF0 - 0xBD8]; // not recovered
   Int m_speakerType; // +0xBF0 1..5 when a speaker layout is selected
 };
 typedef char MilesAudioManager_off_m_unk0x678[(offsetof(MilesAudioManager, m_unk0x678) == 0x678) ? 1 : -1];
 typedef char MilesAudioManager_off_m_maxAmbientStreams[(offsetof(MilesAudioManager, m_maxAmbientStreams) == 0x69C) ? 1 : -1];
 typedef char MilesAudioManager_off_m_providerCount[(offsetof(MilesAudioManager, m_providerCount) == 0x9CC) ? 1 : -1];
 typedef char MilesAudioManager_off_m_activeMusicSystem[(offsetof(MilesAudioManager, m_activeMusicSystem) == 0xB3C) ? 1 : -1];
+typedef char MilesAudioManager_off_m_loopBuffers[(offsetof(MilesAudioManager, m_loopBuffers) == 0xBD4) ? 1 : -1];
 typedef char MilesAudioManager_off_m_speakerType[(offsetof(MilesAudioManager, m_speakerType) == 0xBF0) ? 1 : -1];
-#pragma pack(pop)
 // DRAFT STILL NEEDS:
 // - binary allocation size unknown
 // - multiple distinct vtables; primary/secondary relationship unresolved
