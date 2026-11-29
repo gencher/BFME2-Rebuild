@@ -1585,6 +1585,10 @@ Bool HordeContain::rva0046F8F4()
 // FUNCTION: BFME2 0x0046FC1B size=638 name=?update@Rva0046FC1B@@QAEHXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0047042E size=25 name=?bfmeGoDSU@BfmeThingDSU@@QAEXPAX0@Z evidence=N:ledger tier=A
+void HordeContain::setMemberSlotIndex(Int memberID, Int slotIndex)
+{
+	m_slotIndexByMemberID[memberID] = slotIndex;
+}
 
 // FUNCTION: BFME2 0x00470447 size=101 name=?aiBfmeObjectCommand3D@AICommandInterface@@QAEXPAVObject@@W4CommandSourceType@@@Z evidence=N:ledger tier=A
 
