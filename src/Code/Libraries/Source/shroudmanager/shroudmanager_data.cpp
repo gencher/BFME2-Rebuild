@@ -6,10 +6,16 @@
 // Edges: left=unknown-rows right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:K, hypothesis:padding
 #include "GameLogic/Object.h"
+#include "GameLogic/PartitionManager.h"
 
 // FUNCTION: BFME2 0x00739730 size=8 name=?rva00739730@Rva00739730@@QAEXHH@Z evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x00739740 size=8 name=?setRegion@PartitionManager@@QAEXPBURegion3D@@M@Z evidence=N:ledger tier=B hypothesis:K
+void PartitionManager::setRegion(const Region3D *region, Real cellSize)
+{
+	((ShroudManager *)m_impl)->setRegion(region, cellSize);
+}
+
 
 // FUNCTION: BFME2 0x00739750 size=8 name=?rva00739750@Rva00739750@@QAEXPAX@Z evidence=?:placeholder tier=B hypothesis:K
 
@@ -20,10 +26,20 @@
 // FUNCTION: BFME2 0x00739780 size=8 name=?rva00739780@Rva00739780@@QAEXH@Z evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x00739790 size=8 name=?revealMapForPlayerPermanently@PartitionManager@@QAEXH@Z evidence=N:ledger tier=B hypothesis:K
+void PartitionManager::revealMapForPlayerPermanently(Int playerIndex)
+{
+	((ShroudManagerImpl *)m_impl)->RevealMapForPlayerPermanently(playerIndex);
+}
+
 
 // FUNCTION: BFME2 0x007397A0 size=8 name=?rva007397A0@PartitionManager@@QAEX_N@Z evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x007397B0 size=8 name=?undoRevealMapForPlayerPermanently@PartitionManager@@QAEXH@Z evidence=N:ledger tier=B hypothesis:K
+void PartitionManager::undoRevealMapForPlayerPermanently(Int playerIndex)
+{
+	((ShroudManager *)m_impl)->undoRevealMapForPlayerPermanently(playerIndex);
+}
+
 
 // FUNCTION: BFME2 0x007397C0 size=8 name=?rva007397C0@Rva007397C0@@QAEXH@Z evidence=?:placeholder tier=B hypothesis:K
 
@@ -32,6 +48,11 @@
 // FUNCTION: BFME2 0x007397E0 size=8 name=?rva007397E0@Rva007397E0@@QBEHHPBVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x007397F0 size=8 name=?getShroudStatusForPlayer@PartitionManager@@QBE?AW4CellShroudStatus@@HPBVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=B hypothesis:K
+CellShroudStatus PartitionManager::getShroudStatusForPlayer(Int playerIndex, const Coord3D *pos) const
+{
+	return ((ShroudManagerImpl *)m_impl)->GetShroudStatusForPlayer(playerIndex, pos);
+}
+
 
 // FUNCTION: BFME2 0x00739800 size=8 name=?rva00739800@Rva00739800@@QBE?AW4ObjectShroudStatus@@HPBVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=B hypothesis:K
 

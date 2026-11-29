@@ -28,12 +28,28 @@ class Object;
 class Coord3D;
 class Coord2D;
 struct Region2D;
+struct Region3D;
 
 enum CellShroudStatus
 {
 	CELLSHROUD_CLEAR,
 	CELLSHROUD_FOGGED,
 	CELLSHROUD_SHROUDED
+};
+
+// The shroud manager's implementation objects (the PartitionManager forwarders for the shroud manager
+// tail-jump into them with the +0x10 pointer).
+class ShroudManager
+{
+public:
+	void setRegion(const Region3D *region, Real cellSize);		// 0x0073DF50
+	void undoRevealMapForPlayerPermanently(Int playerIndex);	// 0x0073D810
+};
+class ShroudManagerImpl
+{
+public:
+	void RevealMapForPlayerPermanently(Int playerIndex);		// 0x0073B410
+	CellShroudStatus GetShroudStatusForPlayer(Int playerIndex, const Coord3D *pos) const;	// 0x0073B940
 };
 
 // Zero Hour's PartitionManager::FindPositionOptions. Retail's findPositionAround
@@ -118,6 +134,7 @@ public:
  Int sumCellValueForPlayers(const Coord3D *position, Int layer, UnsignedInt playerMask) const;
  void rva00739780(Int playerIndex);
  void rva007397C0(Int playerIndex);
+ void setRegion(const Region3D *region, Real cellSize);	// 0x00739740
  void revealMapForPlayerPermanently(Int playerIndex);	// 0x00739790
  void undoRevealMapForPlayerPermanently(Int playerIndex);	// 0x007397B0
  void doShroudReveal(const Coord2D *center, Real radius, Int playerMask);	// 0x00739A30
