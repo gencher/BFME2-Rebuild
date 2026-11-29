@@ -33,6 +33,7 @@
 #include "Common/DisabledTypes.h"
 #include "GameLogic/AI.h"
 #include "GameLogic/Module/ContainModule.h"
+#include "GameLogic/Module/AIUpdate.h"
 #include "Common/Player.h"
 #include "GameLogic/WeaponStore.h"
 #include "GameLogic/FXList.h"
@@ -632,6 +633,108 @@ void Weapon::processRequestAssistance(const Object *source, Object *victim)
 }
 
 // FUNCTION: BFME2 0x002C9E48 size=2315 name=?calcProjectileLaunchPosition@Weapon@@SAXPBVObject@@W4WeaponSlotType@@HAAVMatrix3D@@AAVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+/*static*/ void Weapon::calcProjectileLaunchPosition(const Object *launcher, WeaponSlotType wslot, Int specificBarrelToUse,
+	Matrix3D &worldTransform, Coord3D &worldPos)
+{
+	Real turretAngle = 0.0f;
+	Real turretPitch = 0.0f;
+	Matrix3D attachTransform(true);
+	Coord3D turretRotPos(0.0f, 0.0f, 0.0f);
+	Coord3D turretPitchPos(0.0f, 0.0f, 0.0f);
+	const AIUpdateInterface *ai = NULL;
+	const Drawable *draw = NULL;
+	const Object *host = NULL;
+	ContainModuleInterface *contain = NULL;
+	Bool useHost = false;
+	WhichTurretType tur;
+
+	// A rider fires from its mount's turret when the mount encloses it.
+	if (launcher->testStatus(OBJECT_STATUS_INSIDE_GARRISON) && (host = launcher->m_containedBy) != NULL)
+	{
+		if (host->getTemplate()->isKindOf0x115())
+		{
+			if (host->m_containedBy != NULL)
+			{
+				host = host->m_containedBy;
+				if (host)
+				{
+					contain = host->getContain();
+					if (contain && contain->getObjectStatusOfContained(launcher).test(OBJECT_STATUS_ENCLOSED))
+					{
+						ai = host->getAIUpdateInterface();
+						tur = ai ? ai->getWhichTurretForWeaponSlot(wslot, &turretAngle, &turretPitch) : TURRET_INVALID;
+						draw = host->getDrawable();
+						useHost = true;
+					}
+				}
+			}
+		}
+		else
+		{
+			if (host)
+			{
+				contain = host->getContain();
+				if (contain && contain->getObjectStatusOfContained(launcher).test(OBJECT_STATUS_ENCLOSED))
+				{
+					ai = host->getAIUpdateInterface();
+					tur = ai ? ai->getWhichTurretForWeaponSlot(wslot, &turretAngle, &turretPitch) : TURRET_INVALID;
+					draw = host->getDrawable();
+					useHost = true;
+				}
+			}
+		}
+	}
+	if (!useHost)
+	{
+		ai = launcher->getAIUpdateInterface();
+		tur = ai ? ai->getWhichTurretForWeaponSlot(wslot, &turretAngle, &turretPitch) : TURRET_INVALID;
+		draw = launcher->getDrawable();
+	}
+
+	if (!draw || !draw->getProjectileLaunchOffset(wslot, specificBarrelToUse, &attachTransform, tur, &turretRotPos, &turretPitchPos))
+	{
+		attachTransform.Make_Identity();
+		turretRotPos.zero();
+		turretPitchPos.zero();
+	}
+
+	const Weapon *weapon = launcher->getWeaponInWeaponSlot(wslot);
+	if (weapon && weapon->getTemplate()->m_rotatingTurret && tur != TURRET_INVALID)
+	{
+		// The attach transform is the pristine front and center position of the fire point.
+		// We can't read from the client, so we need to reproduce the actual point that
+		// takes turn and pitch into account.
+		Matrix3D turnAdjustment(1);
+		Matrix3D pitchAdjustment(1);
+
+		// To rotate about a point, move that point to 0,0, rotate, then move it back.
+		// Pre rotate will keep the first twist from screwing the angle of the second pitch.
+		pitchAdjustment.Translate(turretPitchPos.x, turretPitchPos.y, turretPitchPos.z);
+		pitchAdjustment.In_Place_Pre_Rotate_Y(-turretPitch);
+		pitchAdjustment.Translate(-turretPitchPos.x, -turretPitchPos.y, -turretPitchPos.z);
+
+		turnAdjustment.Translate(turretRotPos.x, turretRotPos.y, turretRotPos.z);
+		turnAdjustment.In_Place_Pre_Rotate_Z(turretAngle);
+		turnAdjustment.Translate(-turretRotPos.x, -turretRotPos.y, -turretRotPos.z);
+
+		Matrix3D tmp = attachTransform;
+		attachTransform.mul(turnAdjustment, pitchAdjustment);
+		attachTransform.postMul(tmp);
+	}
+
+	if (useHost)
+	{
+		if (host)
+			host->convertBonePosToWorldPos(NULL, &attachTransform, NULL, &worldTransform);
+	}
+	else
+	{
+		launcher->convertBonePosToWorldPos(NULL, &attachTransform, NULL, &worldTransform);
+	}
+
+	const Coord3D &pos = Coord3D(worldTransform[0][3], worldTransform[1][3], worldTransform[2][3]);
+	worldPos = pos;
+}
 
 // FUNCTION: BFME2 0x002CA753 size=187 name=?positionProjectileForLaunch@Weapon@@SAXPAVObject@@PBV2@W4WeaponSlotType@@H@Z evidence=N:ledger tier=A
 
