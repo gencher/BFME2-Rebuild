@@ -19,6 +19,8 @@ public:
 	void operator=(const TextureAsset &texture);		// 0x000424D0 (counts the new reference before dropping the old)
 	void clear();					// 0x0004D75B
 	SurfaceClass Get_Surface_Level();		// 0x00132D70 (level 0 of the texture's surfaces)
+	void Release_Device_Resources();		// 0x00132CAD (a default-pool texture is released before the device resets)
+	void Recreate_Device_Resources();		// 0x00132CD9 (and made again afterwards)
 	bool isSet() const { return m_factory != 0; }
 
 private:

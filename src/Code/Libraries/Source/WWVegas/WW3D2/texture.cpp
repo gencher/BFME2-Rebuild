@@ -12,6 +12,7 @@
 #include "WW3D2/dxwrapper.h"
 #include "WW3D2/WW3D.h"
 #include "WW3D2/TextureAsset.h"
+#include "GameClient/BfmeResetTextureRef.h"
 #include "Common/File.h"
 
 #include "WW3D2/ww3dformat.h"
@@ -354,12 +355,49 @@ int TextureBaseClass::Get_Impl_Unk3C() const
 // FUNCTION: BFME2 0x00132856 size=71 name=?getFilter@ShroudTexture@@QAEPAVShroudFilter@@XZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x0013289D size=236 name=?Get_Surface_Level@CursorTextureSlot@@QAE?AVW3DRadarResetSurface@@H@Z evidence=N:ledger tier=A
+SurfaceClass TextureAsset::Get_Surface_Level(int level)
+{
+	if (level < 0)
+		return SurfaceClass();
+	TextureAsset::Factory *factory = static_cast<TextureAsset::Factory *>(m_factory);
+	if (factory == NULL)
+		return SurfaceClass();
+	bool loaded = factory->IsLoaded();
+	if (loaded == false)
+		factory->LoadNow();
+	if (factory->m_impl->D3DTexture == NULL || factory->m_impl->m_unk0C != 0)
+		return SurfaceClass();
+	IDirect3DTexture9 *texture = NULL;
+	if (factory->m_impl->D3DTexture->QueryInterface(IID_IDirect3DTexture9, (void **)&texture) < 0 || texture == NULL)
+		return SurfaceClass();
+	IDirect3DSurface9 *item = NULL;
+	HRESULT result = texture->GetSurfaceLevel(level, &item);
+	if (result != 0)
+		Log_DX8_ErrorCode(result);
+	SurfaceClass surface(item);
+	if (item != NULL)
+		item->Release();
+	texture->Release();
+	return surface;
+}
 
 // FUNCTION: BFME2 0x00132989 size=266 name=?FillLevelSurfaces@CursorTextureSlot@@QAEXXZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x00132A93 size=101 name=?rva00132A93@Rva00132A93@@QAE_NPAX@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x00132AF8 size=139 name=?Apply@BfmeApplyTextureRef@@QAEXI@Z evidence=N:ledger tier=A
+void TextureAsset::Apply(unsigned int stage)
+{
+	TextureAsset::Factory *factory = static_cast<TextureAsset::Factory *>(m_factory);
+	if (factory == NULL) {
+		DXWrapper::Set_Texture(stage, NULL);
+	} else {
+		if (!factory->IsLoaded())
+			factory->LoadNow();
+		factory->m_impl->Apply(stage);
+		factory->Apply_Filter(stage);
+	}
+}
 
 // FUNCTION: BFME2 0x00132BD2 size=86 name=?Register@TextureAsset@@SAXPBD@Z evidence=N:ledger tier=A
 void TextureAsset::Register(const char *name)
@@ -392,8 +430,26 @@ void TextureAsset::SetQualityLevel(int level)
 }
 
 // FUNCTION: BFME2 0x00132CAD size=44 name=?Release_Device_Resources@BfmeResetTextureRef@@QAEXXZ evidence=N:ledger tier=A
+void BfmeResetTextureRef::Release_Device_Resources()
+{
+	TextureAsset::Factory *factory = static_cast<TextureAsset::Factory *>(m_factory);
+	if (factory != NULL) {
+		TextureAsset::Impl *impl = factory->m_impl;
+		if (impl != NULL && impl->D3DTexture != NULL && impl->m_unk50 == 0) {
+			impl->D3DTexture->Release();
+			factory->m_impl->D3DTexture = NULL;
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x00132CD9 size=54 name=?Recreate_Device_Resources@BfmeResetTextureRef@@QAEXXZ evidence=N:ledger tier=A
+void BfmeResetTextureRef::Recreate_Device_Resources()
+{
+	TextureAsset::Factory *factory = static_cast<TextureAsset::Factory *>(m_factory);
+	if (factory != NULL && factory->m_impl != NULL && factory->m_impl->D3DTexture == NULL && factory->m_impl->m_unk50 == 0)
+		factory->m_impl->CreateTexture(factory->m_impl->m_unk28[0], factory->m_impl->m_unk28[1], factory->m_impl->m_unk4C, factory->m_impl->m_unk44,
+			factory->m_impl->m_unk50, factory->m_impl->m_unk54, factory->m_impl->QualityLevel);
+}
 
 // FUNCTION: BFME2 0x00132D0F size=52 name=?rva00132D0F@Rva00132D0FHolder@@QAE_NXZ evidence=?:placeholder tier=A
 
@@ -401,6 +457,10 @@ void TextureAsset::SetQualityLevel(int level)
 // FUNCTION: BFME2 0x00132D5B size=21 name=?rva00132D5B@BfmeThing937B@@QAEXXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x00132D70 size=25 name=?Get_Surface_Level@CursorTextureSlot@@QAE?AVW3DRadarResetSurface@@XZ evidence=N:ledger tier=A
+SurfaceClass TextureAsset::Get_Surface_Level()
+{
+	return Get_Surface_Level(0);
+}
 
 // FUNCTION: BFME2 0x00132D89 size=237 name=?Get@TextureAsset@@SA?AVBFME2ParticleTextureHandle@@PBDHH@Z evidence=N:ledger tier=A
 
