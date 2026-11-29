@@ -178,21 +178,7 @@ struct FlingStruct
 	PathfindMoveCheck m_check;		// +0x0C
 	Bool m_checkMovement;			// +0x1C
 	FlingStruct(Pathfinder *pathfinder, Coord3D *dest, Int layer, const PathfindMoveCheck &check, Bool checkMovement);	// 0x002E7D3F
-	Int cellCallback(PathfindCell *, PathfindCell *to, Int toX, Int toY)	// 0x002E7D6D (also inlined into the walk 0x002E85AD)
-{
-	UnsignedInt flags = to->m_flags;
-	UnsignedInt type = flags & 0xF;
-	if (type == PathfindCell::CELL_BRIDGE_IMPASSABLE || type == PathfindCell::CELL_CLIFF || type == PathfindCell::CELL_OBSTACLE)
-		return 1;
-	if (m_checkMovement && !m_pathfinder->validMovementPosition(&m_check, to))
-		return 1;
-	if (m_layer == LAYER_GROUND && isWallLayer((flags >> 4) & 0x3F))
-		return 1;
-	m_layer = (flags >> 4) & 0x3F;
-	m_dest->x = (Real)(toX * 10);
-	m_dest->y = (Real)(toY * 10);
-	return 0;
-}
+	inline Int cellCallback(PathfindCell *from, PathfindCell *to, Int toX, Int toY);	// 0x002E7D6D (out of line, and inlined into the walk 0x002E85AD)
 };
 
 struct LinePassableStruct			// cellCallback 0x002ECE6A; IsLinePassable 0x002F1AF4, IsLinePassableForOptimize 0x002F1B66

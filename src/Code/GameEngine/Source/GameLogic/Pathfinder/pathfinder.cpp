@@ -431,6 +431,21 @@ FlingStruct::FlingStruct(Pathfinder *pathfinder, Coord3D *dest, Int layer, const
 
 
 // FUNCTION: BFME2 0x002E7D6D size=136 name=?cellCallback@Rva002E7D6DInfo@@QAEHPAVPathfindCell@@0HH@Z evidence=?:placeholder tier=A
+inline Int FlingStruct::cellCallback(PathfindCell *, PathfindCell *to, Int toX, Int toY)
+{
+	UnsignedInt flags = to->m_flags;
+	UnsignedInt type = flags & 0xF;
+	if (type == PathfindCell::CELL_BRIDGE_IMPASSABLE || type == PathfindCell::CELL_CLIFF || type == PathfindCell::CELL_OBSTACLE)
+		return 1;
+	if (m_checkMovement && !m_pathfinder->validMovementPosition(&m_check, to))
+		return 1;
+	if (m_layer == LAYER_GROUND && isWallLayer((flags >> 4) & 0x3F))
+		return 1;
+	m_layer = (flags >> 4) & 0x3F;
+	m_dest->x = (Real)(toX * 10);
+	m_dest->y = (Real)(toY * 10);
+	return 0;
+}
 
 
 // FUNCTION: BFME2 0x002E7DF5 size=49 name=??0Rva002E7DF5@@QAE@HABU_Rva002E7DF5Cell@@@Z evidence=?:placeholder tier=A
