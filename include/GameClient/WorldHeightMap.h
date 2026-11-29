@@ -28,6 +28,7 @@ public:
 	UnsignedShort getHeight(Int xIndex, Int yIndex) const;
 	void setHeight(Int xIndex, Int yIndex, UnsignedShort height);
 	Bool getFlipState(Int xIndex, Int yIndex) const;
+	Bool setDrawOrg(Int xOrg, Int yOrg);	// 0x000AC40D
 
 	Int getXExtent() const { return m_width; }
 	Int getYExtent() const { return m_height; }
@@ -57,12 +58,18 @@ public:
 	UnsignedShort *m_data;
 	std::vector<UnsignedByte> m_cellFlipState;
 	Int m_flipStateWidth;
+	unsigned char m_unk0x38[0x120A8];
+	Int m_drawOriginX;				// +0x120E0
+	Int m_drawOriginY;				// +0x120E4
+	Int m_drawWidthX;				// +0x120E8
+	Int m_drawHeightY;				// +0x120EC
 };
 
 typedef char WorldHeightMapWidthOffset[(offsetof(WorldHeightMap, m_width) == 0x08) ? 1 : -1];
 typedef char WorldHeightMapBorderOffset[(offsetof(WorldHeightMap, m_borderSize) == 0x10) ? 1 : -1];
 typedef char WorldHeightMapDataSizeOffset[(offsetof(WorldHeightMap, m_dataSize) == 0x20) ? 1 : -1];
 typedef char WorldHeightMapDataOffset[(offsetof(WorldHeightMap, m_data) == 0x24) ? 1 : -1];
+typedef char WorldHeightMapDrawOriginOffset[(offsetof(WorldHeightMap, m_drawOriginX) == 0x120E0) ? 1 : -1];
 typedef char WorldHeightMapFlipWidthOffset[(offsetof(WorldHeightMap, m_flipStateWidth) == 0x34) ? 1 : -1];
 
 #endif
