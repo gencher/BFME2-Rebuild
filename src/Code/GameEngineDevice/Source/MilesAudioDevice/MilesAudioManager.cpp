@@ -515,6 +515,46 @@ void *MilesAudioManager::get2DSampleHandleForPlayingAudio(void *ref)
 }
 
 // FUNCTION: BFME2 0x000526C5 size=140 name=?getAppropriateSampleHandleForPlayingAudio@MilesAudioManager@@QAEXAAVPlayingAudioRef@@PAPAX1@Z evidence=N:ledger tier=A
+void MilesAudioManager::getAppropriateSampleHandleForPlayingAudio(PlayingAudioRef &playing, void **sample, void **sample3D)
+{
+	switch (playing->m_type) {
+	case 0:
+		*sample3D = 0;
+		*sample = playing->m_sample;
+		break;
+	case 1:
+		*sample3D = 0;
+		if (!m_loopBuffers[playing->m_loopIndex].m_is3D)
+			*sample = m_loopBuffers[playing->m_loopIndex].m_sample;
+		else
+			*sample = 0;
+		break;
+	case 2:
+		*sample = 0;
+		*sample3D = playing->m_sample;
+		break;
+	case 3:
+		*sample = 0;
+		if (m_loopBuffers[playing->m_loopIndex].m_is3D)
+			*sample3D = m_loopBuffers[playing->m_loopIndex].m_3DSample;
+		else
+			*sample3D = 0;
+		break;
+	case 4:
+		*sample3D = 0;
+		*sample = 0;
+		break;
+	case 5:
+		*sample3D = 0;
+		*sample = 0;
+		break;
+	default:
+		*sample3D = 0;
+		*sample = 0;
+		break;
+	}
+}
+
 
 // FUNCTION: BFME2 0x00052751 size=27 name=??0ScreenToTerrainSet@@QAE@XZ evidence=N:ledger tier=A
 
