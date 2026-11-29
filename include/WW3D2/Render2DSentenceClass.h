@@ -47,15 +47,20 @@ public:
 	void Draw_Sentence(unsigned long color);									// 0x00104D97: all four colours the same
 	void Draw_Sentence(unsigned long color, unsigned long shadowColor, unsigned long hotKeyColor, unsigned long hotKeyShadowColor);	// 0x00155B00
 	void Set_Location(const Vector2 &location);
+	void Reset_Polys();															// 0x00154EC0
 
 	// The sentence builder the extents query calls (0x00159700): the Draw_Sentence helper that
 	// lays the text out left to right; hotKey/lineEnd are out parameters (may be null).
 	Vector2 Build_Sentence_Not_Centered(const unsigned short *text, int *hotKey, int *lineEnd, bool measureOnly);
 
 private:
+	void Reset_Sentence_Data();													// 0x00154F10
+	void Release_Pending_Surfaces();											// 0x00154F70
+
 	struct SentenceDataStruct
 	{
-		SurfaceClass Surface;
+		IDirect3DSurface9 *Surface;
+		void ReleaseSurface();		// defined inline in render2dsentence.cpp
 		RectClass ScreenRect;
 		RectClass UVRect;
 		bool operator==(const SentenceDataStruct &other) const;
@@ -63,7 +68,8 @@ private:
 
 	struct PendingSurfaceStruct
 	{
-		SurfaceClass Surface;
+		IDirect3DSurface9 *Surface;
+		void ReleaseSurface();		// defined inline in render2dsentence.cpp
 		DynamicVectorClass<Render2DClass *> Renderers;
 		bool operator==(const PendingSurfaceStruct &other) const;
 	};
