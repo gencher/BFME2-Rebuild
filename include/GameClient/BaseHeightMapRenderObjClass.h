@@ -105,6 +105,7 @@ public:
 	void addTree(UnsignedInt id, Coord3D location, Real scale, const Matrix3D *transform, Real angle,
 		const W3DTreeDrawModuleData *moduleData, Int kind, const AsciiString &modelName, const AsciiString &textureName);
 	Bool isCliffCell(Real x, Real y);
+	Bool evaluateAsVisibleCliff(Int xIndex, Int yIndex, Real valuesGreaterThanRad);
 	UnsignedByte rva0006B187(Real x, Real y);
 	UnsignedByte rva00067225(Real x, Real y);
 	Bool rva00067298(Real x, Real y);
