@@ -1080,6 +1080,25 @@
       "after": "MATCH"
     },
     {
+      "id": "pathfinder-checkdestination-wrapper",
+      "rva": "0x002F1C25",
+      "op": "add_name",
+      "name": "?checkDestination@Pathfinder@@QAE_NPAVObject@@HHW4PathfindLayerEnum@@H_N@Z",
+      "change": "descriptive name for the address-named row: the six-argument checkDestination (Zero Hour's public name) forwards to the eight-argument CheckDestination with a local result count and tests that count; the ledger spelling gives it six void pointers and an unsigned char return",
+      "pin": {
+        "size": 48,
+        "role": "owned",
+        "name": "?bfmeWrapE6E90@Pathfinder@@QAEEPAX00000@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x002F1C25 pushes false, the address of its sixth argument slot, then its six arguments, calls CheckDestination 0x002F00E9 (whose first six parameters are object, cell x, cell y, layer, radius, bool) and on success returns whether the count that call wrote into the slot is zero; the slot is a local the compiler placed in the dead sixth-argument slot, so the true sixth parameter is the bool the callee takes",
+        "verified": "verify_tu laptop/t1 pathfinder.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --why"
+      },
+      "before": "0x002F1C25 MISNAMED",
+      "after": "0x002F1C25 MATCH"
+    },
+    {
       "id": "vector3solidsphererandomizer-class-id",
       "rva": "0x00756B00",
       "op": "add_name",

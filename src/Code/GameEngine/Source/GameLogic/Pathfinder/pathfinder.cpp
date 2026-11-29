@@ -914,6 +914,13 @@ template Int Pathfinder::iterateCellsAlongLine<HordeMeleeLinePassableStruct>(con
 // FUNCTION: BFME2 0x002F1BD5 size=80 name=?cellCallback@Rva002F1BD5Info@@QAEHPAVPathfindCell@@0HH@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002F1C25 size=48 name=?bfmeWrapE6E90@Pathfinder@@QAEEPAX00000@Z evidence=N:ledger tier=A
+Bool Pathfinder::checkDestination(Object *obj, Int cellX, Int cellY, PathfindLayerEnum layer, Int radius, Bool centerInCell)
+{
+	Int blocked;
+	if (!CheckDestination(obj, cellX, cellY, layer, radius, centerInCell, &blocked, false))
+		return false;
+	return blocked == 0;
+}
 
 // FUNCTION: BFME2 0x002F1C5F size=42 name=?rva002F1C5F@Rva002F1C5F@@QAEPAV1@HH@Z evidence=?:placeholder tier=A
 
