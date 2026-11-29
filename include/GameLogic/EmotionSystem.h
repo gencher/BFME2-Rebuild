@@ -23,11 +23,14 @@ public:
 	EmotionTrackerUpdateEntry *findNugget(const AsciiString &name);
 	void AddEmotionNuggetTemplate(EmotionTrackerUpdateEntry *entry);
 	void RegisterScaryObject(Object *object);
+	Bool UnregisterScaryObject(Object *object);	// drops the object's ID from m_scaryObjectIDs (Object::onDie calls it for scary and hero things)
 
 private:
 	_STL::vector<EmotionTrackerUpdateEntry *> m_templates;	// +0x0C, findNugget and AddEmotionNuggetTemplate
 	_STL::vector<EmotionTrackerUpdateEntry *> m_unk0x18;	// destructor deletes each entry via 0x004DC9ED
 	_STL::vector<ObjectID> m_scaryObjectIDs;	// +0x24, RegisterScaryObject adds Object +0x74
 };
+
+extern EmotionSystem *TheEmotionSystem;
 
 typedef char EmotionSystem_size[(sizeof(EmotionSystem) == 0x30) ? 1 : -1];

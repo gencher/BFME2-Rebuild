@@ -49,6 +49,7 @@ public:
 	void updateBattleMarkers();
 	void requestEndGame(int arg);
 	void hideEndGame();
+	Bool findRegionContaining(Int key);	// forwards a non-zero key to the region manager's search (Object::onDie passes its living-world key)
 	LivingWorldRegion *getRegionByID(int id);
 	LivingWorldArmy *findPlayerArmy(int id);
 	LivingWorldArmy *findCityArmy(int id);

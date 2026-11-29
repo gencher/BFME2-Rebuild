@@ -13,6 +13,8 @@
 #include "Common/SubsystemInterface.h"
 #include "Common/Snapshot.h"
 class CellGrid;
+class Object;
+class DamageInfo;
 class VictorySystem : public SubsystemInterface, public Snapshot
 {
 public:
@@ -25,6 +27,7 @@ public:
     virtual const char *GetSnapshotName() const;
     virtual void xfer(Xfer *);
     virtual void newMap(); // primary slot14, +0x38
+    void onObjectDied(Object *victim, const DamageInfo *damageInfo); // credits the kill to the killer's player (Object::onDie)
 
     float m_cellSize; //10
     unsigned int m_playerCount; //14
@@ -40,4 +43,5 @@ public:
 typedef char VictorySystemSize[sizeof(VictorySystem)==0x140?1:-1];
 typedef char VictorySystemCellSizeOffset[offsetof(VictorySystem,m_cellSize)==0x10?1:-1];
 typedef char VictorySystemInitializedOffset[offsetof(VictorySystem,m_initialized)==0x134?1:-1];
+extern VictorySystem *TheVictorySystem;
 #endif

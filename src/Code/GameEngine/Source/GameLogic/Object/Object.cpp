@@ -67,6 +67,11 @@
 #include "GameLogic/Module/ObjectGuardingHelper.h"
 #include "GameLogic/Module/SpecialPowerModule.h"
 #include "GameLogic/Module/EmotionTrackerUpdate.h"
+#include "Common/VictorySystem.h"
+#include "GameLogic/EmotionSystem.h"
+#include "GameLogic/LivingWorldLogic.h"
+#include "GameLogic/CreateAHeroManager.h"
+#include "GameClient/Eva.h"
 #include "GameLogic/Module/SpecialPowerUpdateInterface.h"
 #include "GameLogic/Module/CollideModule.h"
 #include "GameLogic/Module/AIUpdate.h"
@@ -2750,6 +2755,18 @@ Bool Object::isMassSelectable() const
 // FUNCTION: BFME2 0x00293003 size=116 name=?rva00293003@Object@@QAEXPBX@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002930A9 size=92 name=?rva002930A9@Object@@QAEXPAX@Z evidence=?:placeholder tier=A
+void Object::notifySpawnerOfDeath(DamageInfo *damageInfo)
+{
+	Object *spawner = TheGameLogic->findObjectByID(m_producerID);
+	if (spawner)
+	{
+		SpawnBehaviorInterface *spawnerBehavior = spawner->getSpawnBehaviorInterface();
+		if (spawnerBehavior)
+			spawnerBehavior->onSpawnDeath(getID(), damageInfo);
+		else if (spawner->getContain() && spawner->getContain()->getHordeContainInterface())
+			spawner->getContain()->getHordeContainInterface()->notifyOfMemberDeath(this);
+	}
+}
 
 // FUNCTION: BFME2 0x00293105 size=181 name=?rva00293105@Object@@QAEXXZ evidence=?:placeholder tier=A
 
@@ -3158,6 +3175,105 @@ void Object::kill(DamageType damageType, DeathType deathType)
 }
 
 // FUNCTION: BFME2 0x00298517 size=798 name=?onDie@Object@@QAEXPAVDamageInfo@@@Z evidence=N:ledger tier=A
+void Object::onDie(DamageInfo *damageInfo)
+{
+	if (rva00293926(KINDOF_AUTO_RALLYPOINT))
+	{
+		setStatus(OBJECT_STATUS_BUILD_BEING_CANCELED, true);
+		clearModelConditionFlags(ModelConditionFlags(ModelConditionFlags::kInit, 0x45));
+	}
+
+	if (getTemplate()->isKindOf(KINDOF_CREATE_A_HERO))
+		TheCreateAHeroManager->UnbindHeroFromObjectAndUpdate(this);
+
+	Bool selfInflicted = (damageInfo->in.m_sourceID == getID());
+
+	if (m_radarData)
+		TheRadar->removeObject(this);
+
+	for (BehaviorModule **d = m_behaviors; *d; ++d)
+	{
+		DieModuleInterface *die = (*d)->getDie();
+		if (die)
+			die->onDie(damageInfo);
+		AIUpdateInterface *ai = (*d)->getAIUpdateInterface();
+		if (ai)
+			ai->vslot147();
+	}
+
+	if (TheVictorySystem)
+		TheVictorySystem->onObjectDied(this, damageInfo);
+
+	rva0028DAB9();
+
+	Object *container = m_containedBy;
+	if (container)
+	{
+		container->getContain()->removeFromContain(this, false);
+		clearModelConditionState((UnsignedInt)88);
+		if (getTemplate()->isKindOf(KINDOF_MINE))
+			container->kill(DAMAGE_UNRESISTABLE, DEATH_NORMAL);
+	}
+
+	setModelConditionState((ModelConditionFlagType)62);
+	clearModelConditionState((UnsignedInt)61);
+
+	if (!testStatus(OBJECT_STATUS_BOOKENDING))
+		TheAI->pathfinder()->RemoveObjectFromPathfindMap(this);
+
+	if (m_drawable)
+		m_drawable->rva002752F8();
+
+	notifySpawnerOfDeath(damageInfo);
+	makeDirty();
+
+	DelayedLuaEventList events;
+	TheLuaScriptEngine->DispatchEvent(1, this, &events);
+
+	if (getTemplate()->isKindOf(KINDOF_SCARY) || getTemplate()->isKindOf(KINDOF_HERO))
+		TheEmotionSystem->UnregisterScaryObject(this);
+
+	if (m_team)
+		m_team->notifyTeamOfObjectDeath(this);
+
+	if (!selfInflicted && damageInfo->in.m_deathType != DEATH_FADED)
+	{
+		const ThingTemplate *tpl = getTemplate();
+		if (tpl)
+		{
+			Int evaEvent;
+			Player *owner = getControllingPlayer();
+			Player *local = ThePlayerList->getLocalPlayer();
+			if (owner == local)
+				evaEvent = tpl->m_evaEventDieOwner;
+			else if (local && local->getRelationship(m_team) == ALLIES)
+				evaEvent = tpl->m_evaEventDieAlly;
+			else
+				evaEvent = tpl->m_evaEventDieEnemy;
+			if (evaEvent != -1)
+				TheEva->reportEvaEvent((EvaEventID)evaEvent, getPosition(), 0);
+		}
+	}
+
+	TheInGameUI->removeIdleWorker(this, getControllingPlayer()->getPlayerIndex());
+
+	if (getTemplate()->isKindOf(KINDOF_INFANTRY))
+	{
+		Object *attacker = TheGameLogic->findObjectByID(damageInfo->in.m_sourceID);
+		if (attacker && attacker->getTemplate()->isKindOf(KINDOF_I_WANT_TO_EAT_YOU))
+			setStatus(OBJECT_STATUS_PLEASE_EAT_ME, true);
+	}
+
+	if (testStatus(OBJECT_STATUS_HORDE_MEMBER) && !testModelConditionState((ModelConditionFlagType)0x220))
+	{
+		Real angle = getOrientation();
+		Real newAngle = angle + (GetGameLogicRandomValueReal(0.0f, 3.14159265f, "C:\\projects\\bfme2patch103\\bfme2\\Code\\GameEngine\\Source\\GameLogic\\Object\\Object.cpp", 0x2337) - 1.57079633f);
+		setOrientation(newAngle);
+	}
+
+	if (m_464)
+		TheLivingWorldLogic->findRegionContaining(m_464);
+}
 
 // FUNCTION: BFME2 0x00298835 size=94 name=?rva00298835@Rva00298835@@QAEXPAUBfmeCopyElementA@@@Z evidence=?:placeholder tier=A
 
