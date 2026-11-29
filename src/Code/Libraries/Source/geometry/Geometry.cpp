@@ -234,6 +234,19 @@ Bool GeometryInfo::usePluralShadowName() const
 
 // FUNCTION: BFME2 0x006BE450 size=96 name=?bfmeApplyEB@@YAXPAVBfmeObjEB@@@Z evidence=N:ledger tier=A
 
+void updateHeightOffsets(GeometryInfo *geometry)
+{
+	Coord3DBase offset;
+	offset.x = 0.0f;
+	offset.y = 0.0f;
+	offset.z = geometry->getMaxHeightAbovePosition() * 0.67f;
+	geometry->m_unk0x50 = offset;
+	if (geometry->m_unk0x44.z < offset.z)
+	{
+		geometry->m_unk0x44 = offset;
+	}
+}
+
 // FUNCTION: BFME2 0x006BE4C0 size=159 name=?calcPitches@GeometryInfo@@QBEXABVCoord3D@@ABV1@0AAM2@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
 void GeometryInfo::calcPitches(const Coord3D &thisPos, const GeometryInfo &that, const Coord3D &thatPos, Real &minPitch, Real &maxPitch) const
@@ -277,6 +290,17 @@ void GeometryInfo::calcPitches(const Coord3D &thisPos, const GeometryInfo &that,
 }
 
 // FUNCTION: BFME2 0x006BEA00 size=81 name=?parseGeometryHeight@GeometryInfo@@SAXPAVINI@@PAX1PBX@Z evidence=N:ledger tier=A
+
+/*static*/ void GeometryInfo::parseGeometryHeight(INI *ini, void * /*instance*/, void *store, const void * /*userData*/)
+{
+	GeometryInfo *self = static_cast<GeometryInfo *>(store);
+	if (self->m_shapes.size() != 0)
+	{
+		self->m_shapes.back().m_height = ini->scanReal(ini->getNextToken());
+	}
+	self->calcBoundingStuff();
+	updateHeightOffsets(self);
+}
 
 // FUNCTION: BFME2 0x006BEA60 size=71 name=?parseGeometryMajorRadius@GeometryInfo@@SAXPAVINI@@PAX1PBX@Z evidence=N:ledger tier=A
 /*static*/ void GeometryInfo::parseGeometryMajorRadius(INI *ini, void * /*instance*/, void *store, const void * /*userData*/)
