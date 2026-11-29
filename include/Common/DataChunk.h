@@ -129,6 +129,7 @@ public:
 	NameKeyType readNameKey();
 	AsciiString readAsciiString();
 	Bool parse(void *userData);
+	Bool isValidFileType();					// out of line in retail: the shared byte getter over m_contents.isOpenedForRead()
 	UnicodeString readUnicodeString();
 	Dict readDict();
 	AsciiString openDataChunk(DataChunkVersionType *version);

@@ -5,11 +5,15 @@
 #include "Common/AsciiString.h"
 #include "Common/Coord3D.h"
 
+class Xfer;
 #pragma pack(push, 1)
 class Waypoint
 {
 public:
+	Waypoint(UnsignedInt id, AsciiString name, const Coord3D *location, AsciiString label1, AsciiString label2, AsciiString label3, Bool biDirectional, Int pathType, AsciiString unk);
 	virtual ~Waypoint();
+	void xfer(Xfer *xfer);
+	void resolveLinks();	// resolves each stored link id into the waypoint it names
 
 	unsigned int getID() const { return m_id; }
 	const Coord3D *getLocation() const { return &m_location; }
@@ -62,6 +66,12 @@ public:
 	unsigned char m_unk0xBC[4];
 };
 #pragma pack(pop)
+
+// The id the next waypoint created by a map load receives.
+extern UnsignedInt TheNextWaypointID;
+
+// Transfers a waypoint id through the int overload.
+void XferWaypointID(Xfer *xfer, int *value);
 
 typedef char WaypointOffsets[(offsetof(Waypoint, m_numLinks) == 0x4C &&
 	offsetof(Waypoint, m_pathLabel3) == 0x58 && offsetof(Waypoint, m_pathType) == 0x60 &&

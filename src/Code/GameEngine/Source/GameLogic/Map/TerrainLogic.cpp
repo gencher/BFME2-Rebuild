@@ -18,6 +18,10 @@
 #include "GameLogic/Module/BodyModule.h"
 #include "GameLogic/TerrainLogic.h"
 #include "GameLogic/Waypoint.h"
+#include "Common/MapObject.h"
+#include "Common/Xfer.h"
+#include "Common/XferException.h"
+#include "GameClient/TerrainVisual.h"
 #include "Common/DataChunk.h"
 #include "Common/Coord3D.h"
 #include "GameLogic/Bridge.h"
@@ -1001,6 +1005,42 @@ void TerrainLogic::loadPostProcess()
 // FUNCTION: BFME2 0x00282B26 size=121 name=?rva00282B26@Rva00282B26@@QAEHPAX@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x00282BBB size=320 name=?loadMap@TerrainLogic@@UAE_NABVAsciiString@@PAVChunkInputStream@@_N2@Z evidence=N:ledger tier=A
+Bool TerrainLogic::loadMap(const AsciiString &filename, ChunkInputStream *pStrm, Bool query, Bool addWaypoints)
+{
+	if (filename.isEmpty())
+		return false;
+
+	m_filenameString = filename;
+
+	if (addWaypoints)
+	{
+		for (MapObject *pMapObj = MapObject::getFirstMapObject(); pMapObj; pMapObj = pMapObj->getNext())
+		{
+			if (pMapObj->isWaypoint())
+				addWaypoint(pMapObj);
+		}
+	}
+
+	try
+	{
+		pStrm->absoluteSeek(0);
+		DataChunkInput file(pStrm);
+		if (file.isValidFileType())
+		{
+			file.registerParser(AsciiString("WaypointsList"), AsciiString::TheEmptyString, parseWaypointDataChunk, NULL);
+			if (!file.parse(this))
+				return false;
+		}
+	}
+	catch (...)
+	{
+	}
+
+	if (!query)
+		TheTerrainVisual->load(getSourceFilename(), pStrm, getStandingWaterAreas(), getRiverAreas(), getStandingWaveAreas());
+
+	return true;
+}
 
 // FUNCTION: BFME2 0x00282CFB size=293 name=?rva00282CFB@TerrainLogic@@QAEXPBVCoord3D@@MI@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
@@ -1045,7 +1085,127 @@ Waypoint *TerrainLogic::getWaypointByID(UnsignedInt id)
 
 // FUNCTION: BFME2 0x00283642 size=515 name=?addTree@TerrainLogic@@QAEXPBVThingTemplate@@PBVCoord3D@@PBVMatrix3D@@M@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
+TerrainRecord::TerrainRecord(Int unk)
+{
+	m_unk0x2E = -1;
+	m_drawableID = INVALID_DRAWABLE_ID;
+	m_unk0x10 = unk;
+	m_template = NULL;
+	m_unk0x18 = false;
+	m_unk0x28 = 1;
+	m_unk0x2C = true;
+	m_unk0x2D = true;
+	m_position.x = 0.0f;
+	m_position.y = 0.0f;
+	m_position.z = 0.0f;
+	m_unk0x1C.x = 0.0f;
+	m_unk0x1C.y = 0.0f;
+	m_unk0x1C.z = 0.0f;
+}
+
 // FUNCTION: BFME2 0x00283845 size=970 name=?xfer@TerrainLogic@@MAEXPAVXfer@@@Z evidence=N:ledger tier=A
+void TerrainLogic::xfer(Xfer *xfer)
+{
+	if (xfer->IsLightCRC())
+		return;
+
+	Xfer::Version version(1, 2);
+	*xfer == version;
+
+	*xfer == m_bridgeDamageStatesChanged;
+	*xfer == m_unk0x60;
+
+	Int activeBoundary = m_unk0x3C;
+	*xfer == activeBoundary;
+	if (xfer->IsLoading())
+		setActiveBoundary(activeBoundary);
+
+	*xfer == m_numWaterToUpdate;
+	for (UnsignedInt i = 0; i < m_numWaterToUpdate; ++i)
+	{
+		if (xfer->IsStoring())
+		{
+			Int id = m_waterAreas->getID(m_waterToUpdate[i].waterTable);
+			*xfer == id;
+		}
+		else
+		{
+			Int id;
+			*xfer == id;
+			WaterHandle *handle = m_waterAreas->getHandleByID(id);
+			if (handle == NULL)
+				throw XferException(5, 0);
+			m_waterToUpdate[i].waterTable = handle;
+		}
+		*xfer == m_waterToUpdate[i].changePerFrame;
+		*xfer == m_waterToUpdate[i].targetHeight;
+		*xfer == m_waterToUpdate[i].damageAmount;
+		*xfer == m_waterToUpdate[i].currentHeight;
+	}
+
+	Int waypointID = TheNextWaypointID;
+	XferWaypointID(xfer, &waypointID);
+	TheNextWaypointID = waypointID;
+
+	if (xfer->IsLoading())
+	{
+		Bool more;
+		*xfer == more;
+		if (more)
+		{
+			Coord3D location;
+			location.zero();
+			do
+			{
+				Waypoint *way = new Waypoint(0x7FFFFFFF, AsciiString::TheEmptyString, &location, AsciiString::TheEmptyString,
+					AsciiString::TheEmptyString, AsciiString::TheEmptyString, false, 0, AsciiString::TheEmptyString);
+				way->xfer(xfer);
+				*xfer == more;
+			} while (more);
+		}
+		for (Waypoint *way = TheWaypointListHead; way; way = way->m_next)
+			way->resolveLinks();
+		m_waypointsByID.clear();
+	}
+	else
+	{
+		Bool more = true;
+		for (Waypoint *way = TheWaypointListHead; way; way = way->m_next)
+		{
+			*xfer == more;
+			way->xfer(xfer);
+		}
+		more = false;
+		*xfer == more;
+	}
+
+	Int numRecords = m_records.size();
+	*xfer == numRecords;
+	if (xfer->IsLoading())
+	{
+		_STL::vector<TerrainRecord *>::iterator end = m_records.end();
+		for (_STL::vector<TerrainRecord *>::iterator it = m_records.begin(); it != end; ++it)
+		{
+			if (*it)
+				delete *it;
+		}
+		m_records.clear();
+		m_records.reserve(numRecords);
+		for (Int i = 0; i < numRecords; ++i)
+			m_records.push_back(new TerrainRecord(0));
+	}
+	for (Int i = 0; i < numRecords; ++i)
+		m_records[i]->xfer(xfer);
+	if (xfer->IsLoading())
+		rebuildRecordIndex();
+
+	for (Int i = 0; i < 2500; ++i)
+		*xfer == m_unk0x588[i];
+	*xfer == m_unk0x1910;
+	*xfer == m_unk0x1914;
+	if (version.m_minimum >= 2)
+		*xfer == m_unk0x48;
+}
 
 // FUNCTION: BFME2 0x00283C0F size=49 name=?vslot1@TerrainLogicListenerA@@UAEXHPAVWaterHandle@@@Z evidence=N:ledger tier=A
 
