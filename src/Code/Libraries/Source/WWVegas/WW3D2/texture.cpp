@@ -16,6 +16,9 @@
 #include "Common/File.h"
 
 #include "WW3D2/ww3dformat.h"
+#include "WW3D2/w3d_file.h"
+#include "WW3D2/DX8Caps.h"
+#include "WWLib/chunkio.h"
 
 File *GetGameFile(const char *name);
 
@@ -471,6 +474,109 @@ void TextureAsset::SetQualityEnabled(bool enabled)
 }
 
 // FUNCTION: BFME2 0x00132FFB size=648 name=?Load_Texture@@YA?AVBFME2ParticleTextureHandle@@AAVChunkLoadClass@@@Z evidence=N:ledger tier=A
+TextureAsset Load_Texture(ChunkLoadClass &cload)
+{
+	char name[256];
+	if (cload.Open_Chunk() && cload.Cur_Chunk_ID() == W3D_CHUNK_TEXTURE) {
+		W3dTextureInfoStruct texinfo;
+		bool hastexinfo = false;
+		name[0] = 0;
+
+		// Read in the texture filename, and a possible texture info structure.
+		while (cload.Open_Chunk()) {
+			switch (cload.Cur_Chunk_ID()) {
+				case W3D_CHUNK_TEXTURE_NAME:
+					cload.Read(&name, cload.Cur_Chunk_Length());
+					break;
+
+				case W3D_CHUNK_TEXTURE_INFO:
+					cload.Read(&texinfo, sizeof(W3dTextureInfoStruct));
+					hastexinfo = true;
+					break;
+			}
+			cload.Close_Chunk();
+		}
+		cload.Close_Chunk();
+
+		// A .tga that the asset registry knows as a .dds or .jpg is loaded from that.
+		char *ext = strrchr(name, '.');
+		if (ext != NULL && _strcmpi(ext, ".tga") == 0) {
+			char alternate[256];
+			strcpy(alternate, name);
+			char *alternate_ext = alternate + (ext - name);
+			strcpy(alternate_ext, ".dds");
+			if (Render_Obj_Exists(alternate)) {
+				strcpy(name, alternate);
+			} else {
+				strcpy(alternate_ext, ".jpg");
+				if (Render_Obj_Exists(alternate))
+					strcpy(name, alternate);
+			}
+		}
+
+		if (hastexinfo) {
+			int mipcount;
+			bool no_lod = ((texinfo.Attributes & W3DTEXTURE_NO_LOD) == W3DTEXTURE_NO_LOD);
+
+			if (no_lod) {
+				mipcount = 1;
+			} else {
+				switch (texinfo.Attributes & W3DTEXTURE_MIP_LEVELS_MASK) {
+					case W3DTEXTURE_MIP_LEVELS_ALL:
+						mipcount = 0;
+						break;
+					case W3DTEXTURE_MIP_LEVELS_2:
+						mipcount = 2;
+						break;
+					case W3DTEXTURE_MIP_LEVELS_3:
+						mipcount = 3;
+						break;
+					case W3DTEXTURE_MIP_LEVELS_4:
+						mipcount = 4;
+						break;
+					default:
+						mipcount = 0;
+						break;
+				}
+			}
+
+			int format = WW3D_FORMAT_UNKNOWN;
+			switch (texinfo.Attributes & W3DTEXTURE_TYPE_MASK) {
+				case W3DTEXTURE_TYPE_COLORMAP:
+					break;
+
+				case W3DTEXTURE_TYPE_BUMPMAP:
+					if (DXWrapper::Is_Initted() && DXWrapper::Get_Current_Caps()->Support_Bump_Envmap()) {
+						// No mipmaps to bumpmap for now
+						mipcount = 1;
+
+						if (DXWrapper::Get_Current_Caps()->Support_Texture_Format(WW3D_FORMAT_U8V8))
+							format = WW3D_FORMAT_U8V8;
+						else if (DXWrapper::Get_Current_Caps()->Support_Texture_Format(WW3D_FORMAT_X8L8V8U8))
+							format = WW3D_FORMAT_X8L8V8U8;
+						else if (DXWrapper::Get_Current_Caps()->Support_Texture_Format(WW3D_FORMAT_L6V5U5))
+							format = WW3D_FORMAT_L6V5U5;
+					}
+					break;
+
+				default:
+					break;
+			}
+
+			TextureAsset newtex = TextureAsset::Get(name, mipcount, format);
+
+			if (no_lod)
+				newtex.Get_Filter().Set_Mip_Mapping(TextureFilterClass::FILTER_TYPE_NONE);
+			bool u_clamp = ((texinfo.Attributes & W3DTEXTURE_CLAMP_U) != 0);
+			newtex.Get_Filter().Set_U_Addr_Mode(u_clamp ? TextureFilterClass::TEXTURE_ADDRESS_CLAMP : TextureFilterClass::TEXTURE_ADDRESS_REPEAT);
+			bool v_clamp = ((texinfo.Attributes & W3DTEXTURE_CLAMP_V) != 0);
+			newtex.Get_Filter().Set_V_Addr_Mode(v_clamp ? TextureFilterClass::TEXTURE_ADDRESS_CLAMP : TextureFilterClass::TEXTURE_ADDRESS_REPEAT);
+			return newtex;
+		}
+		return TextureAsset::Get(name, 0, 0);
+	}
+	return TextureAsset();
+}
 
 // FUNCTION: BFME2 0x00133283 size=151 name=?bfmeReleaseQueuedDeviceInterfaces@@YAXXZ evidence=N:ledger tier=A
 static CriticalSection deferredTextureReleaseLock(1);

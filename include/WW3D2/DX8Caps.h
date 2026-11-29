@@ -17,6 +17,9 @@
 class DX8Caps
 {
 public:
+	bool Support_Bump_Envmap(void) const { return SupportBumpEnvmap; }	// the byte at +0x13C
+	bool Support_Texture_Format(WW3DFormat format) const;			// 0x0012B1A0
+
 	enum DriverVersionStatusType {
 		DRIVER_STATUS_UNKNOWN,
 		DRIVER_STATUS_GOOD,

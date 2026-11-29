@@ -123,6 +123,7 @@ public:
 		virtual bool Is_Recolor(void) { return true; }		// 17: 0x0050B5C6
 	};
 
+	TextureFilterClass &Get_Filter(void);						// 0x00132856 (the loaded factory's filter)
 	void Apply(unsigned int stage);							// 0x00132AF8 (the stage's texture: the loaded data's Apply, then the factory's filter; no factory clears the stage)
 	SurfaceClass Get_Surface_Level(int level);					// 0x0013289D (an empty surface for a level below zero, an unloaded or non-surface texture)
 	SurfaceClass Get_Surface_Level();						// 0x00132D70 (level 0)

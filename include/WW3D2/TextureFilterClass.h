@@ -26,6 +26,8 @@ public:
 
 	TxtAddrMode Get_U_Addr_Mode(void) const { return UAddressMode; }
 	TxtAddrMode Get_V_Addr_Mode(void) const { return VAddressMode; }
+	void Set_U_Addr_Mode(TxtAddrMode mode) { UAddressMode = mode; }
+	void Set_V_Addr_Mode(TxtAddrMode mode) { VAddressMode = mode; }
 
 	static void _Init_Filters(TextureFilterMode texture_filter);		// 0x0013EB60
 
@@ -41,6 +43,8 @@ public:
 		FILTER_TYPE_COUNT
 	};
 	enum { MAX_TEXTURE_STAGES = 16 };
+
+	void Set_Mip_Mapping(FilterType mip);						// 0x0013ED10 (shared with the other one-word setters)
 
 	static void _Set_Default_Min_Filter(FilterType filter);			// 0x0013ED20
 	static void _Set_Default_Mag_Filter(FilterType filter);			// 0x0013ED50
