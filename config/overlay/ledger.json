@@ -1098,6 +1098,82 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
+    },
+    {
+      "id": "meshmatdescclass-peek-single-texture-textureasset",
+      "rva": "0x000D2026",
+      "op": "add_name",
+      "name": "?Peek_Single_Texture@MeshMatDescClass@@QBE?AVTextureAsset@@HH@Z",
+      "change": "add accepted name: the per-pass texture getter returns the texture handle by value; the ledger spells the handle RefCountPtr<TextureClass>, which in this tree is TextureAsset (the neighbouring Set_Single_Texture 0x0015A7A0 and Set_Texture 0x0015DCC0 rows already accept the TextureAsset spelling)",
+      "pin": {
+        "size": 37,
+        "role": "comdat",
+        "name": "?Peek_Single_Texture@MeshMatDescClass@@QBE?AV?$RefCountPtr@VTextureClass@@@@HH@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "retail 0x004D2026 copy-constructs Texture[pass][stage] (this+0x78+(pass*2+stage)*4) into the hidden return slot through the handle copy constructor 0x004424BB and returns the slot; MaterialRemapperClass::Remap_Mesh 0x0016F220 calls it out of line. Judge at base: 'code target identity at 0xD2026: ledger name is a template instantiation; compiled symbol ?Peek_Single_Texture@MeshMatDescClass@@QBE?AVTextureAsset@@HH@Z is a hand-written stand-in'",
+        "verified": "verify_tu --overlay-effect matinfo.cpp"
+      },
+      "before": "0x0016F220 WRONG_REFERENCE",
+      "after": "0x0016F220 MATCH (with the 0x0015A910 entry)"
+    },
+    {
+      "id": "meshmatdescclass-get-texture-textureasset",
+      "rva": "0x0015A910",
+      "op": "add_name",
+      "name": "?Get_Texture@MeshMatDescClass@@QBE?AVTextureAsset@@HHH@Z",
+      "change": "add accepted name: the per-polygon texture getter returns the texture handle by value; RefCountPtr<TextureClass> is TextureAsset here, as for Set_Texture 0x0015DCC0",
+      "pin": {
+        "size": 80,
+        "role": "comdat",
+        "name": "?Get_Texture@MeshMatDescClass@@QBE?AV?$RefCountPtr@VTextureClass@@@@HHH@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "MaterialRemapperClass::Remap_Mesh 0x0016F220 calls 0x0055A910 (polygon, pass, stage) with a hidden return slot and destroys the returned handle; the per-polygon MeshModelClass forwarder 0x00143560 calls it the same way. Judge: compiled symbol ?Get_Texture@MeshMatDescClass@@QBE?AVTextureAsset@@HHH@Z is reported as a hand-written stand-in for the template-instantiation spelling",
+        "verified": "verify_tu --overlay-effect matinfo.cpp"
+      },
+      "before": "0x0016F220 WRONG_REFERENCE",
+      "after": "0x0016F220 MATCH (with the 0x000D2026 entry)"
+    },
+    {
+      "id": "meshmodelclass-peek-single-texture-textureasset",
+      "rva": "0x000D206A",
+      "op": "add_name",
+      "name": "?Peek_Single_Texture@MeshModelClass@@QBE?AVTextureAsset@@HH@Z",
+      "change": "add accepted name: the MeshModelClass forwarder to CurMatDesc->Peek_Single_Texture returns the texture handle (TextureAsset here, RefCountPtr<TextureClass> in the ledger's spelling)",
+      "pin": {
+        "size": 35,
+        "role": "comdat",
+        "name": "?Peek_Single_Texture@MeshModelClass@@QBE?AV?$RefCountPtr@VTextureClass@@@@HH@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "retail 0x004D206A loads CurMatDesc (this+0x94) and calls 0x004D2026 with the caller's return slot and (pass, stage); MaterialCollectorClass::Collect_Materials 0x001703D0 calls it out of line. Judge at base: 'code target identity at 0xD206A: ledger name is a template instantiation; compiled symbol ?Peek_Single_Texture@MeshModelClass@@QBE?AVTextureAsset@@HH@Z is a hand-written stand-in'",
+        "verified": "verify_tu --overlay-effect matinfo.cpp"
+      },
+      "before": "0x001703D0 WRONG_REFERENCE",
+      "after": "0x001703D0 MATCH (with the 0x00143560 entry)"
+    },
+    {
+      "id": "meshmodelclass-peek-texture-textureasset",
+      "rva": "0x00143560",
+      "op": "add_name",
+      "name": "?Peek_Texture@MeshModelClass@@QBE?AVTextureAsset@@HHH@Z",
+      "change": "add accepted name: the per-polygon texture forwarder is Zero Hour's MeshModelClass::Peek_Texture(pidx, pass, stage) (CurMatDesc->...); the ledger's bfmeGet is a generated name and BfmeHandleCX a placeholder for the TextureAsset handle",
+      "pin": {
+        "size": 48,
+        "role": "owned",
+        "name": "?bfmeGet@MeshModelClass@@QBE?AVBfmeHandleCX@@HHH@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "retail 0x00543560 loads CurMatDesc (this+0x94) and calls 0x0055A910 with the caller's return slot and (pidx, pass, stage); MaterialCollectorClass::Collect_Materials 0x001703D0 calls it in its per-polygon loop where Zero Hour's Collect_Materials calls mesh->Peek_Texture(poly_index, pass, stage)",
+        "verified": "verify_tu --overlay-effect matinfo.cpp"
+      },
+      "before": "0x001703D0 WRONG_REFERENCE",
+      "after": "0x001703D0 MATCH (with the 0x000D206A entry)"
     }
   ]
 }
