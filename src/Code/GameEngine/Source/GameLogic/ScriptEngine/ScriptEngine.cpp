@@ -1,4 +1,5 @@
 // stlport46
+// platformsdk
 #include <math.h>
 #include <stdio.h>
 #include "Common/AsciiString.h"
@@ -61,7 +62,7 @@ extern SidesList *TheSidesList;	// VA 0x00E01D58
 extern const FieldParse g_00BE3908[];	// VA 0x00BE3908: the template INI block's field table (InternalName, UIName, UIName2, HelpText)
 extern bool BFME2ScriptDebugLiteMode;	// VA 0x00E02D78
 extern LivingWorldLogic *TheLivingWorldLogic;	// VA 0x00DFEF10
-extern "C" __declspec(dllimport) void *__stdcall GetProcAddress(void *module, const char *name);
+#include <windows.h>
 extern int g_Va00DFE18C;	// VA 0x00DFE18C: how many frames the win / lose message stays up (Zero Hour's FRAMES_TO_SHOW_WIN_LOSE_MESSAGE); set by the frame-rate initializer 0x007AD7F3, defined with that initializer
 // This file's data (.bss 0x00DFE158..0x00DFE16F, object O002034C4, retail address order). The two frame counters at
 // 0x00DFE160/0x00DFE164 (Zero Hour's st_CurrentFrame/st_LastCurrentFrame) are not defined yet.
@@ -385,7 +386,7 @@ void ScriptEngine::notifyCameraChange()
 {
 	typedef void (*funcptr)();
 	if (st_DebugDLL) {
-		funcptr proc = (funcptr)GetProcAddress((void *)st_DebugDLL, "NotifyCameraChange");
+		funcptr proc = (funcptr)GetProcAddress((HMODULE)st_DebugDLL, "NotifyCameraChange");
 		if (proc)
 			proc();
 	}
@@ -398,8 +399,8 @@ Bool ScriptEngine::isTimeFast()
 	if (!TheGameLogic->isGamePaused() && TheWritableGlobalData->m_runFast)
 		return true;
 	if (st_DebugDLL) {
-		funcptr proc = (funcptr)GetProcAddress((void *)st_DebugDLL, "CanAppContinue");
-		proc = (funcptr)GetProcAddress((void *)st_DebugDLL, "RunAppFast");
+		funcptr proc = (funcptr)GetProcAddress((HMODULE)st_DebugDLL, "CanAppContinue");
+		proc = (funcptr)GetProcAddress((HMODULE)st_DebugDLL, "RunAppFast");
 		if (proc && proc()) {
 			g_00DFE168 = true;
 			return true;
@@ -414,7 +415,7 @@ void ScriptEngine::forceUnfreezeTime()
 {
 	typedef void (*funcptr)();
 	if (st_DebugDLL) {
-		funcptr proc = (funcptr)GetProcAddress((void *)st_DebugDLL, "ForceAppContinue");
+		funcptr proc = (funcptr)GetProcAddress((HMODULE)st_DebugDLL, "ForceAppContinue");
 		if (proc)
 			proc();
 	}
@@ -445,7 +446,7 @@ void rva00203C21()
 {
 	typedef void (__cdecl *SetSidesProc)(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
 	if (st_DebugDLL) {
-		SetSidesProc proc = (SetSidesProc)GetProcAddress((void *)st_DebugDLL, "SetTheSidesList");
+		SetSidesProc proc = (SetSidesProc)GetProcAddress((HMODULE)st_DebugDLL, "SetTheSidesList");
 		if (proc)
 			proc(TheSidesList, TheScriptEngine, TheAudio, TheWritableGlobalData, TheNameKeyGenerator, 0, 0, TheTacticalView, TheTerrainLogic, TheThingFactory, TheGameLogic);
 	}
@@ -566,7 +567,7 @@ void rva00204094()
 	typedef void (*funcptr)(UnsignedInt);
 	if (st_DebugDLL) {
 		rva00203C21();
-		funcptr proc = (funcptr)GetProcAddress((void *)st_DebugDLL, "SetFrameNumber");
+		funcptr proc = (funcptr)GetProcAddress((HMODULE)st_DebugDLL, "SetFrameNumber");
 		if (proc) {
 			proc(!TheGameLogic->rva001DCD1C() ? TheGameClient->getFrame() : TheLivingWorldLogic->m_turn);
 		}
@@ -579,7 +580,7 @@ void Rva002040E7GetFrameNumber()
 	typedef void (*funcptr)(UnsignedInt);
 	if (st_DebugDLL) {
 		rva00203C21();
-		funcptr proc = (funcptr)GetProcAddress((void *)st_DebugDLL, "SetFrameNumber");
+		funcptr proc = (funcptr)GetProcAddress((HMODULE)st_DebugDLL, "SetFrameNumber");
 		if (proc) {
 			GameLogic *logic = TheGameLogic;
 			proc(!logic->rva001DCD1C() ? logic->getFrame() : TheLivingWorldLogic->m_turn);
@@ -707,7 +708,7 @@ void ScriptEngine::updateLogicDebugFrame()
 		return;
 	Rva002040E7GetFrameNumber();
 	if (st_DebugDLL) {
-		funcptr proc = (funcptr)GetProcAddress((void *)st_DebugDLL, "CanAppContinue");
+		funcptr proc = (funcptr)GetProcAddress((HMODULE)st_DebugDLL, "CanAppContinue");
 		if (proc)
 			g_00DFE15D = proc();
 		return;
@@ -723,7 +724,7 @@ void ScriptEngine::_bfme_updateClientDebugFrame()
 		return;
 	rva00204094();
 	if (st_DebugDLL) {
-		funcptr proc = (funcptr)GetProcAddress((void *)st_DebugDLL, "CanAppContinue");
+		funcptr proc = (funcptr)GetProcAddress((HMODULE)st_DebugDLL, "CanAppContinue");
 		if (proc)
 			g_00DFE15C = proc();
 		return;
@@ -916,7 +917,7 @@ void ScriptEngine::AppendDebugMessage(const AsciiString &strToAdd, Bool forcePau
 		return;
 	if (!st_DebugDLL)
 		return;
-	funcptr proc = (funcptr)GetProcAddress((void *)st_DebugDLL, "AppendMessage");
+	funcptr proc = (funcptr)GetProcAddress((HMODULE)st_DebugDLL, "AppendMessage");
 	if (!proc)
 		return;
 	AsciiString msg;
@@ -961,9 +962,9 @@ void _appendMessage(const AsciiString &str, Bool isTrueMessage, Bool shouldPause
 		typedef void (*funcptr)(const char *);
 		funcptr proc;
 		if (shouldPause)
-			proc = (funcptr)GetProcAddress((void *)st_DebugDLL, "AppendMessageAndPause");
+			proc = (funcptr)GetProcAddress((HMODULE)st_DebugDLL, "AppendMessageAndPause");
 		else
-			proc = (funcptr)GetProcAddress((void *)st_DebugDLL, "AppendMessage");
+			proc = (funcptr)GetProcAddress((HMODULE)st_DebugDLL, "AppendMessage");
 		if (proc)
 			proc(msg.str());
 	}
@@ -992,9 +993,9 @@ static void _adjustVariable(const AsciiString &str, Int value, Bool shouldPause,
 	if (!st_DebugDLL)
 		return;
 	if (shouldPause)
-		proc = (funcptr)GetProcAddress((void *)st_DebugDLL, "AdjustVariableAndPause");
+		proc = (funcptr)GetProcAddress((HMODULE)st_DebugDLL, "AdjustVariableAndPause");
 	else
-		proc = (funcptr)GetProcAddress((void *)st_DebugDLL, "AdjustVariable");
+		proc = (funcptr)GetProcAddress((HMODULE)st_DebugDLL, "AdjustVariable");
 	if (!proc)
 		return;
 	proc(str.str(), buff);
