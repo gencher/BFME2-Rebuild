@@ -32,16 +32,25 @@
 #ifndef BFME2_WW3D2_FONTCHARSCLASS_H
 #define BFME2_WW3D2_FONTCHARSCLASS_H
 
+#include <string.h>
 #include "Common/StlMap.h"
 #include "WWLib/RefCountClass.h"
 #include "WWLib/wwstring.h"
 #include "WWLib/vector.h"
 
-// 0x001541E0 allocates PixelCapacity unsigned shorts and clears the last word.
+// 0x001541E0 allocates PixelCapacity unsigned shorts and clears them.
 // 0x001564C9 compares the next glyph's end offset against PixelCapacity.
 class FontCharsBuffer
 {
 public:
+	explicit FontCharsBuffer(int pixelCapacity) :			// 0x001541E0
+		PixelCapacity(pixelCapacity),
+		m_unk0x08(0)
+	{
+		Pixels = new unsigned short[pixelCapacity];
+		if (Pixels)
+			memset(Pixels, 0, pixelCapacity * sizeof(unsigned short));
+	}
 	unsigned short *Pixels;
 	int PixelCapacity;
 

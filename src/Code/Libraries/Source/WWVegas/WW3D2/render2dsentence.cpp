@@ -280,6 +280,24 @@ void FontCharsClass::ensureCharPage(unsigned short c)
 // FUNCTION: BFME2 0x00156390 size=249 name=?Record_Sentence_Chunk@Render2DSentenceClass@@AAEXXZ evidence=N:ledger tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x00156490 size=164 name=?Update_Current_Buffer@FontCharsClass@@AAEXH@Z evidence=N:ledger tier=B hypothesis:K
+void FontCharsClass::Update_Current_Buffer(int width)
+{
+	bool needs_new_buffer = (Buffers.Count() == 0);
+	int buffer_size = CharHeight * width;
+	if (!needs_new_buffer)
+	{
+		FontCharsBuffer *current = Buffers[Buffers.Count() - 1];
+		if (CurrPixelOffset + buffer_size > current->PixelCapacity)
+			needs_new_buffer = true;
+	}
+	if (needs_new_buffer)
+	{
+		if (buffer_size < 0x8000)
+			buffer_size = 0x8000;
+		Buffers.Add(new FontCharsBuffer(buffer_size));
+		CurrPixelOffset = 0;
+	}
+}
 
 // FUNCTION: BFME2 0x00156540 size=256 name=?rva00156540@Render2DSentenceClass@@QAEXPBURva00156540Param@@@Z evidence=?:placeholder tier=B hypothesis:K
 
