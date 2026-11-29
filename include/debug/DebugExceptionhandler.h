@@ -10,6 +10,9 @@
 class Debug;
 struct _EXCEPTION_POINTERS;
 
+// Receives the first window of a thread (debug_except.cpp); Debug::IsWindowed enumerates a thread's windows with it.
+int __stdcall EnumThreadWndProc(void *window, long param);
+
 class DebugExceptionhandler
 {
 public:
