@@ -1269,6 +1269,44 @@
       },
       "before": "debug_except.cpp 0x0003CBC0 MISSING",
       "after": "debug_except.cpp 0x0003CBC0 MATCH"
+    },
+    {
+      "id": "horde-containment-isvalidcontainerfor",
+      "rva": "0x00469647",
+      "op": "add_name",
+      "name": "?isValidContainerFor@HordeContain@@UAE_NPAVObject@@_N1@Z",
+      "change": "add accepted name: the ledger spells the slot slot38 with two int arguments; it is OpenContain's isValidContainerFor virtual (Object *, Bool checkCapacity, Bool flag) that HordeContain overrides",
+      "pin": {
+        "size": 37,
+        "role": "owned",
+        "name": "?slot38@HordeContain@@UAE_NPAVObject@@HH@Z"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "retail vtable 0x00C44EC8 (ContainModuleInterface at +0x20) slot 38 targets 0x00469647; OpenContain::isValidContainerFor sits in the same slot (0x00462977) and the body refuses units whose template has the KindOf bit at byte +0x115 then tail-calls the TransportContain override 0x00466EDE with the same three arguments",
+        "verified": "verify_tu laptop/t1 HordeContain.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "HordeContain.cpp 0x00469647 MISNAMED",
+      "after": "HordeContain.cpp 0x00469647 MATCH"
+    },
+    {
+      "id": "transportcontain-isvalidcontainerfor",
+      "rva": "0x00466EDE",
+      "op": "add_name",
+      "name": "?isValidContainerFor@TransportContain@@UAE_NPAVObject@@_N1@Z",
+      "change": "add accepted name: the ledger spells the slot slot38 with two int arguments; it is TransportContain's override of OpenContain::isValidContainerFor",
+      "pin": {
+        "size": 258,
+        "role": "owned",
+        "name": "?slot38@TransportContain@@UAE_NPAVObject@@HH@Z"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "slot 38 of the ContainModuleInterface table at +0x20 (0x00C44EC8 for HordeContain, the TransportContain table likewise) is the isValidContainerFor slot OpenContain fills with 0x00462977; HordeContain's override 0x00469647 calls this body with the same (Object *, Bool, Bool)",
+        "verified": "verify_tu laptop/t1 HordeContain.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "HordeContain.cpp 0x00469647 WRONG_REFERENCE",
+      "after": "HordeContain.cpp 0x00469647 MATCH"
     }
   ]
 }
