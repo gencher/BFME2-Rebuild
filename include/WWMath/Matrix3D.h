@@ -178,6 +178,7 @@ public:
 	void Translate(const Vector3 &t);
 	void Translate(float x, float y, float z);
 	void mul(const Matrix3D &a, const Matrix3D &b);
+	void preMul(const Matrix3D &that);
 	void postMul(const Matrix3D &that);
 	void Rotate_X(float theta);
 	void Rotate_X(float s, float c);
@@ -475,6 +476,12 @@ WWINLINE void Matrix3D::mul(const Matrix3D &A, const Matrix3D &B)
 	this->Row[0].W = submul(A.Row[0], tmp1, tmp2, tmp3) + A.Row[0].W;
 	this->Row[1].W = submul(A.Row[1], tmp1, tmp2, tmp3) + A.Row[1].W;
 	this->Row[2].W = submul(A.Row[2], tmp1, tmp2, tmp3) + A.Row[2].W;
+}
+
+// does "this = that * this"
+WWINLINE void Matrix3D::preMul(const Matrix3D &that)
+{
+	this->mul(that, *this);
 }
 
 // does "this = this * that" (Zero Hour's row-by-row form, AVOID_TEMP_IN_POSTMUL)

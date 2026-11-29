@@ -37,6 +37,7 @@ void rva000C48DB(void*,void*,void*,void*);
 #include "GameClient/Drawable.h"
 #include "GameClient/W3DTerrainTracks.h"
 #include <math.h>
+#include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 #include "Common/INIException.h"
@@ -436,6 +437,61 @@ Int AnimConditionInfo::pickRandomAnimation(Int avoid, Int maximum)
 // FUNCTION: BFME2 0x000B51DA size=243 name=?rva000B51DA@W3DModelDraw@@UAEXI@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000B52CD size=1145 name=?getCurrentBonePositions@W3DModelDraw@@UBEHPBDHPAVCoord3D@@PAVMatrix3D@@H@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+Int W3DScriptedModelDraw::getCurrentBonePositions(const char *boneNamePrefix, Int startIndex, Coord3D *positions,
+	Matrix3D *transforms, Int maxBones) const
+{
+	const int MAX_BONE_GET = 64;
+	static Matrix3D scratchTransforms[MAX_BONE_GET];
+
+	if (maxBones > MAX_BONE_GET)
+		maxBones = MAX_BONE_GET;
+
+	if (transforms == NULL)
+		transforms = scratchTransforms;
+
+	if (!m_renderObject)
+		return 0;
+
+	Matrix3D originalTransform = m_renderObject->Get_Transform();
+	Matrix3D inverse;
+	originalTransform.Get_Orthogonal_Inverse(inverse);
+
+	Int posCount = 0;
+	Int endIndex = (startIndex == 0) ? 0 : 99;
+	char buffer[256];
+	Int i;
+	for (i = startIndex; i <= endIndex; ++i)
+	{
+		if (i == 0)
+			strcpy(buffer, boneNamePrefix);
+		else
+			sprintf(buffer, "%s%02d", boneNamePrefix, i);
+
+		Int boneIndex = m_renderObject->Get_Bone_Index(buffer);
+		if (boneIndex == 0)
+			break;
+
+		transforms[posCount] = m_renderObject->Get_Bone_Transform(boneIndex);
+		transforms[posCount].preMul(inverse);
+
+		++posCount;
+		if (posCount >= maxBones)
+			break;
+	}
+
+	if (positions && transforms)
+	{
+		for (i = 0; i < posCount; ++i)
+		{
+			Vector3 pos = transforms[i].Get_Translation();
+			positions[i].x = pos.X;
+			positions[i].y = pos.Y;
+			positions[i].z = pos.Z;
+		}
+	}
+
+	return posCount;
+}
 
 // FUNCTION: BFME2 0x000B5746 size=8 name=?rva000B5746@Rva000B5746@@QAEPAXABVModelConditionFlags@@@Z evidence=?:placeholder tier=A
 
