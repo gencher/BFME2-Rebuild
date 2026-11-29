@@ -927,6 +927,25 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
+    },
+    {
+      "id": "texturebaseclass-assign",
+      "rva": "0x000424D0",
+      "op": "add_name",
+      "name": "??4TextureBaseClass@@QAEAAV0@ABV0@@Z",
+      "change": "add accepted name: the handle assignment the ledger spells as RefCountPtr<TextureClass>::operator= is the texture handle's own operator= (adds a reference to the new asset factory, releases the old one, stores the pointer); W3DSnowManager::updateIniSettings and ReAcquireResources assign a TextureAsset::Get result through it",
+      "pin": {
+        "size": 40,
+        "role": "comdat",
+        "name": "??4?$RefCountPtr@VTextureClass@@@@QAEABV0@ABV0@@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "the judge pairs both snow bodies byte for byte with retail; the only remaining difference is the callee: 'code target identity at 0x424D0: ledger name is a template instantiation; compiled symbol ??4TextureBaseClass@@QAEAAV0@ABV0@@Z is a hand-written stand-in'. Retail 0x004424D0 is the 40-byte add-ref / release / store sequence of TextureBaseClass::operator= (same shape as the ICF-folded destructor 0x0017098D, whose accepted names already include ??1TextureBaseClass-family names)",
+        "verified": "verify_tu --overlay-effect W3DSnow.cpp"
+      },
+      "before": "WRONG_REFERENCE",
+      "after": "MATCH"
     }
   ]
 }
