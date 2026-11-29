@@ -181,9 +181,9 @@ public:
 
 	bool Add(const T &object)
 	{
-		if (ActiveCount >= this->VectorMax) {
-			if ((this->IsAllocated || this->VectorMax == 0) && GrowthStep > 0) {
-				if (!Resize(this->VectorMax + GrowthStep))
+		if (ActiveCount >= this->Length()) {
+			if ((this->IsAllocated || !this->VectorMax) && GrowthStep > 0) {
+				if (!Resize(this->Length() + GrowthStep))
 					return false;
 			} else {
 				return false;

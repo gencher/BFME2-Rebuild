@@ -10,6 +10,7 @@
 #include "WW3D2/VertexMaterialClass.h"
 #include "WW3D2/MaterialCollectorClass.h"
 #include "WW3D2/MaterialRemapperClass.h"
+#include "WW3D2/MeshModelClass.h"
 
 // FUNCTION: BFME2 0x0016EC00 size=199 name=?Remap_Texture@MaterialRemapperClass@@QAE?AVBfmeHandleCX@@ABV2@@Z evidence=N:ledger tier=B hypothesis:Z
 TextureAsset MaterialRemapperClass::Remap_Texture(const TextureAsset &src)
@@ -80,6 +81,42 @@ MaterialRemapperClass::~MaterialRemapperClass(void)
 
 
 // FUNCTION: BFME2 0x0016F220 size=573 name=?Remap_Mesh@MaterialRemapperClass@@QAEXPBVMeshMatDescClass@@PAV2@@Z evidence=N:ledger tier=B hypothesis:Z
+void MaterialRemapperClass::Remap_Mesh(const MeshMatDescClass *srcmeshmatdesc, MeshMatDescClass *destmeshmatdesc)
+{
+	if (SrcMatInfo->Vertex_Material_Count() >= 1) {
+
+		for (int pass = 0; pass < srcmeshmatdesc->Get_Pass_Count(); pass++) {
+
+			if (srcmeshmatdesc->Has_Material_Array(pass)) {
+				for (int vert_index = 0; vert_index < srcmeshmatdesc->Get_Vertex_Count(); vert_index++) {
+					VertexMaterialClass *src = srcmeshmatdesc->Peek_Material(vert_index, pass);
+					destmeshmatdesc->Set_Material(vert_index, Remap_Vertex_Material(src), pass);
+				}
+			} else {
+				VertexMaterialClass *src = srcmeshmatdesc->Peek_Single_Material(pass);
+				destmeshmatdesc->Set_Single_Material(Remap_Vertex_Material(src), pass);
+			}
+		}
+	}
+
+	if (SrcMatInfo->Texture_Count() >= 1) {
+
+		for (int pass = 0; pass < srcmeshmatdesc->Get_Pass_Count(); pass++) {
+			for (int stage = 0; stage < MeshMatDescClass::MAX_TEX_STAGES; stage++) {
+
+				if (srcmeshmatdesc->Has_Texture_Array(pass, stage)) {
+					for (int poly_index = 0; poly_index < srcmeshmatdesc->Get_Polygon_Count(); poly_index++) {
+						TextureAsset src = srcmeshmatdesc->Get_Texture(poly_index, pass, stage);
+						destmeshmatdesc->Set_Texture(poly_index, Remap_Texture(src), pass, stage);
+					}
+				} else {
+					TextureAsset src = srcmeshmatdesc->Peek_Single_Texture(pass, stage);
+					destmeshmatdesc->Set_Single_Texture(Remap_Texture(src), pass, stage);
+				}
+			}
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x0016F460 size=81 name=?Reset@MaterialCollectorClass@@QAEXXZ evidence=N:ledger tier=B hypothesis:K
 void MaterialCollectorClass::Reset(void)
@@ -198,5 +235,58 @@ MaterialCollectorClass::~MaterialCollectorClass(void)
 }
 
 // FUNCTION: BFME2 0x001703D0 size=1238 name=?Collect_Materials@MaterialCollectorClass@@QAEXPAVMeshModelClass@@@Z evidence=N:ledger tier=B hypothesis:K
+void MaterialCollectorClass::Collect_Materials(MeshModelClass *mesh)
+{
+	for (int pass = 0; pass < mesh->Get_Pass_Count(); pass++) {
+
+		// Vertex materials (either single or per vertex)
+		if (mesh->Has_Material_Array(pass)) {
+
+			for (int vert_index = 0; vert_index < mesh->Get_Vertex_Count(); vert_index++) {
+				VertexMaterialClass *mat = mesh->Peek_Material(vert_index, pass);
+				Add_Vertex_Material(mat);
+			}
+
+		} else {
+			VertexMaterialClass *mat = mesh->Get_Single_Material(pass);
+			Add_Vertex_Material(mat);
+			if (mat) {
+				mat->Release_Ref();
+				mat = NULL;
+			}
+		}
+
+
+		// Shaders (single or per poly...)
+		if (mesh->Has_Shader_Array(pass)) {
+			for (int poly_index = 0; poly_index < mesh->Get_Polygon_Count(); poly_index++) {
+				Add_Shader(mesh->Get_Shader(poly_index, pass));
+			}
+		} else {
+			ShaderClass sh = mesh->Get_Single_Shader(pass);
+			Add_Shader(sh);
+		}
+
+
+		// Textures per pass, per stage (either array or single...)
+		for (int stage = 0; stage < MeshMatDescClass::MAX_TEX_STAGES; stage++) {
+
+			if (mesh->Has_Texture_Array(pass, stage)) {
+
+				for (int poly_index = 0; poly_index < mesh->Get_Polygon_Count(); poly_index++) {
+					TextureAsset tex = mesh->Peek_Texture(poly_index, pass, stage);
+					Add_Texture(tex);
+				}
+
+			} else {
+
+				TextureAsset tex = mesh->Peek_Single_Texture(pass, stage);
+				Add_Texture(tex);
+
+			}
+		}
+	}
+}
+
 
 
