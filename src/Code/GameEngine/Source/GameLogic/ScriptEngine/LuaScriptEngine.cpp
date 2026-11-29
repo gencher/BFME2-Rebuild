@@ -620,6 +620,10 @@ void LuaScriptEngine::DispatchEvent(Int eventIndex, Object *object, void *list)
 // FUNCTION: BFME2 0x00337960 size=57 name=?Rva00337960Sort@@YAXPAVRva003371B1@@0H@Z evidence=?:placeholder
 
 // FUNCTION: BFME2 0x003379FD size=165 name=??0LuaScriptEngine@@QAE@XZ evidence=N:ledger
+LuaScriptEngine::LuaScriptEngine()
+	: m_luaState(0), m_luaStateShared(0), m_drawable(0), m_unk0xAC(false), m_unk0xD4(0), m_keepOpen(false), m_unk0xDC(0)
+{
+}
 
 // FUNCTION: BFME2 0x00337AA2 size=6 name=?GetSnapshotName@LuaScriptEngine@@UBEPBDXZ evidence=N:ledger
 const char *LuaScriptEngine::GetSnapshotName() const

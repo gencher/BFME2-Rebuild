@@ -16,6 +16,7 @@
 #define BFME2_LUASCRIPTENGINE_H
 
 #include <stddef.h>
+#include <vector>
 #include "Common/GameType.h"
 #include "Common/AsciiString.h"
 #include "Common/SubsystemInterface.h"
@@ -88,6 +89,7 @@ struct LuaDrawableLink
 // One of the seventeen internal-event records at LuaScriptEngine+0x14.
 struct EventFlagEntry
 {
+	EventFlagEntry() : m_key(0), m_flag(0) {}
 	void setKeyFromName(const char *name);		// 0x003316BA
 
 	int m_key;									// 0x00
@@ -131,12 +133,12 @@ public:
 	lua_State *m_luaStateShared;				// 0x10
 	EventFlagEntry m_events[17];				// 0x14
 	LuaDrawableLink *m_drawable;				// 0x9C
-	unsigned char m_unk0xA0[0x0C];				// 0xA0 vector
+	_STL::vector<int> m_unk0xA0;				// 0xA0 vector
 	Bool m_unk0xAC;								// 0xAC
 	unsigned char m_pad0xAD[3];
-	unsigned char m_unk0xB0[0x0C];				// 0xB0 vector
-	unsigned char m_unk0xBC[0x0C];				// 0xBC vector
-	unsigned char m_unk0xC8[0x0C];				// 0xC8 vector
+	_STL::vector<int> m_unk0xB0;				// 0xB0 vector
+	_STL::vector<int> m_unk0xBC;				// 0xBC vector
+	_STL::vector<int> m_unk0xC8;				// 0xC8 vector
 	Int m_unk0xD4;								// 0xD4
 	Bool m_keepOpen;							// 0xD8 set while LoadXML parses a file
 	unsigned char m_pad0xD9[3];
