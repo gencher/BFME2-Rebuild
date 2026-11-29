@@ -27,13 +27,15 @@ public:
 	float Radius;		// 0xC
 };
 // SIZE 0x10
-// Zero Hour's sphere.h bodies: HLodClass::Update_Obj_Space_Bounding_Volumes 0x0019DB50 and CompositeRenderObjClass's
-// 0x001A61A0 expand them; the out-of-line copies at 0x0019BE00 and 0x0019AF20 are their COMDATs.
+// WWMath sphere.h bodies: CompositeRenderObjClass's 0x001A61A0 expands them; the out-of-line copies at 0x0019BE00 and
+// 0x0019AF20 are their COMDATs (HLodClass::Update_Obj_Space_Bounding_Volumes 0x0019DB50 calls 0x0019BE00). Add_Sphere
+// keeps the centre difference in a local: the copy reuses it for the new centre instead of subtracting again.
 inline void SphereClass::Add_Sphere(const SphereClass &s)
 {
 	if (s.Radius == 0.0f) return;
 
-	float dist = (s.Center - Center).Length();
+	Vector3 diff = s.Center - Center;
+	float dist = diff.Length();
 	if (dist == 0.0f) {
 		Radius = (Radius > s.Radius) ? Radius : s.Radius;
 		return;
@@ -52,7 +54,7 @@ inline void SphereClass::Add_Sphere(const SphereClass &s)
 		} else {
 			// Neither sphere is completely inside the other, so rnew is the new radius - calculate the new center
 			float lerp = (rnew - Radius) / dist;
-			Vector3 center = (s.Center - Center) * lerp + Center;
+			Vector3 center = diff * lerp + Center;
 			Init(center, rnew);
 		}
 	}

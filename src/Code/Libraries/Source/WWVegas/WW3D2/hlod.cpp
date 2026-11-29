@@ -17,6 +17,7 @@
 #include "WW3D2/OBBoxRenderObjClass.h"
 #include "WWLib/chunkio.h"
 #include "WW3D2/RayCollisionTestClass.h"
+#include "WWMath/wwmath.h"
 
 extern "C" __declspec(dllimport) char * __stdcall lstrcpyn(char *, const char *, int);	// IAT 0x00BBA308
 
@@ -1036,6 +1037,99 @@ void HLodClass::Get_Snap_Point(int index, Vector3 *set)
 // FUNCTION: BFME2 0x0019D640 size=1283 name=?Update_Sub_Object_Transforms@HLodClass@@MAEXXZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x0019DB50 size=2501 name=?Update_Obj_Space_Bounding_Volumes@HLodClass@@MAEXXZ evidence=N:ledger tier=A
+void HLodClass::Update_Obj_Space_Bounding_Volumes(void)
+{
+	// Do we still have a valid bounding box index?
+	ModelArrayClass &high_lod = Lod[LodCount - 1];
+	int count = high_lod.Count();
+	if (BoundingBoxIndex < 0 ||
+		BoundingBoxIndex >= count ||
+		high_lod[BoundingBoxIndex].Model->Class_ID() != CLASSID_OBBOX)
+	{
+		BoundingBoxIndex = -1;
+	}
+
+	// Attempt to find an OBBox mesh inside the hierarchy.
+	int index = high_lod.Count();
+	while (index-- && BoundingBoxIndex == -1) {
+		RenderObjClass *model = high_lod[index].Model;
+
+		// Is this an OBBox mesh?
+		if (model->Class_ID() == CLASSID_OBBOX) {
+			const char *name = model->Get_Name();
+			const char *name_seg = strchr(name, '.');
+			if (name_seg != NULL) {
+				name = name_seg + 1;
+			}
+
+			// Does the name match the designator we are looking for?
+			if (_strcmpi(name, "BOUNDINGBOX") == 0) {
+				BoundingBoxIndex = index;
+			}
+		}
+	}
+
+	int i;
+	RenderObjClass *robj = NULL;
+
+	// if we don't have any sub objects, just set default bounds
+	if (Get_Num_Sub_Objects() <= 0) {
+		ObjSphere.Init(Vector3(0, 0, 0), 0);
+		ObjBox.Center.Set(0, 0, 0);
+		ObjBox.Extent.Set(0, 0, 0);
+		return;
+	}
+
+	// loop through all sub-objects, combining their object-space bounding spheres and boxes.
+	// Put our HTree in its base pose at the origin.
+	SphereClass sphere;
+	AABoxClass obj_aabox;
+	MinMaxAABoxClass box;
+
+	HTree->Base_Update(Matrix3D(1));
+
+	robj = Get_Sub_Object(0);
+
+	Matrix3D bonetm;
+	HTree->Peek_Pivot(Get_Sub_Object_Bone_Index(robj)).Current.Get_Matrix3D(bonetm);
+	robj->Get_Obj_Space_Bounding_Sphere(sphere);
+	sphere.Transform(bonetm);
+	robj->Get_Obj_Space_Bounding_Box(obj_aabox);
+
+	box.Init(obj_aabox);
+	box.Transform(bonetm);
+
+	robj->Release_Ref();
+
+	for (i = 1; i < Get_Num_Sub_Objects(); i++) {
+		robj = Get_Sub_Object(i);
+
+		Matrix3D bonetm;
+		HTree->Peek_Pivot(Get_Sub_Object_Bone_Index(robj)).Current.Get_Matrix3D(bonetm);
+
+		SphereClass tmpsphere;
+		robj->Get_Obj_Space_Bounding_Sphere(tmpsphere);
+		tmpsphere.Transform(bonetm);
+		sphere.Add_Sphere(tmpsphere);
+
+		AABoxClass tmpbox;
+		robj->Get_Obj_Space_Bounding_Box(tmpbox);
+		tmpbox.Transform(bonetm);
+		box.Add_Box(tmpbox);
+
+		robj->Release_Ref();
+	}
+
+	ObjSphere = sphere;
+	ObjBox = box;
+
+	Invalidate_Cached_Bounding_Volumes();
+	Set_Hierarchy_Valid(false);
+
+	// Now update the object space bounding volumes of this object's container:
+	RenderObjClass *container = Get_Container();
+	if (container) container->Update_Obj_Space_Bounding_Volumes();
+}
 
 // FUNCTION: BFME2 0x0019E520 size=90 name=?Set_Hidden@HLodClass@@UAEXH@Z evidence=N:ledger tier=A
 void HLodClass::Set_Hidden(int onoff)

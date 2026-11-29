@@ -21,6 +21,7 @@ class AABoxClass
 public:
 	AABoxClass(void) {}
 	AABoxClass(Vector3 *points, int num);
+	AABoxClass(const MinMaxAABoxClass &minmaxbox) { Init(minmaxbox); }	// Zero Hour aabox.h (HLodClass assigns its MinMax box through it)
 
 	// 0x0071AFA0: whether a point lies inside the box (gridcull.cpp's leaf test).
 	bool Contains(const Vector3 &point) const;
@@ -68,6 +69,14 @@ public:
 		MaxCorner.Update_Max(box.Center + box.Extent);
 	}
 	void Init_Empty(void);		// 0x007197D0
+	// Zero Hour aabox.h: HLodClass::Update_Obj_Space_Bounding_Volumes copies both corners before
+	// Matrix3D::Transform_Min_Max_AABox.
+	void Transform(const Matrix3D &tm)
+	{
+		Vector3 oldmin = MinCorner;
+		Vector3 oldmax = MaxCorner;
+		tm.Transform_Min_Max_AABox(oldmin, oldmax, &MinCorner, &MaxCorner);
+	}
 
 	Vector3 MinCorner;		// +0x00
 	Vector3 MaxCorner;		// +0x0C
