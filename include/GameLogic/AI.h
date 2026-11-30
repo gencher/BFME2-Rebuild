@@ -47,9 +47,10 @@ struct TSkillSet
 
 // One side's AI data (the SideInfo block of the AIData INI): the five skill sets a skirmish
 // AI picks its science purchases from, chained through m_next.
-struct AISideInfo
+class AISideInfo
 {
-	virtual ~AISideInfo();				// +0x00 vtable; ~TAiData 0x002FDF72 deletes the chain through slot 0
+public:
+	virtual ~AISideInfo();				// +0x00 vtable; ~TAiData deletes the chain through slot 0
 	AsciiString m_side;					// +0x04 the side's name (doUpgradesAndSkills compares it with the player's side)
 	UnsignedByte m_unk0x08[0xC];
 	TSkillSet m_skillSet1;				// +0x14
@@ -75,6 +76,9 @@ protected:
 	virtual void xfer(Xfer *xfer);			// slot 3, 0x002FDD94
 
 public:
+	void addSideInfo(AISideInfo *info);
+	void addNamedList(AIAttackPrioritySet *set);
+
 	Real m_structureSeconds;                               // +0x4 StructureSeconds
 	Real m_teamSeconds;                                    // +0x8 TeamSeconds
 	Int m_wealthy;                                         // +0xC Wealthy
@@ -176,6 +180,7 @@ public:
 	void newOverride();			// 0x002FFDC3
 	AIGroup *createGroup();			// 0x002FEC4B
 	void destroyGroup(AIGroup *group);	// 0x002FE712
+	void addSideInfo(AISideInfo *info);
 	enum
 	{
 		CAN_SEE = 1 << 0,

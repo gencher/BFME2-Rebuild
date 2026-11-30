@@ -52,6 +52,7 @@ public:
 	Int findEntryIndex(const ThingTemplate *tmpl, Int id, Int skip);	// 0x0037EE4C
 	void retrieveHeroesForArmySummary(ArmySummarySystem *summary);	// 0x0037EB3C
 	Object *productionSystemNewObject(UnsignedInt productionId, const Coord3D *position);	// 0x0037EF5D
+	void addRevivableUnit(const UnitRevivalEntry &entry, Player *player);
 
 protected:
 	virtual void xfer(Xfer *xfer);			// slot 0, 0x0037F39E

@@ -59,8 +59,45 @@ void *UnitRevivalEntry::getThingTemplate()
 }
 
 // FUNCTION: BFME2 0x0037E289 size=201 name=??0UnitRevivalEntry@@QAE@PBVThingTemplate@@@Z evidence=N:ledger tier=A
+UnitRevivalEntry::UnitRevivalEntry(const ThingTemplate *thingTemplate)
+	: m_reviveImage(NULL)
+	, m_cachedImage(NULL)
+	, m_unk0x08(0.0f)
+	, m_unk0x0C(1)
+	, m_unk0x10(1)
+	, m_buildCost(thingTemplate->m_buildCost)
+	, m_unk0x98(-1)
+	, m_buildFrames((UnsignedInt)thingTemplate->m_buildTime)
+	, m_unk0xA0(false)
+	, m_unk0xA1(false)
+	, m_unk0xA4(0)
+	, m_unk0xA8(0)
+	, m_unk0xAC(0)
+	, m_unk0xC8(0)
+	, m_unk0xCC(1.0f)
+	, m_thingTemplateName(thingTemplate->getName())
+{
+}
 
 // FUNCTION: BFME2 0x0037E352 size=135 name=??0UnitRevivalEntry@@QAE@XZ evidence=N:ledger tier=A
+UnitRevivalEntry::UnitRevivalEntry()
+	: m_reviveImage(NULL)
+	, m_cachedImage(NULL)
+	, m_unk0x08(0.0f)
+	, m_unk0x0C(1)
+	, m_unk0x10(1)
+	, m_buildCost(0)
+	, m_unk0x98(-1)
+	, m_buildFrames(0)
+	, m_unk0xA0(false)
+	, m_unk0xA1(false)
+	, m_unk0xA4(0)
+	, m_unk0xA8(0)
+	, m_unk0xAC(0)
+	, m_unk0xC8(0)
+	, m_unk0xCC(1.0f)
+{
+}
 
 // FUNCTION: BFME2 0x0037E3D9 size=72 name=?setThingTemplateName@UnitRevivalEntry@@QAEXABVAsciiString@@@Z evidence=N:ledger tier=A
 void UnitRevivalEntry::setThingTemplateName(const AsciiString &name)
@@ -389,5 +426,9 @@ UnitRevivalTracker::UnitRevivalTracker(Player *player)
 // FUNCTION: BFME2 0x0037F32F size=96 name=?addInitialBuildUnit@UnitRevivalTracker@@QAEXPBVThingTemplate@@PAVPlayer@@@Z evidence=N:ledger tier=B hypothesis:mm1-neighbour-class+shared-data
 
 // FUNCTION: BFME2 0x0037F38F size=15 name=?addRevivableUnit@UnitRevivalTracker@@QAEXABURva002E2D10Record@@PAVPlayer@@@Z evidence=N:ledger tier=B hypothesis:mm1-neighbour-class
+void UnitRevivalTracker::addRevivableUnit(const UnitRevivalEntry &entry, Player *player)
+{
+	m_entries.push_back(entry);
+}
 
 // FUNCTION: BFME2 0x0037F39E size=290 name=?xfer@UnitRevivalTracker@@MAEXPAVXfer@@@Z evidence=N:ledger tier=B hypothesis:mm1-neighbour-class

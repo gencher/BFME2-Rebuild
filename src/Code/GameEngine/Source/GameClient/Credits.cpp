@@ -2,6 +2,7 @@
 // Portions derived from Command & Conquer Generals and Command & Conquer Generals Zero Hour, (c) Electronic Arts Inc., GPL-3.0-or-later; see LICENSE and NOTICE.
 #include "GameClient/Credits.h"
 #include "GameClient/DisplayString.h"
+#include "Common/Color.h"
 #include "GameClient/DisplayStringManager.h"
 #include "GameClient/FontLibrary.h"
 #include "GameClient/GameText.h"
@@ -57,6 +58,69 @@ Bool CreditsManager::loadIniFilesFromLegend()
 // FUNCTION: BFME2 0x005B7437 size=29 name=?reset@Rva005B77F1@@QAEXXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x005B7454 size=600 name=?bfmeDoBOE@BfmeSinkBOE@@QAEXPAX0@Z evidence=N:ledger tier=A
+void CreditsManager::draw(const Coord2D *origin, const Coord2D *size)
+{
+	m_displayWidth = (Int)size->x;
+	m_displayHeight = (Int)size->y;
+
+	CreditsLineList::iterator drawIt = m_displayedCreditLineList.begin();
+	while (drawIt != m_displayedCreditLineList.end())
+	{
+		CreditsLine *cLine = *drawIt;
+		Int heightChunk = m_displayHeight / 3;
+		Real perc;
+		if (cLine->m_pos.y < heightChunk || cLine->m_pos.y > heightChunk * 2)
+		{
+			if (cLine->m_pos.y < 0 || cLine->m_pos.y > m_displayHeight)
+				perc = 0.0f;
+			else if (cLine->m_pos.y < heightChunk)
+				perc = (Real)cLine->m_pos.y / heightChunk;
+			else
+				perc = 1.0f - (Real)(cLine->m_pos.y - 2 * heightChunk) / heightChunk;
+		}
+		else
+			perc = 1.0f;
+
+		UnsignedByte r, g, b, a;
+		GameGetColorComponents(cLine->m_color, &r, &g, &b, &a);
+		Int alpha = (Int)(a * perc);
+		Int color = GameMakeColor(r, g, b, alpha < 0 ? 0 : (alpha > 255 ? 255 : alpha));
+		Int bColor = GameMakeColor(0, 0, 0, alpha < 0 ? 0 : (alpha > 255 ? 255 : alpha));
+
+		switch (cLine->m_style)
+		{
+		case CREDIT_STYLE_TITLE:
+		case CREDIT_STYLE_POSITION:
+		case CREDIT_STYLE_NORMAL:
+			if (cLine->m_displayString)
+			{
+				cLine->m_displayString->setColors(color, bColor);
+				cLine->m_displayString->draw((Int)(cLine->m_pos.x + origin->x), (Int)(cLine->m_pos.y + origin->y), 1, 1);
+			}
+			break;
+		case CREDIT_STYLE_COLUMN:
+			{
+				Int chunk = m_displayWidth / 3;
+				ICoord2D pos;
+				if (cLine->m_displayString)
+				{
+					cLine->m_displayString->getSize(&pos.x, &pos.y);
+					cLine->m_displayString->setColors(color, bColor);
+					cLine->m_displayString->draw((Int)(chunk + origin->x - pos.x / 2), (Int)(cLine->m_pos.y + origin->y), 1, 1);
+				}
+				if (cLine->m_secondDisplayString)
+				{
+					cLine->m_secondDisplayString->getSize(&pos.x, &pos.y);
+					cLine->m_secondDisplayString->setColors(color, bColor);
+					cLine->m_secondDisplayString->draw((Int)(2 * chunk + origin->x - pos.x / 2), (Int)(cLine->m_pos.y + origin->y), 1, 1);
+				}
+			}
+			break;
+		}
+
+		drawIt++;
+	}
+}
 
 // FUNCTION: BFME2 0x005B76AC size=194 name=?getUnicodeString@CreditsManager@@AAE?AVUnicodeString@@VAsciiString@@@Z evidence=N:ledger tier=A
 UnicodeString CreditsManager::getUnicodeString(AsciiString str)

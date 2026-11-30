@@ -20,6 +20,7 @@
 #include "Common/AsciiString.h"
 #include "Common/UnicodeString.h"
 #include "Common/ICoord2D.h"
+#include "Common/Coord2D.h"
 #include "Common/SubsystemInterface.h"
 #include "GameClient/DisplayStringManager.h"
 #include "Common/INI/FieldParse.h"
@@ -90,6 +91,7 @@ public:
 
 	static void parseBlank(INI *ini, void *instance, void *store, const void *userData);	// 0x005B7DF9
 	void addText(AsciiString text);				// 0x005B7E02
+	void draw(const Coord2D *origin, const Coord2D *size);
 
 private:
 	UnicodeString getUnicodeString(AsciiString str);	// 0x005B76AC
