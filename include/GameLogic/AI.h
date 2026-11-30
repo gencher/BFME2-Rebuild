@@ -34,6 +34,7 @@ class Xfer;
 class INI;
 class AttackPriorityInfo;
 class PartitionFilter;
+class AISideBuildList;
 
 enum { MAX_AI_UPGRADES = 20 };
 // Native parseScience indexes twenty 4-byte sciences after the count;
@@ -48,7 +49,7 @@ struct TSkillSet
 // AI picks its science purchases from, chained through m_next.
 struct AISideInfo
 {
-	UnsignedByte m_unk0x00[4];
+	virtual ~AISideInfo();				// +0x00 vtable; ~TAiData 0x002FDF72 deletes the chain through slot 0
 	AsciiString m_side;					// +0x04 the side's name (doUpgradesAndSkills compares it with the player's side)
 	UnsignedByte m_unk0x08[0xC];
 	TSkillSet m_skillSet1;				// +0x14
@@ -142,7 +143,7 @@ public:
 	Bool m_disableTrees;                                   // +0xEC DisableTrees
 	Real m_artilleryMaxFriendlyFire;                       // +0xF0 ArtilleryMaxFriendlyFire; percent
 	AISideInfo *m_sideInfo;								// +0xF4 head of the per-side AI data chain
-	unsigned char m_unk0xF8[4];
+	AISideBuildList *m_sideBuildLists;					// +0xF8 head of the per-side build list chain (~TAiData 0x002FDF72 deletes it)
 	AIAttackPrioritySet *m_attackPrioritySets;			// +0xFC head of the attack-priority sets of the AttackPriority INI block (ScriptEngine::getAttackInfo 0x00205DDD walks it)
 	TAiData *m_next;                                      // +0x100, the override chain AI::reset 0x002FEB3A unwinds
 	Int m_buildPhase1PerSecondPriorityModifier;            // +0x104 BuildPhase1_PerSecondPriorityModifier

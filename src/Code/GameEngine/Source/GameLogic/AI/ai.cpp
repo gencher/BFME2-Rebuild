@@ -195,6 +195,33 @@ void TAiData::xfer( Xfer *xfer )
 // FUNCTION: BFME2 0x002FDF11 size=11 name=?count@Rva002FDF11Fields@@QAEHXZ evidence=?:placeholder
 
 // FUNCTION: BFME2 0x002FDF72 size=201 name=??1TAiData@@UAE@XZ evidence=N:ledger
+TAiData::~TAiData()
+{
+	AISideInfo *sideInfo = m_sideInfo;
+	m_sideInfo = 0;
+	while (sideInfo)
+	{
+		AISideInfo *doomed = sideInfo;
+		sideInfo = sideInfo->m_next;
+		::delete doomed;
+	}
+	AIAttackPrioritySet *prioritySet = m_attackPrioritySets;
+	m_attackPrioritySets = 0;
+	while (prioritySet)
+	{
+		AIAttackPrioritySet *doomed = prioritySet;
+		prioritySet = prioritySet->m_next;
+		::delete doomed;
+	}
+	AISideBuildList *buildList = m_sideBuildLists;
+	m_sideBuildLists = 0;
+	while (buildList)
+	{
+		AISideBuildList *doomed = buildList;
+		buildList = buildList->m_next;
+		::delete doomed;
+	}
+}
 
 // FUNCTION: BFME2 0x002FE03B size=6 name=?GetSnapshotName@TAiData@@UBEPBDXZ evidence=N:ledger
 
