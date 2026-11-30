@@ -808,6 +808,97 @@ void W3DScriptedModelDraw::rva000B710D(Matrix3D &mtx)
 // FUNCTION: BFME2 0x000B75FF size=435 name=?rva000B75FF@Rva000B75FF@@QAE_N_N@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000B77B2 size=1126 name=?handleClientTurretPositioning@W3DModelDraw@@IAEXXZ evidence=N:ledger tier=A
+void W3DScriptedModelDraw::handleClientTurretPositioning()
+{
+	if (!m_curState || !m_curState->m_turretsValid)
+		return;
+
+	// BFME 2 objects have one turret (Zero Hour loops to MAX_TURRETS).
+	for (Int tslot = 0; tslot < 1; ++tslot)
+	{
+		if ((UnsignedInt)tslot >= m_curState->m_turrets.size())
+			return;
+		const ModelConditionInfo::TurretInfo &tur = m_curState->m_turrets[tslot];
+		Real turretAngle = 0;
+		Real turretPitch = 0;
+		if (tur.m_turretAngleBone || tur.m_turretPitchBone)
+		{
+			Real fraction = TheGameEngine->m_clientFrameRatio;
+			const Object *obj = getDrawable()->getObject();
+			if (obj)
+			{
+				AIUpdateInterface *ai = obj->getAI();
+				if (ai && !ai->getTurretRotAndPitch((WhichTurretType)tslot, &turretAngle, &turretPitch))
+				{
+					Coord3D goal = *ai->getStateMachine()->getGoalPosition();
+					turretAngle = obj->GetRelativeAngle(&goal);
+				}
+			}
+
+			if (tur.m_turretAngleBone != 0)
+			{
+				Real drawAngle = 0;
+				if (m_curAnimState)
+				{
+					turretAngle += tur.m_turretArtAngle;
+					if (m_prevTurretAngle < -1000.0f)
+					{
+						m_newTurretAngle = turretAngle;
+						m_prevTurretAngle = turretAngle;
+						drawAngle = turretAngle;
+					}
+					else if (fraction == 1.0f)
+					{
+						m_prevTurretAngle = m_newTurretAngle;
+						m_newTurretAngle = turretAngle;
+						drawAngle = m_prevTurretAngle;
+					}
+					else
+					{
+						Real delta = m_newTurretAngle - m_prevTurretAngle;
+						if (delta > WWMATH_PI)
+							delta -= 2.0f * WWMATH_PI;
+						else if (delta < -WWMATH_PI)
+							delta += 2.0f * WWMATH_PI;
+						drawAngle = delta * fraction + m_prevTurretAngle;
+					}
+				}
+				Matrix3D turretXfrm(true);
+				turretXfrm.Rotate_Z(drawAngle);
+				if (m_renderObject)
+				{
+					m_renderObject->Capture_Bone(tur.m_turretAngleBone);
+					m_renderObject->Control_Bone(tur.m_turretAngleBone, turretXfrm);
+				}
+			}
+
+			if (tur.m_turretPitchBone != 0)
+			{
+				if (m_curAnimState)
+				{
+					turretPitch += tur.m_turretArtPitch;
+					if (m_prevTurretPitch < -1000.0f)
+					{
+						m_newTurretPitch = turretPitch;
+						m_prevTurretPitch = turretPitch;
+					}
+					else if (fraction == 1.0f)
+					{
+						m_prevTurretPitch = m_newTurretPitch;
+						m_newTurretPitch = turretPitch;
+					}
+				}
+				Matrix3D turretPitchXfrm(true);
+				turretPitchXfrm.Rotate_Y(-turretPitch);
+				if (m_renderObject)
+				{
+					m_renderObject->Capture_Bone(tur.m_turretPitchBone);
+					m_renderObject->Control_Bone(tur.m_turretPitchBone, turretPitchXfrm);
+				}
+			}
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x000B7C18 size=12 name=?rva000B7C18@W3DScriptedModelDraw@@QAEXXZ evidence=?:placeholder tier=A
 

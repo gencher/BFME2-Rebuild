@@ -39,6 +39,22 @@ struct ModelConditionInfo
 	Real m_animMaxSpeedFactor;		// 0x28
 	Byte m_unk0x2C[0xB4 - 0x2C];
 	ParticleBoneList m_particleBones;	// 0xB4
+
+	// Zero Hour's TurretInfo (0x18 bytes, the stride handleClientTurretPositioning indexes).
+	struct TurretInfo
+	{
+		NameKeyType m_turretAngleNameKey;	// 0x00
+		NameKeyType m_turretPitchNameKey;	// 0x04
+		Real m_turretArtAngle;				// 0x08
+		Real m_turretArtPitch;				// 0x0C
+		Int m_turretAngleBone;				// 0x10
+		Int m_turretPitchBone;				// 0x14
+	};
+
+	Byte m_unk0xB8[0xD0 - 0xB8];
+	std::vector<TurretInfo> m_turrets;	// 0xD0
+	Byte m_unk0xDC[0xF5 - 0xDC];
+	Bool m_turretsValid;				// 0xF5: Zero Hour's TURRETS_VALID bit
 };
 
 // One entry of the sub object show/hide and fade lists (updateSubObjects walks them 0x18 bytes apart): the sub
@@ -184,6 +200,7 @@ protected:
 	virtual Int slot66();													// 66: 0x000C124C returns 100000
 	virtual Int slot67(Int count);											// 67: 0x000B3E96, a client random value in [0, count - 1]
 
+	void handleClientTurretPositioning();
 	void doStartOrStopParticleSys();										// 0x000B6EDE
 public:
 	void applySubObjectVisibility(SubObjectVisibility *info, RenderObjClass *subObject, Int subObjectIndex);	// 0x000B3885
@@ -194,7 +211,7 @@ public:
 	void rva000B38F9(SubObjectVisibility *info, RenderObjClass *subObject, Int subObjectIndex);	// the fade list's counterpart of applySubObjectVisibility
 protected:
 
-	Byte m_unk0x14[4];				// 0x14
+	const ModelConditionInfo *m_curState;	// 0x14
 	const BfmePod248 *m_curAnimState;	// 0x18: the animation state (adjustAnimation reads its animations at +0x50 and its script at +0x6C)
 	Byte m_unk0x1C[0x2E];			// 0x1C
 	Bool m_shadowEnabled;			// 0x4A
@@ -234,7 +251,11 @@ protected:
 	Matrix3D m_blendMatrix;			// 0x290: the transform the draw blends away from (the drawable's at construction)
 	Real m_blendFraction;			// 0x2C0: 1 once the blend is done (the constructor's value)
 	UnsignedInt m_blendFrame;		// 0x2C4: the client frame of the last blend step
-	Byte m_unk0x2C8[0x20];			// 0x2C8
+	Real m_prevTurretAngle;			// 0x2C8: the turret angles the client draw interpolates between (the constructor's -9999 means unset)
+	Real m_prevTurretPitch;			// 0x2CC
+	Real m_newTurretAngle;			// 0x2D0
+	Real m_newTurretPitch;			// 0x2D4
+	Byte m_unk0x2D8[0x10];			// 0x2D8
 };
 
 typedef char W3DScriptedModelDrawSize[(sizeof(W3DScriptedModelDraw) == 0x2E8) ? 1 : -1];
