@@ -10,92 +10,52 @@
 bool ShaderClass::ShaderDirty = true;	// initial byte at RVA 0x009B621C
 
 // FUNCTION: BFME2 0x00065F66 size=13 name=?Set_Depth_Compare@ShaderClass@@QAEXW4DepthCompareType@1@@Z evidence=N:ledger tier=B hypothesis:name:Z
-void ShaderClass::Set_Depth_Compare(DepthCompareType x)
-{
-	Set_Field(MASK_DEPTHCOMPARE, SHIFT_DEPTHCOMPARE, x);
-}
 
 // FUNCTION: BFME2 0x00065F73 size=18 name=?set@Rva00065F73Word@@QAEXI@Z evidence=?:placeholder tier=B hypothesis:Z
-void ShaderClass::Set_Depth_Mask(DepthMaskType x)
-{
-	Set_Field(MASK_DEPTHMASK, SHIFT_DEPTHMASK, x);
-}
 
 // FUNCTION: BFME2 0x00065F85 size=18 name=?Set_Color_Mask@ShaderClass@@QAEXW4ColorMaskType@1@@Z evidence=N:ledger tier=B hypothesis:Z
-void ShaderClass::Set_Color_Mask(ColorMaskType x)
-{
-	Set_Field(MASK_COLORMASK, SHIFT_COLORMASK, x);
-}
 
 // FUNCTION: BFME2 0x00065F97 size=21 name=?Set_Post_Detail_Alpha_Func@ShaderClass@@QAEXW4DetailAlphaFuncType@1@@Z evidence=N:ledger tier=B hypothesis:Z
-void ShaderClass::Set_Post_Detail_Alpha_Func(DetailAlphaFuncType x)
-{
-	Set_Field(MASK_POSTDETAILALPHAFUNC, SHIFT_POSTDETAILALPHAFUNC, x);
-}
 
 // FUNCTION: BFME2 0x00065FAC size=21 name=?Set_Post_Detail_Color_Func@ShaderClass@@QAEXW4DetailColorFuncType@1@@Z evidence=N:ledger tier=B hypothesis:Z
-void ShaderClass::Set_Post_Detail_Color_Func(DetailColorFuncType x)
-{
-	Set_Field(MASK_POSTDETAILCOLORFUNC, SHIFT_POSTDETAILCOLORFUNC, x);
-}
 
 // FUNCTION: BFME2 0x00065FC1 size=21 name=?Set_Alpha_Test@ShaderClass@@QAEXW4AlphaTestType@1@@Z evidence=N:ledger tier=B hypothesis:Z
-void ShaderClass::Set_Alpha_Test(AlphaTestType x)
-{
-	Set_Field(MASK_ALPHATEST, SHIFT_ALPHATEST, x);
-}
 
 // FUNCTION: BFME2 0x00065FD6 size=21 name=?Set_Cull_Mode@ShaderClass@@QAEXW4CullModeType@1@@Z evidence=N:ledger tier=B hypothesis:Z
-void ShaderClass::Set_Cull_Mode(CullModeType x)
-{
-	Set_Field(MASK_CULLMODE, SHIFT_CULLMODE, x);
-}
 
 // FUNCTION: BFME2 0x00065FEB size=18 name=?Set_Dst_Blend_Func@ShaderClass@@QAEXW4DstBlendFuncType@1@@Z evidence=N:ledger tier=B hypothesis:Z
-void ShaderClass::Set_Dst_Blend_Func(DstBlendFuncType x)
-{
-	Set_Field(MASK_DSTBLEND, SHIFT_DSTBLEND, x);
-}
 
 // FUNCTION: BFME2 0x00065FFD size=19 name=?Set_Fog_Func@ShaderClass@@QAEXW4FogFuncType@1@@Z evidence=N:ledger tier=B hypothesis:Z
-void ShaderClass::Set_Fog_Func(FogFuncType x)
-{
-	Set_Field(MASK_FOG, SHIFT_FOG, x);
-}
 
 // FUNCTION: BFME2 0x00066010 size=19 name=?Set_Primary_Gradient@ShaderClass@@QAEXW4PriGradientType@1@@Z evidence=N:ledger tier=B hypothesis:Z
-void ShaderClass::Set_Primary_Gradient(PriGradientType x)
-{
-	Set_Field(MASK_PRIGRADIENT, SHIFT_PRIGRADIENT, x);
-}
 
 // FUNCTION: BFME2 0x00066023 size=19 name=?Set_Secondary_Gradient@ShaderClass@@QAEXW4SecGradientType@1@@Z evidence=N:ledger tier=B hypothesis:Z
-void ShaderClass::Set_Secondary_Gradient(SecGradientType x)
-{
-	Set_Field(MASK_SECGRADIENT, SHIFT_SECGRADIENT, x);
-}
 
 // FUNCTION: BFME2 0x00066036 size=19 name=?Set_Src_Blend_Func@ShaderClass@@QAEXW4SrcBlendFuncType@1@@Z evidence=N:ledger tier=B hypothesis:Z
-void ShaderClass::Set_Src_Blend_Func(SrcBlendFuncType x)
-{
-	Set_Field(MASK_SRCBLEND, SHIFT_SRCBLEND, x);
-}
 
 // FUNCTION: BFME2 0x00066049 size=21 name=?Set_Texturing@ShaderClass@@QAEXW4TexturingType@1@@Z evidence=N:ledger tier=B hypothesis:Z
-void ShaderClass::Set_Texturing(TexturingType x)
-{
-	Set_Field(MASK_TEXTURING, SHIFT_TEXTURING, x);
-}
 
 // FUNCTION: BFME2 0x0006605E size=21 name=?Set_NPatch_Enable@ShaderClass@@QAEXW4NPatchEnableType@1@@Z evidence=N:ledger tier=B hypothesis:Z
-void ShaderClass::Set_NPatch_Enable(NPatchEnableType x)
-{
-	Set_Field(MASK_NPATCHENABLE, SHIFT_NPATCHENABLE, x);
-}
 
 // FUNCTION: BFME2 0x00066073 size=7 name=?Reset@ShaderClass@@QAEXXZ evidence=N:ledger tier=B hypothesis:Z
+// Zero Hour's body (shader.h's inline Reset): the setters fold to one constant store, and
+// referencing them makes this unit emit their select-any copies ahead of Reset, as retail has them.
 void ShaderClass::Reset()
 {
-	ShaderBits = 0x0010441B;
+	ShaderBits = 0;
+	Set_Depth_Compare(PASS_LEQUAL);
+	Set_Depth_Mask(DEPTH_WRITE_ENABLE);
+	Set_Color_Mask(COLOR_WRITE_ENABLE);
+	Set_Dst_Blend_Func(DSTBLEND_ZERO);
+	Set_Fog_Func(FOG_DISABLE);
+	Set_Primary_Gradient(GRADIENT_MODULATE);
+	Set_Secondary_Gradient(SECONDARY_GRADIENT_DISABLE);
+	Set_Src_Blend_Func(SRCBLEND_ONE);
+	Set_Texturing(TEXTURING_DISABLE);
+	Set_Alpha_Test(ALPHATEST_DISABLE);
+	Set_Cull_Mode(CULL_MODE_ENABLE);
+	Set_Post_Detail_Color_Func(DETAILCOLOR_DISABLE);
+	Set_Post_Detail_Alpha_Func(DETAILALPHA_DISABLE);
+	Set_NPatch_Enable(NPATCH_DISABLE);
 }
 

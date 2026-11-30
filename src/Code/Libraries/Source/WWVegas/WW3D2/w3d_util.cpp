@@ -153,18 +153,18 @@ int W3d_Shader_Get_Alpha_Test(const W3dShaderStruct *shader)
 
 void W3dUtilityClass::Convert_Shader(const W3dShaderStruct &shader, ShaderClass *set)
 {
-	set->Set_Field(ShaderClass::MASK_DEPTHCOMPARE, ShaderClass::SHIFT_DEPTHCOMPARE, shader.DepthCompare);
-	set->Set_Field(ShaderClass::MASK_DEPTHMASK, ShaderClass::SHIFT_DEPTHMASK, shader.DepthMask);
-	set->Set_Field(ShaderClass::MASK_COLORMASK, ShaderClass::SHIFT_COLORMASK, ShaderClass::COLOR_WRITE_ENABLE);
-	set->Set_Field(ShaderClass::MASK_DSTBLEND, ShaderClass::SHIFT_DSTBLEND, shader.DestBlend);
-	set->Set_Field(ShaderClass::MASK_FOG, ShaderClass::SHIFT_FOG, ShaderClass::FOG_DISABLE);
-	set->Set_Field(ShaderClass::MASK_PRIGRADIENT, ShaderClass::SHIFT_PRIGRADIENT, shader.PriGradient);
-	set->Set_Field(ShaderClass::MASK_SECGRADIENT, ShaderClass::SHIFT_SECGRADIENT, shader.SecGradient);
-	set->Set_Field(ShaderClass::MASK_SRCBLEND, ShaderClass::SHIFT_SRCBLEND, shader.SrcBlend);
-	set->Set_Field(ShaderClass::MASK_TEXTURING, ShaderClass::SHIFT_TEXTURING, shader.Texturing);
-	set->Set_Field(ShaderClass::MASK_ALPHATEST, ShaderClass::SHIFT_ALPHATEST, shader.AlphaTest);
-	set->Set_Field(ShaderClass::MASK_POSTDETAILCOLORFUNC, ShaderClass::SHIFT_POSTDETAILCOLORFUNC, shader.DetailColorFunc);
-	set->Set_Field(ShaderClass::MASK_POSTDETAILALPHAFUNC, ShaderClass::SHIFT_POSTDETAILALPHAFUNC, shader.DetailAlphaFunc);
+	set->Set_Depth_Compare((ShaderClass::DepthCompareType)shader.DepthCompare);
+	set->Set_Depth_Mask((ShaderClass::DepthMaskType)shader.DepthMask);
+	set->Set_Color_Mask(ShaderClass::COLOR_WRITE_ENABLE);
+	set->Set_Dst_Blend_Func((ShaderClass::DstBlendFuncType)shader.DestBlend);
+	set->Set_Fog_Func(ShaderClass::FOG_DISABLE);
+	set->Set_Primary_Gradient((ShaderClass::PriGradientType)shader.PriGradient);
+	set->Set_Secondary_Gradient((ShaderClass::SecGradientType)shader.SecGradient);
+	set->Set_Src_Blend_Func((ShaderClass::SrcBlendFuncType)shader.SrcBlend);
+	set->Set_Texturing((ShaderClass::TexturingType)shader.Texturing);
+	set->Set_Alpha_Test((ShaderClass::AlphaTestType)shader.AlphaTest);
+	set->Set_Post_Detail_Color_Func((ShaderClass::DetailColorFuncType)shader.DetailColorFunc);
+	set->Set_Post_Detail_Alpha_Func((ShaderClass::DetailAlphaFuncType)shader.DetailAlphaFunc);
 }
 
 // FUNCTION: BFME2 0x001A45E3 size=120 name=?Convert_Shader@W3dUtilityClass@@SAXABVShaderClass@@PAUW3dShaderStruct@@@Z evidence=N:ledger tier=B hypothesis:K

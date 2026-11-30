@@ -94,22 +94,25 @@ public:
 	DetailColorFuncType Get_Post_Detail_Color_Func() const { return (DetailColorFuncType)((ShaderBits & MASK_POSTDETAILCOLORFUNC) >> SHIFT_POSTDETAILCOLORFUNC); }
 	DetailAlphaFuncType Get_Post_Detail_Alpha_Func() const { return (DetailAlphaFuncType)((ShaderBits & MASK_POSTDETAILALPHAFUNC) >> SHIFT_POSTDETAILALPHAFUNC); }
 
-	// Out of line in shader.cpp.
-	void Set_Depth_Compare(DepthCompareType x);				// 0x00065F66
-	void Set_Depth_Mask(DepthMaskType x);				// 0x00065F73
-	void Set_Color_Mask(ColorMaskType x);				// 0x00065F85
-	void Set_Dst_Blend_Func(DstBlendFuncType x);				// 0x00065FEB
-	void Set_Fog_Func(FogFuncType x);				// 0x00065FFD
-	void Set_Primary_Gradient(PriGradientType x);				// 0x00066010
-	void Set_Secondary_Gradient(SecGradientType x);				// 0x00066023
-	void Set_Src_Blend_Func(SrcBlendFuncType x);				// 0x00066036
-	void Set_Texturing(TexturingType x);				// 0x00066049
-	void Set_NPatch_Enable(NPatchEnableType x);				// 0x0006605E
-	void Set_Alpha_Test(AlphaTestType x);				// 0x00065FC1
-	void Set_Cull_Mode(CullModeType x);				// 0x00065FD6
-	void Set_Post_Detail_Color_Func(DetailColorFuncType x);				// 0x00065FAC
-	void Set_Post_Detail_Alpha_Func(DetailAlphaFuncType x);				// 0x00065F97
-	void Reset();					// 0x00066073
+	// Zero Hour's inline setters, in Zero Hour's order. Callers expand them. VC7.1 also emits a
+	// select-any copy of every inline that a unit references (expanded or not), in definition order,
+	// and the link keeps unreferenced copies: the unit that references Reset() emits all fourteen in
+	// this order, which is retail's order of the unreferenced copies.
+	void Set_Depth_Compare(DepthCompareType x) { ShaderBits &= ~MASK_DEPTHCOMPARE; ShaderBits |= (x << SHIFT_DEPTHCOMPARE); }	// 0x00065F66
+	void Set_Depth_Mask(DepthMaskType x) { ShaderBits &= ~MASK_DEPTHMASK; ShaderBits |= (x << SHIFT_DEPTHMASK); }	// 0x00065F73
+	void Set_Color_Mask(ColorMaskType x) { ShaderBits &= ~MASK_COLORMASK; ShaderBits |= (x << SHIFT_COLORMASK); }	// 0x00065F85
+	void Set_Post_Detail_Alpha_Func(DetailAlphaFuncType x) { ShaderBits &= ~MASK_POSTDETAILALPHAFUNC; ShaderBits |= (x << SHIFT_POSTDETAILALPHAFUNC); }	// 0x00065F97
+	void Set_Post_Detail_Color_Func(DetailColorFuncType x) { ShaderBits &= ~MASK_POSTDETAILCOLORFUNC; ShaderBits |= (x << SHIFT_POSTDETAILCOLORFUNC); }	// 0x00065FAC
+	void Set_Alpha_Test(AlphaTestType x) { ShaderBits &= ~MASK_ALPHATEST; ShaderBits |= (x << SHIFT_ALPHATEST); }	// 0x00065FC1
+	void Set_Cull_Mode(CullModeType x) { ShaderBits &= ~MASK_CULLMODE; ShaderBits |= (x << SHIFT_CULLMODE); }	// 0x00065FD6
+	void Set_Dst_Blend_Func(DstBlendFuncType x) { ShaderBits &= ~MASK_DSTBLEND; ShaderBits |= (x << SHIFT_DSTBLEND); }	// 0x00065FEB
+	void Set_Fog_Func(FogFuncType x) { ShaderBits &= ~MASK_FOG; ShaderBits |= (x << SHIFT_FOG); }	// 0x00065FFD
+	void Set_Primary_Gradient(PriGradientType x) { ShaderBits &= ~MASK_PRIGRADIENT; ShaderBits |= (x << SHIFT_PRIGRADIENT); }	// 0x00066010
+	void Set_Secondary_Gradient(SecGradientType x) { ShaderBits &= ~MASK_SECGRADIENT; ShaderBits |= (x << SHIFT_SECGRADIENT); }	// 0x00066023
+	void Set_Src_Blend_Func(SrcBlendFuncType x) { ShaderBits &= ~MASK_SRCBLEND; ShaderBits |= (x << SHIFT_SRCBLEND); }	// 0x00066036
+	void Set_Texturing(TexturingType x) { ShaderBits &= ~MASK_TEXTURING; ShaderBits |= (x << SHIFT_TEXTURING); }	// 0x00066049
+	void Set_NPatch_Enable(NPatchEnableType x) { ShaderBits &= ~MASK_NPATCHENABLE; ShaderBits |= (x << SHIFT_NPATCHENABLE); }	// 0x0006605E
+	void Reset();					// 0x00066073 (shader.cpp, Zero Hour's body)
 	void Enable_Fog(const char *source);				// 0x00138200
 
 	unsigned long Get_Bits() const { return ShaderBits; }
@@ -147,14 +150,6 @@ public:
 	static ShaderClass _PresetAlphaSpriteShader;		// RVA 0x009B6254
 	static ShaderClass _PresetATestSpriteShader;		// RVA 0x009B6268
 	static ShaderClass _PresetMultiplicativeSpriteShader;	// RVA 0x009B6280
-
-private:
-	friend class W3dUtilityClass;
-	void Set_Field(unsigned long mask, unsigned int shift, unsigned int value)
-	{
-		ShaderBits &= ~mask;
-		ShaderBits |= value << shift;
-	}
 
 	friend class DXWrapper;	// Set_Shader 0x000662E5 tests ShaderDirty
 protected:
