@@ -16,6 +16,7 @@
 #include "Common/GameType.h"
 #include "Common/BitFlags11.h"
 #include "GameLogic/Module/UpdateModule.h"
+#include "GameLogic/Module/BannerCarrierUpdateModuleData.h"
 
 class Thing;
 class ModuleData;
@@ -32,6 +33,8 @@ public:
 	virtual NameKeyType getModuleNameKey() const;
 	virtual ~BannerCarrierUpdate();
 	virtual UpdateSleepTime update();	// override: update slot 0 at +0x10 (0x00497524)
+	// Zero Hour's module-data accessor; HordeContain::checkSpecialUnitDeath (0x0046936B) reads DiedRespawnTime through it.
+	const BannerCarrierUpdateModuleData *getBannerCarrierUpdateModuleData() const { return (const BannerCarrierUpdateModuleData *)getModuleData(); }
 
 protected:
 	virtual const char *GetSnapshotName() const;

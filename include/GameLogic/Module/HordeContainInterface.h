@@ -53,11 +53,15 @@ enum CommandSourceType;
 // slot layout with an opaque reference type.
 #if defined(_STLPORT_VERSION)
 #include <list>
+#include <vector>
 typedef _STL::list<Object *> HordeObjectList;
 typedef _STL::list<const Object *> HordeConstObjectList;
+// Slot 27's template names (0x0046970D walks the vector's AsciiStrings and compares each template's TemplateID).
+typedef _STL::vector<AsciiString> HordeTemplateNameList;
 #else
 struct HordeObjectList;
 struct HordeConstObjectList;
+struct HordeTemplateNameList;
 #endif
 
 class HordeContainInterface
@@ -90,7 +94,7 @@ public:
 	virtual void rva004696E5() = 0;	// 24 0x004696E5
 	virtual Bool rva0046CCEF(const ThingTemplate *tmpl) = 0;	// 25 0x0046CCEF
 	virtual void changeToFormation(const ThingTemplate *tmpl) = 0;	// 26 0x00472D43
-	virtual Bool hordeSlot27(Object *obj, Int arg, const void *names, Bool flag) = 0;	// 27 0x0046970D (the map spells the third argument with a placeholder struct)
+	virtual Bool hordeSlot27(Object *obj, Int arg, const HordeTemplateNameList *names, Bool sameTeam) = 0;	// 27 0x0046970D (the map spells the third argument with a placeholder struct)
 	virtual Bool rva0046EA94(Object *obj) = 0;	// 28 0x0046EA94
 	virtual Object *rva00473212(Object *obj, const Object *other, Bool flag) = 0;	// 29 0x00473212
 	virtual void rva00473799(const HordeObjectList &list) = 0;	// 30 0x00473799
@@ -202,7 +206,7 @@ public:
 	virtual void hordeSlot135() = 0;	// 135 0x0046FF81
 	virtual Bool rva0046F8CD() = 0;	// 136 0x0046F8CD
 	virtual void hordeSlot137() = 0;	// 137 0x0046EC7C
-	virtual void hordeSlot138() = 0;	// 138 0x0046DEA1
+	virtual ObjectID hordeSlot138(ObjectID preferred) = 0;	// 138 0x0046DEA1: the id of the object attacking a rider or member (preferred when it is one)
 	virtual Bool rva0046DF9A(Coord3D *) = 0;	// 139 0x0046DF9A
 	virtual Bool rva0046E113(Coord3D *) = 0;	// 140 0x0046E113
 	virtual void rva004690D0(Int) = 0;	// 141 0x004690D0
