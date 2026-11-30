@@ -95,6 +95,7 @@ public:
 	unsigned int getNumActiveTeams();
 	unsigned int getNumTeams();
 	SpawnArmy *UseGenericSpawnArmyForPlayer(const AsciiString &armyName, LivingWorldPlayer *player);	// records the player as the army's user
+	void spawnCity(SpawnArmy *city);			// a city spawn army becomes a city army without player control
 	void StartAutoResolveBattle(LivingWorldBattle *battle);	// the session then runs from update
 	void AutoResolveBattle(LivingWorldBattle *battle);		// resolves the battle at once
 	void ValidatePlayers();
@@ -167,7 +168,8 @@ public:
 	void updateMessages();				// drops a finished current message and shows the next
 	Bool WillPlayerBeEliminatedIfHeOrSheLosesThisRegion(Int playerID, Int regionID);	// the region is the player's home
 	Bool isMovementPhaseIdle();			// a movement phase with no message showing or queued
-	Bool allRetreatsResolved();
+	Bool allRetreatsResolved();			// every retreating army has its move under way
+	Bool localRetreatsResolved();			// the same for the local player's retreating armies
 	Bool IsLocalPlayerAllowedToEndPhase();
 	Bool requestEndPhase();				// sends MSG_LW_DONE_PHASE for the local player when it may end the phase
 	void setupBattleMission();			// passes the battle region's map and opening to the game logic

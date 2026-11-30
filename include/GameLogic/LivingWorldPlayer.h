@@ -18,6 +18,7 @@ struct RevivalUnitRecord
 };
 
 class LivingWorldArmy;
+class LivingWorldRegion;
 class ThingTemplate;
 class UpgradeTemplate;
 // A Snapshot (deleting destructor in slot 0, which LivingWorldLogic's ::delete calls with flag 0).
@@ -39,6 +40,7 @@ public:
 	void removeArmy(LivingWorldArmy *army);		// 0x002E10BD: erase it from m_armies, then GameLogic::rva0023D007(army +0x78)
 	void rva002E10BD(LivingWorldArmy *army);		// 0x002E10BD (LivingWorldLogic::destroyArmy 0x002B5B55 passes the army being destroyed)
 	void deleteArmies();					// removes each army's summary from the game logic, deletes the armies
+	void MarkUnitsForUpgrades(LivingWorldRegion *region);	// LivingWorldLogic::AutoMarkUnitsForUpgrades passes each owned region
 	Bool hasArmyInTransit();				// one of the player's armies is still moving
 	Bool isAlliedWith(Int playerID);				// the player with that id is this player's ally
 

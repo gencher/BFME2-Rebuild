@@ -9,6 +9,7 @@
 #include "GameLogic/LivingWorldTurnObserver.h"
 
 class ArmySummary;
+class SpawnArmy;
 class Coord2D;
 class LivingWorldRegion;
 class LivingWorldPlayer;
@@ -16,6 +17,7 @@ class LivingWorldPlayer;
 class LivingWorldArmy : public Snapshot, public LivingWorldTurnObserver
 {
 public:
+	LivingWorldArmy(Int id, SpawnArmy *spawnArmy, LivingWorldPlayer *player);
 	virtual ~LivingWorldArmy();						// deleting slot 0x0031A00E
 	virtual void loadPostProcess();
 	virtual const char *GetSnapshotName() const;
@@ -31,10 +33,11 @@ public:
 	bool isOwnedBy(const LivingWorldPlayer *player);				// 0x00318CEB
 	bool isOwnedBy(Int playerID);						// 0x00318D05
 	void rva00318C05(bool flag);
-	void endTurn();
+	void setPlayerControl(Bool controlled);				// the +0x58 flag: LivingWorldLogic::spawnArmy sets it, spawnCity clears it
+	void endTurn();							// end-of-turn refresh of the army and its icon
 	void initiateMove(const Coord2D &position, LivingWorldRegion *region, Int flags);
 	void startMoveToTarget();						// starts moving when the target position differs from the position
-	void registerInRegion();						// adds the army to its region's list of present armies								// end-of-turn refresh of the army and its icon
+	void registerInRegion();						// adds the army to its region's list of present armies
 
 	unsigned char m_unk0x08[0x18 - 0x08];					// +0x08 begins with the 0x330757 listener member
 	AsciiString m_heroTemplateName;						// +0x18, SpawnArmy's HeroTemplateName

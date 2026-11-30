@@ -413,8 +413,26 @@ LivingWorldArmy *LivingWorldLogic::findCityArmy(int id)
 // FUNCTION: BFME2 0x002B31DB size=23 name=?invoke@Rva002B31DB@@UAE_NH@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002B3288 size=70 name=?rva002B3288@Rva002B3288@@QAE_NXZ evidence=?:placeholder tier=A
+Bool LivingWorldLogic::allRetreatsResolved()
+{
+	for (UnsignedInt i = 0; i < m_armies.size(); ++i)
+	{
+		if (!m_armies[i]->rva00318F42())
+			return false;
+	}
+	return true;
+}
 
 // FUNCTION: BFME2 0x002B32CE size=87 name=?rva002B32CE@Rva002B32CE@@QAE_NXZ evidence=?:placeholder tier=A
+Bool LivingWorldLogic::localRetreatsResolved()
+{
+	for (UnsignedInt i = 0; i < m_armies.size(); ++i)
+	{
+		if (m_armies[i]->m_ownerPlayerID == m_localPlayer->m_id && !m_armies[i]->rva00318F42())
+			return false;
+	}
+	return true;
+}
 
 // FUNCTION: BFME2 0x002B3325 size=241 name=?canBuildUnit@LivingWorldLogic@@QAE_NPAULivingWorldBuildingNuggetSpawnArmy@@H@Z evidence=N:ledger tier=A
 
@@ -881,8 +899,41 @@ LivingWorldPlayer *LivingWorldLogic::GetPlayerAtIndex(int index)
 // FUNCTION: BFME2 0x002B52CE size=102 name=?rva002B52CE@Rva002B52CE@@QAEXXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002B5334 size=92 name=?AutoMarkUnitsForUpgrades@LivingWorldLogic@@QAEXXZ evidence=N:ledger tier=A
+void LivingWorldLogic::AutoMarkUnitsForUpgrades()
+{
+	const _STL::vector<LivingWorldRegion *> *regions = m_regionManager->getRegions();
+	for (UnsignedInt i = 0; i < regions->size(); ++i)
+	{
+		LivingWorldRegion *region = (*regions)[i];
+		if (region->m_ownerPlayerID != -1)
+		{
+			LivingWorldPlayer *owner = findPlayer(region->m_ownerPlayerID, 0);
+			owner->MarkUnitsForUpgrades(region);
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x002B5390 size=132 name=?IsCurrentTurnPhaseFinished@LivingWorldLogic@@QAE_NXZ evidence=N:ledger tier=A
+bool LivingWorldLogic::IsCurrentTurnPhaseFinished()
+{
+	switch (m_turnPhase)
+	{
+		case 0:
+			return m_delayedEvents.empty() ? 1 : 0;
+		case 1:
+		case 5:
+			return isAnyArmyInTransit() ? 0 : 1;
+		case 2:
+			return m_regionManager->m_pendingBattles.size() <= 0 ? 1 : 0;
+		case 3:
+			return m_frame >= m_phaseStartFrame + 1 ? 1 : 0;
+		case 4:
+			return (m_armies.empty() || allRetreatsResolved()) ? 1 : 0;
+		case 6:
+			return true;
+	}
+	return false;
+}
 
 // FUNCTION: BFME2 0x002B5414 size=41 name=?rva002B5414PlayerFromMessage@@YA_NPAPAVRva002E2903Player@@PBVGameMessage@@H@Z evidence=?:placeholder tier=A
 
@@ -1022,7 +1073,7 @@ Bool LivingWorldLogic::IsLocalPlayerAllowedToEndPhase()
 		case 3:
 			return true;
 		case 4:
-			return (m_armies.empty() || allRetreatsResolved()) ? 1 : 0;
+			return (m_armies.empty() || localRetreatsResolved()) ? 1 : 0;
 		case 6:
 			return true;
 	}
@@ -1312,6 +1363,15 @@ SpawnArmy *LivingWorldLogic::UseGenericSpawnArmyForPlayer(const AsciiString &arm
 // FUNCTION: BFME2 0x002B86AA size=71 name=?rva002B86AA@Rva002B86AA@@QBE_NPAURva002B86AAKey@@PAURva002B86AAVal@@@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002B86F1 size=118 name=?spawnCity@LivingWorldLogic@@QAEXPAVSpawnArmy@@@Z evidence=N:ledger tier=A
+void LivingWorldLogic::spawnCity(SpawnArmy *city)
+{
+	if (city->isCity())
+	{
+		LivingWorldArmy *army = new LivingWorldArmy(++m_nextArmyID, city, 0);
+		army->setPlayerControl(false);
+		m_cityArmies.push_back(army);
+	}
+}
 
 // FUNCTION: BFME2 0x002B8767 size=121 name=?rva002B8767@Rva002B8767@@QAEXUBfmePairWI@@ABVAsciiStringWI@@_N1@Z evidence=?:placeholder tier=A
 
