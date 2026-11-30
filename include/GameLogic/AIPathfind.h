@@ -285,7 +285,7 @@ public:
 	Bool IsValidMovementPositionForObject(const Coord3D *, Int, Int, const Object *);	// 0x002e909f N:ledger
 	Bool IsPointOnWall(Int, Bool);	// 0x002e940f N:ledger
 	Bool IsWaterCell(Int, Int);	// 0x002e9897 N:ledger
-	Bool IsCliffCell(Int, Int);	// 0x002e98c6 N:ledger
+	Bool IsCliffCell(const Coord3D *pos, Int layer);	// 0x002e98c6 (the map spells the position Int; its getCell call takes a Coord3D pointer)
 	Int isBlockedGateObstacleCell(Int, Int);	// 0x002e98ea N:ledger
 	Int IsNonPinchedCliffCell(Int, Int);	// 0x002e9919 N:ledger
 	Bool IsImpassableCell(Int, Int);	// 0x002e9948 N:ledger
