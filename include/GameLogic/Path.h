@@ -41,6 +41,7 @@ public:
 	void optimizeGroundPath(Int flag);
 	void rva00364551(Object *obj, Int surfaces, Bool flag, const Real *dist);
 	void rva00365E98(Object *obj, const Coord3D *dir, Int surfaces, Bool flag);
+	void SpliceAndPrepend(Path *other);									// 0x00365DF0 (the ledger types the argument with a placeholder class)
 	void DoXfer(Xfer *xfer);
 	void markOptimized() { m_isOptimized = TRUE; }
 	PathNode *getLastNode() const { return m_pathTail; }					// inline (Zero Hour's): AIMoveAwayPanicState::update 0x00347B3D reads +0x08
