@@ -46,6 +46,9 @@ public:
 	bool isSelectionLocked() const;
 	bool rva0051AEEF() const;
 	int rva002B2B66();
+	void rva002B2955(int regionID, int reinforcements, int arg3, int arg4, int arg5, int arg6, int arg7);
+	void rva002B894D(int team);
+	void rva002B8984(int team);
 	int rva002B3166();	// Pre-increments the id counter at +0xA4 and returns it (plot ids)
 	bool rva002B3669();
 	bool rva002B4B83();
