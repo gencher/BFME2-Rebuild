@@ -26,7 +26,7 @@ BfmeStringRecord00415F34::BfmeStringRecord00415F34(const BfmeStringRecord00415F3
 {
 }
 
-// FUNCTION: BFME2 0x004160BE size=133 name=?rva004160BE@BuddyInviteGameInfo@@QBE?AVAsciiString@@XZ evidence=?:placeholder tier=B hypothesis:K
+// FUNCTION: BFME2 0x004160BE size=133 name=?rva004160BE@Rva004160BEInfo@@QBE?AVAsciiString@@XZ evidence=?:placeholder tier=B hypothesis:K
 AsciiString BuddyInviteGameInfo::rva004160BE() const
 {
 	AsciiString ret;
@@ -59,7 +59,7 @@ void BuddyInviteGameInfo::LocationFromString(const AsciiString &asciiString)
 
 // FUNCTION: BFME2 0x004163E1 size=153 name=?Rva004163E1Notify@@YAXVAsciiString@@VUnicodeString@@@Z evidence=?:placeholder tier=B hypothesis:K
 
-// FUNCTION: BFME2 0x0041647A size=138 name=?Rva0041647ASend@@YAXPBUBuddyInviteGameInfo@@@Z evidence=?:placeholder tier=B hypothesis:K
+// FUNCTION: BFME2 0x0041647A size=138 name=?Rva0041647ASend@@YAXPBURva004160BEInfo@@@Z evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x00416589 size=338 name=?Rva00416589@@YAXUBfmeStringRecord00415F34@@@Z evidence=?:placeholder tier=B hypothesis:K
 
