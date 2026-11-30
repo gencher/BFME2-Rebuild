@@ -5,9 +5,10 @@
 // Edges: left=unknown-rows right=unknown-rows
 #include "Common/INI.h"
 #include "Common/INI/FieldParse.h"
+#include "GameLogic/AwardSystemManager.h"
 
-class AwardSystemManager;
-extern AwardSystemManager *TheAwardSystem;	// retail VA 0x00E02F74
+// The first cell of this object's .bss (retail VA 0x00E02F78).
+AwardSystemManager *AwardSystemManager::s_instance = 0;
 extern const FieldParse s_awardSystemFieldParse[];	// retail VA 0x00C39410
 // FUNCTION: BFME2 0x0040A7CB size=10 name=?get@Rva0040A7CBSarAvgField@@QBEHXZ evidence=?:placeholder tier=B hypothesis:mm1-held-object-same-path
 // FUNCTION: BFME2 0x0040A7D5 size=28 name=?GetStatNameKey@Rva0040A7D5@@QBEHH@Z evidence=?:placeholder tier=B hypothesis:mm1-held-object-same-path
@@ -21,6 +22,13 @@ extern const FieldParse s_awardSystemFieldParse[];	// retail VA 0x00C39410
 // FUNCTION: BFME2 0x0040A99A size=141 name=?rva0040A99A@Rva0040A99AElem@@QAE_NH@Z evidence=?:placeholder tier=B hypothesis:mm1-held-object-same-path
 // FUNCTION: BFME2 0x0040AA27 size=76 name=?rva0040AA27@CreateAHeroAward@@QBE_NPBVCreateAHeroHero@@@Z evidence=?:placeholder tier=B hypothesis:mm1-held-object-same-path
 // FUNCTION: BFME2 0x0040AA73 size=98 name=?init@AwardSystemManager@@UAEXXZ evidence=N:ledger tier=B hypothesis:mm1-held-object-same-path
+void AwardSystemManager::init()
+{
+	if (s_instance == 0)
+		return;
+	INI ini;
+	ini.loadFile("Data\\INI\\AwardSystem.ini", INI_LOAD_OVERWRITE, 0);
+}
 // FUNCTION: BFME2 0x0040AAD5 size=35 name=?rva0040AAD5@Rva0040AAD5@@QAEPAUBfmePod40@@H@Z evidence=?:placeholder tier=B hypothesis:mm1-held-object-same-path
 // FUNCTION: BFME2 0x0040AAF8 size=173 name=?rva0040AAF8@Rva0040BAD0@@QAEHH@Z evidence=?:placeholder tier=B hypothesis:mm1-held-object-same-path
 // FUNCTION: BFME2 0x0040ABA5 size=179 name=?Rva0040ABA5Find@@YAPBURva0040ABA5Item@@PBU1@0PBVRva0040A7D5@@H@Z evidence=?:placeholder tier=B hypothesis:mm1-held-object-same-path
