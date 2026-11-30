@@ -302,6 +302,7 @@ private:
 	void pitchOneFrame();					// 0x00086EBD: advances the record at +0x258 and writes View's +0x30; called by pitchCamera 0x0008907A for a one-millisecond move
 	void fieldOfViewCameraOneFrame();		// 0x00086D73: advances the record at +0x22C and writes the field of view (+0x6C) in radians
 public:
+	Bool updateCameraMovements();			// 0x0008B010: advances the running camera records by one frame; Zero Hour's name
 	void calcDeltaScroll(Real *screenDelta);	// The screen-space movement of the look-at point since the last frame (the view filters read it)
 	void setZoomToDefault();				// Zoom so the camera sits the maximum camera height above the highest nearby ground (Zero Hour's name)
 
@@ -441,5 +442,7 @@ typedef char W3DViewEaseStateOffset[(offsetof(W3DView, m_easeState) == 0x13C) ? 
 typedef char W3DViewMotionAOffset[(offsetof(W3DView, m_motionStateA) == 0x22F4) ? 1 : -1];
 typedef char W3DViewMotionBOffset[(offsetof(W3DView, m_motionStateB) == 0x2368) ? 1 : -1];
 typedef char W3DViewSmoothHeightOffset[(offsetof(W3DView, m_smoothCameraHeightField) == 0x2458) ? 1 : -1];
+
+extern Int TheW3DFrameLengthInMsec;	// the length of a logic frame in milliseconds (W3DView.cpp)
 
 #endif

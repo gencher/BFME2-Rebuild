@@ -34,10 +34,24 @@ public:
 	void rva0008EEF0(float, float, float, float, float, int);						// 0x0008EEF0: outlined rectangle (x, y, w, h, line width, colour)
 	void rva0004D6B3(Image *, float, float, float, float, int, int);								// 0x0004D6B3
 	void unregisterVideoBuffer(VideoBuffer *);													// 0x000480ED
-	void takeScreenShot(const char *);																// 0x00049B3A
 	void updateAverageFPS();																		// 0x000437A1
 	void drawAnimStats();																			// 0x00043BF9
 	void drawSkirmishAIStats();																		// 0x0004A1B8
+	void gatherSkirmishAIStats();																	// 0x0004AA4A
+	bool drawFrame(unsigned int now);																// 0x0004A462: renders one frame of every view and the interface; false while the game logic is held
+
+protected:
+	void calculateTerrainLOD();																		// 0x00043DC3
+	void updateLOD();																				// 0x00043FB9: the dynamic level from the frame rate, then the automatic terrain level
+	void gatherDebugStats();																		// 0x0004826C
+	void gatherNetworkStats();																		// 0x00049271
+	void gatherAnimationDebuggingInfo();															// 0x0004B31C
+
+private:
+	void captureSlice(char *buffer, unsigned int pitch);											// 0x00045213: copies the back buffer into a panorama strip
+	void savePanorama(char *image, unsigned int width, unsigned int height, const char *name);		// 0x00047BC0
+
+public:
 
 	// The remaining slots of the table VA 0x007C3C80 (101 slots; none is __purecall): every pure virtual of Display is overridden by a W3DDisplay body in this unit.
 	virtual void slot27();
@@ -77,7 +91,7 @@ public:
 	virtual void slot80();
 	virtual void slot81();
 	virtual void slot82(int, int);
-	virtual void slot83();
+	virtual void takeScreenShot(const char *name);					// 0x00049B3A
 	virtual bool slot84(int, unsigned int);
 	virtual void slot85();
 	virtual void enableLetterBox(Int enable);

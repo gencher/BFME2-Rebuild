@@ -104,7 +104,7 @@ public:
     virtual void slot80() = 0;
     virtual void slot81() = 0;
     virtual void slot82(int, int) = 0;
-    virtual void slot83() = 0;
+    virtual void takeScreenShot(const char *name) = 0;	// slot 83 (+0x14C): W3DDisplay::draw saves each panorama slice through it, and a plain screenshot with no name
     virtual bool slot84(int, unsigned int) = 0;
     virtual void slot85() = 0;
     virtual void enableLetterBox(Int enable) = 0;	// slot 86 (+0x158): ScriptActions::doLetterBoxMode 0x003BBE04 pushes 1 or 0; Zero Hour's name (its argument is a Bool there; retail pushes a 32-bit immediate)

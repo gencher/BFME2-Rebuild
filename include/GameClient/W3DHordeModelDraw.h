@@ -31,4 +31,8 @@ private:
 	Int m_xferValue;														// 0x2EC saved by xfer; meaning not recovered
 };
 
+// Releases the horde models the draw manager queued for the frame (nothing without TheW3DHordeModelDrawManager); W3DDisplay::draw
+// calls it once the frame is drawn.
+void ClearW3DHordeModelDraws();										// 0x00079985
+
 #endif

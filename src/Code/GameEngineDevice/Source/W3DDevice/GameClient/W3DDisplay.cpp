@@ -8,6 +8,7 @@
 // Edges: left=unknown-rows right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:cohesion, hypothesis:init-votes
 #include <windows.h>
+#include <mmsystem.h>
 #include <stdio.h>
 #include <algorithm>
 #include "GameLogic/GameLogic.h"
@@ -20,6 +21,14 @@
 #include "WW3D2/DX8DeviceLock.h"
 #include "WW3D2/Render2DClass.h"
 #include "GameClient/Image.h"
+#include "GameClient/BaseHeightMapRenderObjClass.h"
+#include "GameLogic/ScriptEngine.h"
+#include "Common/GameLOD.h"
+#include "Common/GlobalData.h"
+#include "GameClient/GameClient.h"
+#include "GameClient/W3DTerrainTracks.h"
+#include "GameClient/W3DHordeModelDraw.h"
+#include "GameClient/W3DView.h"
 #include "GameClient/SubTitleManager.h"
 #include "WW3D2/RenderObjClass.h"
 #include "GameClient/W3DScene.h"
@@ -34,7 +43,7 @@ void _bfme_debugRecordCallsite(int kind);
 extern void *ApplicationHWnd;	// retail VA 0x00DDE024
 
 // State word toggled by 0x0004538C (retail data at VA 0x00DE1B28).
-static int s_rva0004538CState = 0;
+static int capturePending = 0;
 
 // The 3D scene (retail .bss 0x00DE1B34; W3DDebrisDraw and W3DRopeDraw reach it through W3DDisplay).
 // .bss 0x00DE1B2C and 0x00DE1B30, between the state word and m_3DScene (data rows of this object, no reader written yet).
@@ -42,6 +51,29 @@ Real BfmeAverageFPSRatio = 0.0f;
 UnsignedInt BfmeNetworkRunAheadChangeFrame = 0;
 
 RTS3DScene *W3DDisplay::m_3DScene = 0;
+
+// The client frame the display last drew and the animation clock it drives (W3DDisplay::reset rewinds both).
+UnsignedInt W3DDisplayLastFrame = ~0;
+UnsignedInt W3DDisplaySyncTime = 0;
+
+// GlobalData's TerrainLOD values (Zero Hour's names).
+enum TerrainLOD
+{
+	TERRAIN_LOD_INVALID,
+	TERRAIN_LOD_MIN,
+	TERRAIN_LOD_STRETCH_NO_CLOUDS,
+	TERRAIN_LOD_HALF_CLOUDS,
+	TERRAIN_LOD_NO_CLOUDS,
+	TERRAIN_LOD_STRETCH_CLOUDS,
+	TERRAIN_LOD_NO_WATER,
+	TERRAIN_LOD_MAX,
+	TERRAIN_LOD_AUTOMATIC,
+	TERRAIN_LOD_DISABLE,
+	TERRAIN_LOD_NUM_TYPES
+};
+
+// The panoramas taken so far (their file names count up).
+static int captureIndex = 0;
 
 // FUNCTION: BFME2 0x00042FE4 size=20 name=?test@Rva00042FE4@@QBEHXZ evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
 // FUNCTION: BFME2 0x0004300D size=23 name=?Rva0004300DGet@@YA_JXZ evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
@@ -244,6 +276,16 @@ void NetworkDebugDisplay(DebugDisplayInterface *, void *, FILE *fp)
 // FUNCTION: BFME2 0x00043F99 size=32 name=?Rva006E9160Init@@YGXPAUGen_006e9160_Triple@@@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x00043FB9 size=95 name=?rva00043FB9@W3DDisplay@@QAEXXZ evidence=?:placeholder tier=A
+void W3DDisplay::updateLOD()
+{
+	if (TheWritableGlobalData->m_unk0x54 && TheGameLogic->m_showDynamicLOD)
+		TheGameLODManager->rva0020276C(TheGameLODManager->rva00202613(m_averageFPS));
+	else
+		TheGameLODManager->rva0020276C(DYNAMIC_GAME_LOD_VERY_HIGH);	// no dynamic level: the highest
+
+	if (TheWritableGlobalData->m_terrainLOD == TERRAIN_LOD_AUTOMATIC && TheTerrainRenderObject)
+		calculateTerrainLOD();
+}
 
 // FUNCTION: BFME2 0x00044018 size=479 name=?rva00044018@Rva00044018@@QAEXI@Z evidence=?:placeholder tier=A
 
@@ -348,10 +390,10 @@ void W3DDisplay::drawOpenRect(Real startX, Real startY, Real width, Real height,
 // FUNCTION: BFME2 0x0004538C size=32 name=?Rva0004538C@@YG_NHI@Z evidence=?:placeholder tier=A
 bool __stdcall Rva0004538C(int value, unsigned int)
 {
-	if (s_rva0004538CState > 0)
-		s_rva0004538CState = 0;
+	if (capturePending > 0)
+		capturePending = 0;
 	else
-		s_rva0004538CState = value;
+		capturePending = value;
 	return true;
 }
 
@@ -1089,5 +1131,174 @@ bool Display::testMinSpecRequirements(bool *videoPassed, bool *cpuPassed, bool *
 
 // FUNCTION: BFME2 0x0004B31C size=3030 name=?gatherAnimationDebuggingInfo@W3DDisplay@@IAEXXZ evidence=N:ledger tier=A
 
+// The strip of the panorama image a slice goes to: the first slice is centred.
+inline Int panoramaSliceIndex(Int slice, const Int &sliceCount)
+{
+	return (slice + sliceCount / 2) % sliceCount;
+}
+
 // FUNCTION: BFME2 0x0004BEF2 size=1254 name=?draw@W3DDisplay@@UAEXXZ evidence=N:ledger tier=A
+void W3DDisplay::draw()
+{
+	if (ApplicationHWnd && IsIconic((HWND)ApplicationHWnd))
+		return;
+
+	updateAverageFPS();
+	updateLOD();
+
+	// compute debug statistics for display later
+	if (m_debugDisplayCallback == StatDebugDisplay)
+		gatherDebugStats();
+	else if (m_debugDisplayCallback == AnimDebugDisplay)
+		gatherAnimationDebuggingInfo();
+	else if (m_debugDisplayCallback == NetworkDebugDisplay)
+		gatherNetworkStats();
+	else if (m_debugDisplayCallback == SkirmishAIDebugDisplay)
+		gatherSkirmishAIStats();
+
+	Bool freezeTime = !TheGameClient->m_unk0xC8[0];
+
+	/// @todo: I'm assuming the first view is our main 3D view.
+	View *primaryView = getFirstView();
+	W3DView *primaryW3DView = static_cast<W3DView *>(primaryView);
+
+	// hack to let client spin fast in network games but still do effects at the same pace. -MDC
+	if (W3DDisplayLastFrame > TheGameClient->getFrame())
+		W3DDisplayLastFrame = TheGameClient->getFrame();
+	UnsignedInt elapsedFrames = TheGameClient->getFrame() - W3DDisplayLastFrame;
+	if (freezeTime)
+		elapsedFrames = 0;
+	else
+		W3DDisplayLastFrame = TheGameClient->getFrame();
+
+	Bool runFast = FALSE;
+	if (!TheGameLogic->isGamePaused() && TheWritableGlobalData->m_runFast)
+		runFast = TRUE;
+	if (TheScriptEngine->isTimeFast())
+		runFast = TRUE;
+
+	if (!freezeTime && runFast && !TheGameLogic->m_unk0x125 && TheGameClient->getFrame() % 30 != 0)
+	{
+		// skip the frame, but keep the camera and the animations going
+		primaryW3DView->updateCameraMovements();
+		W3DDisplaySyncTime += TheW3DFrameLengthInMsec;
+		WW3D::Sync(W3DDisplaySyncTime);
+		return;
+	}
+
+	// update state of all the terrain tracks (fade, remove, etc.)
+	if (TheWritableGlobalData->m_unk0xAF5 != TRUE && TheTerrainTracksRenderObjClassSystem)
+		TheTerrainTracksRenderObjClassSystem->update();
+
+	/// @todo Decouple framerate from timestep
+	// for now, use constant time steps to avoid animations running independent of framerate
+	W3DDisplaySyncTime += TheW3DFrameLengthInMsec * elapsedFrames;
+	WW3D::Sync(W3DDisplaySyncTime);
+
+	// Fast & Frozen time limits the time to 33 fps.
+	Int minTime = 30;
+	static Int prevTime = timeGetTime();
+	Int now = timeGetTime();
+	if (TheTacticalView->getTimeMultiplier() > 1)
+	{
+		static Int timeMultiplierCounter = 1;
+		timeMultiplierCounter--;
+		if (timeMultiplierCounter > 1)
+			return;
+		timeMultiplierCounter = TheTacticalView->getTimeMultiplier();
+		// limit the framerate, because while fast time is on, the game logic is running as fast as it can.
+	}
+	else
+	{
+		prevTime = now - minTime;	// do the first frame immediately.
+	}
+
+	if (field115)
+		return;
+
+	Bool keepDrawing = FALSE;
+	do
+	{
+		if (TheWritableGlobalData->m_unk0xAF5 != TRUE)
+		{
+			// limit the framerate
+			while (TheWritableGlobalData->m_useFPSLimit && now - prevTime < minTime - 1)
+				now = timeGetTime();
+			prevTime = now;
+		}
+
+		if (capturePending > 0 && TheWritableGlobalData->m_unk0xEA0 != 0)
+		{
+			// a panorama: one frame per slice, turning the camera between them
+			TheWritableGlobalData->m_unk0xEA6 = TRUE;
+			TheWritableGlobalData->m_unk0xEA8 = WWMATH_PI * 2.0f / TheWritableGlobalData->m_unk0xEA0;
+
+			RECT rect;
+			GetClientRect((HWND)ApplicationHWnd, &rect);
+			POINT point;
+			point.x = rect.left;
+			point.y = rect.top;
+			ClientToScreen((HWND)ApplicationHWnd, &point);
+			rect.left = point.x;
+			rect.top = point.y;
+			point.x = rect.right;
+			point.y = rect.bottom;
+			ClientToScreen((HWND)ApplicationHWnd, &point);
+			rect.right = point.x;
+			rect.bottom = point.y;
+			Int width = rect.right - rect.left;
+			Int height = rect.bottom - rect.top;
+
+			char *image = NULL;
+			if (!TheWritableGlobalData->m_unk0xEA4)
+				image = new char[TheWritableGlobalData->m_unk0xEA0 * height * width * 3];
+
+			for (Int i = 0; i < TheWritableGlobalData->m_unk0xEA0; ++i)
+			{
+				TheWritableGlobalData->m_unk0xEAC = i * -(WWMATH_PI * 2.0f) / TheWritableGlobalData->m_unk0xEA0;
+				TheWritableGlobalData->m_unk0xEA7 = (i == TheWritableGlobalData->m_unk0xEA0 - 1);
+				if (!drawFrame(now))
+					freezeTime = FALSE;
+
+				if (TheWritableGlobalData->m_unk0xEA4)
+				{
+					AsciiString name;
+					name.format("sshot_panorama_%.2d_%.4d", i, captureIndex);
+					takeScreenShot(name.str());
+				}
+				else
+				{
+					captureSlice(image + width * 3 * panoramaSliceIndex(i, TheWritableGlobalData->m_unk0xEA0), width * 3 * TheWritableGlobalData->m_unk0xEA0);
+				}
+			}
+
+			if (!TheWritableGlobalData->m_unk0xEA4)
+			{
+				savePanorama(image, width * TheWritableGlobalData->m_unk0xEA0, height, NULL);
+				delete [] image;
+			}
+
+			++captureIndex;
+			--capturePending;
+			TheWritableGlobalData->m_unk0xEA6 = FALSE;
+		}
+		else if (!drawFrame(now))
+		{
+			break;
+		}
+
+		// keep drawing while the camera moves in frozen time, but only while the game is paused
+		keepDrawing = freezeTime && !TheTacticalView->isCameraMovementFinished();
+		if (keepDrawing && !TheGameLogic->isGamePaused())
+			keepDrawing = FALSE;
+	} while (keepDrawing);
+
+	if (capturePending > 0 && TheWritableGlobalData->m_unk0xEA0 == 0 && TheWritableGlobalData->m_unk0xC54.empty())
+	{
+		--capturePending;
+		takeScreenShot(NULL);
+	}
+
+	ClearW3DHordeModelDraws();
+}
 
