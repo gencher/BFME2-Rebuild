@@ -9,6 +9,12 @@
 
 #include "Common/NameKeyGenerator.h"
 #include "GameClient/W3DHordeModelDraw.h"
+#include "GameClient/W3DHordeModelDrawModuleData.h"
+#include "Common/INI.h"
+#include "Common/INI/FieldParse.h"
+#include "Common/INIException.h"
+#include "Common/AsciiString.h"
+#include <string.h>
 // FUNCTION: BFME2 0x0007894E size=61 name=?rva0007894E@W3DHordeModelDrawManager@@QAE_NPAVRva0007894EOuter@@@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers+class
 // FUNCTION: BFME2 0x0007898B size=21 name=?Rva0007898BClear@@YGXPAVRva000789A0Outer@@@Z evidence=?:placeholder tier=B hypothesis:K
 
@@ -38,6 +44,14 @@ const char *W3DHordeModelDraw::GetSnapshotName() const
 }
 
 // FUNCTION: BFME2 0x00078BBB size=51 name=?xfer@W3DHordeModelDraw@@MAEXPAVXfer@@@Z evidence=N:ledger tier=B hypothesis:cohesion
+void W3DHordeModelDraw::xfer(Xfer *xfer)
+{
+	W3DScriptedModelDraw::xfer(xfer);
+	if (xfer->IsLightCRC())
+		return;
+	*xfer == m_xferValue;
+	xfer->Version1();
+}
 
 // FUNCTION: BFME2 0x00078BEE size=6 name=?Rva00078BEEGet@@YAHXZ evidence=?:placeholder tier=B hypothesis:cohesion
 
@@ -74,8 +88,47 @@ const char *W3DHordeModelDraw::GetSnapshotName() const
 // FUNCTION: BFME2 0x000791ED size=50 name=?Rva000791EDCopy@@YAPAVRva00752630@@PAV1@00@Z evidence=?:placeholder tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x00079305 size=223 name=?parseLodOptions@W3DModelDrawModuleData@@SAXPAVINI@@PAX1PBX@Z evidence=N:ledger tier=A
+static const FieldParse s_lodOptionsFieldParse[] =
+{
+	{ "AllowMultipleModels", INI::parseBool, 0, offsetof(W3DHordeModelDrawModuleData::LodOptions, m_allowMultipleModels) },
+	{ "MaxRandomTextures", INI::parseInt, 0, offsetof(W3DHordeModelDrawModuleData::LodOptions, m_maxRandomTextures) },
+	{ "MaxRandomAnimations", INI::parseInt, 0, offsetof(W3DHordeModelDrawModuleData::LodOptions, m_maxRandomAnimations) },
+	{ "MaxAnimFrameDelta", INI::parseReal, 0, offsetof(W3DHordeModelDrawModuleData::LodOptions, m_maxAnimFrameDelta) },
+	{ "RandomStartFramePercent", INI::parseInt, 0, offsetof(W3DHordeModelDrawModuleData::LodOptions, m_randomStartFramePercent) },
+	{ 0, 0, 0, 0 }
+};
+
+void W3DModelDrawModuleData::parseLodOptions(INI *ini, void *instance, void *, const void *)
+{
+	AsciiString token = ini->getNextAsciiString();
+	token.toLower();
+
+	int level;
+	if (strcmp(token.str(), "low") == 0)
+		level = 0;
+	else if (strcmp(token.str(), "medium") == 0)
+		level = 1;
+	else if (strcmp(token.str(), "high") == 0)
+		level = 2;
+	else
+		throw INIException(1, "Expected LOW, MEDIUM, or HIGH");
+
+	W3DHordeModelDrawModuleData *data = static_cast<W3DHordeModelDrawModuleData *>(instance);
+	ini->initFromINI(&data->m_lodOptions[level], s_lodOptionsFieldParse);
+}
 
 // FUNCTION: BFME2 0x000793E5 size=21 name=?buildFieldParse@W3DHordeModelDrawModuleData@@SAXAAVMultiIniFieldParse@@@Z evidence=N:ledger tier=A
+static const FieldParse s_hordeModelDrawModuleDataFieldParse[] =
+{
+	{ "LodOptions", W3DModelDrawModuleData::parseLodOptions, 0, 0 },
+	{ 0, 0, 0, 0 }
+};
+
+void W3DHordeModelDrawModuleData::buildFieldParse(MultiIniFieldParse &parse)
+{
+	parse.add(s_hordeModelDrawModuleDataFieldParse, 0);
+	W3DModelDrawModuleData::buildFieldParse(parse);
+}
 
 // FUNCTION: BFME2 0x000793FA size=53 name=??1ShadowTypeInfo@Shadow@@QAE@XZ evidence=N:ledger tier=B hypothesis:cohesion
 

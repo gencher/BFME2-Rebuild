@@ -25,6 +25,10 @@ protected:
 	virtual Bool setModelState(const ModelConditionInfo *newState, Bool arg2, void *arg3);	// 64: 0x0007A847
 	virtual Int slot66();													// 66: 0x000791DD
 	virtual Int slot67(Int count);											// 67: 0x000791E5
+
+private:
+	Byte m_unk0x2E8[4];														// 0x2E8
+	Int m_xferValue;														// 0x2EC saved by xfer; meaning not recovered
 };
 
 #endif
