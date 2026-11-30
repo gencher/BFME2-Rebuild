@@ -1614,6 +1614,26 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
+    },
+    {
+      "id": "locomotor-isabovequarterspeed-bool",
+      "rva": "0x001E543F",
+      "op": "set_name",
+      "replace": true,
+      "name": "?isAboveQuarterSpeed@Locomotor@@QAE_NPAVObject@@@Z",
+      "change": "the primary name returns Bool, not Int: every retail caller tests only al after the call, and the Bool body `return m_currentSpeed > getMaxSpeed(obj) * 0.25f;` compiles to the retail bytes (the 32-bit 0/1 is VC7.1's materialisation of the x87 compare)",
+      "pin": {
+        "size": 44,
+        "role": "owned",
+        "name": "?isAboveQuarterSpeed@Locomotor@@QAEHPAVObject@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the seven call sites of 0x001E543F (0x001E7BBF, 0x0026A64A, 0x00344F4B, 0x0034C477, 0x00365F16, 0x00366059, 0x00476E95) all follow the call with `test al,al`; the placeholder alias ?rva001E543F@Rva001E46E1@@QAE_NPAVObject@@@Z already carries the Bool return. AIInternalMoveToState::onEnter 0x0034C146 only matches with a Bool declaration (an Int one gives `test eax,eax`).",
+        "verified": "verify_tu laptop/g2 Locomotor.cpp AIStates.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "Locomotor.cpp 0x001E543F MISNAMED once the body returns Bool",
+      "after": "0x001E543F MATCH under the Bool name"
     }
   ]
 }
