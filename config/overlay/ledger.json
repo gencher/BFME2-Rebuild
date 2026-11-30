@@ -1890,6 +1890,26 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
+    },
+    {
+      "id": "w3ddisplay-gathernetworkstats-member",
+      "rva": "0x00049271",
+      "op": "set_name",
+      "replace": true,
+      "name": "?gatherNetworkStats@W3DDisplay@@IAEXXZ",
+      "change": "set name: the network debug gatherer is a plain (protected) member, not a virtual: no virtual table or other data holds a pointer to its body, and W3DDisplay::draw (0x0004BEF2) calls it directly when the debug callback is NetworkDebugDisplay; the ledger spells it as a virtual (UAE)",
+      "pin": {
+        "size": 2249,
+        "role": "owned",
+        "name": "?gatherNetworkStats@W3DDisplay@@UAEXXZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the image holds no 32-bit value 0x00449271 (no table slot); the only reference is the direct call at 0x0044BF57 in W3DDisplay::draw; W3DDisplay's table 0x007C3C80 (101 slots) has no slot for it",
+        "verified": "verify_tu laptop/g1 W3DDisplay.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "W3DDisplay.cpp 0x00049271 MISNAMED, 0x0004BEF2 WRONG_REFERENCE",
+      "after": "W3DDisplay.cpp 0x00049271 and 0x0004BEF2 MATCH"
     }
   ]
 }
