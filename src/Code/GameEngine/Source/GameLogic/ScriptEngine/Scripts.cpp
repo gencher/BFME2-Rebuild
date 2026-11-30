@@ -494,6 +494,11 @@ Object *ScriptAction::getNamedUnit() const
 }
 
 // FUNCTION: BFME2 0x003B31A7 size=6 name=?getBitNames@KindOfMaskType@@SAPAPBDXZ evidence=N:ledger tier=A
+// The KindOf mask's bit name table accessor; nothing in this unit calls it.
+template <> const char **BitFlags<218>::getBitNamesList()
+{
+	return s_bitNameList;
+}
 
 // FUNCTION: BFME2 0x003B31C1 size=6 name=?Rva003B31C1Get@@YAHXZ evidence=?:placeholder tier=A
 
