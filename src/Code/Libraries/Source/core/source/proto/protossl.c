@@ -1,4 +1,3 @@
-// cl-profile: upstream
 // cl: /Od /RTC1 /GS /MT
 int Rva0081BA60(int a, int b, int c);
 int Rva007FE780(const char *fmt, ...);
