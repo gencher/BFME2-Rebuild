@@ -432,15 +432,6 @@ void TScorch::xfer(Xfer *xfer)
 // FUNCTION: BFME2 0x00068DC6 size=16 name=?get@Rva00068DC6CurrentObject@@QBEPAXXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x00068E3D size=57 name=?Reset@CastResultStruct@@QAEXXZ evidence=N:ledger tier=A
-void CastResultStruct::Reset(void)
-{
-	StartBad = false;
-	Fraction = 1.0f;
-	Normal.Set(0.0f, 0.0f, 0.0f);
-	SurfaceType = 0;
-	ComputeContactPoint = false;
-	ContactPoint.Set(0.0f, 0.0f, 0.0f);
-}
 
 // FUNCTION: BFME2 0x00068E76 size=242 name=?Init@AABoxClass@@QAEXPAVVector3@@H@Z evidence=N:ledger tier=A
 
