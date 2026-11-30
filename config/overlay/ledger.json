@@ -2,6 +2,44 @@
   "schema": 1,
   "entries": [
     {
+      "id": "construct-asciistring",
+      "rva": "0x0002C485",
+      "op": "add_name",
+      "name": "??$_Construct@VAsciiString@@V1@@_STL@@YAXPAVAsciiString@@ABV1@@Z",
+      "change": "add accepted name: the ledger stand-in AsciiStringCopyConstructAtRva0002C485 is STLport's _Construct<AsciiString, AsciiString>, the placement copy that __uninitialized_copy<const AsciiString*, AsciiString*> (0x0002C4B2) calls once per element",
+      "pin": {
+        "size": 45,
+        "role": "owned",
+        "name": "?AsciiStringCopyConstructAtRva0002C485@@YAXPAVAsciiString@@ABV1@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x0002C485 is the 45-byte eh-prolog function: test this; if non-null push src; call StringBase<char> copy constructor 0x000365F0. __uninitialized_copy 0x0002C4B2 (ledger comdat for AsciiString) loops calling it, and the vector<AsciiString> copy constructor 0x000BC07E reaches it through that. The judge currently pairs the compiled _Construct<AsciiString> instance in SidesList.cpp with the unrelated 45-byte placeholder row 0x0032ACFC and reports WRONG_REFERENCE.",
+        "verified": "verify_tu laptop/t4 SidesList.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "SidesList.cpp 0x0032ACFC WRONG_REFERENCE once SidesInfo's copy constructor instantiates vector<AsciiString>'s copy",
+      "after": "the instance is paired with 0x0002C485 by name"
+    },
+    {
+      "id": "debugexceptionhandler-logexceptionlocation",
+      "rva": "0x0003CBC0",
+      "op": "add_name",
+      "name": "?LogExceptionLocation@DebugExceptionhandler@@CAXAAVDebug@@PAU_EXCEPTION_POINTERS@@@Z",
+      "change": "add accepted name: the ledger names the row with invented stream and context types (BfmeStreamSZA, BfmeCtxSZA); the body is Zero Hour's DebugExceptionhandler::LogExceptionLocation, a private static taking the Debug stream and the exception pointers",
+      "pin": {
+        "size": 85,
+        "role": "owned",
+        "name": "?bfmeGoSZA@@YAXPAVBfmeStreamSZA@@PAUBfmeCtxSZA@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "retail reads ctx[4] (ContextRecord) +0xB8 (Eip), calls GetSymbol(Eip, buf[512], 512) and chains three Debug vtable slot 14 (operator<<(const char*)) calls with the strings 'Exception occured at\\n' and '.', matching Zero Hour LogExceptionLocation; the sibling LogRegisters/LogFPURegisters are private static members of the same class",
+        "verified": "verify_tu laptop/t4 debug_except.cpp debug_debug.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "debug_except.cpp 0x0003CBC0 MISSING",
+      "after": "debug_except.cpp 0x0003CBC0 MATCH"
+    },
+    {
       "id": "texturebaseclass-assign",
       "rva": "0x000424D0",
       "op": "add_name",
@@ -422,6 +460,25 @@
       "after": "0x00299C99 MATCH"
     },
     {
+      "id": "radar-alert-movie-callback",
+      "rva": "0x0029ACE3",
+      "op": "add_name",
+      "name": "?playRadarAlertMovie@@YGXPBVAsciiString@@@Z",
+      "change": "add accepted name: the ledger spells the one pointer parameter void *; it is the movie name (an AsciiString) that the callee opens in the radar window override's playback, so the typed spelling is the same function",
+      "pin": {
+        "size": 24,
+        "role": "owned",
+        "name": "?vfunc_0x15C@Rva0008EF3FProduct@@UAEXXZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x0029ACE3 loads TheRadarWindowOverrideSource (0x00DFF028); if non-null it calls 0x002D4341 with its single stack argument and a zero, then ret 4. 0x002D4341 passes that argument, as an AsciiString reference, to the movie-open call 0x00924D01 together with the flag 0x40 on the override window's playback object (+0x78 of the record at +0x10).",
+        "verified": "verify_tu laptop/t2 InGameUI.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "InGameUI.cpp 0x0029ACE3 MISSING (compiled symbol MISNAMED)",
+      "after": "InGameUI.cpp 0x0029ACE3 MATCH"
+    },
+    {
       "id": "object-get2dbordervectorto-class-arg",
       "rva": "0x002C986B",
       "op": "add_name",
@@ -439,6 +496,25 @@
       },
       "before": "0x002C986B MISSING (a body is MISNAMED)",
       "after": "0x002C986B MATCH"
+    },
+    {
+      "id": "radar-alert-movie-method",
+      "rva": "0x002D4341",
+      "op": "add_name",
+      "name": "?playAlertMovie@RadarWindowOverrideSource@@QAEXPBVAsciiString@@H@Z",
+      "change": "add accepted name: 0x002D4341 is a method of the radar window override source (the record it reads at +0x10 is the one hasOverrideWindow tests); the ledger's BfmeSinkBLD is an invented owner. It opens the given movie name in the override window's playback, so the call from 0x0029ACE3 must name this method",
+      "pin": {
+        "size": 95,
+        "role": "owned",
+        "name": "?bfmeDoBLD@BfmeSinkBLD@@QAEXPAXH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x002D4341 calls hasOverrideWindow (0x002D35D6) on its this pointer, stores into the +0x10 record (+0x150 and +0x14C), calls 0x002D4240 when there is no override window, then the playback object at +0x78 (slot 9) and the movie-open 0x00924D01 with the name and 0x40. 0x0029ACE3 reaches it through TheRadarWindowOverrideSource.",
+        "verified": "verify_tu laptop/t2 InGameUI.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "InGameUI.cpp 0x0029ACE3 WRONG_REFERENCE (call names a method the ledger spells BfmeSinkBLD)",
+      "after": "InGameUI.cpp 0x0029ACE3 MATCH"
     },
     {
       "id": "pathfindcellinfo-unlink",
@@ -824,6 +900,25 @@
       "after": "0x0032B540 MATCH"
     },
     {
+      "id": "librarymapsparser-parse-struct-tag",
+      "rva": "0x0032D742",
+      "op": "add_name",
+      "name": "?parse@LibraryMapsParser@@UAE_NAAVDataChunkInput@@PAUDataChunkInfo@@@Z",
+      "change": "add accepted name: the ledger spells the DataChunkInfo parameter with the class tag (PAV); DataChunkInfo is a struct everywhere else (137 ledger names use PAU, include/Common/DataChunk.h defines it as a struct), so the struct-tag spelling is the same function",
+      "pin": {
+        "size": 153,
+        "role": "owned",
+        "name": "?parse@LibraryMapsParser@@UAE_NAAVDataChunkInput@@PAVDataChunkInfo@@@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "the judge pairs the compiled body with retail byte for byte (153 bytes, only the exception-handler relocation differs); the only remaining difference is the name: compiled ?parse@LibraryMapsParser@@UAE_NAAVDataChunkInput@@PAUDataChunkInfo@@@Z is MISNAMED against the class-tag spelling. The vtable slot is LibraryMapsParser slot 1 (table installed by the constructor); the body reads an int count, reads that many AsciiStrings into a vector and swaps it into the caller's list array.",
+        "verified": "verify_tu laptop/t4 SidesList.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "SidesList.cpp 0x0032D742 MISNAMED",
+      "after": "SidesList.cpp 0x0032D742 MATCH"
+    },
+    {
       "id": "aiattackstate-notifynewvictimchosen",
       "rva": "0x003413FD",
       "op": "add_name",
@@ -977,6 +1072,44 @@
       "after": "0x0049DD0B MATCH"
     },
     {
+      "id": "transportcontain-isvalidcontainerfor",
+      "rva": "0x00466EDE",
+      "op": "add_name",
+      "name": "?isValidContainerFor@TransportContain@@UAE_NPAVObject@@_N1@Z",
+      "change": "add accepted name: the ledger spells the slot slot38 with two int arguments; it is TransportContain's override of OpenContain::isValidContainerFor",
+      "pin": {
+        "size": 258,
+        "role": "owned",
+        "name": "?slot38@TransportContain@@UAE_NPAVObject@@HH@Z"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "slot 38 of the ContainModuleInterface table at +0x20 (0x00C44EC8 for HordeContain, the TransportContain table likewise) is the isValidContainerFor slot OpenContain fills with 0x00462977; HordeContain's override 0x00469647 calls this body with the same (Object *, Bool, Bool)",
+        "verified": "verify_tu laptop/t1 HordeContain.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "HordeContain.cpp 0x00469647 WRONG_REFERENCE",
+      "after": "HordeContain.cpp 0x00469647 MATCH"
+    },
+    {
+      "id": "horde-containment-isvalidcontainerfor",
+      "rva": "0x00469647",
+      "op": "add_name",
+      "name": "?isValidContainerFor@HordeContain@@UAE_NPAVObject@@_N1@Z",
+      "change": "add accepted name: the ledger spells the slot slot38 with two int arguments; it is OpenContain's isValidContainerFor virtual (Object *, Bool checkCapacity, Bool flag) that HordeContain overrides",
+      "pin": {
+        "size": 37,
+        "role": "owned",
+        "name": "?slot38@HordeContain@@UAE_NPAVObject@@HH@Z"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "retail vtable 0x00C44EC8 (ContainModuleInterface at +0x20) slot 38 targets 0x00469647; OpenContain::isValidContainerFor sits in the same slot (0x00462977) and the body refuses units whose template has the KindOf bit at byte +0x115 then tail-calls the TransportContain override 0x00466EDE with the same three arguments",
+        "verified": "verify_tu laptop/t1 HordeContain.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "HordeContain.cpp 0x00469647 MISNAMED",
+      "after": "HordeContain.cpp 0x00469647 MATCH"
+    },
+    {
       "id": "particleboneinfo-dtor-fold",
       "rva": "0x0048BA39",
       "op": "add_name",
@@ -1056,6 +1189,46 @@
       "after": "0x004AEC9B MATCH; 0x004AE883 MATCH"
     },
     {
+      "id": "list-floatingtextdata-insert",
+      "rva": "0x005925E2",
+      "op": "add_name",
+      "name": "?insert@?$list@PAVFloatingTextData@@V?$allocator@PAVFloatingTextData@@@_STL@@@_STL@@QAE?AU?$_List_iterator@PAVFloatingTextData@@U?$_Nonconst_traits@PAVFloatingTextData@@@_STL@@@2@U32@ABQAVFloatingTextData@@@Z",
+      "change": "add accepted name to ICF fold F005925E2: the shared list<T *>::insert(iterator, const value_type &) body also serves list<FloatingTextData *>, which InGameUI pushes into with push_front",
+      "pin": {
+        "size": 37,
+        "role": "icf_fold",
+        "name": "?insert@?$list@HV?$allocator@H@_STL@@@_STL@@QAE?AU?$_List_iterator@HU?$_Nonconst_traits@H@_STL@@@2@U32@ABH@Z",
+        "fold_group": "F005925E2"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "the fold at 0x005925E2 is the 37-byte node insert (call the node allocator with the list in ecx, link before the position, store the node through the hidden return slot, ret 0xC) already accepted for ten other list<T *> instantiations; the retail push_front fold 0x00392076 that InGameUI::addFloatingText and addWorldAnimation reach calls it. Compiled, the FloatingTextData instance has the same bytes.",
+        "verified": "verify_tu laptop/t2 InGameUI.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "InGameUI.cpp 0x002A1316 WRONG_REFERENCE (the compiled insert is paired with the placeholder row of an unrelated identical copy) once addFloatingText is written",
+      "after": "the instance is paired with the fold"
+    },
+    {
+      "id": "list-worldanimationdata-insert",
+      "rva": "0x005925E2",
+      "op": "add_name",
+      "name": "?insert@?$list@PAVWorldAnimationData@@V?$allocator@PAVWorldAnimationData@@@_STL@@@_STL@@QAE?AU?$_List_iterator@PAVWorldAnimationData@@U?$_Nonconst_traits@PAVWorldAnimationData@@@_STL@@@2@U32@ABQAVWorldAnimationData@@@Z",
+      "change": "add accepted name to ICF fold F005925E2: the shared list<T *>::insert(iterator, const value_type &) body also serves list<WorldAnimationData *>, which InGameUI pushes into with push_front",
+      "pin": {
+        "size": 37,
+        "role": "icf_fold",
+        "name": "?insert@?$list@HV?$allocator@H@_STL@@@_STL@@QAE?AU?$_List_iterator@HU?$_Nonconst_traits@H@_STL@@@2@U32@ABH@Z",
+        "fold_group": "F005925E2"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "the fold at 0x005925E2 is the 37-byte node insert (call the node allocator with the list in ecx, link before the position, store the node through the hidden return slot, ret 0xC) already accepted for ten other list<T *> instantiations; the retail push_front fold 0x00392076 that InGameUI::addFloatingText and addWorldAnimation reach calls it. Compiled, the WorldAnimationData instance has the same bytes.",
+        "verified": "verify_tu laptop/t2 InGameUI.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "InGameUI.cpp 0x002A1316 WRONG_REFERENCE (the compiled insert is paired with the placeholder row of an unrelated identical copy) once addFloatingText is written",
+      "after": "the instance is paired with the fold"
+    },
+    {
       "id": "aptonlinecustommatch-getlocalplayername-slot14",
       "rva": "0x0059EBAF",
       "op": "add_name",
@@ -1115,6 +1288,63 @@
       },
       "before": "0x003031D3 WRONG_REFERENCE (0x603AE0 expected 0x16db20)",
       "after": "0x003031D3 MATCH"
+    },
+    {
+      "id": "win32localfs-m7f3",
+      "rva": "0x006047F3",
+      "op": "add_name",
+      "name": "?M7F3@Win32LocalFileSystem@@UAEPAVFile@@PBDHH@Z",
+      "change": "add accepted name: the ledger spells the arguments (void *, int) and the result int; the body forwards its second and third arguments untouched to the wide openFile slot and returns its File *, so they are the access flags and buffer size ints",
+      "pin": {
+        "size": 62,
+        "role": "owned",
+        "name": "?M7F3@Win32LocalFileSystem@@UAEHPBDPAXH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "retail converts the path, then calls vtable+8 (the wide openFile, ledger row 0x00604AD3: File *, const unsigned short *, int, ...) with the arguments it received and returns eax unchanged",
+        "verified": "verify_tu laptop/t1 Win32LocalFileSystem.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "Win32LocalFileSystem.cpp 0x006047F3 MISNAMED",
+      "after": "Win32LocalFileSystem.cpp 0x006047F3 MATCH"
+    },
+    {
+      "id": "win32localfs-getfilelist",
+      "rva": "0x00604895",
+      "op": "add_name",
+      "name": "?getFileListInDirectory@Win32LocalFileSystem@@UAEXPBD000PAVFileNameList@@H@Z",
+      "change": "add accepted name: the ledger spells the last two arguments void *; they are the set of file names the enumerator fills and the recursion flag, forwarded untouched to the wide enumerator in slot 15",
+      "pin": {
+        "size": 179,
+        "role": "owned",
+        "name": "?getFileListInDirectory@Win32LocalFileSystem@@UAEXPBD000PAX1@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "retail converts four paths to UTF-16 and pushes its fifth and sixth arguments unchanged for the call through vtable+0x3C (row 0x00604E34 reads the flag as a byte and inserts into the set)",
+        "verified": "verify_tu laptop/t1 Win32LocalFileSystem.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "Win32LocalFileSystem.cpp 0x00604895 MISNAMED",
+      "after": "Win32LocalFileSystem.cpp 0x00604895 MATCH"
+    },
+    {
+      "id": "win32localfs-m948",
+      "rva": "0x00604948",
+      "op": "add_name",
+      "name": "?M948@Win32LocalFileSystem@@UAEHPBDPAUFileInfo@@@Z",
+      "change": "add accepted name: the ledger spells the second argument void *; it is the FileInfo record the wide slot fills (LocalFileSystem::getFileInfo takes the same argument)",
+      "pin": {
+        "size": 59,
+        "role": "owned",
+        "name": "?M948@Win32LocalFileSystem@@UAEHPBDPAX@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "retail converts the path and forwards the second argument untouched to vtable+0x24, the wide getFileInfo, whose result it returns",
+        "verified": "verify_tu laptop/t1 Win32LocalFileSystem.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "Win32LocalFileSystem.cpp 0x00604948 MISNAMED",
+      "after": "Win32LocalFileSystem.cpp 0x00604948 MATCH"
     },
     {
       "id": "vector3solidboxrandomizer-class-id",
@@ -1212,158 +1442,6 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
-    },
-    {
-      "id": "construct-asciistring",
-      "rva": "0x0002C485",
-      "op": "add_name",
-      "name": "??$_Construct@VAsciiString@@V1@@_STL@@YAXPAVAsciiString@@ABV1@@Z",
-      "change": "add accepted name: the ledger stand-in AsciiStringCopyConstructAtRva0002C485 is STLport's _Construct<AsciiString, AsciiString>, the placement copy that __uninitialized_copy<const AsciiString*, AsciiString*> (0x0002C4B2) calls once per element",
-      "pin": {
-        "size": 45,
-        "role": "owned",
-        "name": "?AsciiStringCopyConstructAtRva0002C485@@YAXPAVAsciiString@@ABV1@@Z"
-      },
-      "evidence": {
-        "kind": "retail-bytes",
-        "detail": "0x0002C485 is the 45-byte eh-prolog function: test this; if non-null push src; call StringBase<char> copy constructor 0x000365F0. __uninitialized_copy 0x0002C4B2 (ledger comdat for AsciiString) loops calling it, and the vector<AsciiString> copy constructor 0x000BC07E reaches it through that. The judge currently pairs the compiled _Construct<AsciiString> instance in SidesList.cpp with the unrelated 45-byte placeholder row 0x0032ACFC and reports WRONG_REFERENCE.",
-        "verified": "verify_tu laptop/t4 SidesList.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
-      },
-      "before": "SidesList.cpp 0x0032ACFC WRONG_REFERENCE once SidesInfo's copy constructor instantiates vector<AsciiString>'s copy",
-      "after": "the instance is paired with 0x0002C485 by name"
-    },
-    {
-      "id": "librarymapsparser-parse-struct-tag",
-      "rva": "0x0032D742",
-      "op": "add_name",
-      "name": "?parse@LibraryMapsParser@@UAE_NAAVDataChunkInput@@PAUDataChunkInfo@@@Z",
-      "change": "add accepted name: the ledger spells the DataChunkInfo parameter with the class tag (PAV); DataChunkInfo is a struct everywhere else (137 ledger names use PAU, include/Common/DataChunk.h defines it as a struct), so the struct-tag spelling is the same function",
-      "pin": {
-        "size": 153,
-        "role": "owned",
-        "name": "?parse@LibraryMapsParser@@UAE_NAAVDataChunkInput@@PAVDataChunkInfo@@@Z"
-      },
-      "evidence": {
-        "kind": "judge-reason",
-        "detail": "the judge pairs the compiled body with retail byte for byte (153 bytes, only the exception-handler relocation differs); the only remaining difference is the name: compiled ?parse@LibraryMapsParser@@UAE_NAAVDataChunkInput@@PAUDataChunkInfo@@@Z is MISNAMED against the class-tag spelling. The vtable slot is LibraryMapsParser slot 1 (table installed by the constructor); the body reads an int count, reads that many AsciiStrings into a vector and swaps it into the caller's list array.",
-        "verified": "verify_tu laptop/t4 SidesList.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
-      },
-      "before": "SidesList.cpp 0x0032D742 MISNAMED",
-      "after": "SidesList.cpp 0x0032D742 MATCH"
-    },
-    {
-      "id": "debugexceptionhandler-logexceptionlocation",
-      "rva": "0x0003CBC0",
-      "op": "add_name",
-      "name": "?LogExceptionLocation@DebugExceptionhandler@@CAXAAVDebug@@PAU_EXCEPTION_POINTERS@@@Z",
-      "change": "add accepted name: the ledger names the row with invented stream and context types (BfmeStreamSZA, BfmeCtxSZA); the body is Zero Hour's DebugExceptionhandler::LogExceptionLocation, a private static taking the Debug stream and the exception pointers",
-      "pin": {
-        "size": 85,
-        "role": "owned",
-        "name": "?bfmeGoSZA@@YAXPAVBfmeStreamSZA@@PAUBfmeCtxSZA@@@Z"
-      },
-      "evidence": {
-        "kind": "retail-bytes",
-        "detail": "retail reads ctx[4] (ContextRecord) +0xB8 (Eip), calls GetSymbol(Eip, buf[512], 512) and chains three Debug vtable slot 14 (operator<<(const char*)) calls with the strings 'Exception occured at\\n' and '.', matching Zero Hour LogExceptionLocation; the sibling LogRegisters/LogFPURegisters are private static members of the same class",
-        "verified": "verify_tu laptop/t4 debug_except.cpp debug_debug.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
-      },
-      "before": "debug_except.cpp 0x0003CBC0 MISSING",
-      "after": "debug_except.cpp 0x0003CBC0 MATCH"
-    },
-    {
-      "id": "horde-containment-isvalidcontainerfor",
-      "rva": "0x00469647",
-      "op": "add_name",
-      "name": "?isValidContainerFor@HordeContain@@UAE_NPAVObject@@_N1@Z",
-      "change": "add accepted name: the ledger spells the slot slot38 with two int arguments; it is OpenContain's isValidContainerFor virtual (Object *, Bool checkCapacity, Bool flag) that HordeContain overrides",
-      "pin": {
-        "size": 37,
-        "role": "owned",
-        "name": "?slot38@HordeContain@@UAE_NPAVObject@@HH@Z"
-      },
-      "evidence": {
-        "kind": "vtable-slot",
-        "detail": "retail vtable 0x00C44EC8 (ContainModuleInterface at +0x20) slot 38 targets 0x00469647; OpenContain::isValidContainerFor sits in the same slot (0x00462977) and the body refuses units whose template has the KindOf bit at byte +0x115 then tail-calls the TransportContain override 0x00466EDE with the same three arguments",
-        "verified": "verify_tu laptop/t1 HordeContain.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
-      },
-      "before": "HordeContain.cpp 0x00469647 MISNAMED",
-      "after": "HordeContain.cpp 0x00469647 MATCH"
-    },
-    {
-      "id": "transportcontain-isvalidcontainerfor",
-      "rva": "0x00466EDE",
-      "op": "add_name",
-      "name": "?isValidContainerFor@TransportContain@@UAE_NPAVObject@@_N1@Z",
-      "change": "add accepted name: the ledger spells the slot slot38 with two int arguments; it is TransportContain's override of OpenContain::isValidContainerFor",
-      "pin": {
-        "size": 258,
-        "role": "owned",
-        "name": "?slot38@TransportContain@@UAE_NPAVObject@@HH@Z"
-      },
-      "evidence": {
-        "kind": "vtable-slot",
-        "detail": "slot 38 of the ContainModuleInterface table at +0x20 (0x00C44EC8 for HordeContain, the TransportContain table likewise) is the isValidContainerFor slot OpenContain fills with 0x00462977; HordeContain's override 0x00469647 calls this body with the same (Object *, Bool, Bool)",
-        "verified": "verify_tu laptop/t1 HordeContain.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
-      },
-      "before": "HordeContain.cpp 0x00469647 WRONG_REFERENCE",
-      "after": "HordeContain.cpp 0x00469647 MATCH"
-    },
-    {
-      "id": "win32localfs-m7f3",
-      "rva": "0x006047F3",
-      "op": "add_name",
-      "name": "?M7F3@Win32LocalFileSystem@@UAEPAVFile@@PBDHH@Z",
-      "change": "add accepted name: the ledger spells the arguments (void *, int) and the result int; the body forwards its second and third arguments untouched to the wide openFile slot and returns its File *, so they are the access flags and buffer size ints",
-      "pin": {
-        "size": 62,
-        "role": "owned",
-        "name": "?M7F3@Win32LocalFileSystem@@UAEHPBDPAXH@Z"
-      },
-      "evidence": {
-        "kind": "retail-bytes",
-        "detail": "retail converts the path, then calls vtable+8 (the wide openFile, ledger row 0x00604AD3: File *, const unsigned short *, int, ...) with the arguments it received and returns eax unchanged",
-        "verified": "verify_tu laptop/t1 Win32LocalFileSystem.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
-      },
-      "before": "Win32LocalFileSystem.cpp 0x006047F3 MISNAMED",
-      "after": "Win32LocalFileSystem.cpp 0x006047F3 MATCH"
-    },
-    {
-      "id": "win32localfs-m948",
-      "rva": "0x00604948",
-      "op": "add_name",
-      "name": "?M948@Win32LocalFileSystem@@UAEHPBDPAUFileInfo@@@Z",
-      "change": "add accepted name: the ledger spells the second argument void *; it is the FileInfo record the wide slot fills (LocalFileSystem::getFileInfo takes the same argument)",
-      "pin": {
-        "size": 59,
-        "role": "owned",
-        "name": "?M948@Win32LocalFileSystem@@UAEHPBDPAX@Z"
-      },
-      "evidence": {
-        "kind": "retail-bytes",
-        "detail": "retail converts the path and forwards the second argument untouched to vtable+0x24, the wide getFileInfo, whose result it returns",
-        "verified": "verify_tu laptop/t1 Win32LocalFileSystem.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
-      },
-      "before": "Win32LocalFileSystem.cpp 0x00604948 MISNAMED",
-      "after": "Win32LocalFileSystem.cpp 0x00604948 MATCH"
-    },
-    {
-      "id": "win32localfs-getfilelist",
-      "rva": "0x00604895",
-      "op": "add_name",
-      "name": "?getFileListInDirectory@Win32LocalFileSystem@@UAEXPBD000PAVFileNameList@@H@Z",
-      "change": "add accepted name: the ledger spells the last two arguments void *; they are the set of file names the enumerator fills and the recursion flag, forwarded untouched to the wide enumerator in slot 15",
-      "pin": {
-        "size": 179,
-        "role": "owned",
-        "name": "?getFileListInDirectory@Win32LocalFileSystem@@UAEXPBD000PAX1@Z"
-      },
-      "evidence": {
-        "kind": "retail-bytes",
-        "detail": "retail converts four paths to UTF-16 and pushes its fifth and sixth arguments unchanged for the call through vtable+0x3C (row 0x00604E34 reads the flag as a byte and inserts into the set)",
-        "verified": "verify_tu laptop/t1 Win32LocalFileSystem.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
-      },
-      "before": "Win32LocalFileSystem.cpp 0x00604895 MISNAMED",
-      "after": "Win32LocalFileSystem.cpp 0x00604895 MATCH"
     }
   ]
 }

@@ -38,6 +38,9 @@ extern PlayerList *ThePlayerList;
 extern NameKeyGenerator *TheNameKeyGenerator;
 #include <map>
 #include "GameClient/FloatingTextData.h"
+#include "GameClient/WorldAnimationData.h"
+#include "GameClient/Anim2D.h"
+#include "GameClient/Anim2DCollection.h"
 #include "Common/Color.h"
 #include "GameLogic/PartitionManager.h"
 #include "Common/GameEngine.h"
@@ -91,6 +94,7 @@ extern PlayerList *ThePlayerList;
 #include "Common/ICoord2D.h"
 #include "Common/MessageStream.h"
 #include "GameClient/Mouse.h"
+#include "GameClient/RadarWindowOverrideSource.h"
 #include "GameClient/SuperweaponInfo.h"
 // Edges: left=unknown-rows right=rests-on:veto; proof_first=false
 // Hypothesis rules: hypothesis:K, hypothesis:Z, hypothesis:name:invented
@@ -376,6 +380,11 @@ void InGameUI::expireAllHints(int type)
 }
 
 // FUNCTION: BFME2 0x0029ACE3 size=24 name=?bfmeGoBLD@@YGXPAX@Z evidence=N:ledger tier=B hypothesis:Z
+void __stdcall playRadarAlertMovie(const AsciiString *movie)
+{
+	if (theRadarWindowOverrideSource)
+		theRadarWindowOverrideSource->playAlertMovie(movie, 0);
+}
 
 // FUNCTION: BFME2 0x0029ACFB size=23 name=?rva0029ACFB@Rva0029ACFB@@UAEHXZ evidence=?:placeholder tier=B hypothesis:Z
 
@@ -1419,7 +1428,52 @@ void InGameUI::removeMilitarySubtitle()
 }
 
 // FUNCTION: BFME2 0x002A0D19 size=253 name=?addFloatingText@InGameUI@@UAEXABVUnicodeString@@PBVCoord3D@@H@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+void InGameUI::addFloatingText(const UnicodeString &text, const Coord3D *pos, int color)
+{
+	if (TheGameLogic->getDrawIconUI())
+	{
+		FloatingTextData *newFTD = new FloatingTextData;
+		newFTD->m_frameCount = 0;
+		newFTD->m_color = color;
+		newFTD->m_pos3D.x = pos->x;
+		newFTD->m_pos3D.z = pos->z;
+		newFTD->m_pos3D.y = pos->y;
+		newFTD->m_text = text;
+		newFTD->m_dString->setText(text);
+
+		if (m_floatingTextTimeOut <= 0)
+			newFTD->m_frameTimeOut = TheGameClient->getFrame() + BfmeClientFramesPerSecond / 3;
+		else
+			newFTD->m_frameTimeOut = TheGameClient->getFrame() + BfmeClientFramesPerMillisecond * m_floatingTextTimeOut;
+
+		m_floatingTextList.push_front(newFTD);
+	}
+}
 // FUNCTION: BFME2 0x002A0E16 size=259 name=?addWorldAnimation@InGameUI@@QAEXPAVAnim2DTemplate@@PBVCoord3D@@W4WorldAnimationOptions@@MM@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+void InGameUI::addWorldAnimation(Anim2DTemplate *animTemplate, const Coord3D *pos, WorldAnimationOptions options, Real durationInSeconds, Real zRisePerSecond)
+{
+	// sanity
+	if (animTemplate == 0 || pos == 0 || durationInSeconds <= 0.0f)
+		return;
+
+	// allocate a new world animation data struct
+	WorldAnimationData *wad = new WorldAnimationData;
+	if (wad == 0)
+		return;
+
+	// allocate a new animation instance
+	Anim2D *anim = new Anim2D(animTemplate, TheAnim2DCollection);
+
+	// assign all data
+	wad->m_anim = anim;
+	wad->m_expireFrame = TheGameLogic->getFrame() + (durationInSeconds * BfmeLogicFramesPerSecond);
+	wad->m_options = options;
+	wad->m_worldPos = *pos;
+	wad->m_zRisePerSecond = zRisePerSecond;
+
+	// add to list
+	m_worldAnimationList.push_front(wad);
+}
 
 // FUNCTION: BFME2 0x002A0F19 size=504 name=?rva002A0F19@InGameFloatingAnimationHost@@QAEXPAVAnim2DTemplate@@PBUICoord2D@@HMM@Z evidence=?:placeholder tier=A
 
