@@ -27,7 +27,7 @@ public:
 	virtual bool rva005A6697() { return false; }									// slot 9
 
 	_bfme_AptGameWindow *m_screen;									// +0x58 the owner screen (0x0056DC4C stores its argument)
-	int m_x5C;														// +0x5C
+	const char *m_name;												// +0x5C the screen's name (AptOnline::ShellUnloadScreen compares it)
 };
 typedef char AptOnlineScreenSizeCheck[sizeof(AptOnlineScreen) == 0x60 ? 1 : -1];
 

@@ -23,6 +23,7 @@ public:
 
 	void Options(const char *);						// "AptOnline::Options" opens the options screen
 	void ExternFunc(int query, char *value, bool set);	// The Apt variables "OnlineShellStartScreen" (0, read only) and "OnlineAdvMode" (1, the GameSpy misc preference InAdvMode)
+	void ShellUnloadScreen(const char *name);			// "AptOnline::ShellUnloadScreen" destroys the hosted sub-screen with that name
 	void ShellExit(const char *);					// "AptOnline::ShellExit" forgets the two pending screen ids and re-enables the window manager
 
 	bool m_active;									// +0x27C (set by 0x00516EA7, cleared by 0x005174E4)
