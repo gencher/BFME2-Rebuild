@@ -91,6 +91,8 @@ public:
   void rva005A0D61(bool force); // Refreshes the games list when it is due (force, the second since the last, a sort or a room list change)
   bool rva005A57BA(bool);
   bool rva005A5B38(); // 0x005A5B38
+  bool rva005A1EEE();
+  void rva005A20A7(); // Enters the staging room (Zero Hour's WOLGameSetupMenuInit): the host fills its slot from the preferences, a client sends them
   AptMpGameSetup m_setup; // +0x70 (0x3E0 bytes)
   GameSorter m_sorter; // +0x450 the games list's sort state
   GameModePreferences m_prefs; // +0x46C the custom-match preferences (a GameModePreferences, 0x1C bytes; ctor 0x0054F52F)
