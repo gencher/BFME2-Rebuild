@@ -39,6 +39,9 @@ private:
 	UnsignedInt m_smudgeColor;						///< colour of the smudge vertices; each smudge's opacity supplies the alpha
 };
 
+// Draws the frame's smudges, clears them and records how many were visible (the tail of Zero Hour's doParticles).
+void renderSmudges(RenderInfoClass &rinfo);
+
 typedef char W3DSmudgeManagerSize[(sizeof(W3DSmudgeManager) == 0x44) ? 1 : -1];
 
 #endif

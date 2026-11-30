@@ -5,10 +5,27 @@
 // Extents and edges are hypotheses; byte verification alone does not establish original TU boundaries.
 // Edges: left=unknown-rows right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:K, hypothesis:cohesion, hypothesis:init-votes
+#include <algorithm>
+#include "Common/Player.h"
+#include "Common/Team.h"
+#include "Common/ThingTemplate.h"
+#include "GameLogic/Object.h"
+#include "GameLogic/SkirmishAI/AITeamBuilder.h"
 // FUNCTION: BFME2 0x00599F74 size=54 name=?rva00599F74@AITeamBuilder@@QAEPAVTeam@@PAVTeamPrototype@@@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers+class
 // FUNCTION: BFME2 0x00599FAA size=45 name=?rva00599FAA@Rva00599FAA@@QAEXPAUNode00599FAA@@@Z evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x00599FD7 size=69 name=?getCurNumUnits@AITeamBuilder@@QAEHPAVTeam@@@Z evidence=N:ledger tier=B hypothesis:K
+int AITeamBuilder::getCurNumUnits(Team *team)
+{
+	int count = 0;
+	for (DLINK_ITERATOR<Object> iter = team->iterate_TeamMemberList(); !iter.done(); iter.advance())
+	{
+		const ThingTemplate *thingTemplate = iter.cur()->getTemplate();
+		if (thingTemplate->isKindOf(KINDOF_CAN_ATTACK) || thingTemplate->isKindOf(KINDOF_HERO))
+			++count;
+	}
+	return count;
+}
 
 // FUNCTION: BFME2 0x0059A01C size=311 name=?rva0059A01C@AITeamBuilder@@QAE_NPAVObject@@PBUAITeamRequirementView@@PBUAITargetView@@@Z evidence=?:placeholder tier=B hypothesis:K
 
@@ -25,6 +42,14 @@
 // FUNCTION: BFME2 0x0059A499 size=643 name=?recruitPreDefined@AITeamBuilder@@QAEXPAVTeam@@PAHPAVTeamPrototype@@@Z evidence=N:ledger tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x0059A71C size=90 name=?registerTeamPrototype@AITeamBuilder@@QAEXPAUArg@@@Z evidence=N:ledger tier=B hypothesis:cohesion
+void AITeamBuilder::registerTeamPrototype(TeamPrototype *prototype)
+{
+	if (prototype->getName().compare(m_player->getDefaultTeam()->getName()) == 0)
+		return;
+	if (_STL::find(m_prototypes.begin(), m_prototypes.end(), prototype) != m_prototypes.end())
+		return;
+	m_prototypes.push_back(prototype);
+}
 
 // FUNCTION: BFME2 0x0059A776 size=230 name=?distanceSortUnits@AITeamBuilder@@QAEXPAXPBXPBVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=B hypothesis:cohesion
 

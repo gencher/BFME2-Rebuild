@@ -117,6 +117,86 @@
       "after": "W3DDisplay.cpp 0x00049271 and 0x0004BEF2 MATCH"
     },
     {
+      "id": "renderSmudges",
+      "rva": "0x0004CB32",
+      "op": "set_name",
+      "replace": true,
+      "name": "?renderSmudges@@YAXAAVRenderInfoClass@@@Z",
+      "change": "replace the primary name: the ledger spells the argument as an int; it is the RenderInfoClass reference Zero Hour's W3DParticleSystemManager::doParticles ends with: render the smudge manager, reset it, record the visible smudge count",
+      "pin": {
+        "size": 45,
+        "role": "owned",
+        "name": "?bfmeGo991B@@YAXH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "retail 0x0004CB32 tests the smudge manager global, calls W3DSmudgeManager::render (0x000A6E08) with its argument, calls virtual slot 2 (reset) and stores a global count into the manager's +0x20 (setSmudgeCountLastFrame); the sole caller is RTS3DScene::Flush 0x00071606",
+        "verified": "verify_tu laptop/t1 W3DFXParticleSystem.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "W3DFXParticleSystem.cpp 0x0004CB32 MISNAMED (bytes identical)",
+      "after": "W3DFXParticleSystem.cpp 0x0004CB32 MATCH"
+    },
+    {
+      "id": "particlesystemhandle-attach",
+      "rva": "0x0004CB9A",
+      "op": "set_name",
+      "replace": true,
+      "name": "?attach@ParticleSystemHandle@@QAEXXZ",
+      "change": "replace the primary name: the ledger's RvaSmartPtr12 is ParticleSystemHandle (the 12-byte intrusive handle the particle system manager hands out (m_system, m_previous, m_next); ParticleSystemHandle::unlink at 0x0004CBC0 is the same class)",
+      "pin": {
+        "size": 38,
+        "role": "owned",
+        "name": "?attach@RvaSmartPtr12@@QAEXXZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "retail appends this handle to the system's list: loads system +0xA0 (last handle), stores it as the previous link, zeroes the next link, makes this the last, and links the old last or the system's first (+0x9C); unlink 0x0004CBC0 is the inverse",
+        "verified": "verify_tu laptop/t1 W3DFXParticleSystem.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "W3DFXParticleSystem.cpp 0x0004CB9A MISNAMED (bytes identical)",
+      "after": "W3DFXParticleSystem.cpp 0x0004CB9A MATCH"
+    },
+    {
+      "id": "particlesystemhandle-ctor-system",
+      "rva": "0x0004CBF7",
+      "op": "set_name",
+      "replace": true,
+      "name": "??0ParticleSystemHandle@@QAE@PAVParticleSystem@@@Z",
+      "change": "replace the primary name: the pointer constructor of ParticleSystemHandle (the 12-byte intrusive handle the particle system manager hands out (m_system, m_previous, m_next); ParticleSystemHandle::unlink at 0x0004CBC0 is the same class); the argument is the particle system",
+      "pin": {
+        "size": 34,
+        "role": "owned",
+        "name": "??0RvaSmartPtr12@@QAE@PAX@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "retail stores the argument as m_system and calls attach when it is non-null, otherwise zeroes both links",
+        "verified": "verify_tu laptop/t1 W3DFXParticleSystem.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "W3DFXParticleSystem.cpp 0x0004CBF7 MISNAMED (bytes identical)",
+      "after": "W3DFXParticleSystem.cpp 0x0004CBF7 MATCH"
+    },
+    {
+      "id": "particlesystemhandle-ctor-copy",
+      "rva": "0x0004CC19",
+      "op": "set_name",
+      "replace": true,
+      "name": "??0ParticleSystemHandle@@QAE@ABV0@@Z",
+      "change": "replace the primary name: the copy constructor of ParticleSystemHandle (the 12-byte intrusive handle the particle system manager hands out (m_system, m_previous, m_next); ParticleSystemHandle::unlink at 0x0004CBC0 is the same class)",
+      "pin": {
+        "size": 36,
+        "role": "owned",
+        "name": "??0RvaSmartPtr12@@QAE@ABV0@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "retail reads the other handle's m_system, stores it and calls attach when non-null, otherwise zeroes both links",
+        "verified": "verify_tu laptop/t1 W3DFXParticleSystem.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "W3DFXParticleSystem.cpp 0x0004CC19 MISNAMED (bytes identical)",
+      "after": "W3DFXParticleSystem.cpp 0x0004CC19 MATCH"
+    },
+    {
       "id": "milesaudiomanager-getappropriatesamplehandle-typed",
       "rva": "0x000526C5",
       "op": "add_name",
@@ -1743,6 +1823,26 @@
       "after": "0x003F1093 MATCH"
     },
     {
+      "id": "createaherohero-getanimationfamecount",
+      "rva": "0x00406F51",
+      "op": "set_name",
+      "replace": true,
+      "name": "?GetAnimationFameCount@CreateAHeroHero@@QAE_NPBVDrawable@@ABVAsciiString@@PAH@Z",
+      "change": "replace the primary name: the ledger spells the animation name and frame count arguments as void pointers; they are the animation name (an AsciiString reference) and the Int out parameter of ObjectDrawInterface slot 14 getAnimationFrameCount",
+      "pin": {
+        "size": 75,
+        "role": "owned",
+        "name": "?GetAnimationFameCount@CreateAHeroHero@@QAE_NPBVDrawable@@PAX1@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "retail returns false for a null count pointer, calls the drawable's getDrawModules (0x002B224B) and walks the module list: each module's slot 42 (getObjectDrawInterface) result, when non-null, is asked slot 14 (getAnimationFrameCount) with the name and count; the first true wins. this is unused. The compiled body with Drawable, AsciiString reference and Int pointer is byte-identical",
+        "verified": "verify_tu laptop/t1 CreateAHeroHero.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "CreateAHeroHero.cpp 0x00406F51 MISNAMED (bytes identical)",
+      "after": "CreateAHeroHero.cpp 0x00406F51 MATCH"
+    },
+    {
       "id": "commandtranslator-evaluateforceattack-nested-enum",
       "rva": "0x00429CBB",
       "op": "add_name",
@@ -2227,6 +2327,26 @@
       "after": "the instance is paired with the fold"
     },
     {
+      "id": "aiteambuilder-registerteamprototype-arg",
+      "rva": "0x0059A71C",
+      "op": "set_name",
+      "replace": true,
+      "name": "?registerTeamPrototype@AITeamBuilder@@QAEXPAVTeamPrototype@@@Z",
+      "change": "replace the primary name: the ledger spells the argument with an invented struct Arg; retail compares the argument's name at +0x14 with the player's default team prototype name and files the argument in a vector of TeamPrototype pointers, so it is a TeamPrototype pointer",
+      "pin": {
+        "size": 90,
+        "role": "owned",
+        "name": "?registerTeamPrototype@AITeamBuilder@@QAEXPAUArg@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "retail loads this+0x14 (Player), +0x2EC (default Team), +0x30 (its TeamPrototype) and compares prototype +0x14 (AsciiString name) through StringBase compare, then find over the vector at +8 and push_back; the compiled body with a TeamPrototype pointer differs from retail only in relocations",
+        "verified": "verify_tu laptop/t1 AITeamBuilder.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --rva 0x0059A71C"
+      },
+      "before": "AITeamBuilder.cpp 0x0059A71C MISNAMED (bytes identical)",
+      "after": "AITeamBuilder.cpp 0x0059A71C MATCH"
+    },
+    {
       "id": "aptonlinecustommatch-getlocalplayername-slot14",
       "rva": "0x0059EBAF",
       "op": "add_name",
@@ -2403,6 +2523,26 @@
       },
       "before": "Win32LocalFileSystem.cpp 0x00604948 MISNAMED",
       "after": "Win32LocalFileSystem.cpp 0x00604948 MATCH"
+    },
+    {
+      "id": "bfmegoemea-int-uchar",
+      "rva": "0x0061F170",
+      "op": "set_name",
+      "replace": true,
+      "name": "?bfmeGoEMEa@@YAEH@Z",
+      "change": "replace the primary name: the ledger spells the argument as a void pointer and the result as bool; retail passes its stack argument unchanged to bfmeMarkXS(int) const (which returns an unsigned char) and returns that byte unchanged, so the function takes an int and returns an unsigned char (a bool result would add a test)",
+      "pin": {
+        "size": 24,
+        "role": "owned",
+        "name": "?bfmeGoEMEa@@YA_NPAX@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "retail loads the global registry pointer, returns 0 when it is null, otherwise pushes the stack argument and calls the const flag getter 0x0061FF70 (its switch over the argument 0..2 returns one of three byte flags), returning al as is; a bool-returning compile adds `test al,al` (24 vs 29 bytes), an unsigned char return is byte-identical",
+        "verified": "verify_tu laptop/t1 assetmanager.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "assetmanager.cpp 0x0061F170 MISNAMED (bytes identical)",
+      "after": "assetmanager.cpp 0x0061F170 MATCH"
     },
     {
       "id": "vector3solidboxrandomizer-class-id",
