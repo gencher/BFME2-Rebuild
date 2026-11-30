@@ -7,6 +7,11 @@
 // Hypothesis rules: hypothesis:K
 #include "GameLogic/PathfindCell.h"
 #include "GameLogic/PathfindZoneManager.h"
+#include "GameLogic/AIPathfind.h"
+#include "GameLogic/Bridge.h"
+#include "GameLogic/GameLogic.h"
+#include "Common/Region2D.h"
+#include <math.h>
 // FUNCTION: BFME2 0x0052E001 size=46 name=?rva0052E001@PathfindCell@@QAE_N_N@Z evidence=S:strong (caller-this) tier=B hypothesis:mm1-neighbour-callers
 // FUNCTION: BFME2 0x0052E02F size=46 name=?rva0052E02F@Rva0052E02F@@QAE_N_N@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
 // FUNCTION: BFME2 0x0052E05D size=46 name=?rva0052E05D@PathfindCell@@QAE_N_N@Z evidence=S:strong (caller-this) tier=B hypothesis:mm1-neighbour-callers
@@ -44,6 +49,123 @@ void PathfindZoneManager::markZonesDirty()
 // FUNCTION: BFME2 0x0052E6E6 size=558 name=?rva0052E6E6@Pathfinder@@QAE_NHHPAVPathfindCell@@PAVPolygonTrigger@@H_N@Z evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x0052E914 size=1120 name=?rva0052E914@Pathfinder@@QAEXHHPAVPathfindCell@@PAVBridge@@_N0M@Z evidence=?:placeholder tier=B hypothesis:K
+void Pathfinder::rva0052E914(Int i, Int j, PathfindCell *cell, Bridge *theBridge, Bool insert, PathfindCell *otherCell, Real height)
+{
+	Coord3D topLeftCorner, bottomRightCorner;
+
+	topLeftCorner.y = (Real)(j * PATHFIND_CELL_SIZE);
+	bottomRightCorner.y = topLeftCorner.y + PATHFIND_CELL_SIZE_F;
+	topLeftCorner.x = (Real)(i * PATHFIND_CELL_SIZE);
+	bottomRightCorner.x = topLeftCorner.x + PATHFIND_CELL_SIZE_F;
+	topLeftCorner.z = 0;
+	bottomRightCorner.z = 0;
+
+	Int bridgeCount = 0;
+	Coord3D pt;
+	if (theBridge->isPointOnBridge(&topLeftCorner))
+		bridgeCount++;
+	pt = topLeftCorner;
+	pt.y = bottomRightCorner.y;
+	if (theBridge->isPointOnBridge(&pt))
+		bridgeCount++;
+	if (theBridge->isPointOnBridge(&bottomRightCorner))
+		bridgeCount++;
+	pt = topLeftCorner;
+	pt.x = bottomRightCorner.x;
+	if (theBridge->isPointOnBridge(&pt))
+		bridgeCount++;
+
+	if (insert) {
+		if (bridgeCount != 0 && cell->getType() == PathfindCell::CELL_OBSTACLE) {
+			Object *obj = TheGameLogic->findObjectByID(cell->getObstacleID());
+			if (obj) {
+				cell->removeObstacle(obj);
+				m_zoneManager.MarkDirty(i, j);
+			}
+		}
+		if (bridgeCount > 0) {
+			if (cell->rva0052E001(true))
+				m_zoneManager.MarkDirty(i, j);
+		}
+		if (bridgeCount == 4) {
+			if (cell->setLayer(0x10) | cell->rva0052E0A1(0) | cell->setConnectLayer(0) | cell->SetType_Dirty(PathfindCell::CELL_CLEAR))
+				m_zoneManager.MarkDirty(i, j);
+			cell->setPinched(false);
+			return;
+		}
+		if (bridgeCount == 0)
+			return;
+
+		// check against the end lines.
+		Region2D cellBounds;
+		cellBounds.lo.x = topLeftCorner.x;
+		cellBounds.lo.y = topLeftCorner.y;
+		cellBounds.hi.x = bottomRightCorner.x;
+		cellBounds.hi.y = bottomRightCorner.y;
+		Real wallHeight = GetWallHeight((PathfindLayerEnum)cell->getLayer(), &topLeftCorner, NULL);
+		Real bridgeHeight = theBridge->getBridgeHeight(&topLeftCorner, NULL);
+		if (theBridge->isCellOnEnd(&cellBounds)) {
+			if (otherCell && fabs(bridgeHeight - height) < 15.0f) {
+				if (cell->setLayer(0x10) | cell->setConnectLayer(otherCell->getLayer()) | cell->SetType_Dirty(PathfindCell::CELL_CLEAR) | cell->rva0052E0A1(0))
+					m_zoneManager.MarkDirty(i, j);
+				otherCell->setConnectLayer(cell->getLayer());
+				otherCell->SetType_Dirty(PathfindCell::CELL_CLEAR);
+			} else if (fabs(wallHeight - bridgeHeight) < 15.0f) {
+				if (cell->SetType_Dirty(PathfindCell::CELL_CLEAR) | cell->setConnectLayer(0x10) | cell->rva0052E0A1(0))
+					m_zoneManager.MarkDirty(i, j);
+			} else {
+				if (cell->setLayer(0x10) | cell->rva0052E0A1(0) | cell->setConnectLayer(0) | cell->SetType_Dirty(PathfindCell::CELL_CLEAR))
+					m_zoneManager.MarkDirty(i, j);
+				cell->setPinched(false);
+			}
+		} else {
+			// it's off the bridge.
+			if (cell->setLayer(0x10) | cell->setConnectLayer(0) | cell->SetType_Dirty(PathfindCell::CELL_BRIDGE_IMPASSABLE))
+				m_zoneManager.MarkDirty(i, j);
+		}
+		return;
+	}
+
+	if (bridgeCount != 0) {
+		if (cell->rva0052E001(false))
+			m_zoneManager.MarkDirty(i, j);
+		Int count = 0;
+		Int maxLayer = LAYER_GROUND;
+		for (Int x = i - 1; x < i + 2; x++) {
+			if (x < m_extent.lo.x || x > m_extent.hi.x)
+				continue;
+			for (Int y = j - 1; y < j + 2; y++) {
+				if (y < m_extent.lo.y || y > m_extent.hi.y)
+					continue;
+				if (x == i && j == y)
+					continue;
+				Int layer = m_map[x][y].getLayer();
+				if (layer > 0x10) {
+					count++;
+					maxLayer = layer;
+				}
+			}
+		}
+		Int layer = cell->getLayer();
+		if (layer == 0x10) {
+			if (bridgeCount != 4 && count >= 3) {
+				cell->setLayer(maxLayer);
+			} else {
+				cell->setLayer(LAYER_GROUND);
+				cell->SetType_Dirty(PathfindCell::CELL_CLEAR);
+			}
+			m_zoneManager.MarkDirty(i, j);
+		} else if (layer != LAYER_GROUND) {
+			if (cell->SetType_Dirty(PathfindCell::CELL_BRIDGE_IMPASSABLE))
+				m_zoneManager.MarkDirty(i, j);
+		}
+		if (cell->setConnectLayer(0))
+			m_zoneManager.MarkDirty(i, j);
+	} else if (cell->getType() == PathfindCell::CELL_CLIFF) {
+		cell->SetType_Dirty(PathfindCell::CELL_CLEAR);
+		m_zoneManager.MarkDirty(i, j);
+	}
+}
 
 // FUNCTION: BFME2 0x0052ED74 size=1312 name=?rva0052ED74@Rva002E713FOwner@@QAEXPAXH@Z evidence=?:placeholder tier=B hypothesis:K
 
