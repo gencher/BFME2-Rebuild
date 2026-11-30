@@ -40,6 +40,7 @@ enum DrawableStatus;
 enum WeaponSlotType;
 enum WhichTurretType;
 class ClientUpdateModule;
+class View;
 class Image;
 class ModelConditionFlags;
 enum TerrainDecalType;
@@ -224,6 +225,7 @@ public:
  ClientUpdateModule *findClientUpdateModule(NameKeyType key); // 0x0027449C (the client update module with that name key, or NULL)
  void rva002791E7(const ModelConditionFlags &flags, UnsignedInt a, UnsignedInt b);	// 0x002791E7 (Object::rva0028AE6D hands it the object's conditions, 0, 0)
  void updateDrawable(); // 0x0027566B (StealthUpdate::changeVisualDisguise 0x00374BC8)
+ void draw(View *view);	// 0x0027C157 (W3DView draws the drawables in view through it)
 	void replaceModelConditionFlags(const ModelConditionFlags &flags, UnsignedInt forceReplace, UnsignedInt unused);	// 0x002791E7 (Object::rva0028AE6D 0x0028AE6D; Zero Hour's name)
  void setDrawableHidden(Bool hidden); // 0x00271601
  void setSelectable(Bool selectable); // 0x00271700
