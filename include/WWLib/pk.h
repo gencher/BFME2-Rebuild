@@ -24,6 +24,11 @@ public:
 
 	// Zero Hour's INT.H: the word array through conversions, the modular exponentiation, and the shared error word
 	// that every arithmetic operator stores (PKey::Encrypt 0x0061E210 stores XMP_Exponent_Mod's result in it).
+	int BitCount() const { return XMP_Count_Bits(&reg[0], PRECISION); }
+	Int operator*(const Int &multiplier) const { Int result; Error = XMP_Signed_Mult(result, &reg[0], multiplier, PRECISION); return result; }
+	Int operator-(unsigned short b) const { Int result; Borrow = XMP_Sub_Int(result, &reg[0], b, 0, PRECISION); return result; }
+	Int Inverse(const Int &modulus) const { Int result; XMP_Inverse_A_Mod_B(result, &reg[0], modulus, PRECISION); return result; }
+
 	operator unsigned int *() { return &reg[0]; }
 	operator const unsigned int *() const { return &reg[0]; }
 	Int exp_b_mod_c(const Int &e, const Int &m) const
@@ -35,11 +40,21 @@ public:
 
 	static int Error;
 
+	// Borrow result from the last subtraction.
+	static bool Borrow;
+
 	unsigned int reg[PRECISION];
 };
 
 template<int PRECISION>
 int Int<PRECISION>::Error = 0;
+
+template<int PRECISION>
+bool Int<PRECISION>::Borrow = false;
+
+// Zero Hour's INT.H template: the prime of the requested size that PKey::Generate draws.
+template<class T>
+T Generate_Prime(Straw &rng, int pbits, const T *);
 
 class PKey
 {
@@ -56,6 +71,7 @@ public:
 	int Encrypt(const void *source, int slen, void *dest) const;
 	int Decrypt(const void *source, int slen, void *dest) const;
 	static void Generate(Straw &random, int bits, PKey &fastkey, PKey &slowkey);
+	static long Fast_Exponent() { return 65537L; }
 
 	enum { MAX_UNIT_PRECISION = 64 };
 
