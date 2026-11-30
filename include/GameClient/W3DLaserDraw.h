@@ -27,6 +27,15 @@ class SegmentedLineClass;
 class Xfer;
 class Coord3D;
 
+// The list of texture references the draw module holds; the map spells its destructor on this placeholder class.
+class Rva000C9A12
+{
+public:
+	~Rva000C9A12();
+private:
+	UnsignedByte m_unk0x00[0xC];
+};
+
 class W3DLaserDraw : public DrawModule, public LaserDrawInterface
 {
 public:
@@ -55,7 +64,7 @@ protected:
 
 public:
 	SegmentedLineClass **m_lines;												// 0x10 NumBeams * Segments pointers (new[] in the constructor)
-	UnsignedByte m_unk0x14[0xC];												// 0x14 a vector of asset references (the textures); element class not recovered
+	Rva000C9A12 m_textures;													// 0x14 a vector of asset references (the textures); element class not recovered
 	Real m_unk0x20;															// 0x20 xfer float; the constructor stores 1.0 (or a texture's width over height)
 	Bool m_needsRefresh;														// 0x24 loadPostProcess sets it; the constructor stores true
 	Int m_unk0x28;															// 0x28 xfer int, 0

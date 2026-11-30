@@ -13,6 +13,9 @@
 #include "Common/Xfer.h"
 #include "GameClient/W3DLaserDraw.h"
 #include "GameClient/W3DLaserDrawModuleData.h"
+#include "GameClient/W3DDisplay.h"
+#include "GameClient/W3DScene.h"
+#include "WW3D2/SegmentedLineClass.h"
 // FUNCTION: BFME2 0x000C928F size=17 name=?buildFieldParse@W3DLaserDrawModuleData@@SAXAAVMultiIniFieldParse@@@Z evidence=N:ledger tier=B hypothesis:name:Z
 // Field table of W3DLaserDrawModuleData (retail 0x007CB840).
 static const FieldParse LaserDrawModuleFieldParse[] =
@@ -70,6 +73,23 @@ Real W3DLaserDraw::getLaserTemplateWidth() const
 // FUNCTION: BFME2 0x000C9A51 size=30 name=?rva000C9A51@Rva000C9A51@@QAEXXZ evidence=?:placeholder tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x000C9A6F size=120 name=??0W3DLaserDrawModuleData@@QAE@XZ evidence=N:ledger tier=B hypothesis:cohesion
+W3DLaserDrawModuleData::W3DLaserDrawModuleData()
+{
+	Envelope.init();
+	InnerBeamWidth = 0.0f;
+	OuterBeamWidth = 1.0f;
+	NumBeams = 1;
+	MaxIntensityLifetime = 0;
+	FadeLifetime = 0;
+	ScrollRate = 0.0f;
+	Tile = false;
+	Segments = 1;
+	ArcHeight = 0.0f;
+	SegmentOverlapRatio = 0.0f;
+	TilingScalar = 1.0f;
+	FanWidth = 0.0f;
+	Envelope.clearTimes();
+}
 
 // FUNCTION: BFME2 0x000C9AE7 size=54 name=??1W3DLaserDrawModuleData@@UAE@XZ evidence=N:ledger tier=B hypothesis:cohesion
 W3DLaserDrawModuleData::~W3DLaserDrawModuleData()
@@ -77,6 +97,22 @@ W3DLaserDrawModuleData::~W3DLaserDrawModuleData()
 }
 
 // FUNCTION: BFME2 0x000C9B1D size=175 name=??1W3DLaserDraw@@MAE@XZ evidence=N:ledger tier=B hypothesis:cohesion
+W3DLaserDraw::~W3DLaserDraw()
+{
+	const W3DLaserDrawModuleData *data = (const W3DLaserDrawModuleData *)getModuleData();
+
+	for (UnsignedInt i = 0; i < data->NumBeams * data->Segments; i++)
+	{
+		W3DDisplay::m_3DScene->Remove_Render_Object(m_lines[i]);
+		if (m_lines[i])
+		{
+			m_lines[i]->Release_Ref();
+			m_lines[i] = NULL;
+		}
+	}
+
+	delete[] m_lines;
+}
 
 // FUNCTION: BFME2 0x000C9BCC size=69 name=?getModuleNameKey@W3DLaserDraw@@UBE?AW4NameKeyType@@XZ evidence=N:ledger tier=B hypothesis:cohesion
 NameKeyType W3DLaserDraw::getModuleNameKey() const
