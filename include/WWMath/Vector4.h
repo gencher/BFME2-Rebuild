@@ -51,6 +51,13 @@ WWINLINE Vector4 operator*(const Vector4 &a, Real k) { return Vector4((a.X * k),
 WWINLINE Vector4 operator*(Real k, const Vector4 &a) { return a * k; }
 WWINLINE Vector4 operator+(const Vector4 &a, const Vector4 &b) { return Vector4(a[0] + b[0], a[1] + b[1], a[2] + b[2], a[3] + b[3]); }
 
+// Componentwise equality (Zero Hour's): VectorClass<Vector4>'s operator== and ID(const Vector4 &), emitted with
+// PointGroupClass's vertex colour array, compare the four floats in order.
+WWINLINE bool operator==(const Vector4 &a, const Vector4 &b)
+{
+	return ((a[0] == b[0]) && (a[1] == b[1]) && (a[2] == b[2]) && (a[3] == b[3]));
+}
+
 inline void Swap(Vector4 &a, Vector4 &b)
 {
 	Vector4 tmp(a);

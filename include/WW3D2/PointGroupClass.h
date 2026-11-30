@@ -56,6 +56,10 @@ public:
 	TextureAsset Get_Texture() const;
 	ShaderClass Get_Shader();
 
+	// Zero Hour's Update_Arrays, split into one helper per vertex array (the map's placeholder names):
+	// the per-vertex diffuse colours copied from the per-point colours.
+	void rva00912880(Vector4 *point_diffuse, int active_points);
+
 protected:
 	ShareBufferClass<Vector3> *PointLoc;				// +0x04
 	ShareBufferClass<Vector4> *PointDiffuse;			// +0x08
