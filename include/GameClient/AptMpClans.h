@@ -21,6 +21,7 @@ public:
 	virtual void *getOwnerId() = 0;
 
 	void WebSite(const char *name);
+	void Delete(const char *name);
 	void OnGameInfoChange();
 	void PopulateMyClans(const UnicodeString &selected);
 	void InitGadgets(const char *name, void *argument, GameWindow *window);

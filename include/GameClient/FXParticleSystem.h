@@ -20,6 +20,7 @@
 #include "Common/RandomValue.h"
 #include "GameClient/ParticleSys.h"
 
+class Coord2D;
 class INI;
 class Xfer;
 struct IDirect3DVertexDeclaration9;
@@ -30,6 +31,9 @@ void XferParticleShaderType(Xfer *xfer, Int *value);
 void XferParticleType(Xfer *xfer, Int *value);
 void XferParticlePriorityType(Xfer *xfer, Int *value);
 Xfer &xferRandomVariable(Xfer &xfer, GameClientRandomVariable &variable);
+
+// The cylinder emission volume's position helper: the direction scaled by the radius, at the given height.
+void __stdcall computeCylinderEmissionPosition(Coord3D *out, Coord2D *direction, float radius, float z);
 
 // The INI index lists the particle system template's Priority, Shader and Type use (.rdata).
 extern const char *const ParticlePriorityNames[];

@@ -16,6 +16,7 @@ class Thing;
 class ModuleData;
 class Xfer;
 class DamageInfo;
+class Dict;
 
 class TransitionDamageFX : public DamageModule
 {
@@ -27,6 +28,7 @@ public:
 	virtual void onHealing(DamageInfo *damageInfo) {}	// DamageModuleInterface slot 1, retail word 0x0047A69C (the shared fold)
 	virtual void onBodyDamageStateChange(const DamageInfo *damageInfo, BodyDamageType oldState, BodyDamageType newState);
 	void bfmeUseFDE(void *damageState);									// (the ledger's name and signature): hide and show the module data's sub-objects for the BodyDamageType passed
+	virtual void mapLoadPostProcess(const Dict *properties);
 	virtual void onDrawableBoundToObject();									// slot 6, 0x004B9D86 (the ledger's name bfmeGoFDE): the same hide and show for the object's current damage state
 	void rva004B9DA9(Bool recurse);										// The neighbours' share of a state change
 
