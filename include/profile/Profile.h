@@ -44,7 +44,7 @@ private:
 		int count;					// +0xC remaining uses; the entry is removed when it reaches 0 (StartRange 0x006C5940)
 	};
 
-	static void RemovePatternEntry(PatternListEntry *entry);	// 0x006C5310 (held at 98 percent)
+	static void RemovePatternEntry(PatternListEntry *entry);	// 0x006C5310
 
 	static PatternListEntry *firstPatternEntry;				// 0x00A0C1E4
 	static PatternListEntry *lastPatternEntry;
