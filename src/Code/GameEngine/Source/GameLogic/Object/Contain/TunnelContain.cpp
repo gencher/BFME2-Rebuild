@@ -39,6 +39,9 @@ void removeRiderVisitor(Object *rider, void *userData)
 }
 
 // FUNCTION: BFME2 0x0047DB00 size=67 name=??1TunnelContain@@UAE@XZ evidence=N:ledger tier=A
+TunnelContain::~TunnelContain()
+{
+}
 
 // FUNCTION: BFME2 0x0047DB43 size=69 name=?getModuleNameKey@TunnelContain@@UBE?AW4NameKeyType@@XZ evidence=N:ledger tier=A
 NameKeyType TunnelContain::getModuleNameKey() const
