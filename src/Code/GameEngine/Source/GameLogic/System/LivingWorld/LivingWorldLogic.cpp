@@ -436,7 +436,10 @@ void LivingWorldLogic::startAlertTimer()
 // FUNCTION: BFME2 0x002B35F7 size=42 name=?rva002B35F7@Rva002BA8F1Logic@@QAEXXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002B3621 size=23 name=?rva002B3621@Rva002B4C09@@QAE_NXZ evidence=?:placeholder tier=A
-
+Bool LivingWorldLogic::isMessageModal()
+{
+	return m_currentMessage.get() && m_currentMessage.get()->m_modal;
+}
 
 // FUNCTION: BFME2 0x002B3638 size=49 name=?rva002B3638@Rva002B5BBA@@QAE?AUTreeHintRef00217D4C@@XZ evidence=?:placeholder tier=A
 
@@ -694,6 +697,15 @@ LivingWorldArmy *LivingWorldLogic::findArmy(int id)
 // FUNCTION: BFME2 0x002B4AF8 size=69 name=?rva002B4AF8@Rva002B4AF8@@QAEXXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002B4B3D size=70 name=?rva002B4B3D@Rva002B4B3D@@QAE_NXZ evidence=?:placeholder tier=A
+Bool LivingWorldLogic::isAnyArmyInTransit()
+{
+	for (unsigned int i = 0; i < m_players.size(); ++i)
+	{
+		if (m_players[i]->hasArmyInTransit())
+			return true;
+	}
+	return false;
+}
 
 // FUNCTION: BFME2 0x002B4B83 size=70 name=?rva002B4B83@LivingWorldLogic@@QAE_NXZ evidence=?:placeholder tier=A
 bool LivingWorldLogic::rva002B4B83()
@@ -714,7 +726,12 @@ Bool LivingWorldLogic::isArmyRetreating(LivingWorldArmy *army)
 }
 
 // FUNCTION: BFME2 0x002B4C09 size=44 name=?rva002B4C09@Rva002B4C09@@QAE_NXZ evidence=?:placeholder tier=A
-
+Bool LivingWorldLogic::isMovementPhaseIdle()
+{
+	if ((m_turnPhase == 1 || m_turnPhase == 5) && !isMessageModal() && m_messages.empty())
+		return true;
+	return false;
+}
 
 // FUNCTION: BFME2 0x002B4C35 size=184 name=?EnforceArmyRegionOwnership@LivingWorldLogic@@QAEXXZ evidence=N:ledger tier=A
 
@@ -925,8 +942,50 @@ bool LivingWorldLogic::hasUnresolvedDisputeFor(const LivingWorldPlayer *player)
 // FUNCTION: BFME2 0x002B5D36 size=383 name=?ShowEndGameSplashScreen@LivingWorldLogic@@QAEXXZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x002B5EB5 size=213 name=?IsLocalPlayerAllowedToEndPhase@Rva002B5EB5@@QAE_NXZ evidence=?:placeholder tier=A
+Bool LivingWorldLogic::IsLocalPlayerAllowedToEndPhase()
+{
+	if (isTutorialRunning() && !TheCampaignManager->getTutorial()->canEndPhase())
+		return false;
+	if (!m_messages.empty() || isMessageModal())
+		return false;
+	switch (m_turnPhase)
+	{
+		case 0:
+			return m_delayedEvents.empty() ? 1 : 0;
+		case 1:
+		case 5:
+			return isAnyArmyInTransit() ? 0 : 1;
+		case 2:
+		{
+			if (m_regionManager->hasPendingBattleFor(m_localPlayer))
+				return false;
+			Bool noDisputes = !hasUnresolvedDisputeFor(m_localPlayer);
+			return noDisputes;
+		}
+		case 3:
+			return true;
+		case 4:
+			return (m_armies.empty() || allRetreatsResolved()) ? 1 : 0;
+		case 6:
+			return true;
+	}
+	return false;
+}
 
 // FUNCTION: BFME2 0x002B5F8A size=98 name=?rva002B5F8A@Rva002B5F8A@@QAE_NXZ evidence=?:placeholder tier=A
+Bool LivingWorldLogic::requestEndPhase()
+{
+	if (m_turnPhase < 6 && IsLocalPlayerAllowedToEndPhase())
+	{
+		GameMessage *msg = TheMessageStream->appendMessage(GameMessage::MSG_LW_DONE_PHASE);
+		msg->appendIntegerArgument(m_turn);
+		msg->appendIntegerArgument(m_turnPhase);
+		msg->appendIntegerArgument(m_localPlayer->m_id);
+		m_endPhaseRequested = true;
+		return true;
+	}
+	return false;
+}
 
 // FUNCTION: BFME2 0x002B6066 size=57 name=?rva002B6066@Rva002B6066@@QAEPAURva0040DC56Element@@PAU2@@Z evidence=?:placeholder tier=A
 

@@ -30,6 +30,7 @@ class LivingWorldTutorial
 {
 public:
 	void resetTasks();
+	Bool canEndPhase();
 };
 
 extern LivingWorldCampaignManager *TheCampaignManager;

@@ -155,6 +155,12 @@ public:
 	void destroyArmyByID(Int id);
 	Bool canLocalPlayerControl(Int playerID);
 	Bool isArmyRetreating(LivingWorldArmy *army);
+	Bool isAnyArmyInTransit();
+	Bool isMessageModal();				// the message on screen holds the turn
+	Bool isMovementPhaseIdle();			// a movement phase with no message showing or queued
+	Bool allRetreatsResolved();
+	Bool IsLocalPlayerAllowedToEndPhase();
+	Bool requestEndPhase();				// sends MSG_LW_DONE_PHASE for the local player when it may end the phase
 
 	// The planning phase's time limit (the game rule at index 6, in seconds), outside battles and tutorials.
 	Bool isPhaseTimed();
