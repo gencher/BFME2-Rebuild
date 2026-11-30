@@ -59,3 +59,7 @@ public:
 };
 typedef char GameTextManagerSize[sizeof(GameTextManager)==0x44 ? 1 : -1];
 typedef char GameTextManagerModeOffset[offsetof(GameTextManager,m_translateMode)==0x40 ? 1 : -1];
+// Game text file selection: the .str file is used only while the flag is set; the .csf file is the fallback.
+extern bool g_useStringFile;
+extern const char *g_strFile;
+extern const char *g_csfFile;

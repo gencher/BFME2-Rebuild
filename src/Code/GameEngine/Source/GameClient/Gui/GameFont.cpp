@@ -273,3 +273,11 @@ void FontLibrary::parseFontSizeMapping(INI *ini, void *instance, void *store, co
 
 
 // FUNCTION: BFME2 0x00219005 size=144 name=?parseFontSubstitutionDefinition@@YAXPAVINI@@@Z evidence=N:ledger tier=B hypothesis:mm1-held-object-same-path
+void parseFontSubstitutionDefinition(INI *ini)
+{
+    AsciiString name = ini->getNextQuotedAsciiString();
+    FontSubstitutionList *list = TheFontLibrary->getSubstitutionList(name);
+    FieldParse fields[2] = {{"Size", FontLibrary::parseFontSizeMapping, 0, 0}, {0, 0, 0, 0}};
+    ini->initFromINI(list, fields);
+    std::sort(list->begin(), list->end(), FontSizeCompare());
+}

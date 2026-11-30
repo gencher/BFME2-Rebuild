@@ -5,6 +5,8 @@
 // Extents and edges are hypotheses; byte verification alone does not establish original TU boundaries.
 // Edges: left=rests-on:name right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:K, hypothesis:cohesion
+#include "GameClient/LookAtXlat.h"
+
 // FUNCTION: BFME2 0x0042E75F size=165 name=?rva0042E75F@BfmeOwnVVD@@QAEXI@Z evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x0042E804 size=88 name=?rva0042E804@BfmeOwnVVD@@QAEXXZ evidence=?:placeholder tier=B hypothesis:K
@@ -18,6 +20,24 @@
 // FUNCTION: BFME2 0x0042E8FF size=39 name=?clearFlags@Rva005B5440@@QAEXXZ evidence=?:placeholder tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x0042E926 size=170 name=??0BfmeOwnVVD@@QAE@XZ evidence=N:ledger tier=B hypothesis:cohesion
+LookAtTranslator::LookAtTranslator()
+	: m_isScrolling(false), m_unk0x38(false), m_unk0x39(false), m_unk0x3A(false), m_unk0x3B(false), m_unk0x3C(false),
+	  m_unk0x40(0), m_unk0x44(0)
+{
+	m_unk0x148 = 0;
+	m_unk0x150 = 0;
+	m_unk0x154 = false;
+	m_unk0x155 = false;
+	m_unk0x156 = false;
+	m_unk0x157 = false;
+	m_anchor.x = m_anchor.y = 0;
+	m_currentPos.x = m_currentPos.y = 0;
+	m_originalAnchor.x = m_originalAnchor.y = 0;
+	m_unk0x20.x = m_unk0x20.y = 0;
+	m_unk0x30.x = m_unk0x30.y = 0;
+	m_unk0x28.x = m_unk0x28.y = 0;
+	TheLookAtTranslator = this;
+}
 
 // FUNCTION: BFME2 0x0042E9EC size=2087 name=?translateGameMessage@BfmeOwnVVD@@UAE?AW4GameMessageDisposition@@PBVGameMessage@@@Z evidence=N:ledger tier=A
 

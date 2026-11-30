@@ -5,16 +5,27 @@
 // Extents and edges are hypotheses; byte verification alone does not establish original TU boundaries.
 // Edges: left=unknown-rows right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:K, hypothesis:cohesion, hypothesis:name:invented
+#include "GameLogic/DelayedExperienceLevelGrantSystem.h"
+
 // FUNCTION: BFME2 0x00420B2A size=5 name=?disable@DelayedExperienceLevelGrantSystem@@QAEXXZ evidence=P:provisional (vtable-slot-shared) tier=B hypothesis:mm1-neighbour-pointers-mixed
 // FUNCTION: BFME2 0x00420B2F size=6 name=?name@Rva00420B2FNamed@@QBEPBDXZ evidence=?:placeholder tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x00420B55 size=12 name=?reset@DelayedExperienceLevelGrantSystem@@UAEXXZ evidence=N:ledger tier=B hypothesis:cohesion
+void DelayedExperienceLevelGrantSystem::reset()
+{
+	m_isLoading = false;
+	m_grants.clear();
+}
 
 // FUNCTION: BFME2 0x00420B61 size=301 name=?rva00420B61@DelayedExperienceLevelGrantSystem@@QAEXPAUExperienceLevelView@@PAVObject@@@Z evidence=?:placeholder tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x00420C8E size=357 name=?rva00420C8E@DelayedExperienceLevelGrantSystem@@QAEXPAUExperienceLevelView@@PAVObject@@_N@Z evidence=?:placeholder tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x00420E0D size=82 name=??0DelayedExperienceLevelGrantSystem@@QAE@XZ evidence=N:ledger tier=B hypothesis:name:invented
+DelayedExperienceLevelGrantSystem::DelayedExperienceLevelGrantSystem()
+	: m_grants(), m_isLoading(false)
+{
+}
 
 // FUNCTION: BFME2 0x00420E67 size=76 name=??1DelayedExperienceLevelGrantSystem@@UAE@XZ evidence=N:ledger tier=B hypothesis:cohesion
 
