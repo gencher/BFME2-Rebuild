@@ -53,6 +53,11 @@ extern bool BfmeAIExitDoorFlag;		// 0x00A03624: set around ExitInterface::exitOb
 #include "GameLogic/Waypoint.h"
 #include "GameLogic/PathNode.h"
 #include "GameLogic/PartitionFilterLineOfSight.h"
+#include "GameLogic/PartitionFilterSameMapStatus.h"
+#include "GameLogic/PartitionFilterPossibleToAttack.h"
+#include "GameLogic/PartitionFilterSamePlayer.h"
+#include "GameLogic/PartitionManager.h"
+#include "Lib/trig.h"
 // cl: /O1
 NameKeyType Rva0045EE2CGet();	// 0x0045EE2C: the StancesBehavior module name key
 Real normalizeAngle(Real angle);	// 0x00238954 (GameCommon.cpp)
@@ -3727,6 +3732,113 @@ StateReturnType AIAttackPositionAimAtTargetState::update()
 // FUNCTION: BFME2 0x0034A879 size=591 name=?onEnter@AIAttackFireWeaponState@@UAE?AW4StateReturnType@@XZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x0034AAC8 size=1047 name=?update@AIAttackFireWeaponState@@UAE?AW4StateReturnType@@XZ evidence=N:ledger tier=A
+StateReturnType AIAttackFireWeaponState::update()
+{
+	Object *obj = getMachineOwner();
+	Object *victim = getMachineGoalObject();
+	ObjectID victimID = getMachine()->getGoalObjectID();
+	WeaponSlotType wslot;
+	const Weapon *weapon = obj->getCurrentWeapon(&wslot);
+	if (weapon == NULL)
+		return STATE_FAILURE;
+	if (obj->isEffectivelyDead())
+		return STATE_FAILURE;
+	if (obj->testStatus(OBJECT_STATUS_END_FIRE_STATE))
+		return STATE_FAILURE;
+
+	Bool holdFire;
+	Bool noVictimNeeded = weapon->getTemplate()->m_noVictimNeeded;
+	if (noVictimNeeded && !(victim && victim->isKindOf(KINDOF_IMMOBILE)))
+	{
+		holdFire = true;
+	}
+	else
+	{
+		holdFire = false;
+		AIUpdateInterface *ai;
+		if (victim && (ai = obj->getAI()) != NULL && ai->m_curLocomotor && ai->getWhichTurretForCurWeapon() == TURRET_INVALID)
+		{
+			Coord3D target = *victim->getPosition();
+			if ((victim->isKindOf(KINDOF_WALK_ON_TOP_OF_WALL) || victim->isKindOf(KINDOF_BLOCKING_GATE))
+				&& (weapon->getTemplate()->isContactWeapon() || weapon->getTemplate()->isMeleeWeapon()))
+				victim->getWorldspaceBestContactPoint(&target, obj->getPosition(), "Ram", 0, 42, false);
+			if (weapon->getTemplate()->m_aimDirection > 0.0f)
+			{
+				Real aimDirection = weapon->getTemplate()->m_aimDirection;
+				Real relative = obj->GetRelativeAngle(&target) - aimDirection;
+				Real angle = obj->getOrientation() + relative;
+				target = *obj->getPosition();
+				target.x += Cos(angle) * 1000.0f;
+				target.y += Sin(angle) * 1000.0f;
+			}
+			Real aimDelta = weapon->getTemplate()->m_aimDelta;
+			if (aimDelta < 3.14159265f)
+			{
+				Locomotor *loco = ai->m_curLocomotor;
+				loco->rotateObjTowardsPosition(obj, &target, NULL);
+			}
+		}
+		if (m_att && m_att->isAttackingObject()
+			&& (victim == NULL || victim->isEffectivelyDead() || victim->testStatus(OBJECT_STATUS_FLEE_OFF_MAP))
+			&& !weapon->getTemplate()->m_finishAttackOnceStarted)
+		{
+			getMachine()->setGoalObject(NULL);
+			return STATE_SUCCESS;
+		}
+	}
+
+	if (m_waitOddFrame)
+	{
+		m_waitOddFrame = false;
+		obj->setStatus(OBJECT_STATUS_IS_FIRING_WEAPON, true);
+		obj->preFireCurrentWeapon(victim, getMachine()->getGoalPosition());
+		return STATE_CONTINUE;
+	}
+
+	WeaponStatus status = weapon->getStatus();
+	if (status == WEAPONSTATUS_4)
+		return STATE_CONTINUE;
+	if (status != READY_TO_FIRE)
+		return STATE_FAILURE;
+	if (m_att && !m_att->isWeaponSlotOkToFire(wslot))
+		return STATE_FAILURE;
+
+	obj->setFiringConditionForCurrentWeapon();
+	if (m_att && m_att->isAttackingObject() && !holdFire)
+	{
+		obj->fireCurrentWeapon(victim, victimID);
+		obj->setStatus(OBJECT_STATUS_IGNORING_STEALTH, false);
+		Real continueRange = weapon->getTemplate()->getContinueAttackRange();
+		if (continueRange > 0.0f && victim
+			&& (victim->m_status.test(OBJECT_STATUS_DESTROYED) || victim->isEffectivelyDead() || victim->testStatus(OBJECT_STATUS_FLEE_OFF_MAP)))
+		{
+			const Coord3D *originalVictimPos = m_att ? m_att->getOriginalVictimPos() : NULL;
+			if (originalVictimPos)
+			{
+				AIUpdateInterface *ai = obj->getAI();
+				CommandSourceType lastCommandSource = ai ? ai->vslot143() : CMD_FROM_AI;
+				{
+					PartitionFilterSameMapStatus filterMapStatus(obj);
+					PartitionFilterPossibleToAttack filterAttack(obj, lastCommandSource, 0);
+					PartitionFilterSamePlayer filterPlayer(victim->getControllingPlayer());
+					victim = ThePartitionManager->getClosestObject(originalVictimPos, continueRange, 0, &filterPlayer.And(filterAttack.And(filterMapStatus)));
+				}
+				if (victim)
+				{
+					getMachine()->setGoalObject(victim);
+					m_att->notifyNewVictimChosen(victim);
+				}
+			}
+		}
+	}
+	else
+	{
+		obj->fireCurrentWeapon(getMachine()->getGoalPosition());
+		obj->setStatus(OBJECT_STATUS_IGNORING_STEALTH, false);
+	}
+	m_att->notifyFired();
+	return STATE_SUCCESS;
+}
 
 // FUNCTION: BFME2 0x0034AEDF size=238 name=?onEnter@AIAttackPositionFireWeaponState@@UAE?AW4StateReturnType@@XZ evidence=N:ledger tier=A
 

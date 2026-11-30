@@ -1310,7 +1310,7 @@ protected:
 class AIAttackFireWeaponState : public State
 {
 public:
-	AIAttackFireWeaponState(StateMachine *machine, Int unk);	// 0x0033F483 (CRC-32 0x7252E66D)
+	AIAttackFireWeaponState(StateMachine *machine, NotifyWeaponFiredInterface *att);	// 0x0033F483 (CRC-32 0x7252E66D)
 	virtual StateReturnType onEnter();				// slot 4, 0x0034A879
 	virtual void onExit(StateExitType status);
 	virtual StateReturnType update();				// slot 6, 0x0034AAC8
@@ -1320,8 +1320,8 @@ protected:
 	virtual void xfer(Xfer *xfer);				// slot 3 (shared empty 0x0047A69C)
 
 public:
-	Int m_unk0x20;				// +0x20: the constructor 0x0033F483 stores its second argument here
-	Bool m_unk0x24;				// +0x24: the constructor 0x0033F483 clears it
+	NotifyWeaponFiredInterface *const m_att;	// +0x20 (Zero Hour's name): the constructor 0x0033F483 stores its second argument here; not owned
+	Bool m_waitOddFrame;		// +0x24: the constructor 0x0033F483 clears it; update pre-fires on the frame it is set
 };
 // SIZE 0x28
 
