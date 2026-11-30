@@ -7,6 +7,7 @@
 #include "Common/Snapshot.h"
 #include "GameLogic/LivingWorldTurnObserver.h"
 
+class ArmySummary;
 class LivingWorldRegion;
 class LivingWorldPlayer;
 
@@ -39,7 +40,7 @@ public:
 	unsigned char m_unk0x58[0x60 - 0x58];
 	AudioHandle m_soundHandle;						// +0x60, removed by stopSound 0x00318BEB
 	unsigned char m_unk0x64[0x78 - 0x64];
-	Int m_unk0x78;								// +0x78, passed to 0x0023D007 by removeArmy
+	ArmySummary *m_summary;							// +0x78, passed to 0x0023D007 by removeArmy; GetEntry receiver
 	unsigned char m_unk0x7C[0x8C - 0x7C];
 	LivingWorldRegion *m_region;						// +0x8C, cached by getRegion 0x00318C32
 	unsigned char m_unk0x90[0x98 - 0x90];

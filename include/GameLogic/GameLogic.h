@@ -32,6 +32,7 @@
 #include "Common/OpaqueRefElement4.h"
 #include "Common/SubsystemInterface.h"
 
+class ArmySummary;
 class Object;
 class Drawable;
 class CommandButton;
@@ -192,7 +193,7 @@ public:
 	Bool rva001DCD1C();			// 0x001DCD1C
 	void rva0023CD9E(Bool paused, Int mode, Bool affectInput);	// 0x0023CD9E
 	void rva0023D0C2(Object *obj, Int value);	// 0x0023D0C2, +0x184 forwarder
-	void rva0023D007(Int value);		// 0x0023D007, +0x184 forwarder
+	void rva0023D007(ArmySummary *summary);		// 0x0023D007, +0x184 forwarder
 	const AsciiString &rva0023FB58(Int slot);	// 0x0023FB58: the slot's name, "Invalid Slot" out of range
 	void rva00240E18(Bool keepMode);	// 0x00240E18: restarts the frame count and empties the object list and every update queue
 	void rva0023FABE(Object *obj);	// 0x0023FABE: gives the object a new drawable and raises its Lua event
