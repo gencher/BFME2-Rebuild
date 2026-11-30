@@ -5,6 +5,9 @@
 // Extents and edges are hypotheses; byte verification alone does not establish original TU boundaries.
 // Edges: left=unknown-rows right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:cohesion
+#include "Common/Xfer.h"
+#include "Draft/LivingWorldScoreKeeper.h"
+
 // FUNCTION: BFME2 0x004EE016 size=33 name=?rva004EE016@LivingWorldScoreKeeper@@QAEHXZ evidence=?:placeholder tier=B hypothesis:mm1-neighbour-class
 // FUNCTION: BFME2 0x004EE037 size=12 name=?rva004EE037@LivingWorldScoreKeeper@@QAEIXZ evidence=?:placeholder tier=B hypothesis:mm1-neighbour-class
 // FUNCTION: BFME2 0x004EE043 size=20 name=?rva004EE043@LivingWorldScoreKeeper@@QAEHXZ evidence=?:placeholder tier=B hypothesis:mm1-neighbour-class
@@ -20,8 +23,20 @@
 // FUNCTION: BFME2 0x004EE13E size=23 name=??0PerTurnStats@LivingWorldScoreKeeper@@QAE@XZ evidence=N:ledger tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x004EE155 size=6 name=?GetSnapshotName@PerTurnStats@LivingWorldScoreKeeper@@UBEPBDXZ evidence=N:ledger tier=B hypothesis:cohesion
+const char *LivingWorldScoreKeeper::PerTurnStats::GetSnapshotName() const
+{
+	return "LivingWorldScoreKeeper::PerTurnStats";
+}
 
 // FUNCTION: BFME2 0x004EE15B size=78 name=?xfer@PerTurnStats@LivingWorldScoreKeeper@@UAEXPAVXfer@@@Z evidence=N:ledger tier=B hypothesis:cohesion
+void LivingWorldScoreKeeper::PerTurnStats::xfer(Xfer *xfer)
+{
+	Xfer::Version version(1, 1);
+	*xfer == version;
+	*xfer == m_4;
+	*xfer == m_6;
+	*xfer == m_8;
+}
 
 // FUNCTION: BFME2 0x004EE1A9 size=39 name=??0PerTurnStats@LivingWorldScoreKeeper@@QAE@ABV01@@Z evidence=N:ledger tier=B hypothesis:cohesion
 
@@ -68,6 +83,10 @@
 // FUNCTION: BFME2 0x004EEADE size=542 name=??0LivingWorldScoreKeeper@@QAE@HPAVLivingWorldPlayer@@@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x004EECFC size=6 name=?GetSnapshotName@LivingWorldScoreKeeper@@MBEPBDXZ evidence=N:ledger tier=A
+const char *LivingWorldScoreKeeper::GetSnapshotName() const
+{
+	return "LivingWorldScoreKeeper";
+}
 
 // FUNCTION: BFME2 0x004EED02 size=310 name=??1LivingWorldScoreKeeper@@UAE@XZ evidence=N:ledger tier=B hypothesis:cohesion
 
