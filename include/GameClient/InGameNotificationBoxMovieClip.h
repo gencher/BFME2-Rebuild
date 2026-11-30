@@ -7,6 +7,7 @@
 
 class DisplayString;
 struct InGameNotification;
+class Coord2D;
 
 // 0x2A63ED allocates 0x54 bytes before calling 0x4E6C34. The constructor
 // installs the five-slot table at RVA 0x862440. The nonvirtual destructor
@@ -24,6 +25,7 @@ public:
 	virtual int hasActiveNotification();
 
 	void OnInitialized(unsigned int);
+	void RenderMessage(const Coord2D *position, const Coord2D *size, void *, void *);	// 0x004E6898
 	void ExternMessageWidth(int, const char *width, bool);	// 0x004E6801: the Apt extern call that sets the message width
 
 private:
