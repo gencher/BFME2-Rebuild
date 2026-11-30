@@ -851,6 +851,15 @@ void LivingWorldLogic::playMovieBeacon(LivingWorldMovieBeacon *beacon)
 // FUNCTION: BFME2 0x002B5023 size=80 name=?rva002B5023@Rva002B5023Owner@@QAEXPAVGlo012F1028Entry@@@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002B5073 size=74 name=?rva002B5073@Rva002B5073@@QAE_NH@Z evidence=?:placeholder tier=A
+Bool LivingWorldLogic::hasDelayedEventOfType(Int typeMask)
+{
+	for (UnsignedInt i = 0; i < m_delayedEvents.size(); ++i)
+	{
+		if (typeMask & m_delayedEvents[i]->getType())
+			return true;
+	}
+	return false;
+}
 
 // FUNCTION: BFME2 0x002B50BD size=129 name=?rva002B50BD@@YAHM_N@Z evidence=?:placeholder tier=A
 
@@ -968,6 +977,19 @@ bool LivingWorldLogic::IsCurrentTurnPhaseFinished()
 // FUNCTION: BFME2 0x002B599F size=11 name=?rva002B599F@Rva002B599FZeroView@@QAEPAV1@XZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002B59FF size=96 name=?rva002B59FF@Rva002B59FF@@QAE_NXZ evidence=?:placeholder tier=A
+Bool LivingWorldLogic::canIssueOrders()
+{
+	if (m_turnPhase != 0 && m_turnPhase != 4)
+		return false;
+	if (m_regionManager->m_pendingBattles.size() > 0)
+		return false;
+	if (TheGameLogic->isLivingWorldBattle())
+	{
+		if (TheLivingWorld->isCameraMoving() || m_alertTimerActive || hasDelayedEventOfType(4))
+			return false;
+	}
+	return true;
+}
 
 // FUNCTION: BFME2 0x002B5A5F size=152 name=?rva002B5A5F@LivingWorldLogic@@QAE_NPAUParent00575E4E@@@Z evidence=?:placeholder tier=A
 

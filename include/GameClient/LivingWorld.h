@@ -67,6 +67,7 @@ public:
 
 	void rva002BED10();	// LivingWorldLogic::reset calls it
 	void zoomToRegion(LivingWorldRegion *region);
+	Bool isCameraMoving();	// the camera transition runs, or the manager's flag at +0x2C0 is set
 
 protected:
 	virtual void loadPostProcess() {}	// Snapshot slot 1, 0x000B3FD0

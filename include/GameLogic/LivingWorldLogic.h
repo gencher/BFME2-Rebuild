@@ -174,6 +174,8 @@ public:
 	Bool requestEndPhase();				// sends MSG_LW_DONE_PHASE for the local player when it may end the phase
 	void setupBattleMission();			// passes the battle region's map and opening to the game logic
 	DelayedEventModule *findDelayedEvent(Int type);
+	Bool hasDelayedEventOfType(Int typeMask);		// a running delayed event's type bit is in the mask
+	Bool canIssueOrders();				// an order phase without battles, camera moves, alerts or type-4 events
 	void captureRegion(LivingWorldRegion *region, LivingWorldPlayer *player, Bool quiet);
 	void awardRegion(LivingWorldRegion *region, LivingWorldPlayer *player);
 	void awardRegionIfValid(LivingWorldRegion *region, LivingWorldPlayer *player);
