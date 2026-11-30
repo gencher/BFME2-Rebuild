@@ -18,6 +18,7 @@
 #include "Common/UserPreferences.h"
 
 class CustomMatchPreferences;
+class GameSlot;
 
 class GameModePreferences : public UserPreferences
 {
@@ -37,6 +38,10 @@ public:
 	void rva0044DCB9(int);														// 0x0044DCB9
 	void rva0044DD1E(int);														// 0x0044DD1E
 	void rva0044DD83(AsciiString);												// 0x0044DD83
+	Int rva0044D836();															// The preferred color
+	Int rva0044D88C();															// The preferred faction
+	Bool rva0044D774(GameSlot *slot);											// Fills the slot's hero choice
+	Bool rva0044DB54(Int *rules);												// Fills the ten rule values
 	AsciiString rva0044D986();													// 0x0044D986 (the saved map path for LAN/custom games)
 	AsciiString rva0044DAA8(const AsciiString &);								// 0x0044DAA8 (the custom-match game name for the given player name)
 	AsciiString rva0044DBA5();													// 0x0044DBA5 (the custom-match password)

@@ -18,6 +18,10 @@
 #include "GameClient/GameText.h"
 #include "Common/UnicodeString.h"
 #include "Common/AsciiString.h"
+#include "Common/OptionPreferences.h"
+#include "GameClient/Shell.h"
+#include "GameClient/AptConnectionScreen.h"
+#include "GameNetwork/NAT.h"
 int Rva00524EF4AptCall(AptPlayer *, void *, const char *, const char *);
 void Rva00433D07(GameWindow *, int);
 void Rva0032060D(GameWindow *, int);
@@ -30,6 +34,11 @@ enum GSOverlayType { GSOVERLAY_PLAYERINFO, GSOVERLAY_MAPSELECT, GSOVERLAY_BUDDY,
 void GSMessageBoxOk(UnicodeString title, UnicodeString message, void (*okFunc)());
 void MessageBoxOk(UnicodeString title, UnicodeString message, void (*okFunc)());
 void GameSpyCloseOverlay(GSOverlayType overlay);
+void Rva00548C1ACleanup();
+int Rva005FB5E6AptCall(AptPlayer *, void *, const char *, const char *, const char *);
+void Rva00381C2DClear(unsigned int);
+extern int BfmeOnlineLadderRank1v1;
+extern int BfmeOnlineLadderRank2v2;
 extern int g_009C075C;
 extern int GameSpyColor[29];
 extern int isThreadHosting;
@@ -823,6 +832,162 @@ bool AptOnlineCustomMatch::MpOwnerOnReadyChecked(bool ready)
 // FUNCTION: BFME2 0x005A1EEE size=441 name=?rva005A1EEE@AptOnlineCustomMatch@@QAE_NXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x005A20A7 size=2034 name=?rva005A20A7@AptOnlineCustomMatch@@QAEXXZ evidence=?:placeholder tier=A
+void AptOnlineCustomMatch::rva005A20A7()
+{
+	if (TheGameSpyGame && TheGameSpyGame->isGameInProgress())
+	{
+		TheGameSpyGame->m_inProgress = false;
+
+		Int disconReason;
+		if (TheGameSpyInfo->isDisconnectedAfterGameStart(&disconReason))
+		{
+			AsciiString disconMunkee;
+			disconMunkee.format("GUI:GSDisconReason%d", disconReason);
+			UnicodeString title, body;
+			title = TheGameText->fetch("GUI:GSErrorTitle");
+			body = TheGameText->fetch(disconMunkee);
+			Rva00548C1ACleanup();
+			GSMessageBoxOk(title, body, 0);
+			TheGameSpyInfo->reset();
+			TheShell->popImmediate();
+			return;
+		}
+
+		if (TheGameSpyPeerMessageQueue && TheGameSpyPeerMessageQueue->isConnected())
+		{
+			rva005A1EEE();
+			return;
+		}
+		TheShell->popImmediate();
+		return;
+	}
+
+	Rva0059FF9DDo();
+	m_x4A4 = TheGameSpyInfo->getCurrentGroupRoom();
+	TheGameSpyInfo->setCurrentGroupRoom(0);
+	TheMapCache->updateCache();
+	GameSpyStagingRoom *game = TheGameSpyInfo->getCurrentStagingRoom();
+	GameSpyGameSlot *hostSlot = game->getGameSpySlot(0);
+	hostSlot->m_isAccepted = true;
+	if (TheGameSpyInfo->amIHost())
+	{
+		OptionPreferences natPref;
+		Bool loaded = m_setup.InitGameInfoFromSaveGame(game);
+		if (!loaded)
+		{
+			hostSlot->m_color = m_prefs.rva0044D836();
+			hostSlot->setPlayerTemplate(m_prefs.rva0044D88C());
+			m_prefs.rva0044D774(hostSlot);
+			for (Int i = 1; i < MAX_SLOTS; ++i)
+			{
+				GameSpyGameSlot *slot = game->getGameSpySlot(i);
+				GameSlotConnectInfo connectInfo;
+				connectInfo.m_ip = 0;
+				connectInfo.m_port = 0;
+				slot->setState(SLOT_OPEN, UnicodeString::TheEmptyString, &connectInfo);
+			}
+			if (m_setup.m_mapPreview.m_mode == 1)
+				game->m_unk0x58 = m_prefs.getStrategicScenario();
+			Int rules[10];
+			m_prefs.rva0044DB54(rules);
+			memcpy(game->m_gameRules, rules, sizeof(rules));
+		}
+
+		AsciiString mapName;
+		if (m_setup.m_mapPreview.m_mode == 1)
+			mapName.set("maps\\map wor mirkwood\\map wor mirkwood.map");
+		else
+			mapName = m_prefs.rva0044D986();
+		game->setMap(mapName);
+		mapName.toLower();
+		MapCache::iterator it = TheMapCache->find(mapName);
+		if (it != TheMapCache->end())
+		{
+			hostSlot->setMapAvailability(true);
+			game->setMapCRC(it->second.m_fileCRC);
+			game->setMapSize(it->second.m_fileSize);
+			if (!loaded)
+				game->adjustSlotsForMap();
+		}
+		hostSlot->m_unk0x40 = natPref.getFirewallBehavior();
+		hostSlot->setPingString(TheGameSpyInfo->getPingString());
+		hostSlot->m_profileID = TheGameSpyInfo->getLocalProfileID();
+	}
+	else
+	{
+		Bool loaded = m_setup.InitGameInfoFromSaveGame(game);
+		OptionPreferences natPref;
+		AsciiString options;
+		PeerRequest req;
+		UnicodeString uName = hostSlot->m_name;
+		AsciiString aName;
+		aName.translate(uName);
+		req.peerRequestType = PeerRequest::PEERREQUEST_UTMPLAYER;
+		req.UTM.isStagingRoom = TRUE;
+		req.id = "REQ/";
+		req.nick = aName.str();
+		if (!loaded)
+		{
+			options.format("PlayerTemplate=%d", m_prefs.rva0044D88C());
+			req.options = options.str();
+			TheGameSpyPeerMessageQueue->addRequest(req);
+			options.format("Color=%d", m_prefs.rva0044D836());
+			req.options = options.str();
+			TheGameSpyPeerMessageQueue->addRequest(req);
+			GameSlot heroSlot;
+			m_prefs.rva0044D774(&heroSlot);
+			options.format("Hero=%d", heroSlot.encodeHero());
+			req.options = options.str();
+			TheGameSpyPeerMessageQueue->addRequest(req);
+			m_setup.m_pendingHero = heroSlot.m_unk0x5C;
+		}
+		options.format("NAT=%d", natPref.getFirewallBehavior());
+		req.options = options.str();
+		TheGameSpyPeerMessageQueue->addRequest(req);
+		options.format("Ping=%s", TheGameSpyInfo->getPingString().str());
+		req.options = options.str();
+		TheGameSpyPeerMessageQueue->addRequest(req);
+		options.format("LadderRank1v1=%d", BfmeOnlineLadderRank1v1);
+		req.options = options.str();
+		TheGameSpyPeerMessageQueue->addRequest(req);
+		options.format("LadderRank2v2=%d", BfmeOnlineLadderRank2v2);
+		req.options = options.str();
+		TheGameSpyPeerMessageQueue->addRequest(req);
+
+		game->setMapCRC(game->m_mapCRC);
+		game->setMapSize(game->m_mapSize);
+	}
+
+	m_setup.Init(game, 0);
+	TheGameSpyInfo->setGameOptions();
+	if (m_state == 5)
+	{
+		void *level = m_screen->m_callbackOwner;
+		Rva005FB5E6AptCall(g_bfmeAptWindowManager, level, slot10(), "GotoAndPlay", "_host");
+		setPlayButtonEnabled(0, 1);
+		m_state = 6;
+	}
+	else if (m_state == 11)
+	{
+		void *level = m_screen->m_callbackOwner;
+		Rva00524EF4AptCall(g_bfmeAptWindowManager, level, slot10(), "ClosePassword");
+		level = m_screen->m_callbackOwner;
+		Rva005FB5E6AptCall(g_bfmeAptWindowManager, level, slot10(), "GotoAndPlay", "_join");
+		m_state = 12;
+		Rva00381C2DClear(1);
+	}
+
+	if (m_connectionScreen)
+	{
+		::delete m_connectionScreen;
+		m_connectionScreen = 0;
+	}
+	if (TheNAT)
+	{
+		::delete TheNAT;
+		TheNAT = 0;
+	}
+}
 
 // FUNCTION: BFME2 0x005A2899 size=990 name=?rva005A2899@AptOnlineCustomMatch@@QAEXXZ evidence=?:placeholder tier=A
 
