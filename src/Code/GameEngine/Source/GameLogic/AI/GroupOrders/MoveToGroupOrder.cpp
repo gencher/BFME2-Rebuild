@@ -5,15 +5,41 @@
 // Extents and edges are hypotheses; byte verification alone does not establish original TU boundaries.
 // Edges: left=no-edge-evidence right=rests-on:name; proof_first=false
 // Hypothesis rules: none; hard membership, hypothetical extent
+#include "GameLogic/MoveToGroupOrder.h"
+#include "Common/Coord3D.h"
+
 // FUNCTION: BFME2 0x00547188 size=21 name=?rva00547188@MoveToGroupOrder@@QAE_NPAVObject@@H@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0054719D size=6 name=?getDestination@MoveToGroupOrder@@UAEPAVCoord3D@@H@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+Coord3D *MoveToGroupOrder::getDestination(Int)
+{
+	return &m_destination;
+}
 
 // FUNCTION: BFME2 0x005471A3 size=60 name=?isNearDestination@MoveToGroupOrder@@UAE_NPBVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+Bool MoveToGroupOrder::isNearDestination(const Coord3D *pos)
+{
+	Real dx = pos->x - m_destination.x;
+	Real dy = pos->y - m_destination.y;
+	return dy * dy + dx * dx < 200.0f;
+}
 
 // FUNCTION: BFME2 0x005471DF size=7 name=?slot07Set@MoveToGroupOrder@@UAEXH@Z evidence=N:ledger tier=A
+void MoveToGroupOrder::slot07Set(Int)
+{
+	m_flag24 = true;
+}
 
 // FUNCTION: BFME2 0x005471E6 size=61 name=?slot11Command@MoveToGroupOrder@@UAE_NPAHPAUGroupOrderCommand@@@Z evidence=N:ledger tier=A
+Bool MoveToGroupOrder::slot11Command(Int *outType, GroupOrderCommand *command)
+{
+	if (m_flag24)
+		*outType = 0x430;
+	else
+		*outType = m_flag25 ? 0x442 : 0x42F;
+	command->m_position = m_destination;
+	return true;
+}
 
 // FUNCTION: BFME2 0x00547223 size=34 name=?rva00547223@Rva00547223@@QAEPAV1@PAH0@Z evidence=?:placeholder tier=A
 
@@ -42,8 +68,20 @@
 // FUNCTION: BFME2 0x00547963 size=96 name=??0MoveToGroupOrder@@QAE@PAVRva0036E346@@ABVCoord3D@@_N2@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
 // FUNCTION: BFME2 0x005479C3 size=85 name=??0MoveToGroupOrder@@QAE@XZ evidence=N:ledger tier=A
+MoveToGroupOrder::MoveToGroupOrder()
+	: m_destination(0.0f, 0.0f, 0.0f), m_flag24(false), m_flag25(false), m_value3C(0)
+{
+}
 
 // FUNCTION: BFME2 0x00547A18 size=95 name=??0MoveToGroupOrder@@QAE@ABV0@@Z evidence=N:ledger tier=A
+MoveToGroupOrder::MoveToGroupOrder(const MoveToGroupOrder &other)
+	: GroupOrder(other), m_destination(other.m_destination), m_flag24(true), m_flag25(other.m_flag25), m_value3C(0)
+{
+}
 
 // FUNCTION: BFME2 0x00547A77 size=55 name=?clone@MoveToGroupOrder@@UAEPAVGroupOrder@@XZ evidence=N:ledger tier=A
+GroupOrder *MoveToGroupOrder::clone()
+{
+	return new MoveToGroupOrder(*this);
+}
 
