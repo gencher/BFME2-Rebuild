@@ -235,6 +235,39 @@ void AI::destroyGroup(AIGroup *group)
 // FUNCTION: BFME2 0x002FE76B size=46 name=?find@Rva002FE76BListPrefix@@QAEPAVRva001DB09DDwordField@@H@Z evidence=?:placeholder
 
 // FUNCTION: BFME2 0x002FE799 size=228 name=?xfer@AI@@UAEXPAVXfer@@@Z evidence=N:ledger
+void AI::xfer(Xfer *xfer)
+{
+	if (xfer->IsCRC())
+	{
+		*xfer == static_cast<Snapshot &>(*m_pathfinder);
+
+		AsciiString marker;
+		TAiData *aiData = m_aiData;
+		while (aiData)
+		{
+			marker.set("MARKER:TAiData");
+			*xfer == marker;
+			*xfer == static_cast<Snapshot &>(*aiData);
+			aiData = aiData->m_next;
+		}
+
+		for (_STL::list<AIGroup *>::iterator it = m_groupList.begin(); it != m_groupList.end(); ++it)
+		{
+			if (*it)
+			{
+				marker.set("MARKER:AIGroup");
+				*xfer == marker;
+				*xfer == static_cast<Snapshot &>(**it);
+			}
+		}
+	}
+	else
+	{
+		xfer->Version1();
+		*xfer == m_nextGroupID;
+		xfer->XferRawBytes(&m_nextFormationID, 4);
+	}
+}
 
 // FUNCTION: BFME2 0x002FE87D size=45 name=?Rva002FE87DConstruct@@YAXPAXPBX@Z evidence=?:placeholder
 
