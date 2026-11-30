@@ -197,6 +197,11 @@ public:
     // 0x0028B511 with its real type: the stored layer, or the ground layer while m_forceGroundLayer is set
     // (Object.cpp still spells the definition rva0028B511 returning int).
     PathfindLayerEnum getEffectiveLayer() const;
+	// The transform and positions the drawable interpolates through (Drawable::updateInterpolationHistory).
+	const Matrix3D *getInterpolationTransform() const;			// 0x002722AA: m_158 while m_1a4 is set
+	const Coord3D *getInterpolationPosition() const;			// 0x002722BD: m_18c while m_1a5 is set
+	void getInterpolationTranslation(Coord3D *pos) const;		// 0x0028E8D4: the translation of getInterpolationTransform
+	const Coord3D *getNextPosition() const;						// 0x001E434A: m_nextPosition while set
     Bool rva0028B35B(const Object *other) const;	// 0x0028B35B (CollisionShouldCollide 0x0028C0E3 forwards to it)
     void *rva0028BD5D(int) const;
     void setLayer(PathfindLayerEnum);
@@ -672,7 +677,7 @@ public:
 	ModelConditionFlags m_modelConditions;			// 0x10C, 0x4C bytes
 	Matrix3D m_158;									// 0x158
 	int m_188;										// 0x188
-	unsigned char m_18c[0x0C];						// 0x18C
+	Coord3D m_18c;									// 0x18C used while m_1a5 is set
 	Coord3D m_nextPosition; // 0x198, PhysicsBehavior next path position
 	Bool m_1a4;										// 0x1A4
 	Bool m_1a5;										// 0x1A5

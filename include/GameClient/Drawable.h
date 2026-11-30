@@ -36,6 +36,7 @@
 #include "GameClient/DrawableAudioEvent.h"
 #include "GameClient/DrawableInterpolationHistory.h"
 #include "WWMath/Matrix3D.h"
+#include <vector>
 enum DrawableStatus;
 enum WeaponSlotType;
 enum WhichTurretType;
@@ -51,6 +52,7 @@ class BuffManager;
 class ModelConditionFlags;
 class Module;
 class DrawableLocoInfo;
+class FloorDrawRecordMatchInterface;
 class GeometryInfo;
 class FXList;
 class BridgeInfo;
@@ -255,7 +257,7 @@ public:
 	const GeometryInfo *getGeometryInfo() const;
 	// 0x0027103F: the bound object's index-th additional geometry, else getGeometryInfo().
 	const GeometryInfo *getGeometryInfo(Int index) const;
- void updateInterpolationHistory(Int snap);					// 0x002747F9
+ void updateInterpolationHistory(Bool snap);					// 0x002747F9
  void setFullyObscuredByShroud(Bool fullyObscured);			// 0x00278C29
  const Coord3D *getPosition() const;								// 0x002763E6
  // Out of line: WeaponFireSpecialAbilityUpdate::startUnpacking (0x0049283E) calls it.
@@ -454,7 +456,9 @@ public:
 	Module **m_modules[3];				// +0x14C
 	Module **getModuleList(Int i) const { return m_modules[i]; }
 	DrawModule **drawModuleList() const { return (DrawModule **)m_modules[0]; }
-	unsigned char m_unk0x158[0xC];		// +0x158 a vector (_Vector_base ctor)
+	// +0x158: what each module's DrawableModule slot 10 answers (the constructor registers every non-NULL one);
+	// each is told when the model conditions change.
+	_STL::vector<FloorDrawRecordMatchInterface *> m_conditionInterfaces;
 	Int m_unk0x164;						// +0x164
 	Int m_unk0x168;						// +0x168
 	Int m_unk0x16C;						// +0x16C

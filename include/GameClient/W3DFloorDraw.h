@@ -2,14 +2,14 @@
 
 #include "GameClient/W3DPropDraw.h"
 
-class ModelConditionFlags;
+#include "Common/BitFlags.h"
 
 // W3DFloorDraw's constructor at 0x000CF10B calls W3DPropDraw, then installs
 // the 0x007CD4E0 primary table and the one-slot 0x007CD4D8 table at +0x10.
 class FloorDrawRecordMatchInterface
 {
 public:
-	virtual void updateRecordMatch(const ModelConditionFlags *conditions, int oldRecord, int newRecord) = 0;
+	virtual void updateRecordMatch(const BitFlags<591> *conditions, int oldRecord, int newRecord) = 0;
 };
 
 class W3DFloorDraw : public W3DPropDraw, public FloorDrawRecordMatchInterface
@@ -25,7 +25,7 @@ public:
 	virtual void setHidden(Bool hidden);
 	virtual void vslot18(Bool hidden);
 	virtual void reactToTransformChange(const Matrix3D *oldTransform, const Coord3D *oldPosition, Real oldAngle);
-	virtual void updateRecordMatch(const ModelConditionFlags *conditions, int oldRecord, int newRecord);
+	virtual void updateRecordMatch(const BitFlags<591> *conditions, int oldRecord, int newRecord);
 
 protected:
 	virtual const char *GetSnapshotName() const;

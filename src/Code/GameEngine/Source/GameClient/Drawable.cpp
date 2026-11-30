@@ -27,6 +27,7 @@
 #include "Common/AsciiString.h"
 #include "Common/Xfer.h"
 #include "WWMath/wwmath.h"
+#include "GameClient/W3DFloorDraw.h"
 #include "GameClient/Anim2DCollection.h"
 #include "GameClient/Image.h"
 #include "Lib/trig.h"
@@ -710,6 +711,12 @@ void Drawable::rva00271C79(Int type)
 }
 
 // FUNCTION: BFME2 0x00271C8A size=44 name=?rva00271C8A@Rva00271C8A@@QAEXPBH0@Z evidence=?:placeholder tier=A
+template <>
+void BitFlags<591>::clearAndSet(const BitFlags<591> &clr, const BitFlags<591> &set)
+{
+	for (Int i = 0; i < NUMWORDS; ++i)
+		m_bits[i] = (m_bits[i] & ~clr.m_bits[i]) | set.m_bits[i];
+}
 
 // FUNCTION: BFME2 0x00271CB6 size=503 name=?Rva00271CB6@@YAXPAX0M@Z evidence=?:placeholder tier=A
 
@@ -1462,6 +1469,52 @@ void TintEnvelope::update()
 // FUNCTION: BFME2 0x002747B8 size=65 name=?rva002747B8@Rva002747B8@@QAEXMMM@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002747F9 size=1129 name=?rva002747F9@Rva002747F9@@QAEXH@Z evidence=?:placeholder tier=A
+void Drawable::updateInterpolationHistory(Bool snap)
+{
+	m_unk0x244 = -1;
+	m_unk0x43D[7] = true;
+
+	Object *obj = m_object;
+	if (obj == NULL)
+	{
+		m_interpolation.m_xform[1] = m_transform;
+		m_interpolation.m_xform[0] = m_interpolation.m_xform[1];
+		m_interpolation.m_position[3] = m_cachedPos;
+		m_interpolation.m_position[2] = m_cachedPos;
+		m_interpolation.m_position[1] = m_cachedPos;
+		m_interpolation.m_position[0] = m_cachedPos;
+		return;
+	}
+
+	if (snap)
+	{
+		// start the history over at the object's current transform and position
+		m_interpolation.m_xform[0] = obj->m_transform;
+		m_interpolation.m_xform[0] = obj->m_transform;
+		m_interpolation.m_xform[1] = obj->m_transform;
+		m_interpolation.m_position[0] = obj->m_cachedPos;
+		m_interpolation.m_position[1] = obj->m_cachedPos;
+		m_unk0x208 = obj->m_transform;
+		m_unk0x238 = obj->m_cachedPos;
+
+		if (m_unk0x43D[6])
+		{
+			m_conditionFlags.clearAndSet(m_unk0x2A4, m_unk0x2F0);
+			for (_STL::vector<FloorDrawRecordMatchInterface *>::iterator it = m_conditionInterfaces.begin(), end = m_conditionInterfaces.end(); it != end; ++it)
+				(*it)->updateRecordMatch(&m_conditionFlags, 0, 0);
+			m_unk0x43D[6] = false;
+		}
+	}
+	else
+	{
+		m_interpolation.m_xform[0] = *obj->getInterpolationTransform();
+		m_interpolation.m_xform[1] = obj->m_transform;
+		m_interpolation.m_position[0] = *obj->getInterpolationPosition();
+		obj->getInterpolationTranslation(&m_interpolation.m_position[1]);
+	}
+	m_interpolation.m_position[2] = obj->m_cachedPos;
+	m_interpolation.m_position[3] = *obj->getNextPosition();
+}
 
 // FUNCTION: BFME2 0x00274C62 size=38 name=?rva00274C62@Drawable@@QAE_NPAVAsciiString@@@Z evidence=?:placeholder tier=A
 Bool Drawable::rva00274C62(AsciiString *out)
