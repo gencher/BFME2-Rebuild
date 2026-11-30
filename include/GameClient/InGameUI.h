@@ -193,6 +193,7 @@ public:
     virtual int hasActiveNotification();
 
     bool getInputEnabled() { return m_inputEnabled && m_engineInputEnabled; }
+    bool getEngineInputEnabled() const { return m_engineInputEnabled; }
     bool isInWaypointMode() const { return m_inWaypointMode; }
     bool isInForceAttackMode() const { return m_inForceAttackMode; }
     bool isInForceMoveToMode() const { return m_inForceMoveMode; }

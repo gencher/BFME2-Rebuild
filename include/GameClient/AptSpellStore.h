@@ -28,6 +28,7 @@ public:
 	void OnInitialized(const char *name);
 	void OnRollOverBttnSpell(const char *name);
 	void OnRollOutBttnSpell(const char *name);
+	void InputEnabled(int query, char *result, bool skip);
 	void OnClosed(const char *name);
 	void OnBttnSpell(const char *name);
 
