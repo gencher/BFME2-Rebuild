@@ -5,11 +5,24 @@
 #define BFME2_RENDER2DRAWARRAY_H
 
 #include <stdlib.h>
+#include "WWMath/Vector2.h"
+#include "WWMath/Vector3.h"
 
-// One 44-byte vertex element; its members are not recovered.
+// One 44-byte vertex element (Render2DClass::Add_Tri fills the position, the colour and the texture coordinates).
 struct BfmeRenderVertex
 {
-	unsigned char m_bytes[44];
+	Vector3 Position;				// +0x00
+	unsigned char m_unk0C[12];		// +0x0C
+	unsigned long Diffuse;			// +0x18
+	Vector2 UV;						// +0x1C
+	unsigned char m_unk24[8];		// +0x24
+};
+
+// Two 16-bit vertex indices: Render2DClass::Add_Quad writes a pair at once, Add_Tri one index at a time.
+union Render2DIndexPair
+{
+	unsigned long Pair;
+	unsigned short Index[2];
 };
 
 class Render2DRawArray

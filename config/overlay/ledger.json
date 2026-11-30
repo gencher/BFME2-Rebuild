@@ -78,6 +78,45 @@
       "after": "MATCH"
     },
     {
+      "id": "render2dclass-set-texture-asset",
+      "rva": "0x000456C9",
+      "op": "add_name",
+      "name": "?Set_Texture@Render2DClass@@QAEXABVTextureAsset@@@Z",
+      "change": "add accepted name: the ledger spells the parameter as a pointer to a RefCountPtr<TextureClass> instantiation; the 39-byte COMDAT compares the handle's asset factory pointer with Render2DClass's texture at +0x40, assigns it through the texture handle's operator= (0x000424D0, already accepted as TextureBaseClass::operator=) and resets the current batch (+0x44) to -1 or 0, i.e. it takes the texture handle (TextureAsset, one factory pointer) by const reference",
+      "pin": {
+        "size": 39,
+        "role": "comdat",
+        "name": "?Set_Texture@Render2DClass@@QAEXPBV?$RefCountPtr@VTextureClass@@@@@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "W3DDisplay::drawImage (0x0004776F) and drawImageClock (0x000471AD) compile byte for byte with retail; the only remaining difference is the callee: 'code target identity at 0x456C9: ledger name is a template instantiation; compiled symbol ?Set_Texture@Render2DClass@@QAEXABVTextureAsset@@@Z is a hand-written stand-in'. Both callers pass the TextureAsset returned by the image texture getter 0x000470D5 (TextureAsset::Get 0x00132D89 result or the image's raw handle)",
+        "verified": "verify_tu laptop/g1 W3DDisplay.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "W3DDisplay.cpp 0x0004776F and 0x000471AD WRONG_REFERENCE",
+      "after": "W3DDisplay.cpp 0x0004776F and 0x000471AD MATCH"
+    },
+    {
+      "id": "w3ddisplay-gathernetworkstats-member",
+      "rva": "0x00049271",
+      "op": "set_name",
+      "replace": true,
+      "name": "?gatherNetworkStats@W3DDisplay@@IAEXXZ",
+      "change": "set name: the network debug gatherer is a plain (protected) member, not a virtual: no virtual table or other data holds a pointer to its body, and W3DDisplay::draw (0x0004BEF2) calls it directly when the debug callback is NetworkDebugDisplay; the ledger spells it as a virtual (UAE)",
+      "pin": {
+        "size": 2249,
+        "role": "owned",
+        "name": "?gatherNetworkStats@W3DDisplay@@UAEXXZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the image holds no 32-bit value 0x00449271 (no table slot); the only reference is the direct call at 0x0044BF57 in W3DDisplay::draw; W3DDisplay's table 0x007C3C80 (101 slots) has no slot for it",
+        "verified": "verify_tu laptop/g1 W3DDisplay.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "W3DDisplay.cpp 0x00049271 MISNAMED, 0x0004BEF2 WRONG_REFERENCE",
+      "after": "W3DDisplay.cpp 0x00049271 and 0x0004BEF2 MATCH"
+    },
+    {
       "id": "milesaudiomanager-getappropriatesamplehandle-typed",
       "rva": "0x000526C5",
       "op": "add_name",

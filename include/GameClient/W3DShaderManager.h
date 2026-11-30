@@ -136,6 +136,7 @@ public:
 	};
 
 	W3DShaderManager(void);
+	static void init(void);								// 0x00077F80
 	static void shutdown(void);
 	static int getShaderPasses(ShaderTypes shader);
 	static void resetShader(ShaderTypes shader);		// 0x00075695

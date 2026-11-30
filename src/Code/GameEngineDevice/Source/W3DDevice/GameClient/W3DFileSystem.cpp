@@ -15,7 +15,6 @@
 #include "Common/FileSystem.h"
 
 extern "C" unsigned char *__cdecl _mbscat(unsigned char *, const unsigned char *);
-extern W3DFileSystem *TheW3DFileSystem;	// 0x00DE1FAC
 
 // FUNCTION: BFME2 0x0007824D size=10 name=?Tell@FileClass@@UAEHXZ evidence=N:ledger tier=B hypothesis:mm1-neighbour-pointers-mixed
 // FUNCTION: BFME2 0x00078274 size=7 name=?apply@Rva00078274DwordImmSetter@@QAEXXZ evidence=?:placeholder tier=B hypothesis:mm1-neighbour-shared-data

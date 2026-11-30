@@ -363,6 +363,7 @@ public:
 	UnsignedByte getAttackedByFlag(Int playerIndex) const;	// 0x002AA201 (ScriptConditions 0x003E4BFA)
 	void setAttackedByFlag(Int playerIndex);	// 0x002AA1E4
 	const AsciiString &getSide() const { return m_side; }
+	const AsciiString &getPlayerName() const { return m_playerName; }
 	Team *getDefaultTeam() const { return m_defaultTeam; }
 	Bool isPlayerObserver() const;	// 0x002AA223: reads +0x33A (an ICF fold: the map spells the shared body ParticleSystem::isSaveable)
 	ScoreKeeper *getScoreKeeper() { return &m_scoreKeeper; }	// inline: ScoredKillTracker 0x0055A962 adds 0x3BC to the player

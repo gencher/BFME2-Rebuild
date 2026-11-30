@@ -2,6 +2,7 @@
 #include "Common/SubsystemInterface.h"
 #include "Common/AsciiString.h"
 #include "Common/UnicodeString.h"
+#include "WWMath/Vector3.h"
 #include <stdio.h>
 class View;
 class VideoBuffer;
@@ -65,7 +66,7 @@ public:
     virtual void setClipRegion(IRegion2D *) = 0;
     virtual bool isClippingEnabled() = 0;
     virtual void enableClipping(bool) = 0;
-    virtual void slot45() = 0;
+    virtual void setTimeOfDay(Int timeOfDay) = 0;	// slot 45
     virtual void slot46() = 0;
     virtual void createLightPulse(const Coord3D *, const RGBColor *, float, float, unsigned int, unsigned int) = 0;
     virtual void slot48(float) = 0;
@@ -82,11 +83,11 @@ public:
     virtual void slot58() = 0;
     virtual void drawRectClock(float, float, float, float, float, unsigned int) = 0;	// slot 59 (+0xEC)
     virtual void drawRemainingRectClock(float, float, float, float, float, unsigned int) = 0;	// slot 60 (+0xF0)
-    virtual void slot61() = 0;
+    virtual void drawImageClock(const Image *, float, float, float, float, float, unsigned int) = 0;	// slot 61: the image revealed clockwise from twelve o'clock by the percentage
     virtual void drawImage(const Image *, float, float, float, float, unsigned int = 0xFFFFFFFF, int = 2) = 0;
     virtual void slot63() = 0;
     virtual void slot64() = 0;
-    virtual void slot65(Image *, float, float, float, float, int) = 0;
+    virtual void drawVideoBuffer(VideoBuffer *buffer, float startX, float startY, float endX, float endY, int mode) = 0;	// slot 65
     virtual bool rva0025C97E(AsciiString, int, int, int);
     virtual bool slot67(AsciiString, bool, int);
     virtual void stopMovie();
@@ -104,7 +105,7 @@ public:
     virtual void slot80() = 0;
     virtual void slot81() = 0;
     virtual void slot82(int, int) = 0;
-    virtual void slot83() = 0;
+    virtual void takeScreenShot(const char *name) = 0;	// slot 83 (+0x14C): W3DDisplay::draw saves each panorama slice through it, and a plain screenshot with no name
     virtual bool slot84(int, unsigned int) = 0;
     virtual void slot85() = 0;
     virtual void enableLetterBox(Int enable) = 0;	// slot 86 (+0x158): ScriptActions::doLetterBoxMode 0x003BBE04 pushes 1 or 0; Zero Hour's name (its argument is a Bool there; retail pushes a 32-bit immediate)
@@ -138,6 +139,7 @@ public:
     int rva0025C4A4(int);
     void rva0025C776(int, float, float, float, float, int, int);
     void DrawStaticImage(int, int);
+    void drawFade();	// 0x0025D205: advances and draws the screen fade
     bool rva0025CC7A(bool);
     DisplayString *rva0025D3C8();
     void releaseTextString(DisplayString *string);   // 0x0025C7F9 (role name: frees a display string through the manager and zeroes fieldC8/fieldCC)
@@ -149,10 +151,8 @@ protected:
     bool m_windowed;
     unsigned char pad19[3];
     View * m_viewList;
-    float field20;
-    float field24;
-    float field28;
-    unsigned int field2C;
+    Vector3 m_clearColor;	// +0x20: the colour W3DDisplay's frame clears the back buffer to
+    DebugDisplayInterface *m_debugDisplay;	// +0x2C the display the debug callback draws through
     DebugDisplayCallback * m_debugDisplayCallback;
     void * m_debugDisplayUserData;
     VideoStreamInterface *field38;	// the playing movie (VideoStreamInterface slot 7, close, is called by 0x0025D19E)
@@ -229,5 +229,9 @@ protected:
 };
 
 extern Display *TheDisplay;
+
+// The audio debug display (Zero Hour's DebugDisplay.h); an empty body in this build (the shared return at
+// 0x000B3FD0), which W3DDisplay::init installs when the command line asks for it.
+extern Display::DebugDisplayCallback AudioDebugDisplay;
 
 typedef char DisplaySizeCheck[sizeof(Display)==0x144?1:-1];

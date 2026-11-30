@@ -13,9 +13,13 @@
 
 #include "Common/Coord3D.h"
 
+class Object;
+
 class AITarget
 {
 public:
+	int getAssignedCount() const;	// a shared one-word getter (+0x1C; the fold at 0x0030F2C7)
+	Object *getTargetObject();		// 0x002C5DA6: the target object (by its ID at +0x34), NULL for a positional target
 	void *m_owner;					// +0x00
 	unsigned int m_state;			// +0x04
 	unsigned int m_frame;			// +0x08

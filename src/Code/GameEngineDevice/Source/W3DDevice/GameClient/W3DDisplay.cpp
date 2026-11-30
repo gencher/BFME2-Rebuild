@@ -8,6 +8,7 @@
 // Edges: left=unknown-rows right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:cohesion, hypothesis:init-votes
 #include <windows.h>
+#include <mmsystem.h>
 #include <stdio.h>
 #include <algorithm>
 #include "GameLogic/GameLogic.h"
@@ -19,6 +20,55 @@
 #include "WW3D2/WW3D.h"
 #include "WW3D2/DX8DeviceLock.h"
 #include "WW3D2/Render2DClass.h"
+#include "GameClient/Image.h"
+#include "GameClient/BaseHeightMapRenderObjClass.h"
+#include "GameLogic/ScriptEngine.h"
+#include "Common/GameLOD.h"
+#include "Common/GlobalData.h"
+#include "GameClient/GameClient.h"
+#include "GameClient/W3DTerrainTracks.h"
+#include "GameClient/W3DHordeModelDraw.h"
+#include "GameClient/W3DView.h"
+#include "GameLogic/Object.h"
+#include "Common/ThingTemplate.h"
+#include "Common/KindOf.h"
+#include "GameLogic/PartitionFilterAcceptByKindOf.h"
+#include "GameLogic/PartitionManager.h"
+#include "Common/Player.h"
+#include "Common/PlayerList.h"
+#include "GameLogic/AITarget.h"
+#include "GameLogic/SkirmishAI/TacticalAI.h"
+#include "GameLogic/SkirmishAI/SkirmishAIManager.h"
+#include "Common/GameEngine.h"
+#include "GameClient/DisplayStringManager.h"
+#include "GameNetwork/Network.h"
+#include "Common/Errors.h"
+#include "Common/GlobalLanguage.h"
+#include "GameClient/FontLibrary.h"
+#include "GameClient/W3DShaderManager.h"
+#include "WW3D2/SimpleStreakRendererClass.h"
+#include "WW3D2/AssetInit.h"
+#include "WW3D2/SortingRendererClass.h"
+#include "WW3D2/LightClass.h"
+#include "GameClient/W3DFileSystem.h"
+#include "GameClient/W3DAssetSubsystem.h"
+#include "GameClient/W3DDebugDisplay.h"
+#include "GameClient/BfmeItemKA.h"
+#include "GameClient/VideoSubtitleManager.h"
+#include "GameClient/Video.h"
+#include "GameClient/VideoStream.h"
+#include "GameClient/ParticleSys.h"
+#include "GameClient/AptPlayer.h"
+#include "GameClient/GameWindowTransitionsHandler.h"
+#include "GameClient/GameWindowManager.h"
+#include "GameClient/Mouse.h"
+#include "GameClient/InGameUI.h"
+#include "GameLogic/LivingWorldLogic.h"
+#include "GameClient/LivingWorld.h"
+#include "GameClient/W3DWater.h"
+#include "GameClient/W3DShroud.h"
+#include "GameClient/W3DShadowMapManager.h"
+#include "WW3D2/BFME2ScopedRenderEvent.h"
 #include "GameClient/SubTitleManager.h"
 #include "WW3D2/RenderObjClass.h"
 #include "GameClient/W3DScene.h"
@@ -33,7 +83,26 @@ void _bfme_debugRecordCallsite(int kind);
 extern void *ApplicationHWnd;	// retail VA 0x00DDE024
 
 // State word toggled by 0x0004538C (retail data at VA 0x00DE1B28).
-static int s_rva0004538CState = 0;
+static int capturePending = 0;
+
+// GameEngine's frame pacing figures (GameEngine.cpp) that the network debug display shows.
+extern UnsignedInt EngineSleepTimeTotal;
+extern UnsignedInt EngineInitialFrameTime;
+extern Bool EngineLimitFrameRate;
+extern Int SkippedClientFrames;
+extern Int LastSleptMS;
+extern Int LastFrameDeltaMS;
+extern Real GameEngineTimeScalar;
+
+// The skirmish AI whose stats the debug display shows (-1: none but the human players).
+Int W3DDisplaySkirmishAIDebugIndex = -1;
+
+// The AI target type names (AITarget's +0x04) and the empty kind-of mask.
+extern const char *AITargetTypeNames[];
+extern KindOfMaskType KINDOFMASK_NONE;
+
+// The run-ahead ceiling hits the network display last saw.
+static Int lastRunAheadCeilingHits = 0;
 
 // The 3D scene (retail .bss 0x00DE1B34; W3DDebrisDraw and W3DRopeDraw reach it through W3DDisplay).
 // .bss 0x00DE1B2C and 0x00DE1B30, between the state word and m_3DScene (data rows of this object, no reader written yet).
@@ -41,10 +110,48 @@ Real BfmeAverageFPSRatio = 0.0f;
 UnsignedInt BfmeNetworkRunAheadChangeFrame = 0;
 
 RTS3DScene *W3DDisplay::m_3DScene = 0;
+RTS2DScene *W3DDisplay::m_2DScene = 0;
+RTS3DInterfaceScene *W3DDisplay::m_3DInterfaceScene = 0;
+
+// The client frame the display last drew and the animation clock it drives (W3DDisplay::reset rewinds both).
+UnsignedInt W3DDisplayLastFrame = ~0;
+UnsignedInt W3DDisplaySyncTime = 0;
+
+// GlobalData's TerrainLOD values (Zero Hour's names).
+enum TerrainLOD
+{
+	TERRAIN_LOD_INVALID,
+	TERRAIN_LOD_MIN,
+	TERRAIN_LOD_STRETCH_NO_CLOUDS,
+	TERRAIN_LOD_HALF_CLOUDS,
+	TERRAIN_LOD_NO_CLOUDS,
+	TERRAIN_LOD_STRETCH_CLOUDS,
+	TERRAIN_LOD_NO_WATER,
+	TERRAIN_LOD_MAX,
+	TERRAIN_LOD_AUTOMATIC,
+	TERRAIN_LOD_DISABLE,
+	TERRAIN_LOD_NUM_TYPES
+};
+
+// The panoramas taken so far (their file names count up).
+static int captureIndex = 0;
 
 // FUNCTION: BFME2 0x00042FE4 size=20 name=?test@Rva00042FE4@@QBEHXZ evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
 // FUNCTION: BFME2 0x0004300D size=23 name=?Rva0004300DGet@@YA_JXZ evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
+__int64 getPerformanceCounter()
+{
+	LARGE_INTEGER count;
+	QueryPerformanceCounter(&count);
+	return count.QuadPart;
+}
+
 // FUNCTION: BFME2 0x00043024 size=23 name=?Rva00043024Get@@YA_JXZ evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
+__int64 getPerformanceFrequency()
+{
+	LARGE_INTEGER frequency;
+	QueryPerformanceFrequency(&frequency);
+	return frequency.QuadPart;
+}
 // FUNCTION: BFME2 0x00043073 size=85 name=?rva00043073@Rva00043073@@QAEXMMM_N@Z evidence=?:placeholder tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x000430C8 size=98 name=?clipCursorToClient@@YAXXZ evidence=N:ledger tier=B hypothesis:cohesion
@@ -243,6 +350,16 @@ void NetworkDebugDisplay(DebugDisplayInterface *, void *, FILE *fp)
 // FUNCTION: BFME2 0x00043F99 size=32 name=?Rva006E9160Init@@YGXPAUGen_006e9160_Triple@@@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x00043FB9 size=95 name=?rva00043FB9@W3DDisplay@@QAEXXZ evidence=?:placeholder tier=A
+void W3DDisplay::updateLOD()
+{
+	if (TheWritableGlobalData->m_unk0x54 && TheGameLogic->m_showDynamicLOD)
+		TheGameLODManager->rva0020276C(TheGameLODManager->rva00202613(m_averageFPS));
+	else
+		TheGameLODManager->rva0020276C(DYNAMIC_GAME_LOD_VERY_HIGH);	// no dynamic level: the highest
+
+	if (TheWritableGlobalData->m_terrainLOD == TERRAIN_LOD_AUTOMATIC && TheTerrainRenderObject)
+		calculateTerrainLOD();
+}
 
 // FUNCTION: BFME2 0x00044018 size=479 name=?rva00044018@Rva00044018@@QAEXI@Z evidence=?:placeholder tier=A
 
@@ -347,10 +464,10 @@ void W3DDisplay::drawOpenRect(Real startX, Real startY, Real width, Real height,
 // FUNCTION: BFME2 0x0004538C size=32 name=?Rva0004538C@@YG_NHI@Z evidence=?:placeholder tier=A
 bool __stdcall Rva0004538C(int value, unsigned int)
 {
-	if (s_rva0004538CState > 0)
-		s_rva0004538CState = 0;
+	if (capturePending > 0)
+		capturePending = 0;
 	else
-		s_rva0004538CState = value;
+		capturePending = value;
 	return true;
 }
 
@@ -398,6 +515,30 @@ Object *ObjectIterator::next() throw()
 // FUNCTION: BFME2 0x000456F0 size=24 name=?rva000456F0@Rva000456F0@@QAEXABVRectClass@@0K@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x00045708 size=293 name=?Add_Tri@Render2DClass@@QAEXABVVector2@@00000K@Z evidence=N:ledger tier=A
+void Render2DClass::Add_Tri(const Vector2 &v0, const Vector2 &v1, const Vector2 &v2, const Vector2 &uv0, const Vector2 &uv1, const Vector2 &uv2, unsigned long color)
+{
+	unsigned long baseVertexPair;
+	Render2DIndexPair *indices;
+	BfmeRenderVertex *vertices = allocateGeometry(3, 3, &indices, &baseVertexPair);
+
+	Convert_Vert(vertices[0].Position, v0);
+	Convert_Vert(vertices[1].Position, v1);
+	Convert_Vert(vertices[2].Position, v2);
+
+	vertices[0].UV = uv0;
+	vertices[1].UV = uv1;
+	vertices[2].UV = uv2;
+
+	unsigned long diffuse = ColorConverter(color);
+	vertices[2].Diffuse = diffuse;
+	vertices[1].Diffuse = diffuse;
+	vertices[0].Diffuse = diffuse;
+
+	// one triangle: three 16-bit indices from the first new vertex
+	indices[0].Index[0] = (unsigned short)baseVertexPair;
+	indices[0].Index[1] = (unsigned short)(baseVertexPair + 1);
+	indices[1].Index[0] = (unsigned short)(baseVertexPair + 2);
+}
 
 // FUNCTION: BFME2 0x0004582D size=10 name=?get@Rva0004582DSarAvgField@@QBEHXZ evidence=?:placeholder tier=A
 
@@ -672,12 +813,434 @@ unsigned int SubTitleManager::GetColor(int index)
 // FUNCTION: BFME2 0x00046A27 size=41 name=?rva00046A27@SubTitleManager@@QAEXXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x00046A50 size=1594 name=?init@W3DDisplay@@UAEXXZ evidence=N:ledger tier=A
+void W3DDisplay::init()
+{
+	if (m_initialized)
+		return;
+
+	// create our file system for W3D
+	TheW3DFileSystem = new W3DFileSystem;
+
+	WWMath::Init();
+
+	// create the 3D interface scene, the 2D scene and the 3D scene
+	m_3DInterfaceScene = new RTS3DInterfaceScene;
+	m_3DInterfaceScene->Set_Ambient_Light(Vector3(1.0f, 1.0f, 1.0f));
+	m_2DScene = new RTS2DScene;
+	m_2DScene->Set_Ambient_Light(Vector3(1.0f, 1.0f, 1.0f));
+	m_3DScene = new RTS3DScene;
+
+	Int i;
+	for (i = 0; i < TheWritableGlobalData->m_numberGlobalLights; i++)
+	{
+		m_myLight[i] = new LightClass(LightClass::DIRECTIONAL);
+		m_secondaryLights[i] = new LightClass(LightClass::DIRECTIONAL);
+	}
+	setTimeOfDay(TheWritableGlobalData->m_timeOfDay);
+	for (i = 0; i < TheWritableGlobalData->m_numberGlobalLights; i++)
+	{
+		m_3DScene->setGlobalLight(m_myLight[i], i);
+		m_3DScene->setInfantryLight(m_secondaryLights[i], i);
+	}
+
+	if (TheWritableGlobalData->m_incrementalAGPBuf)
+		SortingRendererClass::SetMinVertexBufferSize(1);
+
+	if (WW3D::Init(ApplicationHWnd, NULL, false) != true)
+		throw ERROR_INVALID_D3D;
+
+	WW3D::Set_Prelit_Mode(WW3D::PRELIT_MODE_LIGHTMAP_MULTI_PASS);
+	WW3D::Set_Collision_Box_Display_Mask(0x00);
+	WW3D::Enable_Static_Sort_Lists(true);
+	WW3D::Set_Thumbnail_Enabled(false);
+	WW3D::Set_Screen_UV_Bias(TRUE);
+	WW3D::Set_Texture_Bitdepth(32);
+
+	setWindowed(TheWritableGlobalData->m_windowed);
+
+	// create a 2D renderer helper
+	m_2DRender = new Render2DClass;
+
+	if (TheGameLODManager && TheGameLODManager->m_staticLevel == STATIC_GAME_LOD_UNKNOWN)
+		TheGameLODManager->rva00202739(TheGameLODManager->findStaticLODLevel());
+
+	setWidth(TheWritableGlobalData->m_xResolution);
+	setHeight(TheWritableGlobalData->m_yResolution);
+	setBitDepth(32);
+
+	{
+		DX8DeviceLock lock;
+		if (!WW3D::Set_Render_Device(0, getWidth(), getHeight(), getBitDepth(), getWindowed(), true, false, true))
+		{
+			// the requested mode failed: fall back to 800x600
+			TheWritableGlobalData->m_xResolution = 800;
+			TheWritableGlobalData->m_yResolution = 600;
+			setWidth(TheWritableGlobalData->m_xResolution);
+			setHeight(TheWritableGlobalData->m_yResolution);
+			if (WW3D::Set_Render_Device(0, getWidth(), getHeight(), getBitDepth(), getWindowed(), true, false, true) != true)
+			{
+				WW3D::Shutdown();
+				WWMath::Shutdown();
+				throw ERROR_INVALID_D3D;
+			}
+		}
+
+		if (getWindowed())
+			WW3D::Set_Ext_Swap_Interval(0);
+		else
+			clipCursorToClient();
+	}
+
+	m_2DRender->Set_Coordinate_Range(RectClass(0.0f, 0.0f, (float)getWidth(), (float)getHeight()));
+
+	TheW3DAssetSubsystem = new W3DAssetSubsystem;
+	InitializeAssetManager(TheWritableGlobalData->m_unk0xD38, TheWritableGlobalData->m_unk0xD3C, TheWritableGlobalData->m_unk0xD48 > 0);
+	if (TheWritableGlobalData->m_unk0x11C8)
+		bfmeClearReceiverFlag(0);
+
+	if (TheWritableGlobalData->m_gammaAdjustment != 1.0f)
+		setGamma(TheWritableGlobalData->m_gammaAdjustment, 0.0f, 1.0f, false);
+
+	{
+		DX8DeviceLock lock;
+		W3DShaderManager::init();
+	}
+
+	SimpleStreakRendererClass::Init(TheWritableGlobalData->m_useShadowMapping);
+
+	m_nativeDebugDisplay = new W3DDebugDisplay;
+	m_debugDisplay = m_nativeDebugDisplay;
+	if (m_nativeDebugDisplay)
+	{
+		m_nativeDebugDisplay->init();
+		GameFont *font;
+		if (TheGlobalLanguageData && !TheGlobalLanguageData->m_nativeDebugDisplay.name.isEmpty())
+		{
+			font = TheFontLibrary->getFont(&TheGlobalLanguageData->m_nativeDebugDisplay.name,
+				(float)TheGlobalLanguageData->m_nativeDebugDisplay.size, TheGlobalLanguageData->m_nativeDebugDisplay.bold);
+		}
+		else
+		{
+			AsciiString fixedSys("FixedSys");
+			font = TheFontLibrary->getFont(&fixedSys, 8.0f, false);
+		}
+		m_nativeDebugDisplay->setFont(font);
+		m_nativeDebugDisplay->setFontHeight(13);
+		m_nativeDebugDisplay->setFontWidth(9);
+	}
+
+	m_initialized = TRUE;
+
+	if (TheWritableGlobalData->m_unk0x9C3)
+		m_debugDisplayCallback = StatDebugDisplay;
+	else if (TheWritableGlobalData->m_unk0x9C4)
+		m_debugDisplayCallback = AudioDebugDisplay;
+	else
+		m_debugDisplayCallback = TheWritableGlobalData->m_unk0x9C8 ? AnimDebugDisplay : NULL;
+}
 
 // FUNCTION: BFME2 0x000470D5 size=216 name=?Rva000470D5GetTexture@@YA?AVBFME2ParticleTextureHandle@@PBURva000470D5Source@@@Z evidence=?:placeholder tier=A
+static TextureAsset getImageTexture(const Image *image)
+{
+	// a raw texture the image owns, otherwise the texture asset named by the image's file
+	if (image->getStatus() & IMAGE_STATUS_RAW_TEXTURE)
+	{
+		TextureAsset texture(*image->m_texture);
+		texture.Get_Filter().Set_V_Addr_Mode(TextureFilterClass::TEXTURE_ADDRESS_CLAMP);
+		texture.Get_Filter().Set_U_Addr_Mode(TextureFilterClass::TEXTURE_ADDRESS_CLAMP);
+		return texture;
+	}
+	else
+	{
+		TextureAsset texture = TextureAsset::Get(image->getFilename().str(), 1, 0);
+		texture.Get_Filter().Set_V_Addr_Mode(TextureFilterClass::TEXTURE_ADDRESS_CLAMP);
+		texture.Get_Filter().Set_U_Addr_Mode(TextureFilterClass::TEXTURE_ADDRESS_CLAMP);
+		texture.SetQualityEnabled(true);
+		return texture;
+	}
+}
 
 // FUNCTION: BFME2 0x000471AD size=1474 name=?Rva000471AD@W3DDisplay@@UAEXPBVImage@@MMMMMK@Z evidence=?:placeholder tier=A
+void W3DDisplay::drawImageClock(const Image *image, float left, float top, float right, float bottom, float percent, unsigned int color)
+{
+	// sanity
+	if (image == NULL)
+		return;
+
+	const Region2D *uv = image->getUV();
+	if (uv == NULL)
+		return;
+
+	const float pi = WWMATH_PI;
+	static float halfPi = pi / 2.0f;
+	static float threeHalfPi = pi * 1.5f;
+	static float twoPi = pi * 2.0f;
+
+	// the sweep still to draw, clockwise from twelve o'clock
+	float angle = twoPi - (twoPi * percent) * 0.01f;
+	if (angle <= 0.0f)
+		return;
+	if (angle > twoPi)
+		angle = twoPi;
+
+	m_2DRender->Set_Blend_Mode(2);
+	m_2DRender->Enable_Texturing(TRUE);
+	m_2DRender->Set_Texture(getImageTexture(image));
+
+	float height = bottom - top;
+	float halfHeight = height * 0.5f;
+	float width = right - left;
+	float halfWidth = width * 0.5f;
+	Vector2 center(left + halfWidth, top + halfHeight);
+	float widthOverHeight = width / height;
+	float heightOverWidth = height / width;
+	float halfU = (uv->hi.x - uv->lo.x) * 0.5f;
+	float halfV = (uv->hi.y - uv->lo.y) * 0.5f;
+	Vector2 centerUV(uv->lo.x + halfU, uv->lo.y + halfV);
+	float corner = atan2(width, height);
+
+	Vector2 end(left, top);
+	Vector2 endUV(uv->lo.x, uv->lo.y);
+	Vector2 start(center.X, top);
+	Vector2 startUV(centerUV.X, uv->lo.y);
+	bool done = false;
+
+	// top edge, right of the centre
+	if (angle <= corner)
+	{
+		float t = tanf(angle);
+		end.X = center.X - halfHeight * t;
+		endUV.X = centerUV.X - t * halfU * heightOverWidth;
+		done = true;
+	}
+	m_2DRender->Add_Tri(center, end, start, centerUV, endUV, startUV, color);
+	if (done)
+		return;
+
+	// left edge
+	start = end;
+	startUV = endUV;
+	end.Y = bottom;
+	endUV.Y = uv->hi.y;
+	if (angle <= pi - corner)
+	{
+		if (angle > halfPi)
+		{
+			float t = tan(angle - halfPi);
+			end.Y = center.Y + halfWidth * t;
+			endUV.Y = centerUV.Y + t * halfV * widthOverHeight;
+		}
+		else
+		{
+			float t = tan(halfPi - angle);
+			end.Y = center.Y - halfWidth * t;
+			endUV.Y = centerUV.Y - t * halfV * widthOverHeight;
+		}
+		done = true;
+	}
+	m_2DRender->Add_Tri(center, end, start, centerUV, endUV, startUV, color);
+	if (done)
+		return;
+
+	// bottom edge
+	start = end;
+	startUV = endUV;
+	end.X = right;
+	endUV.X = uv->hi.x;
+	if (angle <= corner + pi)
+	{
+		if (angle > pi)
+		{
+			float t = tan(angle - pi);
+			end.X = center.X + halfHeight * t;
+			endUV.X = centerUV.X + t * halfU * heightOverWidth;
+		}
+		else
+		{
+			float t = tan(pi - angle);
+			end.X = center.X - halfHeight * t;
+			endUV.X = centerUV.X - t * halfU * heightOverWidth;
+		}
+		done = true;
+	}
+	m_2DRender->Add_Tri(center, end, start, centerUV, endUV, startUV, color);
+	if (done)
+		return;
+
+	// right edge
+	start = end;
+	startUV = endUV;
+	end.Y = top;
+	endUV.Y = uv->lo.y;
+	if (angle <= twoPi - corner)
+	{
+		if (angle > threeHalfPi)
+		{
+			float t = tan(angle - threeHalfPi);
+			end.Y = center.Y - halfWidth * t;
+			endUV.Y = centerUV.Y - t * halfV * widthOverHeight;
+		}
+		else
+		{
+			float t = tan(threeHalfPi - angle);
+			end.Y = center.Y + halfWidth * t;
+			endUV.Y = centerUV.Y + t * halfV * widthOverHeight;
+		}
+		done = true;
+	}
+	m_2DRender->Add_Tri(center, end, start, centerUV, endUV, startUV, color);
+	if (done)
+		return;
+
+	// top edge, left of the centre
+	start = end;
+	startUV = endUV;
+	end.X = center.X;
+	endUV.X = centerUV.X;
+	float remaining = twoPi - angle;
+	if (remaining > 0.0001f)
+	{
+		float t = tan(remaining);
+		end.X = center.X + halfHeight * t;
+		endUV.X = centerUV.X + t * halfU * heightOverWidth;
+	}
+	m_2DRender->Add_Tri(center, end, start, centerUV, endUV, startUV, color);
+}
 
 // FUNCTION: BFME2 0x0004776F size=1105 name=?Rva0004776F@W3DDisplay@@UAEXPBVImage@@MMMMKH@Z evidence=?:placeholder tier=A
+void W3DDisplay::drawImage(const Image *image, float startX, float startY, float endX, float endY, unsigned int color, int mode)
+{
+	// sanity
+	if (image == NULL)
+		return;
+
+	m_2DRender->Enable_Texturing(TRUE);
+
+	switch (mode)
+	{
+		case 0:
+			m_2DRender->Set_Blend_Mode(0);
+			break;
+		case 1:
+			m_2DRender->Set_Blend_Mode(3);
+			break;
+		case 3:
+			m_2DRender->Set_Blend_Mode(1);
+			break;
+		case 4:
+			m_2DRender->Set_Blend_Mode(4);
+			break;
+		case 5:
+			m_2DRender->Set_Blend_Mode(6);
+			break;
+		default:
+			break;
+	}
+
+	m_2DRender->Set_Texture(getImageTexture(image));
+
+	const Region2D *uv = image->getUV();
+	RectClass screen_rect(startX, startY, endX, endY);
+	RectClass uv_rect(uv->lo.x, uv->lo.y, uv->hi.x, uv->hi.y);
+
+	if (m_isClippedEnabled)
+	{
+		// need to clip this quad to the clip rectangle
+
+		// check for completely clipped
+		if (endX <= m_clipRegion.lo.x || endY <= m_clipRegion.lo.y)
+		{
+			return;	// nothing to render
+		}
+		else
+		{
+			RectClass clipped_rect;
+			RectClass clipped_uv_rect;
+
+			if (image->getStatus() & IMAGE_STATUS_ROTATED_90_CLOCKWISE)
+			{
+				// clip the polygons to the specified area
+				clipped_rect.Left = __max(screen_rect.Left, m_clipRegion.lo.x);
+				clipped_rect.Right = __min(screen_rect.Right, m_clipRegion.hi.x);
+				clipped_rect.Top = __max(screen_rect.Top, m_clipRegion.lo.y);
+				clipped_rect.Bottom = __min(screen_rect.Bottom, m_clipRegion.hi.y);
+
+				// clip the texture to the specified area
+				float percent = ((clipped_rect.Left - screen_rect.Left) / screen_rect.Width());
+				clipped_uv_rect.Top = uv_rect.Top + (uv_rect.Height() * percent);
+
+				percent = ((clipped_rect.Right - screen_rect.Left) / screen_rect.Width());
+				clipped_uv_rect.Bottom = uv_rect.Top + (uv_rect.Height() * percent);
+
+				percent = ((clipped_rect.Top - screen_rect.Top) / screen_rect.Height());
+				clipped_uv_rect.Right = uv_rect.Right - (uv_rect.Width() * percent);
+
+				percent = ((clipped_rect.Bottom - screen_rect.Top) / screen_rect.Height());
+				clipped_uv_rect.Left = uv_rect.Right - (uv_rect.Width() * percent);
+			}
+			else
+			{
+				// clip the polygons to the specified area
+				clipped_rect.Left = __max(screen_rect.Left, m_clipRegion.lo.x);
+				clipped_rect.Right = __min(screen_rect.Right, m_clipRegion.hi.x);
+				clipped_rect.Top = __max(screen_rect.Top, m_clipRegion.lo.y);
+				clipped_rect.Bottom = __min(screen_rect.Bottom, m_clipRegion.hi.y);
+
+				// clip the texture to the specified area
+				float percent = ((clipped_rect.Left - screen_rect.Left) / screen_rect.Width());
+				clipped_uv_rect.Left = uv_rect.Left + (uv_rect.Width() * percent);
+
+				percent = ((clipped_rect.Right - screen_rect.Left) / screen_rect.Width());
+				clipped_uv_rect.Right = uv_rect.Left + (uv_rect.Width() * percent);
+
+				percent = ((clipped_rect.Top - screen_rect.Top) / screen_rect.Height());
+				clipped_uv_rect.Top = uv_rect.Top + (uv_rect.Height() * percent);
+
+				percent = ((clipped_rect.Bottom - screen_rect.Top) / screen_rect.Height());
+				clipped_uv_rect.Bottom = uv_rect.Top + (uv_rect.Height() * percent);
+			}
+
+			// use the clipped rectangles to render
+			screen_rect.Left = clipped_rect.Left;
+			screen_rect.Top = clipped_rect.Top;
+			screen_rect.Right = clipped_rect.Right;
+			screen_rect.Bottom = clipped_rect.Bottom;
+			uv_rect.Left = clipped_uv_rect.Left;
+			uv_rect.Top = clipped_uv_rect.Top;
+			uv_rect.Right = clipped_uv_rect.Right;
+			uv_rect.Bottom = clipped_uv_rect.Bottom;
+		}
+	}
+
+	// if rotated 90 degrees clockwise we have to adjust the uv coords
+	if (image->getStatus() & IMAGE_STATUS_ROTATED_90_CLOCKWISE)
+	{
+		m_2DRender->Add_Tri(Vector2(screen_rect.Left, screen_rect.Top),
+							Vector2(screen_rect.Left, screen_rect.Bottom),
+							Vector2(screen_rect.Right, screen_rect.Top),
+							Vector2(uv_rect.Right, uv_rect.Top),
+							Vector2(uv_rect.Left, uv_rect.Top),
+							Vector2(uv_rect.Right, uv_rect.Bottom),
+							color);
+
+		m_2DRender->Add_Tri(Vector2(screen_rect.Right, screen_rect.Bottom),
+							Vector2(screen_rect.Right, screen_rect.Top),
+							Vector2(screen_rect.Left, screen_rect.Bottom),
+							Vector2(uv_rect.Left, uv_rect.Bottom),
+							Vector2(uv_rect.Right, uv_rect.Bottom),
+							Vector2(uv_rect.Left, uv_rect.Top),
+							color);
+	}
+	else
+	{
+		// just draw as normal
+		m_2DRender->Add_Quad(screen_rect, uv_rect, color, color, color, color);
+	}
+
+	// reset to the default state for the next draw
+	if (mode != 2)
+		m_2DRender->Set_Blend_Mode(2);
+}
 
 // FUNCTION: BFME2 0x00047BC0 size=324 name=?rva00047BC0@W3DDisplay@@AAEXPADIIPBD@Z evidence=?:placeholder tier=A
 
@@ -702,6 +1265,179 @@ void W3DDisplay::unregisterVideoBuffer(VideoBuffer *buffer)
 // FUNCTION: BFME2 0x0004826C size=4101 name=?gatherDebugStats@W3DDisplay@@UAEXXZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x00049271 size=2249 name=?gatherNetworkStats@W3DDisplay@@UAEXXZ evidence=N:ledger tier=A
+void W3DDisplay::gatherNetworkStats()
+{
+	UnicodeString unibuffer;
+	UnicodeString unibuffer2;
+
+	if (m_networkDebugStrings[0] == NULL)
+	{
+		GameFont *font;
+		if (TheGlobalLanguageData && !TheGlobalLanguageData->m_nativeDebugDisplay.name.isEmpty())
+		{
+			font = TheFontLibrary->getFont(&TheGlobalLanguageData->m_nativeDebugDisplay.name,
+				(float)TheGlobalLanguageData->m_nativeDebugDisplay.size, TheGlobalLanguageData->m_nativeDebugDisplay.bold);
+		}
+		else
+		{
+			AsciiString fixedSys("FixedSys");
+			font = TheFontLibrary->getFont(&fixedSys, 8.0f, false);
+		}
+
+		for (Int i = 0; i < 17; ++i)
+		{
+			if (m_networkDebugStrings[i] == NULL)
+			{
+				m_networkDebugStrings[i] = TheDisplayStringManager->newDisplayString();
+				m_networkDebugStrings[i]->setFont(font);
+			}
+		}
+	}
+
+	Real fps = TheWritableGlobalData->m_framesPerSecondLimit * BfmeAverageFPSRatio;
+
+	Real sleptTime = EngineSleepTimeTotal;
+	Int sleptMinutes = sleptTime / 60000.0f;
+	Int sleptSeconds = (sleptTime - sleptMinutes * 60000.0f) / 1000.0f;
+	Int sleptTenths = (sleptTime - (sleptMinutes * 60000.0f + sleptSeconds * 1000.0f)) * 0.1f;
+
+	UnsignedInt elapsed = timeGetTime() - EngineInitialFrameTime;
+	Real totalTime = elapsed;
+	Int totalMinutes = totalTime / 60000.0f;
+	Int totalSeconds = (totalTime - totalMinutes * 60000.0f) / 1000.0f;
+	Int totalTenths = (totalTime - (totalMinutes * 60000.0f + totalSeconds * 1000.0f)) * 0.1f;
+
+	if (EngineLimitFrameRate)
+	{
+		unibuffer.format(L"FPS:%2.2f (%3d%% max) FPSLimit:%d, SCALAR:%1.2f, FSkipped:%d, Slept:%02dms, Delta:%02dms",
+			fps, (Int)(BfmeAverageFPSRatio * 100.0f), TheGameEngine->getFramesPerSecondLimit(),
+			GameEngineTimeScalar, SkippedClientFrames, LastSleptMS, LastFrameDeltaMS);
+	}
+	else
+	{
+		unibuffer.format(L"FPS:%2.2f (%3d%% max) FPSLimit:NA, SCALAR:%1.2f, FSkipped:%d, Slept:%02dms, Delta:%02dms",
+			fps, (Int)(BfmeAverageFPSRatio * 100.0f),
+			GameEngineTimeScalar, SkippedClientFrames, LastSleptMS, LastFrameDeltaMS);
+	}
+	unibuffer2.format(L", TSlept:%02d:%02d:%02d, Total:%02d:%02d:%02d",
+		sleptMinutes, sleptSeconds, sleptTenths, totalMinutes, totalSeconds, totalTenths);
+	unibuffer.concat(unibuffer2);
+	m_networkDebugStrings[0]->setText(unibuffer);
+
+	unibuffer.format(L"Session/Frame: %d/%d -- VER=%d, iniCRC=%d, cmdCRC=%d",
+		TheGameLogic->getTimestamp(), TheGameLogic->getFrame(), TheWritableGlobalData->m_exeCRC.getVersionNumber(),
+		TheWritableGlobalData->m_iniCRC, TheWritableGlobalData->m_extraCRC);
+	m_networkDebugStrings[1]->setText(unibuffer);
+
+	if (TheNetwork)
+	{
+		unibuffer.format(L"Bandwidth IN: %.2f bytes/sec, %.2f packets/sec",
+			TheNetwork->getIncomingBytesPerSecond(), TheNetwork->getIncomingPacketsPerSecond());
+		m_networkDebugStrings[2]->setText(unibuffer);
+		unibuffer.format(L"Bandwidth OUT: %.2f bytes/sec, %.2f packets/sec",
+			TheNetwork->getOutgoingBytesPerSecond(), TheNetwork->getOutgoingPacketsPerSecond());
+		m_networkDebugStrings[3]->setText(unibuffer);
+
+		UnsignedInt packetRouterSlot = TheNetwork->getPacketRouterSlot();
+		if (packetRouterSlot >= 8)
+			return;
+
+		if (TheNetwork->isPacketRouter())
+		{
+			UnicodeString name;
+			AsciiString routerName(TheNetwork->getPlayerName(packetRouterSlot));
+			unibuffer.format(L"**** I (Slot %d:%S) am the packet router ****", packetRouterSlot, routerName.str());
+			m_networkDebugStrings[7]->setText(unibuffer);
+			unibuffer.format(L"Session/Frame: %d/%d", TheGameLogic->getTimestamp(), TheGameLogic->getFrame());
+			m_networkDebugStrings[9]->setText(unibuffer);
+		}
+		else
+		{
+			AsciiString routerName(TheNetwork->getPlayerName(packetRouterSlot));
+			unibuffer.format(L"---- Other machine (Slot %d:%S) is the packet router ----", packetRouterSlot, routerName.str());
+			m_networkDebugStrings[7]->setText(unibuffer);
+			unibuffer.format(L"Frames behind the packet router: %d", TheNetwork->vslotEC());
+			m_networkDebugStrings[8]->setText(unibuffer);
+			unibuffer.format(L"Total # of times we've hit the run-ahead ceiling: %d times within %d frames",
+				TheNetwork->vslotF0(), TheGameLogic->getFrame());
+			m_networkDebugStrings[9]->setText(unibuffer);
+		}
+
+		for (Int i = 1; i < 8; ++i)
+		{
+			PlayerLeaveStatus *status = TheGameLogic->getPlayerLeaveStatus(i);
+			if (status->m_unk0x10)
+				continue;
+
+			if (status->m_reason)
+			{
+				if (status->m_reason == 2)
+					unibuffer.format(L"Player %d(%S) was voted out on frame %d", i, status->m_name.str(), status->m_quitFrame);
+				else if (status->m_reason == 1)
+					unibuffer.format(L"Player %d(%S) quit gracefully on frame %d", i, status->m_name.str(), status->m_quitFrame);
+			}
+			else
+			{
+				if (status->m_unk0x14 == 1)
+				{
+					unibuffer.format(L"AIPlayer %d(%S)", i, status->m_name.str());
+				}
+				else if (TheNetwork->isPacketRouter())
+				{
+					Int framesAhead = TheNetwork->vslotF8(i) + 1 - TheGameLogic->getFrame();
+					if (framesAhead == -10)
+						unibuffer.format(L"Player %d(%S) is on frame#: %d (%d) -- NETWORK SIGNAL FLATLINED (WAITING...)",
+							i, status->m_name.str(), TheNetwork->vslotF8(i), framesAhead);
+					else
+						unibuffer.format(L"Player %d(%S) is on frame#: %d (%d)", i, status->m_name.str(), TheNetwork->vslotF8(i), framesAhead);
+				}
+				else
+				{
+					unibuffer.format(L"Player %d(%S) is active", i, status->m_name.str());
+				}
+
+				if (status->m_victoryFrame)
+				{
+					unibuffer2.format(L" -- Victorious on frame %d", status->m_victoryFrame);
+					unibuffer.concat(unibuffer2);
+				}
+				else if (status->m_defeatFrame)
+				{
+					if (status->m_unk0x14 == 0)
+						unibuffer2.format(L" -- Defeated on frame %d (OBSERVING)", status->m_defeatFrame);
+					else
+						unibuffer2.format(L" -- Defeated on frame %d", status->m_defeatFrame);
+					unibuffer.concat(unibuffer2);
+				}
+			}
+			m_networkDebugStrings[9 + i]->setText(unibuffer);
+		}
+
+		if (lastRunAheadCeilingHits != TheNetwork->vslotF0() && TheGameLogic->getFrame() > 5)
+		{
+			lastRunAheadCeilingHits = TheNetwork->vslotF0();
+			BfmeNetworkRunAheadChangeFrame = TheGameLogic->getFrame();
+		}
+		unibuffer.format(L"No Run Ahead");
+		m_networkDebugStrings[4]->setText(unibuffer);
+
+		unibuffer = L"SequentialBuffers: ";
+		for (Int j = 0; j < 9; ++j)
+		{
+			unibuffer2.format(L"%d ", TheNetwork->vslotF4(j));
+			unibuffer.concat(unibuffer2);
+		}
+		m_networkDebugStrings[5]->setText(unibuffer);
+	}
+	else
+	{
+		unibuffer.format(L"");
+		m_networkDebugStrings[3]->setText(unibuffer);
+		m_networkDebugStrings[2]->setText(unibuffer);
+		m_networkDebugStrings[4]->setText(unibuffer);
+		m_networkDebugStrings[6]->setText(unibuffer);
+	}
+}
 
 // FUNCTION: BFME2 0x00049B3A size=174 name=?takeScreenShot@W3DDisplay@@QAEXPBD@Z evidence=N:ledger tier=A
 
@@ -756,8 +1492,355 @@ bool Display::testMinSpecRequirements(bool *videoPassed, bool *cpuPassed, bool *
 // FUNCTION: BFME2 0x0004A3C4 size=158 name=?drawCurrentDebugDisplay@W3DDisplay@@IAEXXZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x0004A462 size=1425 name=?rva0004A462@W3DDisplay@@QAE_NI@Z evidence=?:placeholder tier=A
+bool W3DDisplay::drawFrame(unsigned int now)
+{
+	DX8DeviceLock lock;
+	static bool couldRender = true;
+
+	if (WW3D::Prepare_Render_New_Frame())
+	{
+		if (!TheGameLogic->m_unk0x125)
+		{
+			rva0025C238();
+			ProcessW3DHordeModelDraws();
+		}
+
+		TheParticleSystemManager->update();
+
+		if (TheTerrainRenderObject)
+		{
+			TheTerrainRenderObject->updateTreeBuffer();
+			if (TheTerrainRenderObject && TheTerrainRenderObject->getMap())
+			{
+				View *firstView = getFirstView();
+				W3DView *view = static_cast<W3DView *>(firstView);
+				if (TheTerrainRenderObject->m_shroud)
+					TheTerrainRenderObject->m_shroud->render(view->m_3DCamera);
+				if (TheTerrainRenderObject->m_taint)
+					TheTerrainRenderObject->m_taint->render(view->m_3DCamera);
+			}
+		}
+
+		if (TheGameLogic == NULL || !TheGameLogic->m_unk0x6D)
+		{
+			if (TheW3DShadowMapManager && TheWritableGlobalData->m_useShadowMapping)
+			{
+				BFME2ScopedRenderEvent event("UpdateShadowMap", "Frame", 0);
+				TheW3DShadowMapManager->UpdateShadowMap(m_3DScene);
+			}
+
+			View *firstView = getFirstView();
+			W3DView *view = static_cast<W3DView *>(firstView);
+			if (TheWaterRenderObj && view && TheWaterRenderObj->IsReflectionVisible(view->m_3DCamera))
+			{
+				BFME2ScopedRenderEvent event("UpdateWaterReflection", "Frame", 0);
+				TheWaterRenderObj->renderMirror(m_3DScene, view->m_3DCamera);
+			}
+		}
+
+		if (!TheWritableGlobalData->m_unk0xD36 && !TheWritableGlobalData->m_unk0xB6F
+			&& WW3D::Begin_Render(true, true, m_clearColor, TheTerrainRenderObject->getMinWaterOpacity()))
+		{
+			if (TheWritableGlobalData->m_unk0xAF5 == TRUE)
+			{
+				// only the interface
+				TheWindowManager->setInputMode(1);
+				TheInGameUI->draw();
+				g_bfmeAptWindowManager->draw();
+				TheWindowManager->setInputMode(-1);
+				if (TheMouse)
+					TheMouse->draw();
+				WW3D::End_Render(true);
+				return true;
+			}
+
+			m_3DScene->setCustomPassMode(0);
+			couldRender = true;
+			Bool fading = fieldD4 > 0.0f;
+
+			if (TheLivingWorld && TheLivingWorld->isActive() && !TheLivingWorld->getUnk0x19())
+			{
+				TheLivingWorld->unknownSlot8();
+				if (TheLivingWorld->getMode() != 2)
+				{
+					TheWindowManager->setInputMode(1);
+					TheInGameUI->draw();
+					if (!fading)
+						TheInGameUI->drawMilitarySubtitle();
+					g_bfmeAptWindowManager->draw();
+					TheWindowManager->setInputMode(0);
+					TheInGameUI->draw();
+					TheWindowManager->setInputMode(-1);
+				}
+			}
+			else
+			{
+				{
+					BFME2ScopedRenderEvent event("RenderViews", "Frame", 0);
+					if (TheW3DShadowMapManager && TheWritableGlobalData->m_useShadowMapping)
+						TheW3DShadowMapManager->beginShadowedRender();
+					rva0025C14D();
+					if (TheW3DShadowMapManager && TheWritableGlobalData->m_useShadowMapping)
+						TheW3DShadowMapManager->endShadowedRender();
+				}
+
+				DrawStaticImage(0, 2);
+				DrawStaticImage(1, 2);
+				DrawStaticImage(2, 2);
+				if (field38 == NULL)
+					drawFade();
+
+				{
+					BFME2ScopedRenderEvent event("RenderUI", "Frame", 0);
+					TheWindowManager->setInputMode(1);
+					TheInGameUI->draw();
+					if (!fading)
+						TheInGameUI->drawMilitarySubtitle();
+					g_bfmeAptWindowManager->draw();
+					TheWindowManager->setInputMode(0);
+					TheInGameUI->draw();
+					TheWindowManager->setInputMode(-1);
+				}
+			}
+
+			TheInGameUI->rva002A4A68();
+			if (TheMouse)
+				TheMouse->draw();
+
+			if (field38)
+			{
+				// the movie over everything
+				DrawStaticImage(0, 1);
+				DrawStaticImage(1, 1);
+				drawVideoBuffer(field38->videoBuffer(), fieldFC, field100, field104, field108, -1);
+				DrawStaticImage(2, 1);
+				drawFade();
+				drawMovieOverlay();
+				SubtitleManager *subtitles = field38->m_video->m_subtitleManager;
+				if (subtitles)
+					subtitles->draw(field38->frameIndex(), 0.0f, 0.0f, (float)getWidth(), (float)getHeight());
+			}
+
+			renderLetterBox(now);
+
+			if (fading)
+				TheInGameUI->drawMilitarySubtitle();
+
+			if (!TheInGameUI->isQuitMenuVisible()
+				&& (TheLivingWorldLogic->isSelectionLocked() || TheGameLogic->rva0042219())
+				&& m_bitDepth0)
+			{
+				releaseFinishedSubTitle();
+				bfmeGoKA();
+			}
+
+			if (!m_bitDepth1)
+				TheTransitionHandler->draw();
+
+			if (m_debugDisplayCallback)
+				drawCurrentDebugDisplay();
+
+			WW3D::End_Render(true);
+		}
+		else
+		{
+			if (couldRender)
+				couldRender = false;
+		}
+	}
+
+	if (TheScriptEngine->rva0020424FF() || TheScriptEngine->isTimeFrozenScript() || TheGameLogic->isGamePaused())
+		return false;
+	return true;
+}
 
 // FUNCTION: BFME2 0x0004AA4A size=1846 name=?gatherSkirmishAIStats@W3DDisplay@@QAEXXZ evidence=N:ledger tier=A
+void W3DDisplay::gatherSkirmishAIStats()
+{
+	if (m_benchmarkDisplayString == NULL)
+	{
+		GameFont *font;
+		if (TheGlobalLanguageData && !TheGlobalLanguageData->m_nativeDebugDisplay.name.isEmpty())
+		{
+			font = TheFontLibrary->getFont(&TheGlobalLanguageData->m_nativeDebugDisplay.name,
+				(float)TheGlobalLanguageData->m_nativeDebugDisplay.size, TheGlobalLanguageData->m_nativeDebugDisplay.bold);
+		}
+		else
+		{
+			AsciiString fixedSys("FixedSys");
+			font = TheFontLibrary->getFont(&fixedSys, 8.0f, false);
+		}
+
+		if (m_benchmarkDisplayString == NULL)
+		{
+			m_benchmarkDisplayString = TheDisplayStringManager->newDisplayString();
+			m_benchmarkDisplayString->setFont(font);
+		}
+	}
+
+	UnicodeString unibuffer;
+	unibuffer.format(L"\n");
+	Int aiIndex = 0;
+	Int numPlayers = ThePlayerList->getPlayerCount();
+	for (Int i = 0; i < numPlayers; i++)
+	{
+		Player *player = ThePlayerList->getNthPlayer(i);
+		if (!player->rva002AA245())
+			continue;
+
+		if (player->m_playerType == 0 || aiIndex == W3DDisplaySkirmishAIDebugIndex)
+		{
+			UnicodeString line;
+			if (player->m_playerType == 1 || TheSkirmishAIManager->m_forceSkirmishPlayerAI)
+			{
+				AsciiString aiName;
+				aiName.format("AI (%s - %s)\n", player->m_playerName.str(), player->m_side.str());
+				line.translate(aiName);
+			}
+			else
+			{
+				line.format(L"Human\n");
+			}
+			unibuffer.concat(line);
+
+			Rva002A8F24Record *stats = TheSkirmishAIManager->rva002A8F24(player);
+			if (stats)
+			{
+				Rva002A8F24Record::ScoreMoneySource *economy = stats->m_scoreMoneySource;
+				line.format(L"<********* Economy Stats *********>\n");
+				unibuffer.concat(line);
+				line.format(L"...$: %d\n", player->getMoney()->countMoney());
+				unibuffer.concat(line);
+				line.format(L"...Saved: %d\n", economy->m_moneyForScore);
+				unibuffer.concat(line);
+				line.format(L"...# of Farms: %d\n", economy->getFarmCount());
+				unibuffer.concat(line);
+
+				Rva002A8F24Record::UnitList *units = stats->m_units;
+				line.format(L"<********* Unit Stats *********>\n");
+				unibuffer.concat(line);
+				Int hordeUnits = 0;
+				Int heroUnits = 0;
+				Int idleUnits = 0;
+				UnsignedInt unitCount = units->getCount();
+				for (UnsignedInt unitIndex = 0; unitIndex < unitCount; unitIndex++)
+				{
+					Object *unit = units->getObject(unitIndex);
+					if (unit->getTeam() == player->getDefaultTeam())
+						idleUnits++;
+					if (unit->getTemplate()->isKindOf(KINDOF_HERO))
+						heroUnits++;
+					else
+						hordeUnits++;
+				}
+				line.format(L"...Hordes units: %d\n", hordeUnits);
+				unibuffer.concat(line);
+				line.format(L"...Hero units: %d\n", heroUnits);
+				unibuffer.concat(line);
+				Real idleArmy;
+				if (unitCount > 0)
+					idleArmy = (Real)idleUnits / (Real)unitCount * 100.0f;
+				else
+					idleArmy = 0.0f;
+				line.format(L"...Idle Army: %.2f\n", idleArmy);
+				unibuffer.concat(line);
+				line.format(L"<********* Skill Points *********>\n");
+				unibuffer.concat(line);
+				Int skillPoints = player->getSkillPoints();
+				line.format(L"...Earned: %d\n", skillPoints);
+				unibuffer.concat(line);
+			}
+
+			SkirmishAI *ai = TheSkirmishAIManager->rva002A8AB1(player);
+			if (ai)
+			{
+				line.format(L"<********* Targets *********>\n");
+				unibuffer.concat(line);
+
+				AsciiString targetText;
+				if (ai->getPrimaryPlayerTarget())
+					targetText.format("Primary Target: %s (%s)\n\n", ai->getPrimaryPlayerTarget()->getPlayerName().str(),
+						ai->getPrimaryPlayerTarget()->getSide().str());
+				else
+					targetText.format("Primary Target: No Target\n\n");
+				line.translate(targetText);
+				unibuffer.concat(line);
+
+				const _STL::vector<AITarget *> *targets = ai->m_tacticalAI->getTargets();
+				if (targets)
+				{
+					AsciiString typeRow;
+					_STL::vector<AITarget *>::const_iterator end = targets->end();
+					_STL::vector<AITarget *>::const_iterator it;
+					for (it = targets->begin(); it != end; ++it)
+					{
+						AsciiString cell;
+						AITarget *target = *it;
+						Int count = target->m_20;
+						Int type = target->m_state;
+						cell.format("%s(%d/%d)", AITargetTypeNames[type], target->getAssignedCount(), count);
+						typeRow.concat(cell);
+						for (Int pad = 0; pad < 25 - cell.getLength(); pad++)
+							typeRow.concat(" ");
+					}
+					typeRow.concat("\n");
+					line.translate(typeRow);
+					unibuffer.concat(line);
+
+					AsciiString objectRow;
+					for (it = targets->begin(); it != end; ++it)
+					{
+						AsciiString cell;
+						AITarget *target = *it;
+						if (target->m_flag18)
+						{
+							cell.format("Destroyed");
+						}
+						else if (target->m_flag19)
+						{
+							cell.format("Cancelled");
+						}
+						else
+						{
+							Object *obj = target->getTargetObject();
+							if (obj)
+							{
+								if (obj->getTemplate()->isKindOf(KINDOF_CAPTUREFLAG))
+								{
+									ObjectIterator iter = ThePartitionManager->iterateObjectsInRange(obj->getPosition(), 300.0f, 0,
+										&PartitionFilterAcceptByKindOf(KindOfMaskType(KindOfMaskType::kInit, KINDOF_LINKED_TO_FLAG), KINDOFMASK_NONE), 1);
+									obj = iter.next();
+								}
+								if (obj)
+									cell.format("%s", obj->getTemplate()->getName().str());
+							}
+							else
+							{
+								cell.format("Positional");
+							}
+						}
+						objectRow.concat(cell);
+						for (Int pad = 0; pad < 25 - cell.getLength(); pad++)
+							objectRow.concat(" ");
+					}
+					objectRow.concat("\n");
+					line.translate(objectRow);
+					unibuffer.concat(line);
+				}
+				else
+				{
+					line.format(L"Slaved AI (no targets)\n");
+				}
+			}
+			line.format(L"*******************************\n");
+			unibuffer.concat(line);
+			line.format(L"\n\n\n");
+			unibuffer.concat(line);
+		}
+		aiIndex++;
+	}
+	m_benchmarkDisplayString->setText(unibuffer);
+}
 
 // FUNCTION: BFME2 0x0004B180 size=19 name=?Rva006F2890RegisterVideoBuffer@Display@@QAEXPAVVideoBuffer@@@Z evidence=?:placeholder tier=A
 
@@ -767,5 +1850,174 @@ bool Display::testMinSpecRequirements(bool *videoPassed, bool *cpuPassed, bool *
 
 // FUNCTION: BFME2 0x0004B31C size=3030 name=?gatherAnimationDebuggingInfo@W3DDisplay@@IAEXXZ evidence=N:ledger tier=A
 
+// The strip of the panorama image a slice goes to: the first slice is centred.
+inline Int panoramaSliceIndex(Int slice, const Int &sliceCount)
+{
+	return (slice + sliceCount / 2) % sliceCount;
+}
+
 // FUNCTION: BFME2 0x0004BEF2 size=1254 name=?draw@W3DDisplay@@UAEXXZ evidence=N:ledger tier=A
+void W3DDisplay::draw()
+{
+	if (ApplicationHWnd && IsIconic((HWND)ApplicationHWnd))
+		return;
+
+	updateAverageFPS();
+	updateLOD();
+
+	// compute debug statistics for display later
+	if (m_debugDisplayCallback == StatDebugDisplay)
+		gatherDebugStats();
+	else if (m_debugDisplayCallback == AnimDebugDisplay)
+		gatherAnimationDebuggingInfo();
+	else if (m_debugDisplayCallback == NetworkDebugDisplay)
+		gatherNetworkStats();
+	else if (m_debugDisplayCallback == SkirmishAIDebugDisplay)
+		gatherSkirmishAIStats();
+
+	Bool freezeTime = !TheGameClient->m_unk0xC8[0];
+
+	/// @todo: I'm assuming the first view is our main 3D view.
+	View *primaryView = getFirstView();
+	W3DView *primaryW3DView = static_cast<W3DView *>(primaryView);
+
+	// hack to let client spin fast in network games but still do effects at the same pace. -MDC
+	if (W3DDisplayLastFrame > TheGameClient->getFrame())
+		W3DDisplayLastFrame = TheGameClient->getFrame();
+	UnsignedInt elapsedFrames = TheGameClient->getFrame() - W3DDisplayLastFrame;
+	if (freezeTime)
+		elapsedFrames = 0;
+	else
+		W3DDisplayLastFrame = TheGameClient->getFrame();
+
+	Bool runFast = FALSE;
+	if (!TheGameLogic->isGamePaused() && TheWritableGlobalData->m_runFast)
+		runFast = TRUE;
+	if (TheScriptEngine->isTimeFast())
+		runFast = TRUE;
+
+	if (!freezeTime && runFast && !TheGameLogic->m_unk0x125 && TheGameClient->getFrame() % 30 != 0)
+	{
+		// skip the frame, but keep the camera and the animations going
+		primaryW3DView->updateCameraMovements();
+		W3DDisplaySyncTime += TheW3DFrameLengthInMsec;
+		WW3D::Sync(W3DDisplaySyncTime);
+		return;
+	}
+
+	// update state of all the terrain tracks (fade, remove, etc.)
+	if (TheWritableGlobalData->m_unk0xAF5 != TRUE && TheTerrainTracksRenderObjClassSystem)
+		TheTerrainTracksRenderObjClassSystem->update();
+
+	/// @todo Decouple framerate from timestep
+	// for now, use constant time steps to avoid animations running independent of framerate
+	W3DDisplaySyncTime += TheW3DFrameLengthInMsec * elapsedFrames;
+	WW3D::Sync(W3DDisplaySyncTime);
+
+	// Fast & Frozen time limits the time to 33 fps.
+	Int minTime = 30;
+	static Int prevTime = timeGetTime();
+	Int now = timeGetTime();
+	if (TheTacticalView->getTimeMultiplier() > 1)
+	{
+		static Int timeMultiplierCounter = 1;
+		timeMultiplierCounter--;
+		if (timeMultiplierCounter > 1)
+			return;
+		timeMultiplierCounter = TheTacticalView->getTimeMultiplier();
+		// limit the framerate, because while fast time is on, the game logic is running as fast as it can.
+	}
+	else
+	{
+		prevTime = now - minTime;	// do the first frame immediately.
+	}
+
+	if (field115)
+		return;
+
+	Bool keepDrawing = FALSE;
+	do
+	{
+		if (TheWritableGlobalData->m_unk0xAF5 != TRUE)
+		{
+			// limit the framerate
+			while (TheWritableGlobalData->m_useFPSLimit && now - prevTime < minTime - 1)
+				now = timeGetTime();
+			prevTime = now;
+		}
+
+		if (capturePending > 0 && TheWritableGlobalData->m_unk0xEA0 != 0)
+		{
+			// a panorama: one frame per slice, turning the camera between them
+			TheWritableGlobalData->m_unk0xEA6 = TRUE;
+			TheWritableGlobalData->m_unk0xEA8 = WWMATH_PI * 2.0f / TheWritableGlobalData->m_unk0xEA0;
+
+			RECT rect;
+			GetClientRect((HWND)ApplicationHWnd, &rect);
+			POINT point;
+			point.x = rect.left;
+			point.y = rect.top;
+			ClientToScreen((HWND)ApplicationHWnd, &point);
+			rect.left = point.x;
+			rect.top = point.y;
+			point.x = rect.right;
+			point.y = rect.bottom;
+			ClientToScreen((HWND)ApplicationHWnd, &point);
+			rect.right = point.x;
+			rect.bottom = point.y;
+			Int width = rect.right - rect.left;
+			Int height = rect.bottom - rect.top;
+
+			char *image = NULL;
+			if (!TheWritableGlobalData->m_unk0xEA4)
+				image = new char[TheWritableGlobalData->m_unk0xEA0 * height * width * 3];
+
+			for (Int i = 0; i < TheWritableGlobalData->m_unk0xEA0; ++i)
+			{
+				TheWritableGlobalData->m_unk0xEAC = i * -(WWMATH_PI * 2.0f) / TheWritableGlobalData->m_unk0xEA0;
+				TheWritableGlobalData->m_unk0xEA7 = (i == TheWritableGlobalData->m_unk0xEA0 - 1);
+				if (!drawFrame(now))
+					freezeTime = FALSE;
+
+				if (TheWritableGlobalData->m_unk0xEA4)
+				{
+					AsciiString name;
+					name.format("sshot_panorama_%.2d_%.4d", i, captureIndex);
+					takeScreenShot(name.str());
+				}
+				else
+				{
+					captureSlice(image + width * 3 * panoramaSliceIndex(i, TheWritableGlobalData->m_unk0xEA0), width * 3 * TheWritableGlobalData->m_unk0xEA0);
+				}
+			}
+
+			if (!TheWritableGlobalData->m_unk0xEA4)
+			{
+				savePanorama(image, width * TheWritableGlobalData->m_unk0xEA0, height, NULL);
+				delete [] image;
+			}
+
+			++captureIndex;
+			--capturePending;
+			TheWritableGlobalData->m_unk0xEA6 = FALSE;
+		}
+		else if (!drawFrame(now))
+		{
+			break;
+		}
+
+		// keep drawing while the camera moves in frozen time, but only while the game is paused
+		keepDrawing = freezeTime && !TheTacticalView->isCameraMovementFinished();
+		if (keepDrawing && !TheGameLogic->isGamePaused())
+			keepDrawing = FALSE;
+	} while (keepDrawing);
+
+	if (capturePending > 0 && TheWritableGlobalData->m_unk0xEA0 == 0 && TheWritableGlobalData->m_unk0xC54.empty())
+	{
+		--capturePending;
+		takeScreenShot(NULL);
+	}
+
+	ClearW3DHordeModelDraws();
+}
 

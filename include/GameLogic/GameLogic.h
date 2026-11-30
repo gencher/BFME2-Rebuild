@@ -203,6 +203,7 @@ public:
 	void rva0023D68E(Bool on);		// 0x0023D68E: passes the flag to every object's drawable (base sites only when set)
 
 	UnsignedInt getFrame() const { return m_frame; }
+	UnsignedInt getTimestamp() const { return m_unk0x38; }	// the network command timestamp (W3DDisplay's network stats show it)
 	Bool getCommandButtonOverride(const AsciiString &commandSetName, Int slot, const CommandButton **button);	// looks up (slot, command set name) in the override tree at +0x24 and hands back its CommandButton
 	InvisibilityManager *getManager178() const { return m_manager178; }
 	Bool isScoringEnabled() const { return m_isScoringEnabled; }

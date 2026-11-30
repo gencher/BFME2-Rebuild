@@ -12,6 +12,7 @@
 #include "WWMath/Vector2.h"
 
 class CameraClass;
+class RTS3DScene;
 class RenderableRiverArea;
 class RenderableStandingWaterArea;
 class RiverArea;
@@ -55,6 +56,9 @@ public:
 	virtual void onAreaAddedToSet(Int id, RiverArea *area);
 	virtual void onRemovingAreaFromSet(Int id, RiverArea *area);
 	virtual void onDestroyingAreaSet(AreaSet<WaterWaveArea> *set);
+
+	Bool IsReflectionVisible(CameraClass *camera);					// 0x0007FD89
+	void renderMirror(RTS3DScene *scene, CameraClass *camera);		// 0x0007F92A: renders the scene into the reflection texture
 
 protected:
 	virtual void loadPostProcess();
@@ -110,3 +114,5 @@ private:
 
 // W3DTerrainVisual allocates this extent at 0x00091BA9.
 typedef char WaterRenderObjClassSize[(sizeof(WaterRenderObjClass) == 0x264) ? 1 : -1];
+
+extern WaterRenderObjClass *TheWaterRenderObj;	// VA 0x00DE2000
