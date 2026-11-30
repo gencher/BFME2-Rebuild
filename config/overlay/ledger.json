@@ -1346,6 +1346,25 @@
       },
       "before": "0x0039C2B5 ~ScoreKeeper and 0x0039CAE1 ScoreKeeper::ScoreKeeper WRONG_REFERENCE (hand-written stand-in at 0x5B804E)",
       "after": "0x0039C2B5 MATCH, 0x0039CAE1 MATCH"
+    },
+    {
+      "id": "pathfindcellinfo-releaseinto",
+      "rva": "0x0052DD41",
+      "op": "add_name",
+      "name": "?releaseInto@PathfindCellInfo@@QAEXPAPAV1@@Z",
+      "change": "add accepted name: the ledger files this row under the invented owner MixFileInfoBuffer with a void* parameter; the body leaves its list via unlink 0x002E6BE2, joins the list at its argument through linkInto 0x0052DBA4 and decrements a global in-use count, on the per-cell search block that PathfindCell::m_info points at",
+      "pin": {
+        "size": 35,
+        "role": "owned",
+        "name": "?releaseInto@MixFileInfoBuffer@@QAEXPAX@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "bytes equal; the only caller is the PathfindCell destructor 0x0052DD64 (ecx = the cell's info, argument = the global list head at 0x00E049D0); the same body unlinks and relinks through the PathfindCellInfo rows 0x002E6BE2 and 0x0052DBA4 already named in this overlay",
+        "verified": "verify_tu --overlay-effect pathfinder_cell.cpp"
+      },
+      "before": "0x0052DD41 MISNAMED, 0x0052DD64 ~PathfindCell WRONG_REFERENCE",
+      "after": "0x0052DD41 MATCH, 0x0052DD64 MATCH"
     }
   ]
 }
