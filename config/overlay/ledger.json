@@ -2640,6 +2640,343 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
+    },
+    {
+      "id": "livingworldlogic-actresult-list-dtor-thunk",
+      "rva": "0x002B905D",
+      "op": "add_name",
+      "name": "??1?$list@UCampaignActResult@@V?$allocator@UCampaignActResult@@@_STL@@@_STL@@QAE@XZ",
+      "change": "add accepted name to the folded list destructor thunk: LivingWorldLogic's act-result list (+0xF0) holds 12-byte records (a UnicodeString and two ints), whose list destructor is the same jmp into the folded _List_base destructor as list<UnicodeString>'s; LivingWorldLogic's own constructor unwind jumps to this thunk",
+      "pin": {
+        "size": 5,
+        "role": "thunk",
+        "name": "??1?$list@VUnicodeString@@V?$allocator@VUnicodeString@@@_STL@@@_STL@@QAE@XZ"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x002B905D is jmp 0x00433BD7 (_List_base destructor, folded); the LivingWorldLogic constructor 0x002B93B3 unwind funclet 0x00776447 jumps to it for the member at +0xF0, which the constructor builds with list(size_type) 0x002B8FF3 (element default 0/3) and whose element copy 0x002B4DC1 copies a UnicodeString and two dwords; ~list<CampaignActResult> compiles to the identical 5-byte jmp",
+        "verified": "verify_tu mac/cr1 LivingWorldLogic.cpp --base ec74f775b --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B93B3 WRONG_REFERENCE (code target identity at 0x2B905D)",
+      "after": "LivingWorldLogic.cpp 0x002B93B3 MATCH"
+    },
+    {
+      "id": "livingworldlogic-allocateplayerid",
+      "rva": "0x002B317C",
+      "op": "add_name",
+      "name": "?allocatePlayerID@LivingWorldLogic@@QAEHXZ",
+      "change": "add accepted name: the pre-incremented counter at LivingWorldLogic +0xAC is the player id source; 'bump' is a structural stand-in",
+      "pin": {
+        "size": 11,
+        "role": "owned",
+        "name": "?bump@LivingWorldLogic@@QAEHXZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the LivingWorldPlayer constructor 0x002E2903 stores the result as the player id (+0x14, the key findPlayer 0x002B51F8 compares); LivingWorldLogic::xfer 0x002BC653 saves +0xAC through XferLivingWorldPlayerID; the constructor starts the counter at -1",
+        "verified": "verify_tu mac/cr1 LivingWorldLogic.cpp --base ec74f775b --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B317C MISNAMED",
+      "after": "LivingWorldLogic.cpp 0x002B317C MATCH"
+    },
+    {
+      "id": "livingworldlogic-event1-1-building-arg",
+      "rva": "0x002B64C7",
+      "op": "add_name",
+      "name": "?event1_1@LivingWorldLogic@@UAEXPAVLivingWorldBuilding@@@Z",
+      "change": "add accepted name: LivingWorldLogic's building-observer callback (interface 1, slot 1) takes the LivingWorldBuilding the event is about; the ledger spells the argument as int",
+      "pin": {
+        "size": 240,
+        "role": "owned",
+        "name": "?event1_1@LivingWorldLogic@@UAEXH@Z"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "LivingWorldLogic's building-observer table 0x007FE2C4 slot 1 -> 0x002B64C7; the body passes its argument as this to LivingWorldBuilding::rva004E0632 (0x004E0632, a LivingWorldBuilding member in the ledger) and then reads the building's region pointer at +0x24 and the region's owner at +0x13C",
+        "verified": "verify_tu mac/cr1 LivingWorldLogic.cpp --base ec74f775b --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B93B3 WRONG_REFERENCE (code target identity at 0x2B64C7, table 0x7FE2C4 slot 1)",
+      "after": "LivingWorldLogic.cpp 0x002B93B3 MATCH"
+    },
+    {
+      "id": "vector-livingworldmoviebeacon-alloc-ctor-fold",
+      "rva": "0x004F710A",
+      "op": "add_name",
+      "name": "??0?$vector@PAULivingWorldMovieBeacon@@V?$allocator@PAULivingWorldMovieBeacon@@@_STL@@@_STL@@QAE@ABV?$allocator@PAULivingWorldMovieBeacon@@@1@@Z",
+      "change": "add fold alias: vector<LivingWorldMovieBeacon *>(const allocator_type &) compiles to the same 18 bytes as the vector constructors this ICF fold lists (forward to _Vector_base(const allocator &) 0x00211E58)",
+      "pin": {
+        "size": 18,
+        "role": "icf_fold",
+        "name": "??0?$vector@PBVObjectCreationList@@V?$allocator@PBVObjectCreationList@@@_STL@@@_STL@@QAE@ABV?$allocator@PBVObjectCreationList@@@1@@Z",
+        "fold_group": "F004F710A"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x004F710A is 'push esi; push [esp+8]; mov esi,ecx; call 0x00211E58; mov eax,esi; pop esi; ret 4', the only out-of-line vector(const allocator &) body over 0x00211E58 in retail. LivingWorldLogic.cpp emits this COMDAT for the beacon vector at +0xBC and inlines it in the constructor, exactly as retail's 0x002B93B3 calls 0x00211E58 directly; without the name the judge pairs the stray copy by shape with 0x002B8278 (an 18-byte forwarder to the set copy constructor 0x002B72EC) and reports an inconsistent binding for _Vector_base",
+        "verified": "verify_tu mac/cr1 LivingWorldLogic.cpp --base ec74f775b --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B93B3 WRONG_REFERENCE (inconsistent relocation binding for ??0?$_Vector_base@PAULivingWorldMovieBeacon@@...)",
+      "after": "LivingWorldLogic.cpp 0x002B93B3 MATCH"
+    },
+    {
+      "id": "vector-delayedeventmodule-alloc-ctor-fold",
+      "rva": "0x004F710A",
+      "op": "add_name",
+      "name": "??0?$vector@PAVDelayedEventModule@@V?$allocator@PAVDelayedEventModule@@@_STL@@@_STL@@QAE@ABV?$allocator@PAVDelayedEventModule@@@1@@Z",
+      "change": "add fold alias: STLport's vector(const allocator_type &) for this element compiles to the same 18 bytes as the vector constructors this ICF fold lists (forward to _Vector_base(const allocator &) 0x00211E58)",
+      "pin": {
+        "size": 18,
+        "role": "icf_fold",
+        "name": "??0?$vector@PBVObjectCreationList@@V?$allocator@PBVObjectCreationList@@@_STL@@@_STL@@QAE@ABV?$allocator@PBVObjectCreationList@@@1@@Z",
+        "fold_group": "F004F710A"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x004F710A is 'push esi; push [esp+8]; mov esi,ecx; call 0x00211E58; mov eax,esi; pop esi; ret 4', the only out-of-line vector(const allocator &) body over 0x00211E58 in retail. LivingWorldLogic.cpp emits this COMDAT for the delayed event vectors at +0xCC and +0xD8 and inlines it in the constructor, exactly as retail's 0x002B93B3 calls 0x00211E58 directly; without the name the judge pairs the stray copy by shape with an unrelated 18-byte forwarder row and reports an inconsistent binding for _Vector_base",
+        "verified": "verify_tu mac/cr1 LivingWorldLogic.cpp --base ec74f775b --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B93B3 WRONG_REFERENCE (inconsistent relocation binding for this element's _Vector_base)",
+      "after": "LivingWorldLogic.cpp 0x002B93B3 MATCH"
+    },
+    {
+      "id": "campaignactresult-dtor-fold",
+      "rva": "0x005B804E",
+      "op": "add_name",
+      "name": "??1CampaignActResult@@QAE@XZ",
+      "change": "add fold alias: the implicit destructor of LivingWorldLogic's act-result record (a UnicodeString followed by two ints) is a jmp to StringBase::releaseBuffer, the 5-byte body every UnicodeString-first record destructor folds into here",
+      "pin": {
+        "size": 5,
+        "role": "icf_fold",
+        "name": "??1?$StringBase@G@@AAE@XZ",
+        "fold_group": "F005B804E"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x005B804E is jmp 0x00436E70 (StringBase<unsigned short>::releaseBuffer); the record's copy constructor 0x002B4DC1 copies the UnicodeString at +0 and the ints at +4 and +8, so its destructor is that same jmp; LivingWorldLogic's list(size_type) constructor 0x002B8FF3 calls 0x005B804E to destroy its default element",
+        "verified": "verify_tu mac/cr1 LivingWorldLogic.cpp --base ec74f775b --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B93B3 WRONG_REFERENCE (code target identity at 0x5B804E)",
+      "after": "LivingWorldLogic.cpp 0x002B93B3 MATCH"
+    },
+    {
+      "id": "vector-livingworldarmy-alloc-ctor-fold",
+      "rva": "0x004F710A",
+      "op": "add_name",
+      "name": "??0?$vector@PAVLivingWorldArmy@@V?$allocator@PAVLivingWorldArmy@@@_STL@@@_STL@@QAE@ABV?$allocator@PAVLivingWorldArmy@@@1@@Z",
+      "change": "add fold alias: STLport's vector(const allocator_type &) for this element compiles to the same 18 bytes as the vector constructors this ICF fold lists (forward to _Vector_base(const allocator &) 0x00211E58)",
+      "pin": {
+        "size": 18,
+        "role": "icf_fold",
+        "name": "??0?$vector@PBVObjectCreationList@@V?$allocator@PBVObjectCreationList@@@_STL@@@_STL@@QAE@ABV?$allocator@PBVObjectCreationList@@@1@@Z",
+        "fold_group": "F004F710A"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x004F710A is 'push esi; push [esp+8]; mov esi,ecx; call 0x00211E58; mov eax,esi; pop esi; ret 4', the only out-of-line vector(const allocator &) body over 0x00211E58 in retail. LivingWorldLogic.cpp emits this COMDAT for the army vectors at +0x10C, +0x118 and +0x124 and inlines it in the constructor, exactly as retail's 0x002B93B3 calls 0x00211E58 directly; without the name the judge pairs the stray copy by shape with an unrelated 18-byte forwarder row and reports an inconsistent binding for _Vector_base",
+        "verified": "verify_tu mac/cr1 LivingWorldLogic.cpp --base ec74f775b --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B93B3 WRONG_REFERENCE (inconsistent relocation binding for this element's _Vector_base)",
+      "after": "LivingWorldLogic.cpp 0x002B93B3 MATCH"
+    },
+    {
+      "id": "vector-livingworldplayer-alloc-ctor-fold",
+      "rva": "0x004F710A",
+      "op": "add_name",
+      "name": "??0?$vector@PAVLivingWorldPlayer@@V?$allocator@PAVLivingWorldPlayer@@@_STL@@@_STL@@QAE@ABV?$allocator@PAVLivingWorldPlayer@@@1@@Z",
+      "change": "add fold alias: STLport's vector(const allocator_type &) for this element compiles to the same 18 bytes as the vector constructors this ICF fold lists (forward to _Vector_base(const allocator &) 0x00211E58)",
+      "pin": {
+        "size": 18,
+        "role": "icf_fold",
+        "name": "??0?$vector@PBVObjectCreationList@@V?$allocator@PBVObjectCreationList@@@_STL@@@_STL@@QAE@ABV?$allocator@PBVObjectCreationList@@@1@@Z",
+        "fold_group": "F004F710A"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x004F710A is 'push esi; push [esp+8]; mov esi,ecx; call 0x00211E58; mov eax,esi; pop esi; ret 4', the only out-of-line vector(const allocator &) body over 0x00211E58 in retail. LivingWorldLogic.cpp emits this COMDAT for the player vector at +0x8C and inlines it in the constructor, exactly as retail's 0x002B93B3 calls 0x00211E58 directly; without the name the judge pairs the stray copy by shape with an unrelated 18-byte forwarder row and reports an inconsistent binding for _Vector_base",
+        "verified": "verify_tu mac/cr1 LivingWorldLogic.cpp --base ec74f775b --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B93B3 WRONG_REFERENCE (inconsistent relocation binding for this element's _Vector_base)",
+      "after": "LivingWorldLogic.cpp 0x002B93B3 MATCH"
+    },
+    {
+      "id": "vector-delayedregionvictory-alloc-ctor-fold",
+      "rva": "0x004F710A",
+      "op": "add_name",
+      "name": "??0?$vector@UDelayedRegionVictory@@V?$allocator@UDelayedRegionVictory@@@_STL@@@_STL@@QAE@ABV?$allocator@UDelayedRegionVictory@@@1@@Z",
+      "change": "add fold alias: STLport's vector(const allocator_type &) for this element compiles to the same 18 bytes as the vector constructors this ICF fold lists (forward to _Vector_base(const allocator &) 0x00211E58)",
+      "pin": {
+        "size": 18,
+        "role": "icf_fold",
+        "name": "??0?$vector@PBVObjectCreationList@@V?$allocator@PBVObjectCreationList@@@_STL@@@_STL@@QAE@ABV?$allocator@PBVObjectCreationList@@@1@@Z",
+        "fold_group": "F004F710A"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x004F710A is 'push esi; push [esp+8]; mov esi,ecx; call 0x00211E58; mov eax,esi; pop esi; ret 4', the only out-of-line vector(const allocator &) body over 0x00211E58 in retail. LivingWorldLogic.cpp emits this COMDAT for the delayed region victory vector at +0x148 and inlines it in the constructor, exactly as retail's 0x002B93B3 calls 0x00211E58 directly; without the name the judge pairs the stray copy by shape with an unrelated 18-byte forwarder row and reports an inconsistent binding for _Vector_base",
+        "verified": "verify_tu mac/cr1 LivingWorldLogic.cpp --base ec74f775b --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B93B3 WRONG_REFERENCE (inconsistent relocation binding for this element's _Vector_base)",
+      "after": "LivingWorldLogic.cpp 0x002B93B3 MATCH"
+    },
+    {
+      "id": "vector-aptref-livingworldmessage-alloc-ctor-fold",
+      "rva": "0x004F710A",
+      "op": "add_name",
+      "name": "??0?$vector@V?$AptRef@VLivingWorldMessage@@@@V?$allocator@V?$AptRef@VLivingWorldMessage@@@@@_STL@@@_STL@@QAE@ABV?$allocator@V?$AptRef@VLivingWorldMessage@@@@@1@@Z",
+      "change": "add fold alias: STLport's vector(const allocator_type &) for this element compiles to the same 18 bytes as the vector constructors this ICF fold lists (forward to _Vector_base(const allocator &) 0x00211E58)",
+      "pin": {
+        "size": 18,
+        "role": "icf_fold",
+        "name": "??0?$vector@PBVObjectCreationList@@V?$allocator@PBVObjectCreationList@@@_STL@@@_STL@@QAE@ABV?$allocator@PBVObjectCreationList@@@1@@Z",
+        "fold_group": "F004F710A"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x004F710A is 'push esi; push [esp+8]; mov esi,ecx; call 0x00211E58; mov eax,esi; pop esi; ret 4', the only out-of-line vector(const allocator &) body over 0x00211E58 in retail. LivingWorldLogic.cpp emits this COMDAT for the message queue at +0x154 and inlines it in the constructor, exactly as retail's 0x002B93B3 calls 0x00211E58 directly; without the name the judge pairs the stray copy by shape with an unrelated 18-byte forwarder row and reports an inconsistent binding for _Vector_base",
+        "verified": "verify_tu mac/cr1 LivingWorldLogic.cpp --base ec74f775b --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B93B3 WRONG_REFERENCE (inconsistent relocation binding for this element's _Vector_base)",
+      "after": "LivingWorldLogic.cpp 0x002B93B3 MATCH"
+    },
+    {
+      "id": "vector-livingworldturnobserver-alloc-ctor-fold",
+      "rva": "0x004F710A",
+      "op": "add_name",
+      "name": "??0?$vector@PAVLivingWorldTurnObserver@@V?$allocator@PAVLivingWorldTurnObserver@@@_STL@@@_STL@@QAE@ABV?$allocator@PAVLivingWorldTurnObserver@@@1@@Z",
+      "change": "add fold alias: STLport's vector(const allocator_type &) for this element compiles to the same 18 bytes as the vector constructors this ICF fold lists (forward to _Vector_base(const allocator &) 0x00211E58)",
+      "pin": {
+        "size": 18,
+        "role": "icf_fold",
+        "name": "??0?$vector@PBVObjectCreationList@@V?$allocator@PBVObjectCreationList@@@_STL@@@_STL@@QAE@ABV?$allocator@PBVObjectCreationList@@@1@@Z",
+        "fold_group": "F004F710A"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x004F710A is 'push esi; push [esp+8]; mov esi,ecx; call 0x00211E58; mov eax,esi; pop esi; ret 4', the only out-of-line vector(const allocator &) body over 0x00211E58 in retail. LivingWorldLogic.cpp emits this COMDAT for the listener list base ListenerList<LivingWorldTurnObserver> (its constructor builds the vector) and inlines it in the constructor, exactly as retail's 0x002B93B3 calls 0x00211E58 directly; without the name the judge pairs the stray copy by shape with an unrelated 18-byte forwarder row and reports an inconsistent binding for _Vector_base",
+        "verified": "verify_tu mac/cr1 LivingWorldLogic.cpp --base ec74f775b --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B93B3 WRONG_REFERENCE (inconsistent relocation binding for this element's _Vector_base)",
+      "after": "LivingWorldLogic.cpp 0x002B93B3 MATCH"
+    },
+    {
+      "id": "vector-livingworldautoresolveeventobserver-alloc-ctor-fold",
+      "rva": "0x004F710A",
+      "op": "add_name",
+      "name": "??0?$vector@PAVLivingWorldAutoResolveEventObserver@@V?$allocator@PAVLivingWorldAutoResolveEventObserver@@@_STL@@@_STL@@QAE@ABV?$allocator@PAVLivingWorldAutoResolveEventObserver@@@1@@Z",
+      "change": "add fold alias: STLport's vector(const allocator_type &) for this element compiles to the same 18 bytes as the vector constructors this ICF fold lists (forward to _Vector_base(const allocator &) 0x00211E58)",
+      "pin": {
+        "size": 18,
+        "role": "icf_fold",
+        "name": "??0?$vector@PBVObjectCreationList@@V?$allocator@PBVObjectCreationList@@@_STL@@@_STL@@QAE@ABV?$allocator@PBVObjectCreationList@@@1@@Z",
+        "fold_group": "F004F710A"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x004F710A is 'push esi; push [esp+8]; mov esi,ecx; call 0x00211E58; mov eax,esi; pop esi; ret 4', the only out-of-line vector(const allocator &) body over 0x00211E58 in retail. LivingWorldLogic.cpp emits this COMDAT for the listener list base ListenerList<LivingWorldAutoResolveEventObserver> (its constructor builds the vector) and inlines it in the constructor, exactly as retail's 0x002B93B3 calls 0x00211E58 directly; without the name the judge pairs the stray copy by shape with an unrelated 18-byte forwarder row and reports an inconsistent binding for _Vector_base",
+        "verified": "verify_tu mac/cr1 LivingWorldLogic.cpp --base ec74f775b --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B93B3 WRONG_REFERENCE (inconsistent relocation binding for this element's _Vector_base)",
+      "after": "LivingWorldLogic.cpp 0x002B93B3 MATCH"
+    },
+    {
+      "id": "vector-livingworldrtseventobserver-alloc-ctor-fold",
+      "rva": "0x004F710A",
+      "op": "add_name",
+      "name": "??0?$vector@PAVLivingWorldRTSEventObserver@@V?$allocator@PAVLivingWorldRTSEventObserver@@@_STL@@@_STL@@QAE@ABV?$allocator@PAVLivingWorldRTSEventObserver@@@1@@Z",
+      "change": "add fold alias: STLport's vector(const allocator_type &) for this element compiles to the same 18 bytes as the vector constructors this ICF fold lists (forward to _Vector_base(const allocator &) 0x00211E58)",
+      "pin": {
+        "size": 18,
+        "role": "icf_fold",
+        "name": "??0?$vector@PBVObjectCreationList@@V?$allocator@PBVObjectCreationList@@@_STL@@@_STL@@QAE@ABV?$allocator@PBVObjectCreationList@@@1@@Z",
+        "fold_group": "F004F710A"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x004F710A is 'push esi; push [esp+8]; mov esi,ecx; call 0x00211E58; mov eax,esi; pop esi; ret 4', the only out-of-line vector(const allocator &) body over 0x00211E58 in retail. LivingWorldLogic.cpp emits this COMDAT for the listener list base ListenerList<LivingWorldRTSEventObserver> (its constructor builds the vector) and inlines it in the constructor, exactly as retail's 0x002B93B3 calls 0x00211E58 directly; without the name the judge pairs the stray copy by shape with an unrelated 18-byte forwarder row and reports an inconsistent binding for _Vector_base",
+        "verified": "verify_tu mac/cr1 LivingWorldLogic.cpp --base ec74f775b --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B93B3 WRONG_REFERENCE (inconsistent relocation binding for this element's _Vector_base)",
+      "after": "LivingWorldLogic.cpp 0x002B93B3 MATCH"
+    },
+    {
+      "id": "vector-livingworldlogicobserver-alloc-ctor-fold",
+      "rva": "0x004F710A",
+      "op": "add_name",
+      "name": "??0?$vector@PAVLivingWorldLogicObserver@@V?$allocator@PAVLivingWorldLogicObserver@@@_STL@@@_STL@@QAE@ABV?$allocator@PAVLivingWorldLogicObserver@@@1@@Z",
+      "change": "add fold alias: STLport's vector(const allocator_type &) for this element compiles to the same 18 bytes as the vector constructors this ICF fold lists (forward to _Vector_base(const allocator &) 0x00211E58)",
+      "pin": {
+        "size": 18,
+        "role": "icf_fold",
+        "name": "??0?$vector@PBVObjectCreationList@@V?$allocator@PBVObjectCreationList@@@_STL@@@_STL@@QAE@ABV?$allocator@PBVObjectCreationList@@@1@@Z",
+        "fold_group": "F004F710A"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x004F710A is 'push esi; push [esp+8]; mov esi,ecx; call 0x00211E58; mov eax,esi; pop esi; ret 4', the only out-of-line vector(const allocator &) body over 0x00211E58 in retail. LivingWorldLogic.cpp emits this COMDAT for the listener list base ListenerList<LivingWorldLogicObserver> (its constructor builds the vector) and inlines it in the constructor, exactly as retail's 0x002B93B3 calls 0x00211E58 directly; without the name the judge pairs the stray copy by shape with an unrelated 18-byte forwarder row and reports an inconsistent binding for _Vector_base",
+        "verified": "verify_tu mac/cr1 LivingWorldLogic.cpp --base ec74f775b --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B93B3 WRONG_REFERENCE (inconsistent relocation binding for this element's _Vector_base)",
+      "after": "LivingWorldLogic.cpp 0x002B93B3 MATCH"
+    },
+    {
+      "id": "vector-regionawarddisputeobserver-alloc-ctor-fold",
+      "rva": "0x004F710A",
+      "op": "add_name",
+      "name": "??0?$vector@PAVRegionAwardDisputeObserver@@V?$allocator@PAVRegionAwardDisputeObserver@@@_STL@@@_STL@@QAE@ABV?$allocator@PAVRegionAwardDisputeObserver@@@1@@Z",
+      "change": "add fold alias: STLport's vector(const allocator_type &) for this element compiles to the same 18 bytes as the vector constructors this ICF fold lists (forward to _Vector_base(const allocator &) 0x00211E58)",
+      "pin": {
+        "size": 18,
+        "role": "icf_fold",
+        "name": "??0?$vector@PBVObjectCreationList@@V?$allocator@PBVObjectCreationList@@@_STL@@@_STL@@QAE@ABV?$allocator@PBVObjectCreationList@@@1@@Z",
+        "fold_group": "F004F710A"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x004F710A is 'push esi; push [esp+8]; mov esi,ecx; call 0x00211E58; mov eax,esi; pop esi; ret 4', the only out-of-line vector(const allocator &) body over 0x00211E58 in retail. LivingWorldLogic.cpp emits this COMDAT for the listener list base ListenerList<RegionAwardDisputeObserver> (its constructor builds the vector) and inlines it in the constructor, exactly as retail's 0x002B93B3 calls 0x00211E58 directly; without the name the judge pairs the stray copy by shape with an unrelated 18-byte forwarder row and reports an inconsistent binding for _Vector_base",
+        "verified": "verify_tu mac/cr1 LivingWorldLogic.cpp --base ec74f775b --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B93B3 WRONG_REFERENCE (inconsistent relocation binding for this element's _Vector_base)",
+      "after": "LivingWorldLogic.cpp 0x002B93B3 MATCH"
+    },
+    {
+      "id": "vector-livingworldretreatobserver-alloc-ctor-fold",
+      "rva": "0x004F710A",
+      "op": "add_name",
+      "name": "??0?$vector@PAVLivingWorldRetreatObserver@@V?$allocator@PAVLivingWorldRetreatObserver@@@_STL@@@_STL@@QAE@ABV?$allocator@PAVLivingWorldRetreatObserver@@@1@@Z",
+      "change": "add fold alias: STLport's vector(const allocator_type &) for this element compiles to the same 18 bytes as the vector constructors this ICF fold lists (forward to _Vector_base(const allocator &) 0x00211E58)",
+      "pin": {
+        "size": 18,
+        "role": "icf_fold",
+        "name": "??0?$vector@PBVObjectCreationList@@V?$allocator@PBVObjectCreationList@@@_STL@@@_STL@@QAE@ABV?$allocator@PBVObjectCreationList@@@1@@Z",
+        "fold_group": "F004F710A"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x004F710A is 'push esi; push [esp+8]; mov esi,ecx; call 0x00211E58; mov eax,esi; pop esi; ret 4', the only out-of-line vector(const allocator &) body over 0x00211E58 in retail. LivingWorldLogic.cpp emits this COMDAT for the listener list base ListenerList<LivingWorldRetreatObserver> (its constructor builds the vector) and inlines it in the constructor, exactly as retail's 0x002B93B3 calls 0x00211E58 directly; without the name the judge pairs the stray copy by shape with an unrelated 18-byte forwarder row and reports an inconsistent binding for _Vector_base",
+        "verified": "verify_tu mac/cr1 LivingWorldLogic.cpp --base ec74f775b --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B93B3 WRONG_REFERENCE (inconsistent relocation binding for this element's _Vector_base)",
+      "after": "LivingWorldLogic.cpp 0x002B93B3 MATCH"
+    },
+    {
+      "id": "vector-livingworldobserver-alloc-ctor-fold",
+      "rva": "0x004F710A",
+      "op": "add_name",
+      "name": "??0?$vector@PAVLivingWorldObserver@@V?$allocator@PAVLivingWorldObserver@@@_STL@@@_STL@@QAE@ABV?$allocator@PAVLivingWorldObserver@@@1@@Z",
+      "change": "add fold alias: STLport's vector(const allocator_type &) for this element compiles to the same 18 bytes as the vector constructors this ICF fold lists (forward to _Vector_base(const allocator &) 0x00211E58)",
+      "pin": {
+        "size": 18,
+        "role": "icf_fold",
+        "name": "??0?$vector@PBVObjectCreationList@@V?$allocator@PBVObjectCreationList@@@_STL@@@_STL@@QAE@ABV?$allocator@PBVObjectCreationList@@@1@@Z",
+        "fold_group": "F004F710A"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x004F710A is 'push esi; push [esp+8]; mov esi,ecx; call 0x00211E58; mov eax,esi; pop esi; ret 4', the only out-of-line vector(const allocator &) body over 0x00211E58 in retail. LivingWorldLogic.cpp emits this COMDAT for the listener list base ListenerList<LivingWorldObserver> (its constructor builds the vector) and inlines it in the constructor, exactly as retail's 0x002B93B3 calls 0x00211E58 directly; without the name the judge pairs the stray copy by shape with an unrelated 18-byte forwarder row and reports an inconsistent binding for _Vector_base",
+        "verified": "verify_tu mac/cr1 LivingWorldLogic.cpp --base ec74f775b --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B93B3 WRONG_REFERENCE (inconsistent relocation binding for this element's _Vector_base)",
+      "after": "LivingWorldLogic.cpp 0x002B93B3 MATCH"
     }
   ]
 }
