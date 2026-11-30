@@ -79,10 +79,6 @@ const Image *PlayerTemplate::rva001FD23F() const
 // FUNCTION: BFME2 0x001FD252 size=14 name=?get@Rva001FD252DivMovField@@QBEHXZ evidence=?:placeholder tier=B hypothesis:Z
 
 // FUNCTION: BFME2 0x001FD2CA size=15 name=?getPlayerTemplateCount@PlayerTemplateStore@@QAEHXZ evidence=N:ledger tier=B hypothesis:Z
-Int PlayerTemplateStore::getPlayerTemplateCount()
-{
-	return m_templates.size();
-}
 
 // FUNCTION: BFME2 0x001FD2D9 size=66 name=?rva001FD2D9@Rva001FD2D9@@QAEPAVCoord3D@@PAU2@H@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=B hypothesis:Z
 Coord3D *PlayerTemplate::getStartingUnitOffset(Coord3D *offset, Int index) const
@@ -157,7 +153,7 @@ const PlayerTemplate *PlayerTemplateStore::getNthPlayerTemplate(Int index) const
 // FUNCTION: BFME2 0x001FD4A2 size=63 name=?reset@PlayerTemplateStore@@UAEXXZ evidence=N:ledger tier=A
 void PlayerTemplateStore::reset()
 {
-	for (UnsignedInt i = 0; i < m_templates.size(); ++i)
+	for (UnsignedInt i = 0; i < getPlayerTemplateCount(); ++i)
 		m_templates[i].deleteOverrides();
 }
 

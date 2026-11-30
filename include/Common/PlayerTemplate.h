@@ -143,7 +143,7 @@ public:
 	virtual void reset();											// slot 9, 0x001FD4A2
 	virtual void update() {}										// slot 10, empty (folded)
 
-	Int getPlayerTemplateCount();									// 0x001FD2CA
+	Int getPlayerTemplateCount() { return m_templates.size(); }		// 0x001FD2CA (header inline; retail keeps an uncalled copy)
 	const PlayerTemplate *findPlayerTemplate(NameKeyType key) const;		// 0x001FD31B
 	PlayerTemplate *findPlayerTemplateRecord(NameKeyType key);				// 0x001FD348 (map: Rva001FD348): the template whose key matches, without the final-override step
 	Bool rva001FD367(Int sideId, Int *outIndex) const;				// 0x001FD367: index of the template whose side looks up to sideId

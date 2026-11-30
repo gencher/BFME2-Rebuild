@@ -17,6 +17,7 @@ public:
 	void rva005DD1D0(const char *text);
 	void rva005DD0EB(int tab);
 	void ColorExtern(int index, char *text, bool query);
+	void InitializeFactionVariables();
 
 private:
 	void *m_callbackOwner;
