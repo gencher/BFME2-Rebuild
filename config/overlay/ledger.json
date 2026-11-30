@@ -327,6 +327,28 @@
       "after": "0x00132FFB MATCH"
     },
     {
+      "id": "materialpassclass-set-material",
+      "rva": "0x0013EF10",
+      "op": "add_name",
+      "shared_with": [
+        "0x0030D3AD"
+      ],
+      "name": "?Set_Material@MaterialPassClass@@QAEXPAVVertexMaterialClass@@@Z",
+      "change": "add accepted name: the ledger names this row MapObject::setRenderObj; it is MaterialPassClass::Set_Material (add-ref the new VertexMaterialClass, release the old one at this+0x2C, store it), placed in the MaterialPassClass object between Set_Shader 0x0013EEF0 and Install_Materials 0x0013EFA0",
+      "pin": {
+        "size": 41,
+        "role": "owned",
+        "name": "?setRenderObj@MapObject@@QAEXPAVRenderObjClass@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x0013EF10's only callers are the RTS3DScene constructor 0x0006F470 (at 0x0006F67D and 0x0006F6B3), each on a new MaterialPassClass with the new VertexMaterialClass, and the body uses MaterialPassClass's material member +0x2C with `add [reg+4],1` reference counting like the rest of the WW3D2 object. The upstream row 0x0030D3AD that also carries the name is a different 39-byte function built with /O1 (inc/dec), sitting among MapObject functions; its only caller, the destructor 0x0030DBD5, calls it on its own this with NULL, so it is not MaterialPassClass's",
+        "verified": "verify_tu mac/ov3 W3DScene.cpp MaterialPassClass/MapObject units --base fea31b1d5 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why (entry-only branch against fea31b1d5)"
+      },
+      "before": "0x0006F470 WRONG_REFERENCE",
+      "after": "0x0006F470 MATCH"
+    },
+    {
       "id": "meshmodelclass-peek-texture-textureasset",
       "rva": "0x00143560",
       "op": "add_name",
