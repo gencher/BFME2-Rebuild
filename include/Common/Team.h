@@ -133,6 +133,7 @@ public:
 	bool someInsideSomeOutside(PolygonTrigger *, unsigned int);	// 0x0039E50D
 	void rva0039E5B9(Coord3D *);	// 0x0039E5B9
 	void transferUnitsTo(Team *);	// 0x0039E660
+	void transferKindOfUnitsTo(Team *to, const KindOfMaskType &kindOf);	// 0x0039E6D1
 	bool damageTeamMembers(float);	// 0x0039E76C
 	void moveTeamTo(Coord3D);	// 0x0039E7F2
 	bool hasAnyBuildFacility();	// 0x0039E815

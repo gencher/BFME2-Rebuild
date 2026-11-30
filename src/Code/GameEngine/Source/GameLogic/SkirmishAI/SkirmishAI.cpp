@@ -7,6 +7,8 @@ extern "C" void __cdecl free(void *);
 #include "GameLogic/SkirmishAI/SkirmishAI.h"
 #include "GameLogic/SkirmishAI/SkirmishAIManager.h"
 #include "Common/Player.h"
+#include "Common/Team.h"
+#include "Common/KindOf.h"
 #include "GameLogic/GameLogic.h"
 #include "Common/PlayerList.h"
 #include "GameLogic/SkirmishAI/AITacticsGenerator.h"
@@ -139,6 +141,26 @@ void SkirmishAI::onHordeCreated(Object *factory, Object *unit)
 // FUNCTION: BFME2 0x002C6ACB size=47 name=?rva002C6ACB@Rva002A8AB1Record@@QAEPAXXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002C6AFA size=152 name=?transferUnitsToPlayer@SkirmishAI@@QAEXPAVPlayer@@@Z evidence=N:ledger tier=A
+void SkirmishAI::transferUnitsToPlayer(Player *player)
+{
+	if (((const Rva002AA22AByteField *)player)->get())
+		return;
+	Team *newTeam = player->m_defaultTeam;
+	const PlayerTeamList *teams = m_player->getPlayerTeams();
+	KindOfMaskType kinds;
+	kinds.set(KINDOF_CAN_ATTACK);
+	kinds.set(KINDOF_HERO);
+	kinds.set(KINDOF_DOZER);
+	for (PlayerTeamList::const_iterator it = teams->begin(), end = teams->end(); it != end; ++it)
+	{
+		TeamPrototype *proto = *it;
+		for (DLINK_ITERATOR<Team> iter = proto->iterate_TeamInstanceList(); !iter.done(); iter.advance())
+		{
+			Team *team = iter.cur();
+			team->transferKindOfUnitsTo(newTeam, kinds);
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x002C6B92 size=79 name=?doSpecialMasterAIDying@SkirmishAI@@QAEXXZ evidence=N:ledger tier=A
 void SkirmishAI::doSpecialMasterAIDying()
