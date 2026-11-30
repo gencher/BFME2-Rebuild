@@ -1747,6 +1747,26 @@
       "after": "MATCH"
     },
     {
+      "id": "terrainresourcemanager-enumerateregisteredclaimants",
+      "rva": "0x00359D42",
+      "op": "set_name",
+      "replace": true,
+      "name": "?enumerateRegisteredClaimants@TerrainResourceManager@@QAEXHPAVTerrainClaimantCallback@@@Z",
+      "change": "set name: the ledger spells the callback parameter's class with an address-derived placeholder (Cb00359D42); the real interface is the claimant listener the manager calls through slot 0",
+      "pin": {
+        "size": 87,
+        "role": "owned",
+        "name": "?enumerateRegisteredClaimants@TerrainResourceManager@@QAEXHPAVCb00359D42@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the function takes a player mask and a callback object; for each claimant list node it calls GameLogic::findObjectByID, tests the mask against the controlling player's bit and calls the callback's slot 0 with the claimant id, a float and a flag byte; the compiled body has no non-relocation difference from retail",
+        "verified": "verify_tu laptop/t3 TerrainResourceManager.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --why"
+      },
+      "before": "0x00359D42 MISNAMED (bytes identical)",
+      "after": "0x00359D42 MATCH"
+    },
+    {
       "id": "aifollowwaypointpathstate-implicit-dtor",
       "rva": "0x00368793",
       "op": "add_name",

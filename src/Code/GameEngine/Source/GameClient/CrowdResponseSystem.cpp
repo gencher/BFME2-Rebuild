@@ -5,6 +5,7 @@
 // Extents and edges are hypotheses; byte verification alone does not establish original TU boundaries.
 // Edges: left=unknown-rows right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:K, hypothesis:padding
+#include "GameClient/CrowdResponseTemplate.h"
 // FUNCTION: BFME2 0x004151EB size=45 name=?Rva004151EBConstruct@@YAXPAXPBX@Z evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x00415218 size=163 name=?rva00415218@Rva0041573F@@QAEXPAVINI@@@Z evidence=?:placeholder tier=B hypothesis:K
@@ -48,6 +49,10 @@
 // FUNCTION: BFME2 0x00415B91 size=197 name=?Rva00415B91Parse@@YAXPAVINI@@PAX1PBX@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x00415C56 size=18 name=?parseFromINI@CrowdResponseTemplate@@QAEXPAVINI@@@Z evidence=N:ledger tier=A
+void CrowdResponseTemplate::parseFromINI(INI *ini)
+{
+	ini->initFromINI(this, s_fieldParseTable);
+}
 
 // FUNCTION: BFME2 0x00415C84 size=39 name=?assignMembers@Rva00415C84@@QAEPAV1@ABV1@@Z evidence=?:placeholder tier=B hypothesis:K
 

@@ -17,9 +17,15 @@ class PendingBattleVisitor {
 public:
 	virtual bool call(LivingWorldBattle *battle) = 0; // slot 0 (the call site 0x0020E7CF)
 };
-// The table at +0x8 of the manager; its region vector is at +0x2C. Its own name is not recovered.
+// An eight-byte value copied out of a placement list; its fields are not recovered.
+struct Pair8 {
+	Int m_first;
+	Int m_second;
+};
+// The table at +0x8 of the manager; its default army placements are at +0x20 and its region vector is at +0x2C. Its own name is not recovered.
 struct RegionOwnershipTable {
-	unsigned char m_unk0x00[0x2C];
+	unsigned char m_unk0x00[0x20];
+	_STL::vector<Pair8> m_defaultArmyPlacements; // +0x20
 	_STL::vector<LivingWorldRegion *> m_regions; // +0x2C
 };
 class LivingWorldRegionManager : public Snapshot, public LivingWorldTurnObserver
@@ -52,6 +58,7 @@ public:
 	LivingWorldRegion *rva0020FAEA(float *pos, LivingWorldRegion *hint); // (LivingWorldArmy::getRegion 0x00318C32: the region at a position, given the last one)
 	LivingWorldRegion *rva0020EEF4(int id); // (LivingWorldLogic::getRegionByID 0x002B2579 forwards a non-zero id)
 	void EnumeratePendingBattles(PendingBattleVisitor &visitor) const;
+	Bool GetDefaultArmyPlacementPos(Int index, Pair8 *pos);	// 0x0020EE8F
 
 private:
 	Int m_unk0x2C;

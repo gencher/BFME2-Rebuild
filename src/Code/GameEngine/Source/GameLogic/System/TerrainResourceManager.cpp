@@ -5,6 +5,9 @@
 // Extents and edges are hypotheses; byte verification alone does not establish original TU boundaries.
 // Edges: left=unknown-rows right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:K, hypothesis:cohesion
+#include "GameLogic/GameLogic.h"
+#include "GameLogic/Object.h"
+#include "Common/Player.h"
 // FUNCTION: BFME2 0x00359835 size=30 name=?rva00359835@Rva00359835@@QBEMXZ evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
 // FUNCTION: BFME2 0x003598A5 size=38 name=?rva003598A5@TerrainResourceManager@@QAEXHHHPAX@Z evidence=?:placeholder tier=B hypothesis:K
 
@@ -27,6 +30,16 @@
 // FUNCTION: BFME2 0x00359C31 size=273 name=?updateMapConstantCells@TerrainResourceManager@@QAEXXZ evidence=N:ledger tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x00359D42 size=87 name=?enumerateRegisteredClaimants@TerrainResourceManager@@QAEXHPAVCb00359D42@@@Z evidence=N:ledger tier=B hypothesis:K
+void TerrainResourceManager::enumerateRegisteredClaimants(Int playerMask, TerrainClaimantCallback *callback)
+{
+	_STL::list<TerrainClaimant>::iterator end = m_claimants.end();
+	for (_STL::list<TerrainClaimant>::iterator it = m_claimants.begin(); it != end; ++it)
+	{
+		Object *object = TheGameLogic->findObjectByID(it->m_object);
+		if (object && (playerMask & object->getControllingPlayer()->getPlayerMask()))
+			callback->call(it->m_object, it->m_value, it->m_flag);
+	}
+}
 
 // FUNCTION: BFME2 0x00359D99 size=107 name=?rva00359D99@Rva0035A238@@QAEXPAVRva000CBA20@@M@Z evidence=?:placeholder tier=B hypothesis:K
 
