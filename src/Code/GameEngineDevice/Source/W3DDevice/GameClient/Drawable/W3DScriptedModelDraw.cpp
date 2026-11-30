@@ -1,5 +1,6 @@
 // cl: /O1
 // stlport46
+// platformsdk
 // Portions derived from Command & Conquer Generals and Command & Conquer Generals Zero Hour, (c) Electronic Arts Inc., GPL-3.0-or-later; see LICENSE and NOTICE.
 #include "Common/INI/FieldParse.h"
 #include "GameLogic/Module/W3DModelDrawModuleData.h"
@@ -41,6 +42,13 @@ void rva000C48DB(void*,void*,void*,void*);
 #include <string.h>
 #include <stdlib.h>
 #include "Common/INIException.h"
+#include "WWMath/wwmath.h"
+#include "GameClient/GameClient.h"
+#include "Common/GameEngine.h"
+#include "GameLogic/Module/ContainModule.h"
+#include "GameLogic/Module/AIUpdate.h"
+#include "GameLogic/Weapon.h"
+#include "Common/StateMachine.h"
 static const char *ParticleBoneTriggerNames[] = { "NONE", "CATAPULT_ROCK", "TREBUCHET_ROCK", 0 };
 static const char *ParticleBonePersistNames[] = { "NONE", "HOLD", "KILL", "SPAWN", 0 };
 
@@ -64,6 +72,35 @@ float millisecondsToSeconds(float value)
 // FUNCTION: BFME2 0x000B2BA3 size=66 name=?Rva000B2BA3Get@@YAHPBURva000B2BE5Src@@PA_N@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
 // FUNCTION: BFME2 0x000B2BE5 size=26 name=?Rva000B2BE5Get@@YAHPBURva000B2BE5Src@@H@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
 // FUNCTION: BFME2 0x000B2BFF size=190 name=?Rva000B2BFFClamp@@YAXPAMM@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
+// Turns the angle one tenth of a radian toward the target (the long way round when they are more than
+// half a turn apart), then wraps it back into [-pi, pi].
+void Rva000B2BFFClamp(Real *angle, Real target)
+{
+	if (*angle > target)
+	{
+		Real diff = *angle - target;
+		if (diff > WWMATH_PI)
+			*angle += 0.1f;
+		else if (diff > 0.1f)
+			*angle -= 0.1f;
+		else
+			*angle = target;
+	}
+	else if (target > *angle)
+	{
+		Real diff = target - *angle;
+		if (diff > WWMATH_PI)
+			*angle -= 0.1f;
+		else if (diff > 0.1f)
+			*angle += 0.1f;
+		else
+			*angle = target;
+	}
+	if (*angle > WWMATH_PI)
+		*angle -= 2.0f * WWMATH_PI;
+	if (*angle < -WWMATH_PI)
+		*angle += 2.0f * WWMATH_PI;
+}
 // FUNCTION: BFME2 0x000B2CBD size=40 name=?Rva000B2CBDGet@@YAHXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000B2D3A size=19 name=?rva000B2D3A@@YAXPAUGapWord15C@@H@Z evidence=?:placeholder tier=A
@@ -425,6 +462,39 @@ Int AnimConditionInfo::pickRandomAnimation(Int avoid, Int maximum)
 // FUNCTION: BFME2 0x000B4CBE size=36 name=?rva000B4CBE@Rva000B4BED@@QAEPAXPBX@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000B4CE2 size=321 name=?rva000B4CE2@W3DScriptedModelDraw@@QAE_NPAM@Z evidence=?:placeholder tier=A
+Bool W3DScriptedModelDraw::rva000B4CE2(Real *angle)
+{
+	Vector3 target;
+	Vector3 pos;
+	Drawable *draw = getDrawable();
+	if (!draw)
+		return false;
+	Object *obj = draw->getObject();
+	if (!obj)
+		return false;
+	AIUpdateInterface *ai = obj->getAI();
+	if (ai)
+	{
+		const Object *victim = ai->getCurrentVictim();
+		if (victim)
+		{
+			const Weapon *weapon = obj->getCurrentWeapon();
+			if (weapon && weapon->isWithinAttackRange(obj, victim, 0.0f, 1))
+			{
+				Coord3D goal = *ai->getStateMachine()->getGoalPosition();
+				target.Set(goal.x, goal.y, 0.0f);
+				pos.Set(obj->getTransformMatrix()->Get_X_Translation(), obj->getTransformMatrix()->Get_Y_Translation(), 0.0f);
+				Matrix3D look(true);
+				look.Obj_Look_At(pos, target, 0.0f);
+				Real lookAngle = look.Get_Z_Rotation();
+				Rva000B2BFFClamp(&m_parentTurnAngle, lookAngle);
+				*angle = m_parentTurnAngle - *angle;
+				return true;
+			}
+		}
+	}
+	return false;
+}
 
 // FUNCTION: BFME2 0x000B4E23 size=32 name=?rva000B4E23@Rva000B4E23@@QAEMXZ evidence=?:placeholder tier=A
 
@@ -656,6 +726,82 @@ void W3DScriptedModelDraw::setHidden(Bool hidden)
 // FUNCTION: BFME2 0x000B7074 size=153 name=?rva000B7074@Rva000B7074@@QAEXXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000B710D size=1068 name=?rva000B710D@W3DScriptedModelDraw@@QAEXAAVMatrix3D@@@Z evidence=?:placeholder tier=A
+void W3DScriptedModelDraw::rva000B710D(Matrix3D &mtx)
+{
+	if (m_parentDrawableID)
+	{
+		Drawable *parent = TheGameClient->findDrawableByID(m_parentDrawableID);
+		if (parent)
+		{
+			Object *parentObj = parent->getObject();
+			Matrix3D boneMtx;
+			if (parent->getCurrentWorldspaceClientBonePositions(m_parentBoneName.str(), boneMtx))
+			{
+				mtx = boneMtx;
+				ContainModuleInterface *contain = parentObj->getContain();
+				if (contain && contain->isPassengerAllowedToFire())
+				{
+					Real angle = mtx.Get_Z_Rotation();
+					if (!rva000B4CE2(&angle))
+					{
+						Rva000B2BFFClamp(&m_parentTurnAngle, angle);
+						angle = m_parentTurnAngle - angle;
+					}
+					mtx.Rotate_Z(angle);
+				}
+				return;
+			}
+			static Int missingBoneCount = 0;
+			if (missingBoneCount < 100)
+				++missingBoneCount;
+		}
+	}
+
+	const W3DModelDrawModuleData *moduleData = static_cast<const W3DModelDrawModuleData *>(m_moduleData);
+	if (!moduleData->m_attachToBoneInAnotherModule.isEmpty())
+	{
+		Matrix3D boneMtx;
+		if (getDrawable()->getCurrentWorldspaceClientBonePositions(moduleData->m_attachToBoneInAnotherModule.str(), boneMtx))
+		{
+			mtx = boneMtx;
+			adjustTransformMtx(mtx);
+		}
+	}
+
+	if (m_blendFraction < 1.0f)
+	{
+		if (m_blendFrame < TheGameClient->getFrame())
+		{
+			m_blendFrame = TheGameClient->getFrame();
+			m_blendFraction += 1.0f / 30.0f;
+			if (m_blendFraction > 1.0f)
+				m_blendFraction = 1.0f;
+		}
+		Matrix3D::Lerp(m_blendMatrix, mtx, m_blendFraction, mtx);
+	}
+	else
+	{
+		m_blendFrame = 0xFFFFFFFF;
+		m_blendFraction = 1.0f;
+	}
+
+	if (m_curAnimState && (m_curAnimState->m_unk0x5C & 8))
+	{
+		Object *obj = getDrawable()->getObject();
+		if (obj)
+		{
+			if (TheGameEngine->rva00225D38())
+				m_constructionPercent = obj->getConstructionPercent();
+			if (m_constructionPercent >= 0.0f)
+			{
+				Real rate = obj->rva0028B6A2();
+				Real percent = TheGameEngine->m_clientFrameRatio * rate + m_constructionPercent;
+				Real height = obj->getGeometryInfo()->getMaxHeightAbovePosition();
+				mtx.Translate_Z(height * percent * 0.01f - height);
+			}
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x000B75FF size=435 name=?rva000B75FF@Rva000B75FF@@QAE_N_N@Z evidence=?:placeholder tier=A
 

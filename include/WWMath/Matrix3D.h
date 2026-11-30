@@ -177,6 +177,7 @@ public:
 	// Post-multiplying translations and rotations (Zero Hour's matrix3d.h).
 	void Translate(const Vector3 &t);
 	void Translate(float x, float y, float z);
+	WWINLINE void Translate_Z(float z);
 	void mul(const Matrix3D &a, const Matrix3D &b);
 	void preMul(const Matrix3D &that);
 	void postMul(const Matrix3D &that);
@@ -323,6 +324,14 @@ WWINLINE void Matrix3D::Rotate_Y(float theta)
 	tmp1 = Row[2][0]; tmp2 = Row[2][2];
 	Row[2][0] = (float)(c*tmp1 - s*tmp2);
 	Row[2][2] = (float)(s*tmp1 + c*tmp2);
+}
+
+// Zero Hour's matrix3d.h: a translation along the local Z axis.
+WWINLINE void Matrix3D::Translate_Z(float z)
+{
+	Row[0][3] += (float)(Row[0][2] * z);
+	Row[1][3] += (float)(Row[1][2] * z);
+	Row[2][3] += (float)(Row[2][2] * z);
 }
 
 WWINLINE void Matrix3D::Rotate_Z(float theta)

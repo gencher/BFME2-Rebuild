@@ -20,11 +20,13 @@
 #include "GameClient/DrawModule.h"
 #include "WW3D2/Shadow.h"
 #include "GameClient/ParticleBoneInfo.h"
+#include "WWMath/Matrix3D.h"
 
 class INI;
 class ModelConditionFlags;
 class RenderObjClass;
 class TerrainTracksRenderObjClass;
+struct BfmePod248;
 
 // One model condition state of the draw module data. Only the fields the recovered code touches are named.
 struct ModelConditionInfo
@@ -182,9 +184,15 @@ protected:
 	void doStartOrStopParticleSys();										// 0x000B6EDE
 public:
 	void applySubObjectVisibility(SubObjectVisibility *info, RenderObjClass *subObject, Int subObjectIndex);	// 0x000B3885
+	void rva000B710D(Matrix3D &mtx);
+	PolygonTrigger *getPolygon(RenderObjClass *robj, Real *height);
+	Bool getRamp(BridgeInfo *info, AsciiString boneName, PolygonTrigger **polygon, RenderObjClass **mesh, Bool useObjectTransform);
+	Bool rva000B4CE2(Real *angle);
 protected:
 
-	Byte m_unk0x14[0x36];			// 0x14
+	Byte m_unk0x14[4];				// 0x14
+	const BfmePod248 *m_curAnimState;	// 0x18: the animation state (adjustAnimation reads its animations at +0x50 and its script at +0x6C)
+	Byte m_unk0x1C[0x2E];			// 0x1C
 	Bool m_shadowEnabled;			// 0x4A
 	Bool m_unk0x4B;					// 0x4B
 	Bool m_hidden;					// 0x4C
@@ -199,11 +207,22 @@ protected:
 	Bool m_pauseAnimation;			// 0x81
 	Byte m_unk0x82[2];				// 0x82
 	Int m_animationMode;			// 0x84
-	Byte m_unk0x88[0x1DC];			// 0x88
+	Byte m_unk0x88[4];				// 0x88
+	Real m_parentTurnAngle;			// 0x8C: the turn toward the parent bone's heading (the constructor clears it)
+	Byte m_unk0x90[0x14];			// 0x90
+	DrawableID m_parentDrawableID;	// 0xA4: the drawable whose bone this one rides on
+	Byte m_unk0xA8[0xC];			// 0xA8
+	AsciiString m_parentBoneName;	// 0xB4
+	Byte m_unk0xB8[0x1AC];			// 0xB8
 	AsciiString m_rampNames[2];		// 0x264
-	Byte m_unk0x26C[0x22];			// 0x26C
+	Real m_constructionPercent;		// 0x26C: the object's construction percent, copied at the start of a logic frame
+	Byte m_unk0x270[0x1E];			// 0x270
 	Bool m_unk0x28E;				// 0x28E
-	Byte m_unk0x28F[0x59];			// 0x28F
+	Byte m_unk0x28F;				// 0x28F
+	Matrix3D m_blendMatrix;			// 0x290: the transform the draw blends away from (the drawable's at construction)
+	Real m_blendFraction;			// 0x2C0: 1 once the blend is done (the constructor's value)
+	UnsignedInt m_blendFrame;		// 0x2C4: the client frame of the last blend step
+	Byte m_unk0x2C8[0x20];			// 0x2C8
 };
 
 typedef char W3DScriptedModelDrawSize[(sizeof(W3DScriptedModelDraw) == 0x2E8) ? 1 : -1];
