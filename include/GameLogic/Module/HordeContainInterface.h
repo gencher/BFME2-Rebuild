@@ -50,6 +50,7 @@ class Team;
 class ObjectFilter;
 class Rva002390CB;
 enum CommandSourceType;
+enum TerrainDecalType;
 // The member lists slots 17, 30 and 67 take (STLport lists); TUs built without STLport see the same
 // slot layout with an opaque reference type.
 #if defined(_STLPORT_VERSION)
@@ -169,12 +170,12 @@ public:
 	virtual Int rva00468F68() = 0;	// 97 0x00468F68
 	virtual UnsignedInt rva00468F7E() = 0;	// 98 0x00468F7E: a total read unsigned (evaluateUnitHealth 0x003E5587)
 	virtual Object * rva004708BC(const Matrix3D *) = 0;	// 99 0x004708BC
-	virtual void hordeSlot100() = 0;	// 100 0x0046D4BD
+	virtual void hordeSlot100(Coord3D *center, Coord3D *normal) = 0;	// 100 0x0046D4BD: the mean drawable position of the riders and members, set on the terrain layer when any is airborne
 	virtual void hordeSlot101() = 0;	// 101 0x00468F9F
-	virtual void hordeSlot102(Int value) = 0;	// 102 0x0046F831
+	virtual void set(Int value) = 0;	// 102 0x0046F831: stores +0x2A8 (the map's name)
 	virtual void backAwaySomeMembersFrom(Object *) = 0;	// 103 0x004756C9
 	virtual void hordeSlot104(Bool value) = 0;	// 104 0x0046F84C
-	virtual Bool hordeSlot105() = 0;	// 105 0x0046F859
+	virtual UnsignedByte get() const = 0;	// 105 0x0046F859: reads +0x2AC (the map's name)
 	virtual void hordeSlot106() = 0;	// 106 0x00473B36
 	virtual void rva0046D8AE() = 0;	// 107 0x0046D8AE
 	virtual void rva0046D7AF(const Coord3D *position) = 0;	// 108 0x0046D7AF: teleports every rider that is not a horde member to `position` (the map spells the argument int)
@@ -193,7 +194,7 @@ public:
 	virtual void rva0046981C() = 0;	// 121 0x0046981C
 	virtual void rva00469851() = 0;	// 122 0x00469851
 	virtual void rva0046DE2D(const FXList *) = 0;	// 123 0x0046DE2D
-	virtual void hordeSlot124() = 0;	// 124 0x0046DA6B
+	virtual void hordeSlot124(TerrainDecalType decal, Real a, Real b, ObjectFilter *filter) = 0;	// 124 0x0046DA6B: sets the terrain decal (and 0x00270644 a, b) on the filtered riders' and members' drawables
 	virtual Bool rva0046992C() = 0;	// 125 0x0046992C
 	virtual void hordeSlot126() = 0;	// 126 0x00475F61
 	virtual Bool rva004698BC() = 0;	// 127 0x004698BC

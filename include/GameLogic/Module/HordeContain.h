@@ -289,12 +289,12 @@ public:
 	virtual Int rva00468F68();	// 97 0x00468F68
 	virtual UnsignedInt rva00468F7E();	// 98 0x00468F7E
 	virtual Object * rva004708BC(const Matrix3D *);	// 99 0x004708BC
-	virtual void hordeSlot100();	// 100 0x0046D4BD
+	virtual void hordeSlot100(Coord3D *center, Coord3D *normal);	// 100 0x0046D4BD
 	virtual void hordeSlot101();	// 101 0x00468F9F
-	virtual void hordeSlot102(Int value);	// 102 0x0046F831
+	virtual void set(Int value);	// 102 0x0046F831
 	virtual void backAwaySomeMembersFrom(Object *);	// 103 0x004756C9
 	virtual void hordeSlot104(Bool value);	// 104 0x0046F84C
-	virtual Bool hordeSlot105();	// 105 0x0046F859
+	virtual UnsignedByte get() const;	// 105 0x0046F859
 	virtual void hordeSlot106();	// 106 0x00473B36
 	virtual void rva0046D8AE();	// 107 0x0046D8AE
 	virtual void rva0046D7AF(const Coord3D *position);	// 108 0x0046D7AF
@@ -313,7 +313,7 @@ public:
 	virtual void rva0046981C();	// 121 0x0046981C
 	virtual void rva00469851();	// 122 0x00469851
 	virtual void rva0046DE2D(const FXList *);	// 123 0x0046DE2D
-	virtual void hordeSlot124();	// 124 0x0046DA6B
+	virtual void hordeSlot124(TerrainDecalType decal, Real a, Real b, ObjectFilter *filter);	// 124 0x0046DA6B
 	virtual Bool rva0046992C();	// 125 0x0046992C
 	virtual void hordeSlot126();	// 126 0x00475F61
 	virtual Bool rva004698BC();	// 127 0x004698BC
