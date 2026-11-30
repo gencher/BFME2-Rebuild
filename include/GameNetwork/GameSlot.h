@@ -66,6 +66,8 @@ UnsignedByte Rva0056BD91Pack(UnsignedByte first, UnsignedByte second, char third
 // The address a slot's state change is told about (setState 0x003FFC28's third argument; an address word and a port word).
 struct GameSlotConnectInfo
 {
+	GameSlotConnectInfo() {}
+	GameSlotConnectInfo(UnsignedInt ip, UnsignedShort port) : m_ip(ip), m_port(port) {}	// the setState temporaries in 0x005A2DB7 (a dword and a word store)
 	UnsignedInt m_ip;
 	UnsignedShort m_port;
 };
@@ -98,7 +100,7 @@ public:
 	virtual LANGameSlot *slot5() { return 0; }			// slot 5, 0x000D43D0 (name not evidenced)
 	virtual GameSpyGameSlot *slot6() { return 0; }			// slot 6, 0x000D43D0 (name not evidenced)
 
-	Bool isOpen() const { return m_state == SLOT_OPEN; }			// 0x0029B257
+	Bool isOpen() const;											// 0x0029B257 DRAFT: out of line like isHuman (Zero Hour defines it in GameInfo.cpp); GameInfo.cpp must define it for getNumOpenOrOccupiedSlots 0x003FF987 to keep its inline expansion
 	Bool isHuman() const;											// 0x003FF0F1 (out of line in GameInfo.cpp: other units call it, the callers in that file inline it)
 	Bool isOccupied() const;										// 0x003FF0FB
 	Bool isAI() const;												// 0x003FF127
@@ -113,10 +115,20 @@ public:
 	Int getPlayerTemplate() const { return m_playerTemplate; }
 	Int getTeamNumber() const { return m_teamNumber; }
 	Int getHandicap() const { return m_unk0x20; }
+	// DRAFT: inline getters of +0x14 and the hero fields (names not evidenced; ProcessGameSpyResponses 0x005A2DB7 only matches when
+	// its saved-slot restore reads these through inline calls, as it reads color, template, team and handicap).
+	Int getUnk0x14() const { return m_unk0x14; }
+	Int getHeroKind() const { return m_heroKind; }
+	UnsignedInt getUnk0x54() const { return m_unk0x54; }
+	UnsignedInt getUnk0x58() const { return m_unk0x58; }
+	Int getUnk0x5C() const { return m_unk0x5C; }
 	Int getLivingWorldPlayerID() const { return m_livingWorldPlayerID; }
 	const UnicodeString &getName() const { return m_name; }
 	void saveOffOriginalInfo();										// 0x003FF0D4
 	UnsignedByte encodeHero() const;								// 0x003FF16F (packs the hero kind and its two ids into one byte)
+	Bool decodeHero(UnsignedByte hero);								// 0x003FF8B0 (the inverse: sets +0x50..+0x5C from the packed byte)
+	void set(Int heroIndex);										// 0x003FF0E7 (the map's name; stores +0x5C)
+	AsciiString getSerial() const;									// 0x003821B9 (a copy of the string setSerial stores at +0x1A8)
 	UnicodeString getApparentPlayerTemplateDisplayName() const;	// 0x003FFBB4 (the template name the lobby shows: Random or Observer where the slot hides it)
 	Int getApparentPlayerTemplate() const;							// 0x003FF813
 	Int getApparentColor() const;									// 0x003FF838

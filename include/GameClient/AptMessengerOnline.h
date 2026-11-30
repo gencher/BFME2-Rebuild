@@ -17,6 +17,7 @@ public:
 
 	void OnBttnInvite();
 	void UpdatePlayerTabButtons();
+	static bool ProcessGameSpyResponse(void *response);	// 0x005AF12F (the map's spelling; the GameSpy screens pass each PeerResponse they take off the queue)
 
 private:
 	bool m_unk0x2A0;

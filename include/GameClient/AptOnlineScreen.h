@@ -21,7 +21,7 @@ public:
 	virtual void Update() = 0;										// slot 3
 	virtual int rva005A6582(int, int, unsigned char, int) = 0;		// slot 4
 	virtual int GameWindowSystem(GameWindow *, unsigned int, unsigned int, unsigned int) = 0;	// slot 5
-	virtual void slot6() = 0;
+	virtual void ProcessGameSpyResponses() = 0;						// slot 6: drains the buddy, persistent-storage and peer queues (every screen's slot 6 opens with HandleBuddyResponses and HandlePersistentStorageResponses, then the peer response loop)
 	virtual bool slot7() { return true; }
 	virtual bool rva0059EF49() { return true; }									// slot 8
 	virtual bool rva005A6697() { return false; }									// slot 9

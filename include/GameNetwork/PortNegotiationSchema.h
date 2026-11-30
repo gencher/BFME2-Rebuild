@@ -53,6 +53,7 @@ struct PortNegotiationListenerList
 	PortNegotiationListenerList();							// 0x00330757
 	~PortNegotiationListenerList() { if (m_items != 0) free(m_items); }	// frees m_items
 	void apply(const PortNegotiationNotifyCall &call);		// 0x005DBDF7
+	void add(PortNegotiationListener *listener);			// 0x005A0B4C (22 bytes, shared by about a hundred callers: passes the pointer's address to the pointer-vector push_back fold 0x004DFCB0)
 	void forEach(void (PortNegotiationListener::*notify)(void *, int, int), void *arg, int value, int extra);	// 0x005DBE6A
 	PortNegotiationListener **m_items;						// +0
 	PortNegotiationListener **m_end;						// +4

@@ -204,4 +204,8 @@ public:
 	virtual void set(UnsignedByte value) = 0;										// slot 0x188, 0x0038612C (the ledger's name)
 };
 
+class GameInfo;
+void SendStatsToOtherPlayers(GameInfo *game);										// 0x00387288 (Zero Hour's PeerDefs.h declares it, there with a const pointer)
+void TearDownGameSpy(void);															// 0x00385956 (Zero Hour's PeerDefs.h declares it)
+
 #endif

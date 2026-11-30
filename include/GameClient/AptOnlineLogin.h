@@ -17,7 +17,7 @@ public:
 	virtual void Update();
 	virtual int rva005A6582(int window, int message, unsigned char key, int flags);
 	virtual int GameWindowSystem(GameWindow *window, unsigned int message, unsigned int data1, unsigned int data2);
-	virtual void slot6();
+	virtual void ProcessGameSpyResponses();		// slot 6, 0x00571C9D
 	virtual bool slot7() { return false; }
 
 	void InitGadgets(const char *name, void *data, GameWindow *window);

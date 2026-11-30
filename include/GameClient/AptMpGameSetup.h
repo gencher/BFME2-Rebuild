@@ -161,6 +161,8 @@ public:
 	void beginStartBusy();												// 0x0043DBA3: the host's start countdown reached zero: marks the panel busy and tells the owner
 	bool isStartBusy();													// 0x0043DBCA
 	void enable();														// 0x0043DB47 (the map's provisional name): sets the two enable bytes at +0x2B9 and +0x2BA
+	void requestClansUpdate();											// 0x0043DB5E: sets +0x2BB, on which OnUpdate 0x00443EA8 runs UpdateClans 0x004428C9
+	bool IsValidStartPosition(int position);							// 0x0043DCFA: forwards to the map preview's IsValidStartPosition 0x0057CB7D
 	void updateRulesPanelEnable();										// 0x0043DBE0: enables the rules panel's entry 8 unless the game's mode (rules +0x1C) is 1 or 2
 	bool HandleTeamSelection(int);										// 0x0043DFE0: a slot's team combo changed
 	bool HandleHandicapSelection(int);									// 0x0043E0C5: a slot's handicap combo changed
@@ -186,6 +188,8 @@ public:
 	void OnSortName(const char *);										// 0x0043DC75
 	void OnSortPlayers(const char *);									// 0x0043DC7F
 	void OnSortIcons(const char *);										// 0x0043DC89
+
+	static AptMpGameSetup *s_instance;									// VA 0x00E0333C: the open panel (the constructor 0x00441ECE stores itself, the destructor clears it)
 
 	MpGameSetupOwner *m_owner;											// +0x58
 	GameInfoTarget *m_ownerTarget;										// +0x5C

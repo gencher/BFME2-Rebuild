@@ -1,6 +1,8 @@
 // cl: /O1 /D_BFME_RETAIL_TREE_INSERT_LAYOUT /D_STLP_USE_MALLOC /D_STLP_USE_STATIC_LIB /D_STLP_BFME_COPY_TRIVIAL_EXTERN /D_STLP_NO_EXCEPTIONS
 // stlport46
+// psdk
 // Portions derived from Command & Conquer Generals and Command & Conquer Generals Zero Hour, (c) Electronic Arts Inc., GPL-3.0-or-later; see LICENSE and NOTICE.
+#include <winsock2.h>
 #include "GameClient/AptOnlineCustomMatch.h"
 #include "GameClient/AptSaveLoad.h"
 #include "GameClient/GameWindow.h"
@@ -22,6 +24,17 @@
 #include "GameClient/Shell.h"
 #include "GameClient/AptConnectionScreen.h"
 #include "GameNetwork/NAT.h"
+#include "GameNetwork/GameSpy/BuddyDefs.h"
+#include "GameNetwork/GameSpy/PersistentStorageDefs.h"
+#include "GameNetwork/GameSpy/PersistentStorageThread.h"
+#include "GameNetwork/GameSpy/ThreadUtils.h"
+#include "GameClient/AptMessengerOnline.h"
+#include "GameClient/AptOnline.h"
+#include "GameClient/MapMetaData.h"
+#include "GameClient/MapUtil.h"
+#include "Common/GameState.h"
+#include "Common/MultiplayerSettings.h"
+#include "Common/PlayerTemplate.h"
 int Rva00524EF4AptCall(AptPlayer *, void *, const char *, const char *);
 void Rva00433D07(GameWindow *, int);
 void Rva0032060D(GameWindow *, int);
@@ -1015,6 +1028,928 @@ bool AptOnlineCustomMatch::RequestJoinGame(const char *password)
 }
 
 // FUNCTION: BFME2 0x005A2DB7 size=9218 name=?ProcessGameSpyResponses@AptOnlineCustomMatch@@QAEXXZ evidence=N:ledger tier=A
+void AptOnlineCustomMatch::ProcessGameSpyResponses()
+{
+	HandleBuddyResponses();
+	HandlePersistentStorageResponses();
+
+	Int allowedMessages = TheGameSpyInfo->getMaxMessagesPerUpdate();
+	PeerResponse resp;
+	Bool sawImportantMessage = FALSE;
+
+	while (allowedMessages-- && !sawImportantMessage && TheGameSpyPeerMessageQueue->getResponse(resp))
+	{
+		AptMessengerOnline::ProcessGameSpyResponse(&resp);
+		switch (resp.peerResponseType)
+		{
+		case PeerResponse::PEERRESPONSE_CREATESTAGINGROOM:
+			{
+				if (resp.createStagingRoom.result == 0)
+				{
+					TheGameSpyInfo->markAsStagingRoomHost();
+					TheGameSpyGame->setGameRulesPreset(m_setup.m_mapPreview.m_mode);
+					TheGameSpyInfo->setGameOptions();
+					GameSpyStagingRoom *game = TheGameSpyInfo->getCurrentStagingRoom();
+					if (game)
+					{
+						game->m_roomName = AsciiString(resp.m_unk0x7C.c_str());
+						rva005A20A7();
+						if (TheNAT == NULL && TheGameSpyGame->getLocalSlotNum() >= 0)
+						{
+							TheNAT = new NAT;
+							BfmeNetAddress localAddress;
+							localAddress.m_ip = TheGameSpyInfo->getInternalIP();
+							localAddress.m_port = TheGameSpyInfo->vslot158();
+							TheGameSpyGame->m_localAddress = localAddress;
+							TheNAT->attachSlotList(TheGameSpyGame, TheGameSpyGame->getLocalSlotNum(), TheGameSpyGame->m_localAddress.m_ip, 0, true);
+							m_connectionScreen = new AptConnectionScreen(m_screen->m_callbackOwner);
+							TheNAT->m_schema.m_listeners.add(this);
+						}
+					}
+				}
+				else
+				{
+					GSMessageBoxOk(TheGameText->fetch("APT:CreateGame"), TheGameText->fetch("GUI:GSFailedToHost"), 0);
+					rva005A1EEE();
+				}
+			}
+			break;
+
+		case PeerResponse::PEERRESPONSE_JOINGROUPROOM:
+			{
+				sawImportantMessage = TRUE;
+				PopulateLobbyComboBox();
+				if (resp.joinGroupRoom.ok)
+				{
+					m_prefs.setLobbyRoomID(resp.joinGroupRoom.id);
+					m_prefs.write();
+				}
+			}
+			break;
+
+		case PeerResponse::PEERRESPONSE_STAGINGROOMLISTCOMPLETE:
+			{
+				PopulateGamesListBox();
+			}
+			break;
+
+		case PeerResponse::PEERRESPONSE_JOINSTAGINGROOM:
+			{
+				sawImportantMessage = TRUE;
+				if (m_x4A0)
+				{
+					m_x4A0 = false;
+					void *level = m_screen->m_callbackOwner;
+					Rva00524EF4AptCall(g_bfmeAptWindowManager, level, slot10(), "ClosePassword");
+				}
+				Bool isHostPresent = TRUE;
+				if (resp.joinStagingRoom.ok == TRUE)
+				{
+					GameSpyStagingRoom *room = TheGameSpyInfo->getCurrentStagingRoom();
+					if (!room)
+					{
+						isHostPresent = FALSE;
+					}
+					else
+					{
+						isHostPresent = FALSE;
+						for (Int i = 0; i < MAX_SLOTS; ++i)
+						{
+							AsciiString hostName;
+							hostName.translate(room->getConstSlot(0)->m_name);
+							const char *playerName = resp.stagingRoomPlayerNames[i].c_str();
+							char name[256] = "";
+							strncpy(name, playerName, 255);
+							if (strcmp(hostName.str(), name) == 0)
+							{
+								isHostPresent = TRUE;
+							}
+						}
+					}
+				}
+				if (resp.joinStagingRoom.ok == TRUE && isHostPresent)
+				{
+					GameSpyStagingRoom *joined = TheGameSpyInfo->getCurrentStagingRoom();
+					if (joined)
+					{
+						rva005A20A7();
+					}
+				}
+				else
+				{
+					UnicodeString s;
+					switch (resp.joinStagingRoom.result)
+					{
+					case 1:
+						s = TheGameText->fetch("GUI:JoinFailedRoomFull");
+						break;
+					case 2:
+						s = TheGameText->fetch("GUI:JoinFailedInviteOnly");
+						break;
+					case 3:
+						s = TheGameText->fetch("GUI:JoinFailedBannedFromRoom");
+						break;
+					case 4:
+						s = TheGameText->fetch("GUI:JoinFailedBadPassword");
+						break;
+					case 5:
+						s = TheGameText->fetch("GUI:JoinFailedAlreadyInRoom");
+						break;
+					case 7:
+						s = TheGameText->fetch("GUI:JoinFailedNoConnection");
+						break;
+					case 9:
+						s = TheGameText->fetch("GUI:JoinFailedGameInPlay");
+						break;
+					default:
+						s.format(TheGameText->fetchPtr("GUI:JoinFailedGeneralError"), resp.joinStagingRoom.result);
+						break;
+					}
+					AptOnline *shell = static_cast<AptOnline *>(m_screen);
+					if (shell->m_messageBoxUp)
+						shell->closeMessageBox();
+					GSMessageBoxOk(TheGameText->fetch("GUI:JoinFailedDefault"), s, 0);
+					rva005A1EEE();
+				}
+			}
+			break;
+
+		case PeerResponse::PEERRESPONSE_FAILEDTOHOST:
+			{
+				GSMessageBoxOk(TheGameText->fetch("APT:CreateGame"), TheGameText->fetch("GUI:GSFailedToHost"), 0);
+				rva005A1EEE();
+			}
+			break;
+
+		case PeerResponse::PEERRESPONSE_GAMESTART:
+			{
+				sawImportantMessage = TRUE;
+				GameSpyStagingRoom *myGame = TheGameSpyInfo->getCurrentStagingRoom();
+				if (!myGame || !myGame->m_inGame)
+					break;
+				if (!TheGameSpyGame)
+					break;
+				SendStatsToOtherPlayers(TheGameSpyGame);
+				m_setup.slot1();
+				myGame->m_unk0x1018 = resp.gameStart.seed;
+				*TheGameSpyGame = *myGame;
+				TheGameSpyGame->startGame(0);
+				if (TheGameSpyGame->m_gameRules[1])
+				{
+					GameSpyStagingRoom *game = TheGameSpyGame;
+					game->m_hasStatsGame = true;
+					game->m_unk0xFF8 = 3;
+				}
+				else
+				{
+					myGame->m_hasStatsGame = false;
+					myGame->m_unk0xFF8 = 0;
+				}
+				m_state = 14;
+			}
+			break;
+
+		case PeerResponse::PEERRESPONSE_PLAYERINFO:
+			{
+				m_setup.enable();
+				TheGameSpyInfo->setGameOptions();
+			}
+			break;
+
+		case PeerResponse::PEERRESPONSE_PLAYERJOIN:
+			{
+				if (resp.player.roomType == GroupRoom)
+					break;
+				if (resp.player.roomType != StagingRoom)
+					break;
+				sawImportantMessage = TRUE;
+				TheGameSpyInfo->updatePlayerInfo(&resp, AsciiString::TheEmptyString);
+
+				GameSpyStagingRoom *game = TheGameSpyInfo->getCurrentStagingRoom();
+				Bool kicked = FALSE;
+				if (TheGameSpyInfo->amIHost() && game)
+				{
+					if (m_state == 7 || m_state == 8)
+					{
+						PeerRequest req;
+						req.peerRequestType = PeerRequest::PEERREQUEST_UTMPLAYER;
+						req.UTM.isStagingRoom = TRUE;
+						req.id = "KICK/";
+						req.nick = resp.nick.c_str();
+						req.options = "GameStarted";
+						TheGameSpyPeerMessageQueue->addRequest(req);
+						kicked = TRUE;
+					}
+					else
+					{
+						Int numPlayers = 0;
+						for (Int player = 0; player < MAX_SLOTS; ++player)
+						{
+							if (game->getSlot(player)->isOccupied() && game->getSlot(player)->m_playerTemplate != -2)
+							{
+								++numPlayers;
+							}
+						}
+
+						Int numStartingSpots = MAX_SLOTS;
+						const MapMetaData *md = TheMapCache->findMap(game->getMap());
+						if (md != NULL)
+						{
+							numStartingSpots = md->m_numPlayers;
+						}
+
+						Int openSlotIndex = -1;
+						for (Int i = 0; i < MAX_SLOTS; ++i)
+						{
+							const GameSlot *slot = game->getConstSlot(i);
+							if (slot && slot->isOpen())
+							{
+								openSlotIndex = i;
+								break;
+							}
+						}
+
+						if (openSlotIndex >= 0)
+						{
+							GameSlot newSlot;
+							UnicodeString uName;
+							uName.translate(resp.nick.c_str());
+							newSlot.setState(SLOT_PLAYER, uName, &GameSlotConnectInfo(0, 0));
+							BfmeNetAddress address;
+							address.m_ip = htonl(resp.player.IP);
+							address.m_port = 8088;
+							newSlot.m_address = address;
+							if (game->m_unk0x8C)
+							{
+								GameInfoOwned *saved = game->m_unk0xC8;
+								if (saved)
+								{
+									const GameSlot *savedSlot = &saved->m_slots[openSlotIndex];
+									newSlot.m_color = savedSlot->getColor();
+									newSlot.m_startPos = savedSlot->getUnk0x14();
+									newSlot.m_unk0x14 = savedSlot->getUnk0x14();
+									newSlot.setPlayerTemplate(savedSlot->getPlayerTemplate());
+									newSlot.m_teamNumber = savedSlot->getTeamNumber();
+									newSlot.m_unk0x20 = savedSlot->getHandicap();
+									newSlot.m_heroKind = savedSlot->getHeroKind();
+									newSlot.m_unk0x54 = savedSlot->getUnk0x54();
+									newSlot.m_unk0x58 = savedSlot->getUnk0x58();
+									newSlot.set(savedSlot->getUnk0x5C());
+									newSlot.m_unk0x40 = 1;
+								}
+							}
+							game->setSlot(openSlotIndex, newSlot);
+							GameSpyGameSlot *gsSlot = game->getGameSpySlot(openSlotIndex);
+							if (gsSlot)
+							{
+								gsSlot->m_profileID = resp.player.profileID;
+							}
+							game->resetAccepted();
+							TheGameSpyInfo->setGameOptions();
+							if (TheNAT)
+							{
+								TheNAT->processPlayerJoin(openSlotIndex);
+							}
+						}
+						else
+						{
+							PeerRequest req;
+							req.peerRequestType = PeerRequest::PEERREQUEST_UTMPLAYER;
+							req.UTM.isStagingRoom = TRUE;
+							req.id = "KICK/";
+							req.nick = resp.nick.c_str();
+							req.options = "GameFull";
+							TheGameSpyPeerMessageQueue->addRequest(req);
+							kicked = TRUE;
+							TheGameSpyInfo->setGameOptions();
+						}
+					}
+				}
+				if (!kicked)
+					Rva0059FF9DDo();
+			}
+		case PeerResponse::PEERRESPONSE_PLAYERCHANGEDFLAGS:
+			{
+				m_setup.enable();
+			}
+			break;
+
+		case PeerResponse::PEERRESPONSE_PLAYERKEYCHANGED:
+			{
+				m_setup.enable();
+			}
+			break;
+
+		case PeerResponse::PEERRESPONSE_PLAYERLEFT:
+			{
+				sawImportantMessage = TRUE;
+				TheGameSpyInfo->playerLeftGroupRoom(resp.nick.c_str());
+
+				if (TheGameSpyGame && TheGameSpyGame->m_inProgress)
+					break;
+
+				if (m_state != 8)
+				{
+					GameSpyStagingRoom *game = TheGameSpyInfo->getCurrentStagingRoom();
+					if (game)
+					{
+						Int idx = game->getSlotNum(resp.nick.c_str());
+						if (idx >= 0)
+						{
+							if (TheGameSpyInfo->amIHost())
+							{
+								game->getSlot(idx)->setState(SLOT_OPEN, UnicodeString::TheEmptyString, &GameSlotConnectInfo(0, 0));
+								game->resetAccepted();
+							}
+							if (TheNAT)
+							{
+								TheNAT->processPlayerLeave(idx);
+							}
+						}
+					}
+
+					TheGameSpyInfo->setGameOptions();
+					m_setup.enable();
+
+					if (game && !TheGameSpyInfo->amIHost())
+					{
+						Int idx = game->getSlotNum(resp.nick.c_str());
+						if (idx == 0)
+						{
+							game->reset();
+							TheGameSpyInfo->leaveStagingRoom();
+							m_setup.slot1();
+							GSMessageBoxOk(TheGameText->fetch("GUI:HostLeftTitle"), TheGameText->fetch("GUI:HostLeft"), 0);
+							rva005A1EEE();
+						}
+					}
+				}
+			}
+			break;
+
+		case PeerResponse::PEERRESPONSE_DISCONNECT:
+			{
+				sawImportantMessage = TRUE;
+				UnicodeString title, body;
+				AsciiString disconMunkee;
+				disconMunkee.format("GUI:GSDisconReason%d", resp.discon.reason);
+				title = TheGameText->fetch("GUI:GSErrorTitle");
+				body = TheGameText->fetch(disconMunkee);
+				Rva00548C1ACleanup();
+				GSMessageBoxOk(title, body, 0);
+				TheGameSpyInfo->reset();
+				TheShell->pop();
+				TearDownGameSpy();
+			}
+			break;
+
+		case PeerResponse::PEERRESPONSE_ROOMUTM:
+			{
+				if (m_state == 14)
+					break;
+				sawImportantMessage = TRUE;
+				if (!strcmp(resp.command.c_str(), "SL"))
+				{
+					// slotlist
+					GameSpyStagingRoom *game = TheGameSpyInfo->getCurrentStagingRoom();
+					PlayerInfoMap::iterator it = TheGameSpyInfo->getPlayerInfoMap()->find(AsciiString(resp.nick.c_str()));
+					AsciiString senderName;
+					if (it != TheGameSpyInfo->getPlayerInfoMap()->end())
+						senderName = it->second.m_locale;
+					else
+						senderName.set(resp.nick.c_str());
+					Bool isValidSlotList = game && game->getSlot(0) && game->getSlot(0)->isPlayer(senderName) && !TheGameSpyInfo->amIHost();
+					if (!isValidSlotList)
+					{
+						if (!game)
+						{
+						}
+						else
+						{
+							if (!game->getSlot(0))
+							{
+							}
+							else
+							{
+								if (TheGameSpyInfo->amIHost())
+								{
+								}
+							}
+						}
+					}
+					else
+					{
+						AsciiString oldMap = game->getMap();
+						UnsignedInt oldMapCRC, newMapCRC;
+						oldMapCRC = game->m_mapCRC;
+
+						AsciiString options = resp.commandOptions.c_str();
+						options.trim();
+						UnicodeString names[MAX_SLOTS];
+						UnsignedShort ports[MAX_SLOTS];
+						UnsignedInt ips[MAX_SLOTS];
+						Int i;
+						for (i = 0; i < MAX_SLOTS; ++i)
+						{
+							if (game->getConstSlot(i) && game->getConstSlot(i)->isHuman() && game->getConstSlot(i)->getName().getLength() > 0)
+							{
+								ips[i] = game->getConstSlot(i)->m_address.m_ip;
+								ports[i] = game->getConstSlot(i)->m_address.m_port;
+								names[i] = game->getConstSlot(i)->m_name;
+							}
+							else
+							{
+								ips[i] = 0;
+								ports[i] = 0;
+							}
+						}
+						Bool optionsOK = ParseAsciiStringToGameInfo(game, options.str(), FALSE);
+						Bool wasInGame = m_x4A8 >= 0;
+						Int newLocalSlotNum = (game->m_inGame) ? game->getLocalSlotNum() : -1;
+						m_x4A8 = newLocalSlotNum;
+						Bool isInGame = newLocalSlotNum >= 0;
+						if (!optionsOK)
+						{
+							break;
+						}
+						for (i = 0; i < MAX_SLOTS; ++i)
+						{
+							if (ips[i])
+							{
+								GameSlot *slot = game->getSlot(i);
+								if (slot && slot->isHuman() && slot->m_name.compare(names[i]) == 0)
+								{
+									BfmeNetAddress address;
+									address.m_ip = ips[i];
+									address.m_port = ports[i];
+									slot->m_address = address;
+								}
+							}
+						}
+						if (!isInGame)
+						{
+							for (Int i = 0; i < MAX_SLOTS; ++i)
+							{
+								const GameSpyGameSlot *slot = game->getGameSpySlot(i);
+								if (slot && slot->isHuman())
+								{
+									UnicodeString munkee;
+									munkee.format((const unsigned short *)L"\t%d: %ls", i, slot->m_name.str());
+								}
+							}
+						}
+						m_setup.enable();
+
+						// if I changed map availability, send it across
+						newMapCRC = game->m_mapCRC;
+						if (isInGame)
+						{
+							m_lastPingUpdateTime = timeGetTime();
+							if ((oldMapCRC ^ newMapCRC) || !wasInGame)
+							{
+								// it changed.  send it
+								UnicodeString hostName = TheGameSpyInfo->getCurrentStagingRoom()->getSlot(0)->m_name;
+								AsciiString asciiName;
+								asciiName.translate(hostName);
+								PeerRequest req;
+								req.peerRequestType = PeerRequest::PEERREQUEST_UTMPLAYER;
+								req.UTM.isStagingRoom = TRUE;
+								req.id = "MAP";
+								req.nick = asciiName.str();
+								req.options = (game->getSlot(m_x4A8)->m_hasMap) ? "1" : "0";
+								TheGameSpyPeerMessageQueue->addRequest(req);
+								if (!game->getSlot(m_x4A8)->m_hasMap)
+								{
+									UnicodeString text;
+									UnicodeString mapDisplayName;
+									const MapMetaData *mapData = TheMapCache->findMap(game->getMap());
+									Bool willTransfer = TRUE;
+									if (mapData)
+									{
+										mapDisplayName.format((const unsigned short *)L"%ls", mapData->m_displayName.str());
+										willTransfer = !mapData->m_isOfficial;
+									}
+									else
+									{
+										mapDisplayName.format((const unsigned short *)L"%hs", TheGameState->getMapLeafName(game->getMap()).str());
+										willTransfer = Rva00300E42Check(game);
+									}
+									if (willTransfer)
+										text.format(TheGameText->fetchPtr("GUI:LocalPlayerNoMapWillTransfer"), mapDisplayName.str());
+									else
+										text.format(TheGameText->fetchPtr("GUI:LocalPlayerNoMap"), mapDisplayName.str());
+									TheGameSpyInfo->addText(text, GameSpyColor[0]);
+								}
+							}
+							if (!m_x4B4)
+							{
+								m_x4B4 = TRUE;
+							}
+						}
+						else
+						{
+							if (m_lastPingUpdateTime && m_lastPingUpdateTime < timeGetTime() - 10000)
+							{
+								// can't see ourselves
+								GameSpyStagingRoom *room = TheGameSpyInfo->getCurrentStagingRoom();
+								if (room)
+									room->reset();
+								TheGameSpyInfo->leaveStagingRoom();
+								GSMessageBoxOk(TheGameText->fetch("GUI:GSErrorTitle"), TheGameText->fetch("GUI:GSKicked"), 0);
+								m_setup.slot1();
+								rva005A1EEE();
+							}
+						}
+					}
+				}
+				else if (!strcmp(resp.command.c_str(), "PN"))
+				{
+					// player names
+					GameSpyStagingRoom *game = TheGameSpyInfo->getCurrentStagingRoom();
+					AsciiString senderName;
+					PlayerInfoMap::iterator it = TheGameSpyInfo->getPlayerInfoMap()->find(AsciiString(resp.nick.c_str()));
+					if (it != TheGameSpyInfo->getPlayerInfoMap()->end())
+						senderName = it->second.m_locale;
+					else
+						senderName.set(resp.nick.c_str());
+					Bool valid = game && game->getSlot(0) && game->getSlot(0)->isPlayer(senderName) && !TheGameSpyInfo->amIHost();
+					if (!valid)
+						break;
+					Int slotNum = -1;
+					AsciiString options = resp.commandOptions.c_str();
+					AsciiString token;
+					AsciiString name;
+					while (options.nextToken(&token, ",=") && options.nextToken(&name, ",="))
+					{
+						if (sscanf(token.str(), "%d", &slotNum) != 1)
+							break;
+						if (slotNum >= 0 && slotNum < MAX_SLOTS)
+						{
+							GameSlot *slot = game->getSlot(slotNum);
+							if (slot && !name.isEmpty())
+							{
+								UnicodeString uName(MultiByteToWideCharSingleLine(name.str()).c_str());
+								slot->m_name = uName;
+							}
+						}
+					}
+				}
+				else if (!strcmp(resp.command.c_str(), "HWS"))
+				{
+					// host wants to start
+					GameSpyStagingRoom *game = TheGameSpyInfo->getCurrentStagingRoom();
+					if (game && game->m_inGame && game->getSlot(0) && game->getSlot(0)->isPlayer(resp.nick.c_str()))
+					{
+						GameSlot *slot = game->getSlot(game->getLocalSlotNum());
+						if (slot && !slot->m_isAccepted)
+						{
+							TheGameSpyInfo->addText(TheGameText->fetch("GUI:HostWantsToStart"), GameSpyColor[0]);
+						}
+					}
+				}
+				else if (!strcmp(resp.command.c_str(), "DUI"))
+				{
+					GameSpyStagingRoom *game = TheGameSpyInfo->getCurrentStagingRoom();
+					if (game && game->m_inGame && !game->amIHost() && game->getSlot(0) && game->getSlot(0)->isPlayer(resp.nick.c_str()))
+					{
+						m_setup.beginStartBusy();
+					}
+				}
+				else if (!strcmp(resp.command.c_str(), "EUI"))
+				{
+					GameSpyStagingRoom *game = TheGameSpyInfo->getCurrentStagingRoom();
+					if (game && game->m_inGame && !game->amIHost() && game->getSlot(0) && game->getSlot(0)->isPlayer(resp.nick.c_str()))
+					{
+						m_setup.rva0043DC0F();
+					}
+				}
+				else if (!_stricmp(resp.command.c_str(), "NAT"))
+				{
+					if (TheNAT != NULL)
+					{
+						TheNAT->processGlobalMessage(-1, resp.commandOptions.c_str());
+					}
+				}
+				else if (!_stricmp(resp.command.c_str(), "Pings"))
+				{
+					GameSpyStagingRoom *game = TheGameSpyInfo->getCurrentStagingRoom();
+					if (game && !TheGameSpyInfo->amIHost())
+					{
+						AsciiString pings = resp.commandOptions.c_str();
+						AsciiString token;
+						for (Int i = 0; i < MAX_SLOTS; ++i)
+						{
+							GameSpyGameSlot *slot = game->getGameSpySlot(i);
+							if (pings.nextToken(&token, ","))
+							{
+								token.trim();
+								slot->setPingString(token);
+							}
+							else
+							{
+								slot->setPingString("");
+							}
+						}
+					}
+				}
+				else if (!_stricmp(resp.command.c_str(), "PIDS"))
+				{
+					GameSpyStagingRoom *game = TheGameSpyInfo->getCurrentStagingRoom();
+					if (game)
+					{
+						if (!TheGameSpyInfo->amIHost())
+						{
+							AsciiString pids = resp.commandOptions.c_str();
+							AsciiString token;
+							for (Int i = 0; i < MAX_SLOTS; ++i)
+							{
+								GameSpyGameSlot *slot = game->getGameSpySlot(i);
+								if (pids.nextToken(&token, ","))
+								{
+									token.trim();
+									char buf[32] = "0x";
+									strcat(buf, token.str());
+									Int profileID = 0;
+									sscanf(buf, "%x", &profileID);
+									slot->m_profileID = profileID;
+								}
+								else
+								{
+									slot->m_profileID = 0;
+								}
+								if (pids.nextToken(&token, ","))
+								{
+									token.trim();
+									slot->setSerial(token);
+								}
+								else
+								{
+									slot->setSerial(AsciiString::TheEmptyString);
+								}
+							}
+						}
+						m_setup.requestClansUpdate();
+					}
+				}
+			}
+			break;
+
+		case PeerResponse::PEERRESPONSE_PLAYERUTM:
+			{
+				sawImportantMessage = TRUE;
+				if (!strcmp(resp.command.c_str(), "STATS"))
+				{
+					PSPlayerStats stats(0);
+					if (stats.getID() && TheGameSpyPSMessageQueue->findPlayerStatsByID(stats.getID()).getID() == 0)
+						TheGameSpyPSMessageQueue->trackPlayerStats(stats);
+					break;
+				}
+				GameSpyStagingRoom *game = TheGameSpyInfo->getCurrentStagingRoom();
+				if (game)
+				{
+					PlayerInfoMap::iterator it = TheGameSpyInfo->getPlayerInfoMap()->find(AsciiString(resp.nick.c_str()));
+					AsciiString senderName;
+					if (it != TheGameSpyInfo->getPlayerInfoMap()->end())
+						senderName = it->second.m_locale;
+					else
+						senderName.set(resp.nick.c_str());
+					Int slotNum = game->getSlotNum(senderName);
+					if ((slotNum >= 0) && (slotNum < MAX_SLOTS) && (!_stricmp(resp.command.c_str(), "NAT")))
+					{
+						// this is a command for NAT negotiations, pass if off to TheNAT
+						if (TheNAT != NULL)
+						{
+							TheNAT->processGlobalMessage(slotNum, resp.commandOptions.c_str());
+						}
+					}
+					if (slotNum <= 0 && !TheGameSpyInfo->amIHost())
+					{
+						if (!strcmp(resp.command.c_str(), "KICK"))
+						{
+							// oops - we've been kicked.  bail.
+							GameSpyStagingRoom *room = TheGameSpyInfo->getCurrentStagingRoom();
+							if (room)
+								room->reset();
+							TheGameSpyInfo->leaveStagingRoom();
+							UnicodeString message = TheGameText->fetch("GUI:GSKicked");
+							AsciiString commandMessage = resp.commandOptions.c_str();
+							commandMessage.trim();
+							if (commandMessage.compare("GameStarted") == 0)
+							{
+								message = TheGameText->fetch("GUI:GSKickedGameStarted");
+							}
+							else if (commandMessage.compare("GameFull") == 0)
+							{
+								message = TheGameText->fetch("GUI:GSKickedGameFull");
+							}
+							GSMessageBoxOk(TheGameText->fetch("GUI:GSErrorTitle"), message, 0);
+							m_setup.slot1();
+							rva005A1EEE();
+						}
+					}
+					else if (slotNum > 0 && TheGameSpyInfo->amIHost())
+					{
+						if (!strcmp(resp.command.c_str(), "READY"))
+						{
+							game->getSlot(slotNum)->m_isAccepted = true;
+							TheGameSpyInfo->setGameOptions();
+							m_setup.enable();
+						}
+						else if (!strcmp(resp.command.c_str(), "UNREADY"))
+						{
+							game->getSlot(slotNum)->unAccept();
+							TheGameSpyInfo->setGameOptions();
+							m_setup.enable();
+						}
+						else if (!strcmp(resp.command.c_str(), "MAP"))
+						{
+							Bool hasMap = atoi(resp.commandOptions.c_str()) != 0;
+							game->getSlot(slotNum)->setMapAvailability(hasMap);
+							if (!hasMap)
+							{
+								// tell the host the user doesn't have the map
+								UnicodeString mapDisplayName;
+								const MapMetaData *mapData = TheMapCache->findMap(game->getMap());
+								Bool willTransfer = Rva00300E42Check(game);
+								if (mapData)
+								{
+									mapDisplayName.format((const unsigned short *)L"%ls", const_cast<MapMetaData *>(mapData)->bfme_getDisplayName(true).str());
+								}
+								else
+								{
+									mapDisplayName.format((const unsigned short *)L"%hs", game->getMap().str());
+								}
+								UnicodeString text;
+								if (willTransfer)
+									text.format(TheGameText->fetchPtr("GUI:PlayerNoMapWillTransfer"), game->getSlot(slotNum)->getName().str(), mapDisplayName.str());
+								else
+									text.format(TheGameText->fetchPtr("GUI:PlayerNoMap"), game->getSlot(slotNum)->getName().str(), mapDisplayName.str());
+								TheGameSpyInfo->addText(text, GameSpyColor[0]);
+							}
+							m_setup.enable();
+						}
+						else if (!strcmp(resp.command.c_str(), "REQ"))
+						{
+							AsciiString options = resp.commandOptions.c_str();
+							options.trim();
+
+							Bool change = false;
+							Bool shouldUnaccept = false;
+							AsciiString key;
+							options.nextToken(&key, "=");
+							Int val = atoi(options.str() + 1);
+							UnsignedInt uVal = atoi(options.str() + 1);
+
+							GameSpyGameSlot *slot = game->getGameSpySlot(slotNum);
+							if (!slot)
+								break;
+
+							if (key.compare("Color") == 0)
+							{
+								if (val >= -1 && val < TheMultiplayerSettings->getNumColors() && val != slot->getColor() && slot->m_playerTemplate != -2)
+								{
+									slot->m_color = val;
+									change = true;
+								}
+							}
+							else if (key.compare("PlayerTemplate") == 0)
+							{
+								if (val >= -2 && val < ThePlayerTemplateStore->getPlayerTemplateCount() && val != slot->m_playerTemplate)
+								{
+									slot->setPlayerTemplate(val);
+									if (val == -2)
+									{
+										slot->m_color = -1;
+										slot->m_unk0x20 = 0;
+										slot->m_startPos = -1;
+										slot->m_unk0x14 = -1;
+										slot->m_teamNumber = -1;
+									}
+									change = true;
+									shouldUnaccept = true;
+								}
+							}
+							else if (key.compare("StartPos") == 0)
+							{
+								if (val >= -1 && val != slot->getStartPos() && slot->m_playerTemplate != -2)
+								{
+									Bool startPosAvailable = TRUE;
+									if (val != -1)
+									{
+										for (Int i = 0; i < MAX_SLOTS; i++)
+										{
+											GameSlot *checkSlot = game->getSlot(i);
+											if (val == checkSlot->getStartPos() && slot != checkSlot)
+											{
+												startPosAvailable = FALSE;
+												break;
+											}
+										}
+										if (startPosAvailable && AptMpGameSetup::s_instance)
+											startPosAvailable = AptMpGameSetup::s_instance->IsValidStartPosition(val);
+									}
+									if (startPosAvailable)
+									{
+										slot->m_startPos = val;
+										slot->m_unk0x14 = val;
+									}
+									change = true;
+									shouldUnaccept = true;
+								}
+							}
+							else if (key.compare("Team") == 0)
+							{
+								if (val >= -1 && val < MAX_SLOTS / 2 && val != slot->getTeamNumber() && slot->m_playerTemplate != -2)
+								{
+									slot->m_teamNumber = val;
+									change = true;
+									shouldUnaccept = true;
+								}
+							}
+							else if (key.compare("clanID") == 0)
+							{
+								if (slot->getSerial().compare(options.str() + 1) != 0 && slot->m_playerTemplate != -2)
+								{
+									slot->setSerial(AsciiString(options.str() + 1));
+									m_setup.requestClansUpdate();
+									change = true;
+									shouldUnaccept = true;
+								}
+							}
+							else if (key.compare("Hero") == 0)
+							{
+								if (slot->m_playerTemplate == -2 && val != 0)
+									val = 0;
+								Int hero0 = slot->m_heroKind;
+								Int hero1 = slot->m_unk0x54;
+								Int hero2 = slot->m_unk0x58;
+								Int hero3 = slot->m_unk0x5C;
+								slot->decodeHero(val);
+								if (hero0 != slot->m_heroKind || hero1 != slot->m_unk0x54 || hero2 != slot->m_unk0x58 || hero3 != slot->m_unk0x5C)
+								{
+									change = true;
+									shouldUnaccept = true;
+								}
+							}
+							else if (key.compare("Handicap") == 0)
+							{
+								if (val <= 0 && val >= -100 && val % 5 == 0)
+								{
+									slot->m_unk0x20 = val;
+									change = true;
+									shouldUnaccept = true;
+								}
+							}
+							else if (key.compare("IP") == 0)
+							{
+								if (uVal != slot->m_address.m_ip)
+								{
+									BfmeNetAddress address = slot->m_address;
+									address.m_ip = uVal;
+									slot->m_address = address;
+									change = true;
+									shouldUnaccept = true;
+								}
+							}
+							else if (key.compare("NAT") == 0)
+							{
+								if (val >= 0 && val <= 0x100)
+								{
+									slot->m_unk0x40 = val;
+									change = true;
+								}
+							}
+							else if (key.compare("Ping") == 0)
+							{
+								slot->setPingString(options.str() + 1);
+								TheGameSpyInfo->setGameOptions();
+							}
+							else if (key.compare("LadderRank_1v1") == 0)
+							{
+								slot->m_unk0x1D0 = atoi(options.str());
+								TheGameSpyInfo->setGameOptions();
+							}
+							else if (key.compare("LadderRank_2v2") == 0)
+							{
+								slot->m_unk0x1D4 = atoi(options.str());
+								TheGameSpyInfo->setGameOptions();
+							}
+
+							if (change)
+							{
+								if (shouldUnaccept)
+									game->resetAccepted();
+								TheGameSpyInfo->setGameOptions();
+								m_setup.enable();
+							}
+						}
+					}
+				}
+			}
+			break;
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x005A51B9 size=325 name=?DoRefresh@Rva005A5B38Box@@QAEXHPAX@Z evidence=?:placeholder tier=A
 

@@ -27,10 +27,13 @@
 #include "GameNetwork/GameSpy/PeerDefs.h"
 #include "GameNetwork/GameSpy/StagingRoomGameInfo.h"
 
+class PeerResponse;
+
 class GameSpyInfo : public GameSpyInfoInterface
 {
 public:
 	GameSpyInfo();																// 0x00385FE1
+	void updatePlayerInfo(PeerResponse *response, AsciiString oldNick);			// 0x00382D39: builds a PlayerInfo from a player response (nick, locale, record, flags, IPs, ranks) and passes it to slot 0x4C
 	virtual ~GameSpyInfo();														// slot 0x00, deleting 0x0038745D
 	virtual void reset();														// slot 0x04, 0x00385D25
 	virtual void clearGroupRoomList();											// slot 0x08, 0x003862CA

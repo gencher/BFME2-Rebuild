@@ -52,4 +52,6 @@ typedef char BuddyInviteGameInfo_off_m_unk0x0C[(offsetof(BuddyInviteGameInfo, m_
 typedef char BuddyInviteGameInfo_off_m_unk0x10[(offsetof(BuddyInviteGameInfo, m_unk0x10) == 0x10) ? 1 : -1];
 typedef char BuddyInviteGameInfo_off_m_unk0x14[(offsetof(BuddyInviteGameInfo, m_unk0x14) == 0x14) ? 1 : -1];
 
+void HandleBuddyResponses(void);						// 0x00416C69 (Zero Hour's BuddyDefs.h declares it)
+
 #endif

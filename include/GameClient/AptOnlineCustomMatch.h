@@ -22,7 +22,7 @@
 #include "GameNetwork/GameSlot.h"
 #include "GameNetwork/PortNegotiationListener.h"
 #include "Common/AsciiString.h"
-#include "Common/GameModePreferences.h"
+#include "Common/CustomMatchPreferences.h"
 #include "GameClient/GameSorter.h"
 class AptConnectionScreen;
 class GameWindow;
@@ -34,7 +34,7 @@ public:
   virtual void Update(); // slot 3, 0x005A61C6
   virtual int rva005A6582(int, int, unsigned char, int); // slot 4
   virtual int GameWindowSystem(GameWindow *, unsigned int, unsigned int, unsigned int); // slot 5, 0x005A52FE
-  virtual void slot6(); // 0x005A2DB7 (the map's ProcessGameSpyResponses, spelled non-virtual)
+  virtual void ProcessGameSpyResponses(); // slot 6, 0x005A2DB7 (the map spells it non-virtual)
   virtual bool rva0059EF49(); // slot 8: the setup panel is not busy starting
   virtual bool rva005A6697(); // slot 9: the idle step of the state machine
   virtual const char *slot10() = 0; // __purecall: the Apt movie prefix
@@ -95,7 +95,7 @@ public:
   void rva005A20A7(); // Enters the staging room (Zero Hour's WOLGameSetupMenuInit): the host fills its slot from the preferences, a client sends them
   AptMpGameSetup m_setup; // +0x70 (0x3E0 bytes)
   GameSorter m_sorter; // +0x450 the games list's sort state
-  GameModePreferences m_prefs; // +0x46C the custom-match preferences (a GameModePreferences, 0x1C bytes; ctor 0x0054F52F)
+  CustomMatchPreferences m_prefs; // +0x46C the custom-match preferences (0x1C bytes; built by CustomMatchPreferences' constructor 0x0054F52F)
   int m_state; // +0x488 (CancelPopUpCreate 0x0059ED18 sets 1; rva005A5BAF tests 0xD; rva005A6697 switches on it)
   GameWindow *m_gameList; // +0x48C the "GameList" list box (InitGadgets 0x005A0C6E)
   GameWindow *m_lobbies; // +0x490 the "Lobbies" window

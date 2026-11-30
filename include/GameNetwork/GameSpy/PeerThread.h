@@ -170,6 +170,11 @@ public:
 			Int result;
 		} createStagingRoom;
 
+		struct									// PEERRESPONSE_GAMESTART (AptOnlineCustomMatch::ProcessGameSpyResponses 0x005A2DB7 stores it into the room's +0x1018)
+		{
+			Int seed;
+		} gameStart;
+
 		struct
 		{
 			Int id;

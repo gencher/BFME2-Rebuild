@@ -2366,6 +2366,25 @@
       "after": "0x0059EBAF MATCH"
     },
     {
+      "id": "aptonlinecustommatch-processgamespyresponses-virtual",
+      "rva": "0x005A2DB7",
+      "op": "add_name",
+      "name": "?ProcessGameSpyResponses@AptOnlineCustomMatch@@UAEXXZ",
+      "change": "add accepted name: the ledger spells the custom-match screen's response pump as a non-virtual member (QAE); retail reaches it only through virtual slot 6 of the screen's tables, so the compiled member is the virtual override (UAE) of AptOnlineScreen's slot 6",
+      "pin": {
+        "size": 9218,
+        "role": "owned",
+        "name": "?ProcessGameSpyResponses@AptOnlineCustomMatch@@QAEXXZ"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "slot 6 (+0x18) of AptOnlineCustomMatch's table (RVA 0x00871414, VA 0x00C71414) holds VA 0x009A2DB7; AptOnlineOpenPlay's table (RVA 0x00873D34) and the second derived table (RVA 0x00873DCC) inherit the same slot; no direct call or other 32-bit reference to VA 0x009A2DB7 exists in .text. The sibling screens' slot 6 targets (AptOnlineLogin 0x00571C9D, OnlineHome 0x005BA02B, OnlineQuickMatch 0x005BB5F6) open the same way (HandleBuddyResponses 0x00416C69, HandlePersistentStorageResponses 0x005BDAC1, then the peer response loop), so the slot is AptOnlineScreen's ProcessGameSpyResponses virtual",
+        "verified": "verify_tu mac/ov5 AptOnlineCustomMatch.cpp --base 6b3b90bac --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "AptOnlineCustomMatch.cpp 0x005A2DB7 MISNAMED",
+      "after": "AptOnlineCustomMatch.cpp 0x005A2DB7 MATCH"
+    },
+    {
       "id": "creditsmanager-load-slot2",
       "rva": "0x005B736E",
       "op": "add_name",

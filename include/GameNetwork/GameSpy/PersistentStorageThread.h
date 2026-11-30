@@ -47,4 +47,38 @@ public:
 };
 typedef char PSThreadClassSize[(sizeof(PSThreadClass) == 0x6C) ? 1 : -1];
 
+class PSPlayerStats;
+class PSRequest;
+class PSResponse;
+class PSTournamentStats;						// the per-mode records PSPlayerStats holds at +0x8, +0x1B0 and +0x340 (the map leaves their names
+class PSOpenPlayStats;							// placeholders; the queue's track and find slots name the modes)
+class PSStrategicStats;
+
+// The persistent-storage queue the lobby code calls (Zero Hour's GameSpyPSMessageQueueInterface). Target facts: the concrete queue's
+// table is VA 0x00C6B318 (16 slots); Zero Hour's slots up to trackPlayerStats, then BFME II's per-mode track slots before
+// findPlayerStatsByID and the per-mode finders (the map names slots 8..12: trackPlayerStats 0x005593AE, trackPlayerTournamentStats
+// 0x00559480, trackPlayerOpenPlayStats 0x0055954E, trackPlayerStrategicStats 0x0055961C, findPlayerStatsByID 0x00556674).
+class GameSpyPSMessageQueueInterface
+{
+public:
+	virtual ~GameSpyPSMessageQueueInterface() {}							// slot 0x00
+	virtual void startThread() = 0;											// slot 0x04
+	virtual void endThread() = 0;											// slot 0x08
+	virtual Bool isThreadRunning() = 0;										// slot 0x0C
+	virtual void addRequest(const PSRequest &request) = 0;					// slot 0x10
+	virtual Bool getRequest(PSRequest &request) = 0;						// slot 0x14
+	virtual void addResponse(const PSResponse &response) = 0;				// slot 0x18
+	virtual Bool getResponse(PSResponse &response) = 0;						// slot 0x1C
+	virtual void trackPlayerStats(PSPlayerStats stats) = 0;					// slot 0x20
+	virtual void trackPlayerTournamentStats(PSTournamentStats stats) = 0;	// slot 0x24
+	virtual void trackPlayerOpenPlayStats(PSOpenPlayStats stats) = 0;		// slot 0x28
+	virtual void trackPlayerStrategicStats(PSStrategicStats stats) = 0;		// slot 0x2C
+	virtual PSPlayerStats findPlayerStatsByID(Int id) = 0;					// slot 0x30
+	virtual PSTournamentStats findPlayerTournamentStatsByID(Int id) = 0;	// slot 0x34 (0x00556730)
+	virtual PSOpenPlayStats findPlayerOpenPlayStatsByID(Int id) = 0;		// slot 0x38 (0x00555BD5)
+	virtual PSStrategicStats findPlayerStrategicStatsByID(Int id) = 0;		// slot 0x3C (0x00555C76)
+};
+
+extern GameSpyPSMessageQueueInterface *TheGameSpyPSMessageQueue;			// VA 0x00E05FC8
+
 #endif

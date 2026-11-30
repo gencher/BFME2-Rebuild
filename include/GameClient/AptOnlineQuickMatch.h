@@ -19,7 +19,7 @@ public:
 	virtual void Update();
 	virtual int rva005A6582(int window, int message, unsigned char key, int flags);
 	virtual int GameWindowSystem(GameWindow *, unsigned int, unsigned int, unsigned int) { return 1; }
-	virtual void slot6();
+	virtual void ProcessGameSpyResponses();		// slot 6, 0x005BB5F6
 
 	void StartSimple(const char *);
 	void PlayGame(const char *);

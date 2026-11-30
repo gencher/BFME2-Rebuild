@@ -24,6 +24,8 @@ public:
 	void Options(const char *);						// "AptOnline::Options" opens the options screen
 	void ExternFunc(int query, char *value, bool set);	// The Apt variables "OnlineShellStartScreen" (0, read only) and "OnlineAdvMode" (1, the GameSpy misc preference InAdvMode)
 	void ShellExit(const char *);					// "AptOnline::ShellExit" forgets the two pending screen ids and re-enables the window manager
+	void closeMessageBox();							// 0x005170CD: when a message box is up (+0x2B0) closes it through 0x00437E9C(0), then clears +0x2B0 and resets the
+													// record at +0x298 (0x00516F3F); the custom match calls it before it opens its own message box
 
 	bool m_active;									// +0x27C (set by 0x00516EA7, cleared by 0x005174E4)
 	unsigned char m_pad27D[3];
@@ -31,7 +33,8 @@ public:
 	AsciiString m_pendingScreen;					// +0x28C the name of the sub-screen to load next (LoadChildScreen 0x00517027)
 	AptOnlineScreen *m_current;						// +0x290 the current sub-screen (0x005174E4 releases it through its slot 2)
 	AsciiString m_currentName;						// +0x294 the name of the current sub-screen (ExternFunc 0x00517207 answers it for "OnlineShellStartScreen")
-	unsigned char m_gap298[0x2B4 - 0x298];			// +0x298 not recovered
+	unsigned char m_gap298[0x2B0 - 0x298];			// +0x298 the message box record (0x00516F3F resets it: three -1 words, two strings, -1)
+	int m_messageBoxUp;								// +0x2B0 (the record's last word: closeMessageBox 0x005170CD tests and clears it)
 	int m_preferredGroupRoom;						// +0x2B4
 };
 

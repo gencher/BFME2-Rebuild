@@ -13,7 +13,7 @@ public:
 	virtual void Update();
 	virtual int rva005A6582(int, int, unsigned char, int) { return 0; }
 	virtual int GameWindowSystem(GameWindow *, unsigned int, unsigned int, unsigned int) { return 1; }
-	virtual void slot6();
+	virtual void ProcessGameSpyResponses();		// slot 6, 0x005BA02B
 
 	void NumTickerFields(int query, char *result, bool set);
 	void OfficialSite(const char *);
