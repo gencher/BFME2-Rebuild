@@ -9,6 +9,13 @@
 
 class AptContentLoadedCallback;
 
+// The handle to the frame's content-loaded callback: invoke reports the level index and the loaded path's leaf name.
+class AptContentLoadedCallbackRef : public AptRef<AptContentLoadedCallback>
+{
+public:
+	int invoke(int levelIndex, const AsciiString *name);
+};
+
 class AptLoadMovieFrame
 {
 public:
@@ -25,7 +32,7 @@ public:
 		void *m_movieLevel;
 		AsciiString m_frameName;
 		AptCommandMapAdder m_commands;
-		AptRef<AptContentLoadedCallback> m_onContentLoaded;
+		AptContentLoadedCallbackRef m_onContentLoaded;
 		bool m_contentLoaded;
 	};
 

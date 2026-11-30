@@ -30,6 +30,8 @@ public:
 	virtual ~SelectionTranslator();														// 0x0042FE1F (deleting), 0x0042FCE6
 
 	bool selectFriends(Drawable *draw, GameMessage *createTeamMsg, bool dragSelecting);
+	void setLeftMouseButton(bool state);						// 0x00452354 (out of line; retail folds it with UpgradeMux::setUpgradeExecuted)
+	void setDragSelecting();									// 0x0042FA01 (clears the drag-selecting flag)
 
 	bool m_leftMouseButtonIsDown;								// +0x04
 	bool m_dragSelecting;										// +0x05

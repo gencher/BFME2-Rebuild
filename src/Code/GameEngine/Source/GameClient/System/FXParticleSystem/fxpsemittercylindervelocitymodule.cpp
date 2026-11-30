@@ -2,6 +2,9 @@
 // Tier A; object=O0055EB84 evidence=F flags=align=U
 // Extent is a hypothesis; only Object VERIFIED establishes recovery.
 // Edges: left=unknown-rows right=unknown-rows
+#include "GameClient/FXParticleSystem.h"
+#include "GameClient/FXParticleSystem/EmissionVelocityModule.h"
+#include "Common/Xfer.h"
 // FUNCTION: BFME2 0x0055EB84 size=118 name=?getVelocity@CylindricalEmissionVelocityModule@FXParticleSystem@@UAE?AUCoord3D@2@HH@Z evidence=N:ledger
 
 
@@ -10,5 +13,17 @@
 // FUNCTION: BFME2 0x0055ECE7 size=18 name=?parse@OutwardEmissionVelocityModuleTemplate@FXParticleSystem@@QAEXPAVINI@@@Z evidence=N:ledger tier=B hypothesis:mm1-contiguity-class+pointers-mixed
 
 // FUNCTION: BFME2 0x0055ECF9 size=59 name=?getVelocity@OutwardEmissionVelocityModule@FXParticleSystem@@UAE?AUCoord3D@2@PBU32@PAVEmissionVolumeModuleInterface@2@@Z evidence=N:ledger tier=B hypothesis:mm1-contiguity-class+pointers-mixed
+FXParticleSystem::Coord3D FXParticleSystem::OutwardEmissionVelocityModule::getVelocity(const Coord3D *position, EmissionVolumeModuleInterface *volume)
+{
+	float speed = m_speed.getValue();
+	float otherSpeed = m_otherSpeed.getValue();
+	return volume->getVelocity(position, speed, otherSpeed);
+}
 
 // FUNCTION: BFME2 0x0055ED34 size=43 name=?xfer@CylindricalEmissionVelocityModule@FXParticleSystem@@MAEXPAVXfer@@@Z evidence=N:ledger tier=B hypothesis:mm1-neighbour-class+pointers-mixed
+void FXParticleSystem::CylindricalEmissionVelocityModule::xfer(Xfer *xfer)
+{
+	xfer->Version1();
+	xferRandomVariable(*xfer, m_radial);
+	xferRandomVariable(*xfer, m_normal);
+}

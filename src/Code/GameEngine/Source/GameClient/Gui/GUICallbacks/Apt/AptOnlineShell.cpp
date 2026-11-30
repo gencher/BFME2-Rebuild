@@ -89,6 +89,22 @@ void AptOnlineShell::rva00517048(const UnicodeString &text)
 // FUNCTION: BFME2 0x005170F1 size=170 name=?rva005170F1@Rva005170CD@@QAEXXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x005171A3 size=100 name=?ShellUnloadScreen@AptOnline@@QAEXPBD@Z evidence=N:ledger tier=A
+void AptOnline::ShellUnloadScreen(const char *name)
+{
+	for (_STL::vector<AptOnlineScreen *>::iterator it = m_children.begin(); it != m_children.end(); ++it)
+	{
+		AptOnlineScreen *screen = *it;
+		const char *screenName = screen->m_name;
+		if (strcmp(screenName, name) == 0)
+		{
+			if (m_current == screen)
+				m_current = 0;
+			::delete screen;
+			m_children.erase(it);
+			return;
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x00517207 size=263 name=?ExternFunc@AptOnline@@QAEXHPAD_N@Z evidence=N:ledger tier=A
 void AptOnline::ExternFunc(int query, char *value, bool set)
