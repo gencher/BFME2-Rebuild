@@ -13,6 +13,7 @@
 #include "Common/GlobalData.h"
 #include "Common/RandomValue.h"
 #include "GameClient/GameClient.h"
+#include "GameClient/Drawable.h"
 #include "GameClient/Display.h"
 #include "GameLogic/TerrainLogic.h"
 #include "GameLogic/GameLogic.h"
@@ -93,6 +94,10 @@ Real W3DView::getZoom()
 // FUNCTION: BFME2 0x00085947 size=174 name=?rva00085947@Rva00085947@@UAEXXZ evidence=?:placeholder tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x000859F5 size=14 name=?drawDrawable@@YAXPAVDrawable@@PAX@Z evidence=N:ledger tier=B hypothesis:cohesion
+void drawDrawable(Drawable *draw, void *userData)
+{
+	draw->draw((View *)userData);
+}
 
 // FUNCTION: BFME2 0x00085A03 size=180 name=?drawTerrainNormal@@YAXPAVDrawable@@PAX@Z evidence=N:ledger tier=B hypothesis:cohesion
 
