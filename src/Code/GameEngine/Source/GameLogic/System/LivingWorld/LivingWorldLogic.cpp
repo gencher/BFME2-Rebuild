@@ -17,6 +17,8 @@
 #include "GameLogic/GameLogic.h"
 #include "Common/MessageStream.h"
 #include "GameClient/AptPlayer.h"
+#include "GameLogic/ArmySummary.h"
+#include "GameLogic/LivingWorldRegion.h"
 
 // The campaign logic singleton (retail VA 0x00DFEF10).
 LivingWorldLogic *TheLivingWorldLogic = NULL;
@@ -394,8 +396,24 @@ void LivingWorldLogic::cycleLocalPlayer()
 // FUNCTION: BFME2 0x002B3F9F size=52 name=?rva002B3F9F@@YAXPAXH@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002B3FD3 size=83 name=?MarkTroopForUpgrades@LivingWorldLogic@@QAEXHPAVLivingWorldArmy@@PBVRva004E0632@@@Z evidence=N:ledger tier=A
+void LivingWorldLogic::MarkTroopForUpgrades(int entryID, LivingWorldArmy *army, const LivingWorldBuilding *armory)
+{
+	ArmySummary *summary = army->m_summary;
+	ArmySummaryEntryRef entry = summary->GetEntry(entryID);
+	if (entry.get() == 0)
+		return;
+	entry.get()->MarkForUpgrades(armory);
+}
 
 // FUNCTION: BFME2 0x002B4026 size=80 name=?CancelTroopUpgrades@LivingWorldLogic@@QAEXHPAVLivingWorldArmy@@@Z evidence=N:ledger tier=A
+void LivingWorldLogic::CancelTroopUpgrades(int entryID, LivingWorldArmy *army)
+{
+	ArmySummary *summary = army->m_summary;
+	ArmySummaryEntryRef entry = summary->GetEntry(entryID);
+	if (entry.get() == 0)
+		return;
+	entry.get()->CancelUpgrades();
+}
 
 // FUNCTION: BFME2 0x002B408F size=32 name=?validateBattleSideIndex@@YA_NHABVLivingWorldBattle@@@Z evidence=N:ledger tier=A
 
@@ -845,6 +863,19 @@ const char *LivingWorldLogic::GetSnapshotName() const
 // FUNCTION: BFME2 0x002B99F8 size=141 name=?spawnBuilding@LivingWorldLogic@@QAEXPBURva002B99F8Request@@@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x002B9B42 size=117 name=?AddDelayedRegionVictory@LivingWorldLogic@@AAEXPAVRva003F287F@@HI@Z evidence=N:ledger tier=A
+void LivingWorldLogic::AddDelayedRegionVictory(LivingWorldRegion *region, int player, unsigned int flags)
+{
+	for (unsigned int i = 0; i < m_delayedRegionVictories.size(); ++i)
+	{
+		if (m_delayedRegionVictories[i].regionID == region->m_regionID)
+			return;
+	}
+	DelayedRegionVictory victory;
+	victory.player = player;
+	victory.regionID = region->m_regionID;
+	victory.flags = flags;
+	m_delayedRegionVictories.push_back(victory);
+}
 
 // FUNCTION: BFME2 0x002B9BB7 size=325 name=?XferDelayedRegionVictories@LivingWorldLogic@@QAEXPAVXfer@@@Z evidence=N:ledger tier=A
 

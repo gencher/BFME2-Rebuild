@@ -8,10 +8,19 @@
 #include "Common/SubsystemInterface.h"
 
 class LivingWorldArmy;
+class LivingWorldBuilding;
 class LivingWorldPlayer;
 class LivingWorldRegion;
 class LivingWorldRegionManager;
 class RegionAwardDispute;
+
+// A region victory held back until the turn resolves: who won it, which region and the award flags.
+struct DelayedRegionVictory
+{
+	int player;
+	int regionID;
+	unsigned int flags;
+};
 
 #pragma pack(push, 1)
 // The constructor initializes SubsystemInterface, then Snapshot at +0xC.
@@ -67,6 +76,8 @@ public:
 	int rva002B4DE2();
 	int rva002B5C1D();
 	bool AdvanceTurnPhase();
+	void MarkTroopForUpgrades(int entryID, LivingWorldArmy *army, const LivingWorldBuilding *armory);	// 0x002B3FD3
+	void CancelTroopUpgrades(int entryID, LivingWorldArmy *army);	// 0x002B4026
 
 	unsigned char m_unk0x10[0x8C - 0x10]; // Includes the observer state and its embedded records.
 	_STL::vector<LivingWorldPlayer *> m_players; // +0x8C
@@ -89,8 +100,11 @@ public:
 	_STL::vector<LivingWorldArmy *> m_armyDestroyList; // +0x118
 	_STL::vector<LivingWorldArmy *> m_cityArmies; // +0x124
 	_STL::map<int, RegionAwardDispute *> m_regionAwardDisputes; // +0x130
-	unsigned char m_unk0x13C[0x17C - 0x13C];
+	unsigned char m_unk0x13C[0x148 - 0x13C];
+	_STL::vector<DelayedRegionVictory> m_delayedRegionVictories; // +0x148
+	unsigned char m_unk0x154[0x17C - 0x154];
 private:
+	void AddDelayedRegionVictory(LivingWorldRegion *region, int player, unsigned int flags);	// 0x002B9B42
 	void CheckTurnPhaseTransitions();
 };
 #pragma pack(pop)

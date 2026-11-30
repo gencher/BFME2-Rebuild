@@ -22,6 +22,7 @@ public:
 	ArmySummary &operator=(const ArmySummary &other);	// 0x0040EAED
 	virtual ~ArmySummary();
 	virtual const char *GetSnapshotName() const;
+	ArmySummaryEntryRef GetEntry(Int id);	// 0x0040CBD7, an empty reference when the id is unknown
 
 protected:
 	virtual void loadPostProcess() {}	// slot 1, empty 0x000B3FD0

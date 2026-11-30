@@ -3,6 +3,8 @@
 #include "Apt/AptRef.h"
 #include "GameLogic/CarryoverUnit.h"
 
+class LivingWorldBuilding;
+
 // 0x0040C351 builds CarryoverUnit at +0 and AptRefTarget at +0xAC.
 // The secondary deleting thunk 0x0040C5D3 adjusts this by -0xAC.
 // ArmySummary::xfer allocates 0xC8 bytes at 0x0040EFA5.
@@ -11,6 +13,8 @@ class ArmySummaryEntry : public CarryoverUnit, public AptRefTarget
 public:
 	ArmySummaryEntry();	// 0x0040C351
 	virtual ~ArmySummaryEntry();	// 0x0040C39E
+	void MarkForUpgrades(const LivingWorldBuilding *armory);	// 0x0040C430
+	void CancelUpgrades();	// 0x0040C45C
 
 protected:
 	virtual const char *GetSnapshotName() const;	// 0x0040C586

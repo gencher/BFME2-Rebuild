@@ -119,7 +119,7 @@ void LivingWorldPlayer::removeArmy(LivingWorldArmy *army)
 	if (it == end)
 		return;
 	m_armies.erase(it);
-	TheGameLogic->rva0023D007(army->m_unk0x78);
+	TheGameLogic->rva0023D007(army->m_summary);
 }
 
 // FUNCTION: BFME2 0x002E10FE size=44 name=?RemoveArmy@LivingWorldPlayer@@QAEPAPAXAAPAPAX@Z evidence=N:ledger
