@@ -26,14 +26,14 @@
 
 class ThingTemplate;
 class Object;
-class PayloadContainView;
+class ContainModuleInterface;
 
 // PROVISIONAL name (see above).
 class TransportPayloadInterface
 {
 public:
-	virtual Object *createPayloadMember(const ThingTemplate *thingTemplate, PayloadContainView *contain,
-		Object *container, const char *name, Int count) = 0;			// 0
+	virtual Object *createPayloadMember(const ThingTemplate *thingTemplate, ContainModuleInterface *contain,
+		Object *container, const char *name, Bool count) = 0;			// 0
 };
 
 class TransportContain : public OpenContain, public TransportPayloadInterface	// +0xFC
@@ -58,8 +58,8 @@ public:
 	const char *name() const;									// 0x00467F26
 
 	// TransportPayloadInterface
-	virtual Object *createPayloadMember(const ThingTemplate *thingTemplate, PayloadContainView *contain,
-		Object *container, const char *name, Int count);				// 0x00466FE0
+	virtual Object *createPayloadMember(const ThingTemplate *thingTemplate, ContainModuleInterface *contain,
+		Object *container, const char *name, Bool count);				// 0x00466FE0
 
 	// TransportContain's own primary slots 27..30
 protected:

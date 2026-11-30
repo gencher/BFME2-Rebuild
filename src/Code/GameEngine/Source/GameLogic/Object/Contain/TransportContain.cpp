@@ -3,6 +3,7 @@
 #include "Common/INI.h"
 #include "GameLogic/Module/OpenContainModuleData.h"
 #include "Common/BitFlags.h"
+extern KindOfMaskType KINDOFMASK_NONE;
 void Rva00468908Parse(INI *ini, void *instance, void *store, const void *userData);
 void iniParseObjectFilter(INI *ini, void *instance, void *store, const void *userData);
 void rva00467DE6(INI *ini, void *instance, void *store, const void *userData);
@@ -26,6 +27,13 @@ void rva00467DE6(INI *ini, void *instance, void *store, const void *userData);
 #include "GameLogic/AIPathfind.h"
 #include "Common/ThingTemplate.h"
 #include "Common/KindOf.h"
+#include "Common/CreateMask.h"
+#include "Common/ThingFactory.h"
+#include "Common/GlobalData.h"
+#include "GameLogic/Module/BodyModule.h"
+#include "GameLogic/Module/BehaviorModule.h"
+#include "GameLogic/Module/CreateModule.h"
+#include <string.h>
 // FUNCTION: BFME2 0x00466D50 size=67 name=?rva00466D50@Rva00466D50@@QAE_NI@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x00466D93 size=22 name=?rva00466D93@Rva00466D93@@UAEHPBVThingTemplate@@PAVObject@@@Z evidence=?:placeholder tier=A
@@ -59,6 +67,39 @@ Bool TransportContain::vslot14(Int)
 // FUNCTION: BFME2 0x00466EDE size=258 name=?slot38@TransportContain@@UAE_NPAVObject@@HH@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x00466FE0 size=246 name=?createPayloadMember@TransportContain@@UAEPAVObject@@PBVThingTemplate@@PAVPayloadContainView@@PAV2@PBDH@Z evidence=N:ledger tier=A
+Object *TransportContain::createPayloadMember(const ThingTemplate *thingTemplate, ContainModuleInterface *contain, Object *container, const char *name, Bool count)
+{
+	CreateMask mask;
+	memset(&mask, 0, sizeof(mask));
+	if (contain->getHordeContainInterface() && !TheWritableGlobalData->m_unk0xD45 &&
+		!thingTemplate->isKindOf(KINDOF_HERO) && !thingTemplate->isKindOf(KINDOF_MONSTER) &&
+		TheAI->m_aiData->m_forceHordesToLowLOD)
+	{
+		mask.m_bits[1] |= 0x800000;
+	}
+
+	Object *payload = TheThingFactory->newObject(thingTemplate, container->getTeam(), &mask, (ObjectID)0);
+
+	for (BehaviorModule **module = payload->getBehaviorModules(); *module; ++module)
+	{
+		CreateModuleInterface *create = (*module)->getCreate();
+		if (create)
+			create->onBuildComplete();
+	}
+
+	if (contain->isValidContainerFor(payload, count, false))
+	{
+		BodyModuleInterface *body = container->getBodyModule();
+		if (body && body->isIndestructible())
+		{
+			BodyModuleInterface *payloadBody = payload->getBodyModule();
+			if (payloadBody)
+				payloadBody->setIndestructible(true);
+		}
+		contain->addToContain(payload);
+	}
+	return payload;
+}
 
 // FUNCTION: BFME2 0x004670D6 size=214 name=?createPayload@TransportContain@@QAEXXZ evidence=N:ledger tier=A
 
@@ -142,6 +183,41 @@ Int TransportContain::containSlot51() const
 // FUNCTION: BFME2 0x00468045 size=517 name=?UpdateUpgradeCreationTriggers@TransportContain@@QAEXXZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x00468301 size=468 name=??0TransportContainModuleData@@QAE@XZ evidence=N:ledger tier=A
+TransportContainModuleData::TransportContainModuleData()
+	: m_slots(0),
+	  m_exitPitchRate(0.0f),
+	  m_healthRegenPercentPerSec(0.0f),
+	  m_exitDelay(0),
+	  m_typeOneForWeaponSet(KINDOFMASK_NONE),
+	  m_typeTwoForWeaponSet(KINDOFMASK_NONE),
+	  m_typeOneForWeaponState(KINDOFMASK_NONE),
+	  m_typeTwoForWeaponState(KINDOFMASK_NONE),
+	  m_typeThreeForWeaponState(KINDOFMASK_NONE),
+	  m_forceOrientationContainer(true),
+	  m_unk0x13D(false),
+	  m_scatterNearbyOnExit(true),
+	  m_orientLikeContainerOnExit(false),
+	  m_goAggressiveOnExit(false),
+	  m_resetMoodCheckTimeOnExit(true),
+	  m_destroyRidersWhoAreNotFreeToExit(false),
+	  m_unk0x144(0),
+	  m_unk0x148(true),
+	  m_unk0x14C(-1),
+	  m_unk0x150(false),
+	  m_unk0x154(0),
+	  m_unk0x158(0.0f, 0.0f, 0.0f),
+	  m_unk0x164(0),
+	  m_unk0x16C(false),
+	  m_unk0x16D(false),
+	  m_unk0x170(0.0f),
+	  m_unk0x174(0.0f),
+	  m_unk0x178(false),
+	  m_unk0x17C(0.7f)
+{
+	m_passengerFilter.initFromStorages(KINDOFMASK_NONE, KINDOFMASK_NONE);
+	m_manualPickUpFilter.applyFilter(KINDOFMASK_NONE);
+	m_unk0x168.initFromStorages(KINDOFMASK_NONE, KINDOFMASK_NONE);
+}
 
 // FUNCTION: BFME2 0x004684F1 size=104 name=??1TransportContainModuleData@@UAE@XZ evidence=N:ledger tier=A
 
