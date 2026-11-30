@@ -17,10 +17,20 @@ public:
 class BFME2WideConcatPair
 {
 public:
+	int totalLength() const;						// the characters of both operands
 	int copyPayloads(unsigned short *dst) const;	// both operands in order; returns the total count
 
 	BFME2WideStringRef m_first;			// +0x00
 	BFME2WideStringRef m_second;		// +0x04
+};
+
+class BFME2WideConcatTriple : public BFME2WideConcatPair
+{
+public:
+	int totalLength() const;
+	int copyPayloads(unsigned short *dst) const;
+
+	BFME2WideStringRef m_third;			// +0x08
 };
 
 #endif

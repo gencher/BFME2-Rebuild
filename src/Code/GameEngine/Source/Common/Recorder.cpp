@@ -7,6 +7,7 @@
 // Edges: left=rests-on:veto right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:cohesion
 #include "Common/Recorder.h"
+#include "Common/WideConcatPair.h"
 #include "Common/NameKeyGenerator.h"
 #include "Common/MessageStream.h"
 #include "GameClient/GameText.h"
@@ -460,6 +461,12 @@ UnicodeString GetLastReplayDisplayName()
 }
 
 // FUNCTION: BFME2 0x0037BAC2 size=27 name=?totalLength@BFME2WideConcatTriple@@QBEHXZ evidence=N:ledger tier=A
+int BFME2WideConcatTriple::totalLength() const
+{
+	int third = m_third.m_string->getLength();
+	int pair = BFME2WideConcatPair::totalLength();
+	return third + pair;
+}
 
 // FUNCTION: BFME2 0x0037BB4D size=6 name=?name@Rva0037BB4DNamed@@QBEPBDXZ evidence=?:placeholder tier=A
 const char *GameInfo::GetSnapshotName() const
@@ -513,6 +520,12 @@ void RecorderClass::initControls()
 }
 
 // FUNCTION: BFME2 0x0037BDF0 size=37 name=?copyPayloads@BFME2WideConcatTriple@@QBEHPAG@Z evidence=N:ledger tier=A
+int BFME2WideConcatTriple::copyPayloads(unsigned short *dst) const
+{
+	int first = BFME2WideConcatPair::copyPayloads(dst);
+	int second = m_third.copyPayloadTo(dst + first);
+	return first + second;
+}
 
 // FUNCTION: BFME2 0x0037BE15 size=1853 name=?dumpCommandHistory@RecorderClass@@IAEXPAVCommandDumpFile0037BE15@@I@Z evidence=N:ledger tier=A
 
