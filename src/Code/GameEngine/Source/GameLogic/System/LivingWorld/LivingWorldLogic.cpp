@@ -15,6 +15,7 @@
 #include "GameLogic/RegionAwardDispute.h"
 #include "GameClient/LivingWorld.h"
 #include "GameLogic/GameLogic.h"
+#include "Common/GlobalData.h"
 #include "Common/MessageStream.h"
 #include "GameClient/AptPlayer.h"
 #include "GameLogic/ArmySummary.h"
@@ -265,6 +266,12 @@ void LivingWorldLogic::hideEndGame()
 // FUNCTION: BFME2 0x002B2A95 size=104 name=?rva002B2A95@Rva002B2A95Callback@@QAEXPBVRva002E0687@@PBURva002B2A95Record@@PAX@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002B2AFD size=48 name=?rva002B2AFD@Rva002B2AFD@@QAEHXZ evidence=?:placeholder tier=A
+Int LivingWorldLogic::getRankLevelLimit()
+{
+	if (isSelectionLocked() || TheGameLogic->rva002034E9())
+		return TheWritableGlobalData->m_initialMaxRingLevel;
+	return TheGameLogic->m_unk0x118;
+}
 
 // FUNCTION: BFME2 0x002B2B2D size=18 name=?rva002B2B2D@Rva002BA8F1Logic@@QAEPAURva002B3740Item@@XZ evidence=?:placeholder tier=A
 LivingWorldRegion *LivingWorldLogic::getBattleRegion()
@@ -311,6 +318,10 @@ void LivingWorldLogic::focusOnPlayerHomeRegion(LivingWorldPlayer *player)
 }
 
 // FUNCTION: BFME2 0x002B2C12 size=46 name=?rva002B2C12@LivingWorldLogic@@QAEHPAVLivingWorldArmy@@0@Z evidence=?:placeholder tier=A
+Int LivingWorldLogic::validateArmyMoveToArmy(LivingWorldArmy *army, LivingWorldArmy *target)
+{
+	return m_regionManager->ValidateArmyRegionEntry(army, army->getRegion(), target->getRegion(), 0, 0);
+}
 
 // FUNCTION: BFME2 0x002B2C40 size=75 name=?rva002B2C40@Rva002B2C40@@QAE_NPAUArg54@@0@Z evidence=?:placeholder tier=A
 

@@ -100,6 +100,8 @@ public:
 	void AutoResolveBattle(LivingWorldBattle *battle);		// resolves the battle at once
 	void ValidatePlayers();
 	bool isSelectionLocked() const;
+	Int getRankLevelLimit();			// the initial maximum ring level while selection is locked or outside the campaign rules, else the game logic's limit
+	Int validateArmyMoveToArmy(LivingWorldArmy *army, LivingWorldArmy *target);	// the region manager's entry check from the army's region to the target's
 	bool rva0051AEEF() const;
 	int rva002B2B66();
 	void rva002B2955(int regionID, int reinforcements, int arg3, int arg4, int arg5, int arg6, int arg7);

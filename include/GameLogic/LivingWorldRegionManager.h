@@ -7,6 +7,7 @@
 #include "Common/Vector.h"
 #include "GameLogic/LivingWorldTurnObserver.h"
 
+class LivingWorldArmy;
 class LivingWorldLogic;
 class LivingWorldRegion;
 class LivingWorldBattle;
@@ -64,6 +65,7 @@ public:
 	LivingWorldRegion *rva0020FAEA(float *pos, LivingWorldRegion *hint); // (LivingWorldArmy::getRegion 0x00318C32: the region at a position, given the last one)
 	LivingWorldRegion *rva0020EEF4(int id); // (LivingWorldLogic::getRegionByID 0x002B2579 forwards a non-zero id)
 	void EnumeratePendingBattles(PendingBattleVisitor &visitor) const;
+	Int ValidateArmyRegionEntry(LivingWorldArmy *army, LivingWorldRegion *from, LivingWorldRegion *to, Int arg4, Int arg5);
 
 private:
 	Int m_unk0x2C;
