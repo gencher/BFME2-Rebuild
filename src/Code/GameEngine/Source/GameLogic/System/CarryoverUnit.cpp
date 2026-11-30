@@ -24,8 +24,15 @@
 // FUNCTION: BFME2 0x0037DE79 size=107 name=?xfer@CarryoverUnit@@MAEXPAVXfer@@@Z evidence=N:ledger tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x0037DEE4 size=72 name=??1CarryoverUnit@@UAE@XZ evidence=N:ledger tier=B hypothesis:K
+CarryoverUnit::~CarryoverUnit()
+{
+}
 
 // FUNCTION: BFME2 0x0037DF2C size=97 name=??0CarryoverUnit@@QAE@XZ evidence=N:ledger tier=B hypothesis:K
+CarryoverUnit::CarryoverUnit()
+	: m_unitTemplateName(AsciiString::TheEmptyString), m_unk0x08(0.0f), m_unk0x0C(0), m_unk0x90(0)
+{
+}
 
 // FUNCTION: BFME2 0x0037DF8D size=239 name=?rva0037DF8D@Rva0037DCA5@@QAEHPAVRva002206F9Sink@@@Z evidence=?:placeholder tier=B hypothesis:K
 
