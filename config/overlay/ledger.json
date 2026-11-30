@@ -1914,6 +1914,25 @@
       "after": "HordeContain.cpp 0x00469647 MATCH"
     },
     {
+      "id": "horsehordecontain-updatememberslots",
+      "rva": "0x004766E3",
+      "op": "add_name",
+      "name": "?updateMemberSlots@HorseHordeContain@@UAEXXZ",
+      "change": "add accepted name: HorseHordeContain overrides HordeContain's slot 35 with a body that only calls the base version, which compiles to a 5-byte jmp thunk",
+      "pin": {
+        "size": 5,
+        "role": "thunk",
+        "name": "?j_004766e3@@YAXXZ"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "HorseHordeContain table 0x00C45C38 slot 35 targets the thunk, whose jmp lands on HordeContain's slot 35 body (HordeContain table 0x00C45050 slot 35); the same shape as the returnToFormation override in slot 4 of the interface table",
+        "verified": "verify_tu laptop/t4 HorseHordeContain.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --why"
+      },
+      "before": "HorseHordeContain.cpp 0x004765E5, 0x00476653 WRONG_REFERENCE",
+      "after": "HorseHordeContain.cpp 0x004765E5, 0x00476653 MATCH"
+    },
+    {
       "id": "moduledata-getascommandsetupgrademoduledata-derived",
       "rva": "0x0047A6A9",
       "op": "add_name",

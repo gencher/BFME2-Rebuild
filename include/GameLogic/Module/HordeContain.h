@@ -101,8 +101,8 @@ public:
 	virtual void rva00472CA9(Object *unit);	// 32 0x00472CA9
 	virtual void rva00474519(Int);	// 33 0x00474519 (the map's class is the placeholder Rva00474431)
 	virtual void rva0046AF85();	// 34 0x0046AF85
-	virtual void rva00470DC1();	// 35 0x00470DC1
-	virtual void rva00474842(Object *unit, const Coord3D *position, Real, Bool);	// 36 0x00474842 (the ledger spells it QAE)
+	virtual void updateMemberSlots();	// 35: places every member at its slot
+	virtual void updateMemberPosition(Object *unit, const Coord3D *position, Real, Bool);	// 36: moves one member toward its slot position
 	virtual Bool rva00470B21();	// 37 0x00470B21
 	virtual void gatherUnitBack(Object *unit);	// 38 0x004725D5
 	Int getBannerCarrierIndexToUse(const Object *unit, const ThingTemplate **carrier);	// 0x0046A521
@@ -113,6 +113,18 @@ public:
 	void setMemberSlotIndex(Int memberID, Int slotIndex);	// 0x0047042E (non-virtual; the map spells it BfmeThingDSU::bfmeGoDSU with void * arguments)
 	void rva0046A893(Object *unit);	// 0x0046A893 (non-virtual; swaps the unit's alternate-formation armor and model conditions to the horde's state)	// 0x0046ACF6 (non-virtual; the member's formation slot index, 0 when absent)
 	void rva00469886(Object *unit);	// 0x00469886 (non-virtual; HordeContainInterface slot 12 forwards to it)
+protected:
+	virtual void loadPostProcess();	// override of OpenContain slot 1
+	virtual SleepyUpdatePhase getUpdatePhase() const { return PHASE_PHYSICS; }	// override of slot 12
+public:
+	virtual void vslot26(const ContainedItemsList *list, std::map<ObjectID, Int> *map) {}	// override of slot 26: the shared two-argument empty body
+	virtual UpdateSleepTime update();	// override: UpdateModuleInterface slot 0 at +0x10
+	virtual void onCollide(Object *other, const Coord3D *loc, const Coord3D *normal);	// override: CollideModuleInterface slot 0 at +0x24
+	virtual void containSlot26();	// override: ContainModuleInterface slot 26 at +0x20
+	virtual void containSlot66();	// override: ContainModuleInterface slot 66 at +0x20
+	virtual void containSlot67();	// override: ContainModuleInterface slot 67 at +0x20
+	virtual HordeContainInterface *getHordeContainInterface() { return this; }	// override: ContainModuleInterface slot 31
+	virtual const HordeContainInterface *getHordeContainInterface() const { return this; }	// override: ContainModuleInterface slot 30
 	virtual void onDelete();	// override: onDelete slot 8 at +0x0 (0x0046E697)
 	virtual void createPayload();	// override: createPayload slot 28 at +0x0 (0x0046E8EE)
 	virtual void onContaining(Object *obj, Bool wasSelected);	// override: onContaining slot 22 at +0x20 (0x0046FA46)
