@@ -156,6 +156,25 @@
       "after": "fxshaderasset.cpp 0x00152411 and 0x00152DE9 MATCH, with the 0x0017098D and 0x001F81BF entries"
     },
     {
+      "id": "armysummary-listenerlist-dtor",
+      "rva": "0x0007FAB3",
+      "op": "add_name",
+      "name": "??1ArmySummaryListenerList@@QAE@XZ",
+      "change": "add accepted name: ArmySummary's constructor registers the listener-list base (vector pointer, end, capacity, walk index) for unwinding with this 14-byte free-the-buffer destructor, the same ICF-folded body the vector destructors share",
+      "pin": {
+        "size": 14,
+        "role": "icf_fold",
+        "name": "??1?$vector@HV?$allocator@H@_STL@@@_STL@@QAE@XZ"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "ArmySummary::ArmySummary compiles byte for byte (no non-relocation differences) and the judge's only complaint is 'code target identity at 0x7FAB3: ledger name is a template instantiation; compiled symbol ??1ArmySummaryListenerList@@QAE@XZ is a hand-written stand-in'. Retail 0x0007FAB3 is the load-pointer, test, free body of a vector destructor; the base subobject at +4 (constructor 0x00330757) is destroyed by it from the constructor's unwind funclet",
+        "verified": "verify_tu --overlay-effect ArmySummary.cpp"
+      },
+      "before": "WRONG_REFERENCE",
+      "after": "MATCH"
+    },
+    {
       "id": "w3dmouse-released3dcursortextures-nested-enum",
       "rva": "0x00098F52",
       "op": "add_name",
