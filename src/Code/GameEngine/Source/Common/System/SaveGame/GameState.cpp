@@ -709,7 +709,7 @@ void GameState::reset()
 // FUNCTION: BFME2 0x002DF0B4 size=317 name=?addGameToAvailableList@@YAXVUnicodeString@@PAX@Z evidence=N:ledger tier=A
 void addGameToAvailableList(UnicodeString filename, void *userData)
 {
-	SaveGameEntry **listHead = (SaveGameEntry **)userData;
+	SaveGameEntry **listHead = static_cast<SaveGameEntry **>(userData);
 
 	try
 	{
