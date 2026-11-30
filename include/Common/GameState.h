@@ -151,6 +151,7 @@ public:
 	void gameStatePostProcessLoad();								// 0x002DC52B
 	Int saveGame(UnicodeString filename, const UnicodeString &description, Int which, Bool showMessage, Int isAutoSave);	// 0x002DD38D
 	Int doLoadGame(SaveGameEntry entry);
+	Int loadGame(SaveGameEntry entry);								// Zero Hour's name (the map's rva002DE3C1): runs doLoadGame and reports a failed load
 	void saveGameManual(const UnicodeString &filename, const UnicodeString &description, Int which, Bool showMessage);	// 0x002DDE43 (map: rva002DDE43@GameState): saveGame with isAutoSave 0
 	void populateSaveGameListbox(class GameWindow *saveList, class GameWindow *autoSaveList, bool saving, int kind);	// 0x002DF3B0 (map: ?populateSaveGameListbox@GameState@@QAEXPAVGameWindow@@0_NH@Z)
 

@@ -23,3 +23,6 @@ struct R4Word
     const char *name;
     int value;
 };
+
+// The TextField property names' lookup (the map's Rva008ABF40 spelling): the member id of a text field property, or null.
+const R4Word *Rva008ABF40(const char *str, unsigned int len);

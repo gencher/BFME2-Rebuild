@@ -39,6 +39,7 @@ public:
 	RecorderModeType getMode();					// 0x0030F2C7: a folded `mov eax,[ecx+0x1C]` getter; callers (switchControlBarStage 0x0031B99A) call it out of line
 	UnicodeString getCurrentReplayFilename();	// 0x0037B5A0: the replay being played back, else the empty string (map class Rva0037B5A0)
 	bool isMultiplayer();						// 0x0037B18C
+	void cleanUpReplayFile();					// Zero Hour's name; empty in release (folded into the shared empty body), GameEngine::execute calls it
 	void initControls();						// 0x0037BD81
 	void stopRecording();						// 0x0037B42D
 	void logCRCMismatch();						// 0x0037ADB6
