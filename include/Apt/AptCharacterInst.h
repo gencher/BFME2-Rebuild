@@ -75,7 +75,9 @@ struct AptCharacterAnimationInst : AptCharacterInst
 // The text field character definition: the initial text of a bound field sits at +0x34 (0x006EBE60 reads it).
 struct AptTextCharacterDefinition
 {
-    char reserved00[0x34];
+    char reserved00[0x2C];
+    int mMultiline;           // 0x2C: the field's multiline switch (the TextField `multiline` property writes it)
+    int mWordWrap;            // 0x30: the word wrap switch (the `wordWrap` property writes it)
     const char *pDefaultText; // 0x34
 };
 
@@ -93,6 +95,23 @@ struct AptTextInst
     EAStringC mText;     // 0x18: the displayed text
     EAStringC mVariable; // 0x1C: the bound variable name
     void *pText;    // 0x20
-    char reserved24[0x48];
+    // The TextField properties the property setter of AptCharacter.cpp writes (each write also sets its change bit in the flag word at +0x6C).
+    unsigned int mTextColor;       // 0x24: `textColor`
+    int mMaxScroll;                // 0x28: `maxscroll`
+    int mScroll;                   // 0x2C: `scroll`, kept within 1..mMaxScroll
+    unsigned int mBackgroundColor; // 0x30: `backgroundColor`
+    unsigned int mBorderColor;     // 0x34: `borderColor`
+    int mAutoSize;                 // 0x38: `autoSize`
+    char reserved3C[0x14];
+    float mLeft;                   // 0x50: the field's bounds (`_width` and `_height` move the right and bottom edges)
+    float mTop;                    // 0x54
+    float mRight;                  // 0x58
+    float mBottom;                 // 0x5C
+    char reserved60[0xC];
     int field6C;    // 0x6C
+    char reserved70[4];
+    unsigned int mFlag0 : 1;       // 0x74 bit 0
+    unsigned int mBorder : 1;      // 0x74 bit 1: `border`
+    unsigned int mBackground : 1;  // 0x74 bit 2: `background`
+    unsigned int mMouseWheelEnabled : 1; // 0x74 bit 3: `mouseWheelEnabled`
 };

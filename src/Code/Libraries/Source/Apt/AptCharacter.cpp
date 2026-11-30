@@ -14,6 +14,7 @@
 #include "Apt/Assert.h"
 #include "Apt/DogmaAllocator.h"
 #include "Apt/AptDisplayListState.h"
+#include "Apt/AptNativeHash.h"
 void Rva006CC110Log(int level, const char *format, ...); // 0x006CC110 (Apt.cpp)
 AptCIH *bfmeUnlinkNestedBE(AptCIH *node); // 0x006F7090 (AptDisplayList.cpp; the map's node type is the donor's BfmeNestedBE)
 extern int (__cdecl *g_pfnGetBytesTotal)(int a, int b);  // VA 0x00E177BC (AptMiscObjects.cpp)
@@ -838,7 +839,312 @@ AptValue *rva006ee540(AptValue *self)
     return AptFloat::Create(loaded);
 }
 
+// The event mask of each movie clip event handler property, indexed by its member id less 200 (-1: no handler bit).
+static const int eventMasks[] = { 0x100, 0x10000, 0x8000, 0x2, 0x40, 0x80, -1, 0x1, 0x10, 0x8, 0x20, 0x400, 0x800, 0x1000, 0x4000, 0x2000, -1, 0x4 };
+
 // FUNCTION: BFME2 0x006EE6C0 size=3400 name=?rva006EE6C0@@YA_NPAVAptValue@@PBVEAStringC@@0@Z evidence=?:placeholder tier=A
+bool rva006EE6C0(AptValue *context, const EAStringC *name, AptValue *value)
+{
+    float number;
+    if (!context->isCIH(false)) {
+        g_bfmeAptAssertAtE17734("pContext->isCIH()", "C:\\projects\\bfme2patch103\\bfme2\\Code\\Libraries\\Source\\Apt\\AptCharacter.cpp", 0x669);
+        if (g_bfmeAptBreakOnAssertAtDDC01C)
+            APT_ASSERT_BREAK();
+    }
+    AptCIH *cih = context->c_cih(false);
+    if (!(cih != 0)) {
+        g_bfmeAptAssertAtE17734("this", "c:\\projects\\bfme2patch103\\bfme2\\code\\libraries\\source\\apt\\AptCIH.h", 0xc4);
+        if (g_bfmeAptBreakOnAssertAtDDC01C)
+            APT_ASSERT_BREAK();
+    }
+    if (cih->getVtblIndex() == 0xF && !cih->isUndefined()) {
+        const R4Word *word = Rva008ABF40(name->c_str(), name->GetLength());
+        if (word) {
+            AptTextInst *text = (AptTextInst *)context->c_cih(false)->rva006E0F40();
+            switch (word->value) {
+            case 1: {
+                EAStringC mode;
+                value->toString(mode);
+                mode.MakeLower();
+                if (text->mAutoSize == 3 && (mode.rva006D30D0(StringPool::GetString(0x34)) || mode.rva006D30D0(StringPool::GetString(0x61))))
+                    text->field6C |= 8;
+                else
+                    text->field6C |= 0x10;
+                if (mode.IsEqualTo(StringPool::GetString(0x56)) || mode.IsEqualTo(StringPool::GetString(0xA8)))
+                    text->mAutoSize = 0;
+                else if (mode.IsEqualTo(StringPool::GetString(0x29)))
+                    text->mAutoSize = 2;
+                else if (mode.IsEqualTo(StringPool::GetString(0x7E)))
+                    text->mAutoSize = 1;
+                else if (mode.IsEqualTo(StringPool::GetString(0x34)) || mode.IsEqualTo(StringPool::GetString(0x61)))
+                    text->mAutoSize = 3;
+                text->field6C = (text->field6C & ~1) | 4;
+                return true;
+            }
+            case 2:
+                text->mBackground = value->toInteger();
+                text->field6C = (text->field6C & ~1) | 0x20;
+                return true;
+            case 3:
+                text->mBackgroundColor = value->toInteger() | 0xFF000000;
+                text->field6C = (text->field6C & ~1) | 0x40;
+                return true;
+            case 4:
+                text->mBorder = value->toInteger();
+                text->field6C = (text->field6C & ~1) | 0x80;
+                return true;
+            case 5:
+                text->mBorderColor = value->toInteger() | 0xFF000000;
+                text->field6C = (text->field6C & ~1) | 0x100;
+                return true;
+            case 6:
+            case 8:
+            case 16:
+                return true;
+            case 10:
+                text->pDefinition->mMultiline = value->toInteger();
+                break;
+            case 11: {
+                int scroll = value->toInteger();
+                int oldScroll = text->mScroll;
+                if (text->field6C & 4)
+                    context->c_cih(false)->rva006E1260(context->c_cih(false)->mpParent);
+                text->mScroll = scroll;
+                if (text->mScroll > text->mMaxScroll)
+                    text->mScroll = text->mMaxScroll;
+                if (text->mScroll < 1)
+                    text->mScroll = 1;
+                if (oldScroll != text->mScroll)
+                    text->field6C = 0x204;
+                break;
+            }
+            case 12: {
+                EAStringC newText;
+                value->toString(newText);
+                if (text->mText.rva006D30D0(&newText)) {
+                    text->mText = newText;
+                    if (!text->mVariable.IsEmpty()) {
+                        AptCIH *parent = context->c_cih(false);
+                        while (parent && !parent->isSpriteInstBase() && parent->mpParent)
+                            parent = parent->mpParent;
+                        AptString *created = AptString::Create();
+                        created->mString = newText;
+                        g_aptNativeInterpreter.setVariable(parent, 0, &text->mVariable, created, 1, 1, 0);
+                    }
+                    text->field6C = 0x204;
+                }
+                return true;
+            }
+            case 13:
+                text->mTextColor = value->toInteger() | 0xFF000000;
+                text->field6C = (text->field6C & ~1) | 0x400;
+                return true;
+            case 17: {
+                EAStringC variable;
+                value->toString(variable);
+                if (text->mVariable.rva006D30D0(&variable)) {
+                    text->mVariable = variable;
+                    text->rva006EBE60(context->c_cih(false));
+                    text->field6C = (text->field6C & ~1) | 0x204;
+                }
+                return true;
+            }
+            case 18:
+                text->pDefinition->mWordWrap = value->toInteger();
+                text->field6C = (text->field6C & ~1) | 0x1004;
+                return true;
+            case 19: {
+                float height = value->toFloat();
+                if (height < 0.0f)
+                    return true;
+                text->mBottom = height + text->mTop;
+                text->field6C = (text->field6C & ~1) | 0x2004;
+                return true;
+            }
+            case 20: {
+                float width = value->toFloat();
+                if (width < 0.0f)
+                    return true;
+                text->mRight = width + text->mLeft;
+                text->field6C = (text->field6C & ~1) | 0x4004;
+                return true;
+            }
+            case 21: {
+                int enabled = value->toInteger();
+                text->mMouseWheelEnabled = enabled;
+                if (enabled == 1) {
+                    AptSet *listeners = &g_pAptAnimationPoolData->mMouseListeners;
+                    if (!listeners->Contains(context)) {
+                        listeners->Add(context);
+                        g_pAptAnimationPoolData->mInputSet.Add(context->c_cih(false));
+                    }
+                }
+                break;
+            }
+            }
+        }
+    }
+    if (context->c_cih(false)->isSpriteInstBase() || context->c_cih(false)->isButtonInst() || context->c_cih(false)->rva006E02B0()) {
+        const R4Word *word = Rva008D48F0(name->c_str(), name->GetLength());
+        if (word) {
+            cih = context->c_cih(false);
+            switch (word->value) {
+            case 1:
+                if (value->isUndefined())
+                    return false;
+                number = value->toFloat();
+                cih->factorySetProperty(0, number, true);
+                break;
+            case 2:
+                if (value->isUndefined())
+                    return false;
+                number = value->toFloat();
+                cih->factorySetProperty(1, number, true);
+                return true;
+            case 11:
+                number = value->toFloat();
+                if (number > 180.0f)
+                    number -= 360.0f;
+                cih->factorySetProperty(6, number, true);
+                return true;
+            case 7:
+                number = value->toFloat();
+                cih->factorySetProperty(7, number, true);
+                return true;
+            case 3:
+                number = value->toFloat();
+                cih->factorySetProperty(2, number, true);
+                return true;
+            case 4:
+                number = value->toFloat();
+                cih->factorySetProperty(3, number, true);
+                return true;
+            case 8:
+                number = value->toFloat();
+                cih->factorySetProperty(11, number, false);
+                return true;
+            case 9: {
+                number = value->toFloat();
+                if (number < 0.0f)
+                    return true;
+                if (number == 0.0f)
+                    number = 0.0001f;
+                float bounds[4];
+                cih->rva006E1DD0(bounds);
+                float width = bounds[2] - bounds[0];
+                if (width == 0.0f)
+                    return true;
+                cih->factoryEnsureProperties();
+                float scale;
+                if (cih->mpProperties[6] != 0.0f) {
+                    scale = (number - width) / width * 100.0f + cih->mpProperties[2];
+                } else {
+                    float ratio = number / width;
+                    if (ratio < 0.0001f)
+                        ratio = 0.0001f;
+                    scale = ratio * cih->mTransform[0] * 100.0f;
+                }
+                if (scale < 1.1322573f)
+                    scale = 1.1322573f;
+                cih->factorySetProperty(2, scale, true);
+                return true;
+            }
+            case 10: {
+                number = value->toFloat();
+                if (number < 0.0f)
+                    return true;
+                if (number == 0.0f)
+                    number = 0.0001f;
+                float bounds[4];
+                cih->rva006E1DD0(bounds);
+                float height = bounds[3] - bounds[1];
+                if (height == 0.0f)
+                    return true;
+                cih->factoryEnsureProperties();
+                float scale;
+                if (cih->mpProperties[6] != 0.0f) {
+                    scale = (number - height) / height * 100.0f + cih->mpProperties[3];
+                } else {
+                    float ratio = number / height;
+                    if (ratio < 0.0001f)
+                        ratio = 0.0001f;
+                    scale = ratio * cih->mTransform[3] * 100.0f;
+                }
+                if (scale < 1.1322573f)
+                    scale = 1.1322573f;
+                cih->factorySetProperty(3, scale, true);
+                return true;
+            }
+            case 200:
+            case 203:
+            case 207:
+            case 217: {
+                if (context->c_cih(false)->rva006E02B0())
+                    return false;
+                int mask = eventMasks[word->value - 200];
+                AptNativeHash *hash = cih->GetNativeHashVirtual();
+                hash->Set(name, value);
+                if (value && !value->isUndefined())
+                    cih->SetEventHandler(mask);
+                else
+                    cih->RemoveEventHandler(mask);
+                return true;
+            }
+            case 201:
+            case 202:
+            case 204:
+            case 205:
+            case 208:
+            case 209:
+            case 210:
+            case 211:
+            case 212:
+            case 213:
+            case 214:
+            case 215: {
+                if (context->c_cih(false)->rva006E02B0())
+                    return false;
+                int mask = eventMasks[word->value - 200];
+                AptNativeHash *hash = cih->GetNativeHashVirtual();
+                hash->Set(name, value);
+                if (value && !value->isUndefined()) {
+                    cih->SetEventHandler(mask);
+                    if ((char)context->c_cih(false)->rva006E01A0(false) || (char)context->c_cih(false)->rva006CBEE0(false)) {
+                        AptSet *inputSet = &g_pAptAnimationPoolData->mInputSet;
+                        if (!inputSet->Contains(cih))
+                            inputSet->Add(cih);
+                    }
+                } else {
+                    cih->RemoveEventHandler(mask);
+                    if ((char)context->c_cih(false)->rva006E01A0(false) && !cih->rva006E1F90(0xBFCF8)) {
+                        AptSet *inputSet = &g_pAptAnimationPoolData->mInputSet;
+                        if (inputSet->Contains(cih))
+                            inputSet->Remove(cih);
+                    }
+                }
+                return true;
+            }
+            default:
+                if (name->EqualsTextNoCase("x") || name->EqualsTextNoCase("y") || name->EqualsTextNoCase("rotation")
+                    || name->EqualsTextNoCase("alpha") || name->EqualsTextNoCase("xscale") || name->EqualsTextNoCase("yscale")
+                    || name->EqualsTextNoCase("visible") || name->EqualsTextNoCase("width") || name->EqualsTextNoCase("height")) {
+                    Rva006CC110Log(3, "AptCharacterInst (MovieClip): Incorrect case for '%s'.\n", name->c_str());
+                    g_bfmeAptAssertAtE17734("0", "C:\\projects\\bfme2patch103\\bfme2\\Code\\Libraries\\Source\\Apt\\AptCharacter.cpp", 0x859);
+                    if (g_bfmeAptBreakOnAssertAtDDC01C)
+                        APT_ASSERT_BREAK();
+                }
+                return false;
+            }
+            return true;
+        }
+        if (name->EqualsTextNoCase("this")) {
+            g_bfmeAptAssertAtE17734("NOT_REACHED", "C:\\projects\\bfme2patch103\\bfme2\\Code\\Libraries\\Source\\Apt\\AptCharacter.cpp", 0x862);
+            if (g_bfmeAptBreakOnAssertAtDDC01C)
+                APT_ASSERT_BREAK();
+        }
+    }
+    return false;
+}
 
 // FUNCTION: BFME2 0x006EF570 size=349 name=?Rva006EF570ApplyTextFormat@@YAPAVAptValue@@PAV1@H@Z evidence=?:placeholder tier=A
 
