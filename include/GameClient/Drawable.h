@@ -175,6 +175,7 @@ public:
 		Real m_totalZ;			// +0x0C
 	};
 
+	Bool calcPitchRoll(Object *obj, const Locomotor *locomotor, const Coord3D *pos, const Coord3D *dir, Real *pitch, Real *roll);	// 0x00270276
 	void calcPhysicsXformHugeFourLegs(const Locomotor *locomotor, PhysicsXformInfo &info);	// 0x0027B47F
 	Bool calcPhysicsXform(PhysicsXformInfo &info);					// 0x0027BA95
 	void applyPhysicsXform(Matrix3D *mtx);							// 0x0027BB65

@@ -194,6 +194,9 @@ public:
 		const Coord3D *normal);												// 0x0028E868
 
     int rva0028B511() const;
+    // 0x0028B511 with its real type: the stored layer, or the ground layer while m_forceGroundLayer is set
+    // (Object.cpp still spells the definition rva0028B511 returning int).
+    PathfindLayerEnum getEffectiveLayer() const;
     Bool rva0028B35B(const Object *other) const;	// 0x0028B35B (CollisionShouldCollide 0x0028C0E3 forwards to it)
     void *rva0028BD5D(int) const;
     void setLayer(PathfindLayerEnum);

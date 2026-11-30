@@ -27,6 +27,10 @@
 #include "Common/AsciiString.h"
 #include "Common/Xfer.h"
 #include "WWMath/wwmath.h"
+#include "Lib/trig.h"
+#include "Common/RandomValue.h"
+#include "GameLogic/TerrainLogic.h"
+#include "GameLogic/Module/AIUpdate.h"
 #include <string.h>
 #include "GameClient/DrawableLocoInfo.h"
 #include "GameLogic/Object/Locomotor.h"
@@ -1670,6 +1674,221 @@ Rva002390CB Drawable::getSoundAmbientRubble()
 // FUNCTION: BFME2 0x00276BA9 size=338 name=?rva00276BA9@Drawable@@QAEX_N@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x00276CFB size=2162 name=?calcPhysicsXformWheels@Drawable@@IAEXPBVLocomotor@@AAUPhysicsXformInfo@1@@Z evidence=N:ledger tier=A
+void Drawable::calcPhysicsXformWheels(const Locomotor *locomotor, PhysicsXformInfo &info)
+{
+	if (m_locoInfo == NULL)
+		m_locoInfo = new DrawableLocoInfo;
+
+	const Real ACCEL_PITCH_LIMIT = locomotor->m_template->m_accelerationPitchLimit;
+	const Real BOUNCE_ANGLE_KICK = locomotor->m_template->m_bounceAmount;
+	const Real PITCH_STIFFNESS = locomotor->m_template->m_pitchStiffness;
+	const Real ROLL_STIFFNESS = locomotor->m_template->m_rollStiffness;
+	const Real PITCH_DAMPING = locomotor->m_template->m_pitchDamping;
+	const Real ROLL_DAMPING = locomotor->m_template->m_rollDamping;
+	const Real UNIFORM_AXIAL_DAMPING = locomotor->m_template->m_uniformAxialDamping;
+	const Real MAX_SUSPENSION_EXTENSION = locomotor->m_template->m_maximumWheelExtension;
+	const Bool DO_WHEELS = locomotor->m_template->m_hasSuspension;
+
+	Object *obj = getObject();
+	if (obj == NULL)
+		return;
+
+	AIUpdateInterface *ai = obj->getAIUpdateInterface();
+	if (ai == NULL)
+		return;
+
+	if (obj->m_physics == NULL)
+		return;
+
+	const Coord3D *pos = getPosition();
+	const Coord3D *dir = getUnitDirectionVector2D();
+	Real groundPitch = 0.0f;
+	Real groundRoll = 0.0f;
+	calcPitchRoll(obj, locomotor, pos, dir, &groundPitch, &groundRoll);
+	Real hheight = TheTerrainLogic->getLayerHeight(pos->x, pos->y, obj->getEffectiveLayer());
+
+	Bool airborne = obj->isSignificantlyAboveTerrain();
+
+	if (airborne)
+	{
+		if (DO_WHEELS)
+		{
+			// Wheels extend when airborne.
+			m_locoInfo->m_wheelInfo.m_framesAirborne = 0;
+			m_locoInfo->m_wheelInfo.m_framesAirborneCounter++;
+			if (pos->z - hheight > -MAX_SUSPENSION_EXTENSION)
+			{
+				m_locoInfo->m_wheelInfo.m_rearLeftHeightOffset += (MAX_SUSPENSION_EXTENSION - m_locoInfo->m_wheelInfo.m_rearLeftHeightOffset) / 2.0f;
+				m_locoInfo->m_wheelInfo.m_rearRightHeightOffset += (MAX_SUSPENSION_EXTENSION - m_locoInfo->m_wheelInfo.m_rearRightHeightOffset) / 2.0f;
+			}
+			else
+			{
+				m_locoInfo->m_wheelInfo.m_rearLeftHeightOffset += (0 - m_locoInfo->m_wheelInfo.m_rearLeftHeightOffset) / 2.0f;
+				m_locoInfo->m_wheelInfo.m_rearRightHeightOffset += (0 - m_locoInfo->m_wheelInfo.m_rearRightHeightOffset) / 2.0f;
+			}
+		}
+		// Calculate suspension info.
+		Real length = obj->getGeometryInfo()->getBoundsMajorRadius();
+		Real width = obj->getGeometryInfo()->getBoundsMinorRadius();
+		Real pitchHeight = length * Sin(m_locoInfo->m_accelerationPitch + m_locoInfo->m_pitch - groundPitch);
+		Real rollHeight = width * Sin(m_locoInfo->m_accelerationRoll + m_locoInfo->m_roll - groundRoll);
+		info.m_totalZ = (fabs(pitchHeight) + fabs(rollHeight)) / 4;
+		return;	// maintain the same orientation while we fly through the air.
+	}
+
+	// Bouncy.
+	Real curSpeed = obj->getLocomotorSpeed();
+	Real maxSpeed = ai->getCurLocomotorSpeed();
+	if (!airborne && curSpeed > maxSpeed / 10)
+	{
+		Real factor = curSpeed / maxSpeed;
+		if (fabs(m_locoInfo->m_pitchRate) < factor * BOUNCE_ANGLE_KICK / 4 && fabs(m_locoInfo->m_rollRate) < factor * BOUNCE_ANGLE_KICK / 8)
+		{
+			// do the bouncy.
+			switch (GetGameClientRandomValue(0, 3, "C:\\projects\\bfme2patch103\\bfme2\\Code\\GameEngine\\Source\\GameClient\\Drawable.cpp", 3948))
+			{
+			case 0:
+				m_locoInfo->m_pitchRate -= BOUNCE_ANGLE_KICK * factor;
+				m_locoInfo->m_rollRate -= BOUNCE_ANGLE_KICK * factor / 2;
+				break;
+			case 1:
+				m_locoInfo->m_pitchRate += BOUNCE_ANGLE_KICK * factor;
+				m_locoInfo->m_rollRate -= BOUNCE_ANGLE_KICK * factor / 2;
+				break;
+			case 2:
+				m_locoInfo->m_pitchRate -= BOUNCE_ANGLE_KICK * factor;
+				m_locoInfo->m_rollRate += BOUNCE_ANGLE_KICK * factor / 2;
+				break;
+			case 3:
+				m_locoInfo->m_pitchRate += BOUNCE_ANGLE_KICK * factor;
+				m_locoInfo->m_rollRate += BOUNCE_ANGLE_KICK * factor / 2;
+				break;
+			}
+		}
+	}
+
+	// process chassis suspension dynamics - damp back towards groundPitch
+
+	// the ground can only push back if we're touching it
+	if (!airborne)
+	{
+		m_locoInfo->m_pitchRate += ((-PITCH_STIFFNESS * (m_locoInfo->m_pitch - groundPitch)) + (-PITCH_DAMPING * m_locoInfo->m_pitchRate));	// spring/damper
+		if (m_locoInfo->m_pitchRate > 0.0f)
+			m_locoInfo->m_pitchRate *= 0.5f;
+
+		m_locoInfo->m_rollRate += ((-ROLL_STIFFNESS * (m_locoInfo->m_roll - groundRoll)) + (-ROLL_DAMPING * m_locoInfo->m_rollRate));	// spring/damper
+	}
+
+	m_locoInfo->m_pitch += m_locoInfo->m_pitchRate * UNIFORM_AXIAL_DAMPING;
+	m_locoInfo->m_roll += m_locoInfo->m_rollRate * UNIFORM_AXIAL_DAMPING;
+
+	// process chassis acceleration dynamics - damp back towards zero
+
+	m_locoInfo->m_accelerationPitchRate += ((-PITCH_STIFFNESS * (m_locoInfo->m_accelerationPitch)) + (-PITCH_DAMPING * m_locoInfo->m_accelerationPitchRate));	// spring/damper
+	m_locoInfo->m_accelerationPitch += m_locoInfo->m_accelerationPitchRate;
+
+	m_locoInfo->m_accelerationRollRate += ((-ROLL_STIFFNESS * m_locoInfo->m_accelerationRoll) + (-ROLL_DAMPING * m_locoInfo->m_accelerationRollRate));	// spring/damper
+	m_locoInfo->m_accelerationRoll += m_locoInfo->m_accelerationRollRate;
+
+	// compute total pitch and roll of tank
+	info.m_totalPitch = m_locoInfo->m_accelerationPitch + m_locoInfo->m_pitch;
+	info.m_totalRoll = m_locoInfo->m_accelerationRoll + m_locoInfo->m_roll;
+
+	// limit acceleration pitch and roll
+
+	if (m_locoInfo->m_accelerationPitch > ACCEL_PITCH_LIMIT)
+		m_locoInfo->m_accelerationPitch = ACCEL_PITCH_LIMIT;
+	else if (m_locoInfo->m_accelerationPitch < -ACCEL_PITCH_LIMIT)
+		m_locoInfo->m_accelerationPitch = -ACCEL_PITCH_LIMIT;
+
+	if (m_locoInfo->m_accelerationRoll > ACCEL_PITCH_LIMIT)
+		m_locoInfo->m_accelerationRoll = ACCEL_PITCH_LIMIT;
+	else if (m_locoInfo->m_accelerationRoll < -ACCEL_PITCH_LIMIT)
+		m_locoInfo->m_accelerationRoll = -ACCEL_PITCH_LIMIT;
+
+	info.m_totalYaw = 0;
+	info.m_totalZ = 0;
+
+	// Calculate suspension info.
+	Real length = obj->getGeometryInfo()->getBoundsMajorRadius();
+	Real width = obj->getGeometryInfo()->getBoundsMinorRadius();
+	Real pitchHeight = length * Sin(info.m_totalPitch - groundPitch);
+	Real rollHeight = width * Sin(info.m_totalRoll - groundRoll);
+	if (DO_WHEELS)
+	{
+		// calculate each wheel position
+		m_locoInfo->m_wheelInfo.m_framesAirborne = m_locoInfo->m_wheelInfo.m_framesAirborneCounter;
+		m_locoInfo->m_wheelInfo.m_framesAirborneCounter = 0;
+		DrawableWheelInfo newInfo = m_locoInfo->m_wheelInfo;
+		newInfo.m_wheelAngle = 0;
+
+		#define WHEEL_SMOOTHNESS 10.0f	// higher numbers add smaller angles, make it more "smooth"
+		m_locoInfo->m_wheelInfo.m_wheelAngle += (newInfo.m_wheelAngle - m_locoInfo->m_wheelInfo.m_wheelAngle) / WHEEL_SMOOTHNESS;
+
+		const Real SPRING_FACTOR = 0.9f;
+		if (pitchHeight < 0)
+		{	// Front raising up
+			newInfo.m_frontLeftHeightOffset = SPRING_FACTOR * (pitchHeight * (1.0f / 3 + 1.0f / 2));
+			newInfo.m_frontRightHeightOffset = SPRING_FACTOR * (pitchHeight * (1.0f / 3 + 1.0f / 2));
+			newInfo.m_rearLeftHeightOffset = pitchHeight * (-1.0f / 2 + 1.0f / 4);
+			newInfo.m_rearRightHeightOffset = pitchHeight * (-1.0f / 2 + 1.0f / 4);
+		}
+		else
+		{	// Back raising up.
+			newInfo.m_frontLeftHeightOffset = (pitchHeight * (-1.0f / 4 + 1.0f / 2));
+			newInfo.m_frontRightHeightOffset = (pitchHeight * (-1.0f / 4 + 1.0f / 2));
+			newInfo.m_rearLeftHeightOffset = SPRING_FACTOR * (pitchHeight * (-1.0f / 2 - 1.0f / 3));
+			newInfo.m_rearRightHeightOffset = SPRING_FACTOR * (pitchHeight * (-1.0f / 2 - 1.0f / 3));
+		}
+		if (rollHeight > 0)
+		{	// Right raising up
+			newInfo.m_frontRightHeightOffset += -SPRING_FACTOR * (rollHeight * (1.0f / 3 + 1.0f / 2));
+			newInfo.m_rearRightHeightOffset += -SPRING_FACTOR * (rollHeight * (1.0f / 3 + 1.0f / 2));
+			newInfo.m_rearLeftHeightOffset += rollHeight / 2 - rollHeight / 4;
+			newInfo.m_frontLeftHeightOffset += rollHeight / 2 - rollHeight / 4;
+		}
+		else
+		{	// Left raising up.
+			newInfo.m_frontRightHeightOffset += -rollHeight * (1.0f / 2 - 1.0f / 4);
+			newInfo.m_rearRightHeightOffset += -rollHeight * (1.0f / 2 - 1.0f / 4);
+			newInfo.m_rearLeftHeightOffset += SPRING_FACTOR * (rollHeight * (1.0f / 3 + 1.0f / 2));
+			newInfo.m_frontLeftHeightOffset += SPRING_FACTOR * (rollHeight * (1.0f / 3 + 1.0f / 2));
+		}
+		if (newInfo.m_frontLeftHeightOffset < m_locoInfo->m_wheelInfo.m_frontLeftHeightOffset)
+			m_locoInfo->m_wheelInfo.m_frontLeftHeightOffset += (newInfo.m_frontLeftHeightOffset - m_locoInfo->m_wheelInfo.m_frontLeftHeightOffset) / 2.0f;
+		else
+			m_locoInfo->m_wheelInfo.m_frontLeftHeightOffset = newInfo.m_frontLeftHeightOffset;
+		if (newInfo.m_frontRightHeightOffset < m_locoInfo->m_wheelInfo.m_frontRightHeightOffset)
+			m_locoInfo->m_wheelInfo.m_frontRightHeightOffset += (newInfo.m_frontRightHeightOffset - m_locoInfo->m_wheelInfo.m_frontRightHeightOffset) / 2.0f;
+		else
+			m_locoInfo->m_wheelInfo.m_frontRightHeightOffset = newInfo.m_frontRightHeightOffset;
+		if (newInfo.m_rearLeftHeightOffset < m_locoInfo->m_wheelInfo.m_rearLeftHeightOffset)
+			m_locoInfo->m_wheelInfo.m_rearLeftHeightOffset += (newInfo.m_rearLeftHeightOffset - m_locoInfo->m_wheelInfo.m_rearLeftHeightOffset) / 2.0f;
+		else
+			m_locoInfo->m_wheelInfo.m_rearLeftHeightOffset = newInfo.m_rearLeftHeightOffset;
+		if (newInfo.m_rearRightHeightOffset < m_locoInfo->m_wheelInfo.m_rearRightHeightOffset)
+			m_locoInfo->m_wheelInfo.m_rearRightHeightOffset += (newInfo.m_rearRightHeightOffset - m_locoInfo->m_wheelInfo.m_rearRightHeightOffset) / 2.0f;
+		else
+			m_locoInfo->m_wheelInfo.m_rearRightHeightOffset = newInfo.m_rearRightHeightOffset;
+
+		if (m_locoInfo->m_wheelInfo.m_frontLeftHeightOffset < MAX_SUSPENSION_EXTENSION)
+			m_locoInfo->m_wheelInfo.m_frontLeftHeightOffset = MAX_SUSPENSION_EXTENSION;
+		if (m_locoInfo->m_wheelInfo.m_frontRightHeightOffset < MAX_SUSPENSION_EXTENSION)
+			m_locoInfo->m_wheelInfo.m_frontRightHeightOffset = MAX_SUSPENSION_EXTENSION;
+		if (m_locoInfo->m_wheelInfo.m_rearLeftHeightOffset < MAX_SUSPENSION_EXTENSION)
+			m_locoInfo->m_wheelInfo.m_rearLeftHeightOffset = MAX_SUSPENSION_EXTENSION;
+		if (m_locoInfo->m_wheelInfo.m_rearRightHeightOffset < MAX_SUSPENSION_EXTENSION)
+			m_locoInfo->m_wheelInfo.m_rearRightHeightOffset = MAX_SUSPENSION_EXTENSION;
+	}
+
+	Real divisor = 4;
+	Real pitch = fabs(info.m_totalPitch - groundPitch);
+
+	if (pitch > WWMATH_PI / 8)
+		divisor = ((4 * WWMATH_PI / 8) + (1 * (pitch - WWMATH_PI / 8))) / pitch;
+	info.m_totalZ += fabs(pitchHeight) / divisor;
+	info.m_totalZ += fabs(rollHeight) / divisor;
+}
 
 // FUNCTION: BFME2 0x0027756D size=92 name=?rva0027756D@Drawable@@QAE?AVRva002390CB@@H@Z evidence=?:placeholder tier=A
 
