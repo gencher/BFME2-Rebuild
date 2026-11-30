@@ -9,12 +9,40 @@
 // FUNCTION: BFME2 0x0052D84C size=464 name=?DoXfer@PathfindCell@@QAEXPAVXfer@@@Z evidence=N:ledger tier=B hypothesis:Z
 
 // FUNCTION: BFME2 0x0052DA1C size=71 name=?SetType_Dirty@PathfindCell@@QAE_NH@Z evidence=N:ledger tier=A
+Bool PathfindCell::SetType_Dirty(Int type)
+{
+	if (m_info && m_info->m_obstacleID != INVALID_ID)
+	{
+		if (m_type == CELL_OBSTACLE)
+			return false;
+		m_type = CELL_OBSTACLE;
+		return true;
+	}
+	if (m_type == type)
+		return false;
+	m_type = type;
+	return true;
+}
 
 // FUNCTION: BFME2 0x0052DA63 size=50 name=?SetPortal@Rva0052DA63@@QAEXPAX@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0052DA95 size=47 name=?StartPathfind@PathfindCell@@QAE_NH@Z evidence=N:ledger tier=A
+Bool PathfindCell::StartPathfind(Int)
+{
+	m_info->unlink();
+	m_info->m_pathParent = NULL;
+	m_info->m_costSoFar = 0;
+	m_info->m_totalCost = 0;
+	m_info->m_open = false;
+	m_info->m_closed = false;
+	return true;
+}
 
 // FUNCTION: BFME2 0x0052DAC4 size=14 name=?SetParentCell@PathfindCell@@QAEXPAV1@@Z evidence=N:ledger tier=A
+void PathfindCell::SetParentCell(PathfindCell *parent)
+{
+	m_info->m_pathParent = parent->m_info;
+}
 
 // FUNCTION: BFME2 0x0052DAD2 size=23 name=?set@Rva003F69C0Object@@QAEXPAHH@Z evidence=?:placeholder tier=A
 
@@ -29,8 +57,23 @@
 // FUNCTION: BFME2 0x0052DB73 size=38 name=?rva0052DB73@Rva0052DB73@@QAE_NH@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0052DB99 size=11 name=??0MixFileInfoBuffer@@QAE@XZ evidence=N:ledger tier=A
+PathfindCellInfo::PathfindCellInfo()
+{
+	m_next = NULL;
+	m_prevLink = NULL;
+}
 
 // FUNCTION: BFME2 0x0052DBA4 size=41 name=?bfmeLinkInto@MixFileInfoBuffer@@AAEXPAPAV1@@Z evidence=N:ledger tier=A
+void PathfindCellInfo::linkInto(PathfindCellInfo **head)
+{
+	if (m_prevLink)
+		unlink();
+	m_prevLink = head;
+	m_next = *head;
+	if (m_next)
+		m_next->m_prevLink = &m_next;
+	*head = this;
+}
 
 // FUNCTION: BFME2 0x0052DBCD size=92 name=?Rva0052DBCDInit@@YAXXZ evidence=?:placeholder tier=A
 
@@ -49,6 +92,23 @@
 // FUNCTION: BFME2 0x0052DE5B size=64 name=?ReleaseInfo@PathfindCell@@QAEXXZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x0052DE9B size=56 name=?ReleaseClosedList@PathfindCell@@SAHPAVMixFileInfoBuffer@@@Z evidence=N:ledger tier=A
+Int PathfindCell::ReleaseClosedList(PathfindCellInfo *head)
+{
+	if (!head)
+		return 0;
+	Int count = 0;
+	do
+	{
+		PathfindCellInfo *info = head;
+		head = info->m_next;
+		++count;
+		info->unlink();
+		info->m_closed = false;
+		if (info->m_cell)
+			info->m_cell->ReleaseInfo();
+	} while (head);
+	return count;
+}
 
 // FUNCTION: BFME2 0x0052DED3 size=28 name=?rva0052DED3@PathfindCell@@QAEXXZ evidence=?:placeholder tier=A
 void PathfindCell::rva0052DED3()
