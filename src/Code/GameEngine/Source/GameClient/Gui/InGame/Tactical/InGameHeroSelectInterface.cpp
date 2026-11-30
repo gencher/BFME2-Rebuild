@@ -88,6 +88,57 @@
 // FUNCTION: BFME2 0x00525E07 size=78 name=?FlashHeroButton@Impl@InGameHeroSelectInterface@@QAEXABVAsciiString@@H@Z evidence=N:ledger tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x00525E55 size=435 name=?SelectAllHeroes@Impl@InGameHeroSelectInterface@@QAEXXZ evidence=N:ledger tier=B hypothesis:K
+void InGameHeroSelectInterface::Impl::SelectAllHeroes()
+{
+	Bool clear = !TheInGameUI->m_8BA;
+	Int last = 0;
+	for (Int i = 0; i < MAX_HERO_SLOTS; ++i)
+	{
+		if (m_slots[i].m_hero == m_data->m_heroes.end())
+			continue;
+		Object *hero = TheGameLogic->findObjectByID(*m_slots[i].m_hero);
+		if (!hero || !hero->isSelectable() || hero->isEffectivelyDead())
+			continue;
+		if (!hero->getDrawable())
+			continue;
+		if (!clear && hero->getDrawable()->m_selected)
+			continue;
+		last = i;
+	}
+
+	for (Int i = 0; i < last + 1; ++i)
+	{
+		if (m_slots[i].m_hero == m_data->m_heroes.end())
+			continue;
+		Object *hero = TheGameLogic->findObjectByID(*m_slots[i].m_hero);
+		if (!hero || !hero->isSelectable() || hero->isEffectivelyDead())
+			continue;
+		Drawable *draw = hero->getDrawable();
+		if (!draw)
+			continue;
+		if (!clear && draw->m_selected)
+			continue;
+
+		Object *drawnObject = draw->getObject();
+		if (drawnObject)
+		{
+			Object *container = drawnObject->getContainedBy();
+			if (container && container->getTemplate()->isKindOf0x115())
+			{
+				hero = container;
+				draw = hero->getDrawable();
+			}
+		}
+
+		if (clear)
+			TheInGameUI->deselectAllDrawables();
+		GameMessage *msg = TheMessageStream->appendMessage(i != last ? GameMessage::MSG_CREATE_SELECTED_GROUP_NO_SOUND : GameMessage::MSG_CREATE_SELECTED_GROUP);
+		msg->appendBooleanArgument(clear);
+		msg->appendObjectIDArgument(hero->getID());
+		TheInGameUI->selectDrawable(draw);
+		clear = false;
+	}
+}
 
 // FUNCTION: BFME2 0x005260B1 size=75 name=?rva005260B1@Rva005260B1@@QAEPAVObject@@XZ evidence=?:placeholder tier=B hypothesis:K
 
