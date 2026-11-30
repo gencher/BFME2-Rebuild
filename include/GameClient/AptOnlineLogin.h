@@ -24,6 +24,8 @@ public:
 	void CheckLogin();
 	void OnAccountDeleted(bool success);
 
+	static AptOnlineLogin *s_instance;
+
 private:
 	GameSpyLoginPreferences m_preferences;
 	GameWindow *m_emailCombo;
