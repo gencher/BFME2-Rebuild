@@ -51,10 +51,11 @@ struct _PushButtonData
 inline _PushButtonData *getPushButtonData(GameWindow *window) { return (_PushButtonData *)window->winGetUserData(); }
 
 void GadgetButtonSetEnabledImage_Rva002C0433(GameWindow *, const Image *);	// 0x002C0433 (placeholder spelling in the map)
+void GadgetButtonSetEnabledImage123_Rva002C045D(GameWindow *, const Image *);	// 0x002C045D (placeholder spelling in the map)
+void GadgetButtonSetDisabledImage123_Rva002C04B1(GameWindow *, const Image *);	// 0x002C04B1 (placeholder spelling in the map)
 void GadgetButtonSetHiliteImage_Rva002C04DB(GameWindow *, const Image *);	// 0x002C04DB
 void GadgetButtonSetHiliteImage123_Rva002C0505(GameWindow *, const Image *);
 void GadgetButtonSetDisabledImage_Rva002C0487(GameWindow *, const Image *);	// 0x002C0487 (placeholder spelling in the map)	// 0x002C0505
-void GadgetButtonSetEnabledColor(GameWindow *, int);	// 0x002C074F
 void GadgetCheckLikeButtonSetVisualCheck(GameWindow *, bool);	// 0x00327C61
 bool GadgetCheckLikeButtonIsChecked(GameWindow *);	// 0x00327C9B
 void GadgetButtonEnableCheckLike(GameWindow *, bool, bool);	// 0x00327CB9
@@ -74,5 +75,20 @@ void GadgetButtonDrawClock(GameWindow *, int, unsigned int);	// 0x00328485
 void GadgetButtonSetDisallowed(GameWindow *, int);	// 0x003285AA
 WindowMsgHandledType GadgetPushButtonSystem(GameWindow *, unsigned int, unsigned int, unsigned int);	// 0x00328639
 void GadgetButtonSetAltSound(GameWindow *, AsciiString);	// 0x0032884A
+
+// Zero Hour's inline draw-state setters (the gadget's own images and colours by draw-record index).
+// GameWindowManager::assignDefaultGadgetLook expands them in place.
+inline void GadgetButtonSetEnabledColor( GameWindow *g, int color ) { g->winSetEnabledColor( 0, color ); }
+inline void GadgetButtonSetEnabledBorderColor( GameWindow *g, int color ) { g->winSetEnabledBorderColor( 0, color ); }
+inline void GadgetButtonSetEnabledSelectedColor( GameWindow *g, int color ) { g->winSetEnabledColor( 1, color ); }
+inline void GadgetButtonSetEnabledSelectedBorderColor( GameWindow *g, int color ) { g->winSetEnabledBorderColor( 1, color ); }
+inline void GadgetButtonSetDisabledColor( GameWindow *g, int color ) { g->winSetDisabledColor( 0, color ); }
+inline void GadgetButtonSetDisabledBorderColor( GameWindow *g, int color ) { g->winSetDisabledBorderColor( 0, color ); }
+inline void GadgetButtonSetDisabledSelectedColor( GameWindow *g, int color ) { g->winSetDisabledColor( 1, color ); }
+inline void GadgetButtonSetDisabledSelectedBorderColor( GameWindow *g, int color ) { g->winSetDisabledBorderColor( 1, color ); }
+inline void GadgetButtonSetHiliteColor( GameWindow *g, int color ) { g->winSetHiliteColor( 0, color ); }
+inline void GadgetButtonSetHiliteBorderColor( GameWindow *g, int color ) { g->winSetHiliteBorderColor( 0, color ); }
+inline void GadgetButtonSetHiliteSelectedColor( GameWindow *g, int color ) { g->winSetHiliteColor( 1, color ); }
+inline void GadgetButtonSetHiliteSelectedBorderColor( GameWindow *g, int color ) { g->winSetHiliteBorderColor( 1, color ); }
 
 #endif

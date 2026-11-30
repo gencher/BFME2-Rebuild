@@ -51,4 +51,25 @@ WindowMsgHandledType GadgetTextEntryInput(GameWindow *, unsigned int, unsigned i
 void GadgetTextEntrySetTextColor(GameWindow *, int);	// 0x00322430
 bool GadgetTextEntryHasSelection(GameWindow *);	// 0x00444016
 
+// Zero Hour's inline draw-state setters (the gadget's own images and colours by draw-record index).
+// GameWindowManager::assignDefaultGadgetLook expands them in place.
+inline void GadgetTextEntrySetEnabledImageLeft( GameWindow *g, const Image *image ) { g->winSetEnabledImage( 0, image ); }
+inline void GadgetTextEntrySetEnabledImageRight( GameWindow *g, const Image *image ) { g->winSetEnabledImage( 1, image ); }
+inline void GadgetTextEntrySetEnabledImageCenter( GameWindow *g, const Image *image ) { g->winSetEnabledImage( 2, image ); }
+inline void GadgetTextEntrySetEnabledImageSmallCenter( GameWindow *g, const Image *image ) { g->winSetEnabledImage( 3, image ); }
+inline void GadgetTextEntrySetEnabledColor( GameWindow *g, int color ) { g->winSetEnabledColor( 0, color ); }
+inline void GadgetTextEntrySetEnabledBorderColor( GameWindow *g, int color ) { g->winSetEnabledBorderColor( 0, color ); }
+inline void GadgetTextEntrySetDisabledImageLeft( GameWindow *g, const Image *image ) { g->winSetDisabledImage( 0, image ); }
+inline void GadgetTextEntrySetDisabledImageRight( GameWindow *g, const Image *image ) { g->winSetDisabledImage( 1, image ); }
+inline void GadgetTextEntrySetDisabledImageCenter( GameWindow *g, const Image *image ) { g->winSetDisabledImage( 2, image ); }
+inline void GadgetTextEntrySetDisabledImageSmallCenter( GameWindow *g, const Image *image ) { g->winSetDisabledImage( 3, image ); }
+inline void GadgetTextEntrySetDisabledColor( GameWindow *g, int color ) { g->winSetDisabledColor( 0, color ); }
+inline void GadgetTextEntrySetDisabledBorderColor( GameWindow *g, int color ) { g->winSetDisabledBorderColor( 0, color ); }
+inline void GadgetTextEntrySetHiliteImageLeft( GameWindow *g, const Image *image ) { g->winSetHiliteImage( 0, image ); }
+inline void GadgetTextEntrySetHiliteImageRight( GameWindow *g, const Image *image ) { g->winSetHiliteImage( 1, image ); }
+inline void GadgetTextEntrySetHiliteImageCenter( GameWindow *g, const Image *image ) { g->winSetHiliteImage( 2, image ); }
+inline void GadgetTextEntrySetHiliteImageSmallCenter( GameWindow *g, const Image *image ) { g->winSetHiliteImage( 3, image ); }
+inline void GadgetTextEntrySetHiliteColor( GameWindow *g, int color ) { g->winSetHiliteColor( 0, color ); }
+inline void GadgetTextEntrySetHiliteBorderColor( GameWindow *g, int color ) { g->winSetHiliteBorderColor( 0, color ); }
+
 #endif
