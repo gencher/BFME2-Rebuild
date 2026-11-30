@@ -113,6 +113,29 @@ void W3DPropBuffer::notifyShroudChanged()
 // FUNCTION: BFME2 0x000EE198 size=107 name=?rva000EE198@Rva000EE198Owner@@QAEXXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000EE203 size=591 name=?updatePropPosition@W3DPropBuffer@@QAE_NHABVCoord3D@@MM@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+Bool W3DPropBuffer::updatePropPosition(Int id, const Coord3D &location, Real angle, Real scale)
+{
+	for (Int i = 0; i < m_numProps; i++) {
+		if (m_props[i].id == id) {
+			Int propType = m_props[i].propType;
+			if (propType < 0 || propType >= m_numPropTypes) {
+				return false;
+			}
+			Matrix3D mtx(true);
+			mtx.Rotate_Z(angle);
+			mtx.Scale(scale);
+			mtx.Set_Translation(Vector3(location.x, location.y, location.z));
+			m_props[i].location = location;
+			m_props[i].m_robj->Set_Transform(mtx);
+			m_props[i].m_robj->Set_ObjectScale(scale);
+			m_props[i].bounds = m_propTypes[m_props[i].propType].m_bounds;
+			m_props[i].bounds.Center += Vector3(location.x, location.y, location.z);
+			m_anythingChanged = true;
+			return true;
+		}
+	}
+	return false;
+}
 
 // FUNCTION: BFME2 0x000EE452 size=976 name=?drawProps@W3DPropBuffer@@QAEXAAVRenderInfoClass@@@Z evidence=N:ledger tier=A
 

@@ -173,6 +173,44 @@
       "after": "0x000B3094 and 0x000B3885 MATCH"
     },
     {
+      "id": "w3dtruckdraw-loadpostprocess-slot1",
+      "rva": "0x000CDE47",
+      "op": "add_name",
+      "name": "?loadPostProcess@W3DTruckDraw@@MAEXXZ",
+      "change": "add accepted name: the ledger spells the body with Zero Hour's separate W3DTankTruckDraw class, but retail has it only as slot 1 of W3DTruckDraw's table",
+      "pin": {
+        "size": 16,
+        "role": "owned",
+        "name": "?loadPostProcess@W3DTankTruckDraw@@MAEXXZ"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "W3DTruckDraw's primary table 0x007CC650 slot 1 -> 0x000CDE47; no W3DTankTruckDraw table exists in retail (the only table holding it is W3DTruckDraw's, whose constructor 0x000CB3FB stores it)",
+        "verified": "verify_tu laptop/t3 W3DTruckDraw.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "W3DTruckDraw.cpp 0x000CDE47 MISNAMED",
+      "after": "W3DTruckDraw.cpp 0x000CDE47 MATCH"
+    },
+    {
+      "id": "w3dtruckdraw-setfullyobscured-slot35",
+      "rva": "0x000CDF0A",
+      "op": "add_name",
+      "name": "?setFullyObscuredByShroud@W3DTruckDraw@@UAEX_N@Z",
+      "change": "add accepted name: the ledger spells the body with Zero Hour's separate W3DTankTruckDraw class, but retail has it only as slot 35 of W3DTruckDraw's table",
+      "pin": {
+        "size": 42,
+        "role": "owned",
+        "name": "?setFullyObscuredByShroud@W3DTankTruckDraw@@UAEX_N@Z"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "W3DTruckDraw's primary table 0x007CC650 slot 35 -> 0x000CDF0A; no W3DTankTruckDraw table exists in retail (the only table holding it is W3DTruckDraw's, whose constructor 0x000CB3FB stores it)",
+        "verified": "verify_tu laptop/t3 W3DTruckDraw.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "W3DTruckDraw.cpp 0x000CDF0A MISNAMED",
+      "after": "W3DTruckDraw.cpp 0x000CDF0A MATCH"
+    },
+    {
       "id": "meshmatdescclass-peek-single-texture-textureasset",
       "rva": "0x000D2026",
       "op": "add_name",
@@ -1050,6 +1088,25 @@
       },
       "before": "0x0034EBE8 WRONG_REFERENCE with the constructor body written",
       "after": "0x0034EBE8 MATCH"
+    },
+    {
+      "id": "kindof-bitflags-getbitnameslist",
+      "rva": "0x003B31A7",
+      "op": "add_name",
+      "name": "?getBitNamesList@?$BitFlags@$0NK@@@SAPAPBDXZ",
+      "change": "add accepted name: the ledger spells the six-byte table accessor as a static of a class named KindOfMaskType, but KindOfMaskType is only Zero Hour's typedef of BitFlags<218>; retail's body is BitFlags<218>::getBitNamesList (the same shape as the WeaponSet instance 0x0047E394)",
+      "pin": {
+        "size": 6,
+        "role": "owned",
+        "name": "?getBitNames@KindOfMaskType@@SAPAPBDXZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x003B31A7 is `mov eax, 0x00DBBE18; ret`: the address of s_bitNameList of BitFlags<218> (218 KindOf names and a NULL, KindOf.h), the same body as BitFlags<N>::getBitNamesList at 0x0047E394 for the WeaponSet mask. No class named KindOfMaskType exists in retail's symbols; every KindOf mask is BitFlags<218>.",
+        "verified": "verify_tu laptop/t3 Scripts.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "Scripts.cpp 0x003B31A7 MISNAMED",
+      "after": "Scripts.cpp 0x003B31A7 MATCH"
     },
     {
       "id": "livingworldregion-canbuildbuilding-plot",

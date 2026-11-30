@@ -58,6 +58,9 @@ public:
 	// 0x003B7DAC / 0x003B84C9: move a chain of links from `source` into this list (not written yet; takeGroups walks a deque)
 	void takeGroups(ScriptList *source, ScriptGroupLink **sourceHead, ScriptGroupLink **destHead);
 	void takeScripts(ScriptList *source, ScriptLink **sourceHead, ScriptLink **destHead);
+	void takeAllFrom(ScriptList *source);	// 0x003B897C (map: bfmeGoGE@BfmeThingGE): moves every group link and script link from source into this list
+	void doTakeScript(ScriptList *source, ScriptLink **link, ScriptLink **dest);	// 0x003B847B
+	void takeScript(ScriptList *source, ScriptListBase *list, ScriptLink *wanted, ScriptListBase *fallback, ScriptLink **after);	// 0x003B8556
 	void doTakeGroup(ScriptList *source, ScriptGroupLink **link, ScriptGroupLink **dest);	// (pending register allocation match).
 	void takeGroup(ScriptList *source, ScriptGroupLink **head, ScriptGroupLink *wanted, ScriptGroupLink **first, ScriptGroupLink **after);
 	void cleanup();							// 0x003B7362: prunes the skipped links, then settles both tables
