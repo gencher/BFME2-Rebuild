@@ -50,6 +50,10 @@ void StrategicHUD::ChecklistUIImpl::OnOpen(const char *)
 // FUNCTION: BFME2 0x0057A4C9 size=19 name=?rva0057A4C9@Rva0057A4C9@@QAEXXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0057A4DC size=11 name=?OnScrollBarUnloaded@ChecklistUIImpl@StrategicHUD@@QAEXPBD@Z evidence=N:ledger tier=A
+void StrategicHUD::ChecklistUIImpl::OnScrollBarUnloaded(const char *)
+{
+	m_scrollBar.clear();
+}
 
 // FUNCTION: BFME2 0x0057A51C size=140 name=?SetTurnNumberString@StrategicHUD@@YAXHPAPAURva0057A51CTeam@@H@Z evidence=N:ledger tier=A
 
@@ -84,6 +88,14 @@ void StrategicHUD::ChecklistUIImpl::OnOpen(const char *)
 // FUNCTION: BFME2 0x0057ABD0 size=60 name=?rva0057ABD0@ChecklistUIImpl@StrategicHUD@@QBEMXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0057AC0C size=27 name=?OnExpandButtonClicked@ChecklistUIImpl@StrategicHUD@@QAEXPBD@Z evidence=N:ledger tier=A
+void StrategicHUD::ChecklistUIImpl::OnExpandButtonClicked(const char *)
+{
+	int state = m_state14;
+	if (state == 2)
+		Close();
+	else if (state == 0)
+		Open();
+}
 
 // FUNCTION: BFME2 0x0057AC27 size=104 name=?SetCurrentItem@ChecklistUIImpl@StrategicHUD@@QAEXUChecklistIteratorView@@@Z evidence=N:ledger tier=A
 

@@ -2,8 +2,10 @@
 // DRAFT: X:vptr-store and retail slot targets
 #pragma once
 #include <stddef.h>
+#include "Common/OwnedPtr.h"
 class Team;
 namespace StrategicHUD {
+class ScrollBarView;
 #pragma pack(push,1) // DRAFT layout policy; all known offsets asserted below
 class ChecklistUIImpl {
 public:
@@ -17,9 +19,15 @@ public:
 
   void OnClosed(const char *); // 0x0057A3D7, non-virtual: state 3 goes to 0
   void OnOpen(const char *);   // 0x0057A3E4, non-virtual: state 1 goes to 2
+  void OnScrollBarUnloaded(const char *); // non-virtual: releases the scroll bar at +0x28
+  void OnExpandButtonClicked(const char *); // non-virtual: closes an open list, opens a closed one
+  void Close();
+  void Open();
 
   unsigned char m_unk0x04[0x10]; // +0x04..+0x14: not typed (the vtable is at +0; bases and members not yet shown)
   int m_state14;                 // +0x14; OnClosed (0x0057A3D7) and OnOpen (0x0057A3E4) read and write it
+  unsigned char m_unk0x18[0x10]; // +0x18..+0x28: not typed
+  OwnedPtr<ScrollBarView> m_scrollBar; // +0x28: released by OnScrollBarUnloaded
 };
 #pragma pack(pop)
 }
