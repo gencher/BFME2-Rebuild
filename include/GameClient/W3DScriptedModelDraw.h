@@ -21,6 +21,7 @@
 #include "WW3D2/Shadow.h"
 #include "GameClient/ParticleBoneInfo.h"
 #include "WWMath/Matrix3D.h"
+#include <vector>
 
 class INI;
 class ModelConditionFlags;
@@ -40,11 +41,13 @@ struct ModelConditionInfo
 	ParticleBoneList m_particleBones;	// 0xB4
 };
 
-// What the sub object show/hide pass reads of one entry: the hide flag at +0x04.
+// One entry of the sub object show/hide and fade lists (updateSubObjects walks them 0x18 bytes apart): the sub
+// object name, which may end in a wildcard, and the hide flag.
 struct SubObjectVisibility
 {
-	Byte m_unk0x00[4];
+	AsciiString m_name;		// 0x00
 	Bool m_hide;			// 0x04
+	Byte m_unk0x05[0x13];	// 0x05
 };
 
 // The one-slot interface at +0x10 of the model draw module.
@@ -188,6 +191,7 @@ public:
 	PolygonTrigger *getPolygon(RenderObjClass *robj, Real *height);
 	Bool getRamp(BridgeInfo *info, AsciiString boneName, PolygonTrigger **polygon, RenderObjClass **mesh, Bool useObjectTransform);
 	Bool rva000B4CE2(Real *angle);
+	void rva000B38F9(SubObjectVisibility *info, RenderObjClass *subObject, Int subObjectIndex);	// the fade list's counterpart of applySubObjectVisibility
 protected:
 
 	Byte m_unk0x14[4];				// 0x14
@@ -203,7 +207,10 @@ protected:
 	Shadow *m_shadow;				// 0x58
 	Shadow *m_terrainDecal;			// 0x5C
 	TerrainTracksRenderObjClass *m_trackRenderObject;	// 0x60
-	Byte m_unk0x64[0x1D];			// 0x64
+	Byte m_unk0x64[4];				// 0x64
+	std::vector<SubObjectVisibility> m_subObjectVec;		// 0x68: the sub objects to show or hide
+	std::vector<SubObjectVisibility> m_fadeSubObjectVec;	// 0x74: the sub objects to fade
+	Bool m_unk0x80;					// 0x80
 	Bool m_pauseAnimation;			// 0x81
 	Byte m_unk0x82[2];				// 0x82
 	Int m_animationMode;			// 0x84
@@ -213,7 +220,12 @@ protected:
 	DrawableID m_parentDrawableID;	// 0xA4: the drawable whose bone this one rides on
 	Byte m_unk0xA8[0xC];			// 0xA8
 	AsciiString m_parentBoneName;	// 0xB4
-	Byte m_unk0xB8[0x1AC];			// 0xB8
+	Byte m_unk0xB8[0xC];			// 0xB8
+	Int m_missingSubObjectReports;	// 0xC4: asset errors left to report for a missing sub object (the constructor allows five)
+	Byte m_unk0xC8[0x100];			// 0xC8
+	Bool m_subObjectsChanged;		// 0x1C8: the show/hide list needs applying
+	Bool m_fadeSubObjectsChanged;	// 0x1C9: the fade list needs applying
+	Byte m_unk0x1CA[0x9A];			// 0x1CA
 	AsciiString m_rampNames[2];		// 0x264
 	Real m_constructionPercent;		// 0x26C: the object's construction percent, copied at the start of a logic frame
 	Byte m_unk0x270[0x1E];			// 0x270

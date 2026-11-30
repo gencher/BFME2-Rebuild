@@ -293,6 +293,10 @@ typedef char DebugSize[(sizeof(Debug) == 0x9F68) ? 1 : -1];
 
 extern Debug *theDebug;								// RVA 0x009E0880
 
+// The report macros' entry tests (the map's names): whether reports are enabled, then the call site record.
+bool bfmeRva000387C0();
+void _bfme_debugRecordCallsite(int kind);
+
 // Streams a string's text: retail's out-of-line COMDAT 0x000028E8 (??$?6D@@YAAAVDebug@@AAV0@ABV?$StringBase@D@@@Z)
 // is `mov eax, [s]; ... debug << s.str()` through slot 14 (operator<<(const char *)); KeepObjectDie's
 // constructor 0x00486D73 calls it with the template name.

@@ -49,6 +49,8 @@ void rva000C48DB(void*,void*,void*,void*);
 #include "GameLogic/Module/AIUpdate.h"
 #include "GameLogic/Weapon.h"
 #include "Common/StateMachine.h"
+#include "debug/Debug.h"
+#include "Common/ThingTemplate.h"
 static const char *ParticleBoneTriggerNames[] = { "NONE", "CATAPULT_ROCK", "TREBUCHET_ROCK", 0 };
 static const char *ParticleBonePersistNames[] = { "NONE", "HOLD", "KILL", "SPAWN", 0 };
 
@@ -882,6 +884,131 @@ template void BitFlags<591>::parseFromINI(INI *ini, void *instance, void *store,
 // FUNCTION: BFME2 0x000BAEBF size=188 name=?rva000BAEBF@Rva000BAC53DrawInterface@@QAEHPAM@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000BAF7B size=1116 name=?updateSubObjects@W3DModelDraw@@UAEXXZ evidence=N:ledger tier=A
+void W3DScriptedModelDraw::updateSubObjects()
+{
+	m_subObjectsChanged = false;
+	m_fadeSubObjectsChanged = false;
+	if (!m_renderObject)
+		return;
+
+	if (!m_subObjectVec.empty())
+	{
+		for (std::vector<SubObjectVisibility>::iterator it = m_subObjectVec.begin(); it != m_subObjectVec.end(); ++it)
+		{
+			Int objIndex;
+			const char *wildcard = it->m_name.find('*');
+			if (wildcard)
+			{
+				Int len = wildcard - it->m_name.str();
+				if (len < 1)
+				{
+					if (bfmeRva000387C0())
+					{
+						_bfme_debugRecordCallsite(1);
+						theDebug->SkipNext();
+						const char *templateName = getDrawable()->getTemplate()->getName().str();
+						const char *name = it->m_name.str();
+						Debug &report = theDebug->CrashBegin(0, 0, 0);
+						report << Debug::Format("*** ASSET ERROR: SubObject wildcard string %s must not have wildcard at beginning (%s)!\n", name, templateName);
+						report.CrashDone(2);
+					}
+				}
+				Int count = m_renderObject->Get_Num_Sub_Objects();
+				for (objIndex = 0; objIndex < count; ++objIndex)
+				{
+					RenderObjClass *subObj = m_renderObject->Get_Sub_Object(objIndex);
+					const char *subName = subObj->Get_Name();
+					if (_strnicmp(it->m_name.str(), subName, len) == 0)
+					{
+						applySubObjectVisibility(&*it, subObj, objIndex);
+					}
+					else
+					{
+						const char *dot = strchr(subName, '.');
+						if (dot && _strnicmp(it->m_name.str(), dot + 1, len) == 0)
+							applySubObjectVisibility(&*it, subObj, objIndex);
+					}
+					subObj->Release_Ref();
+				}
+			}
+			else
+			{
+				RenderObjClass *subObj = m_renderObject->Get_Sub_Object_By_Name(it->m_name.str(), &objIndex);
+				if (subObj)
+				{
+					applySubObjectVisibility(&*it, subObj, objIndex);
+					subObj->Release_Ref();
+				}
+				else if (m_missingSubObjectReports > 0)
+				{
+					--m_missingSubObjectReports;
+					if (bfmeRva000387C0())
+					{
+						_bfme_debugRecordCallsite(1);
+						theDebug->SkipNext();
+						const char *templateName = getDrawable()->getTemplate()->getName().str();
+						const char *name = it->m_name.str();
+						Debug &report = theDebug->CrashBegin(0, 0, 0);
+						report << Debug::Format("*** ASSET ERROR: SubObject %s not found (%s)!\n", name, templateName);
+						report.CrashDone(2);
+					}
+				}
+			}
+		}
+	}
+
+	if (!m_fadeSubObjectVec.empty())
+	{
+		for (std::vector<SubObjectVisibility>::iterator it = m_fadeSubObjectVec.begin(); it != m_fadeSubObjectVec.end(); ++it)
+		{
+			Int objIndex;
+			const char *wildcard = it->m_name.find('*');
+			if (wildcard)
+			{
+				Int len = wildcard - it->m_name.str();
+				if (len < 1)
+				{
+					if (bfmeRva000387C0())
+					{
+						_bfme_debugRecordCallsite(1);
+						theDebug->SkipNext();
+						const char *templateName = getDrawable()->getTemplate()->getName().str();
+						const char *name = it->m_name.str();
+						Debug &report = theDebug->CrashBegin(0, 0, 0);
+						report << Debug::Format("*** ASSET ERROR: SubObject wildcard string %s must not have wildcard at beginning (%s)!\n", name, templateName);
+						report.CrashDone(2);
+					}
+				}
+				Int count = m_renderObject->Get_Num_Sub_Objects();
+				for (objIndex = 0; objIndex < count; ++objIndex)
+				{
+					RenderObjClass *subObj = m_renderObject->Get_Sub_Object(objIndex);
+					const char *subName = subObj->Get_Name();
+					if (_strnicmp(it->m_name.str(), subName, len) == 0)
+					{
+						rva000B38F9(&*it, subObj, objIndex);
+					}
+					else
+					{
+						const char *dot = strchr(subName, '.');
+						if (dot && _strnicmp(it->m_name.str(), dot + 1, len) == 0)
+							rva000B38F9(&*it, subObj, objIndex);
+					}
+					subObj->Release_Ref();
+				}
+			}
+			else
+			{
+				RenderObjClass *subObj = m_renderObject->Get_Sub_Object_By_Name(it->m_name.str(), &objIndex);
+				if (subObj)
+				{
+					rva000B38F9(&*it, subObj, objIndex);
+					subObj->Release_Ref();
+				}
+			}
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x000BB3D7 size=15 name=?Reset@Rva000BB3D7Obj@@QAEPAV1@XZ evidence=?:placeholder tier=A
 
