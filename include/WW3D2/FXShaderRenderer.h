@@ -4,12 +4,13 @@
 #define BFME2_FXSHADERRENDERER_H
 
 #include <vector>
+#include "WWLib/RefCountPtr.h"
+#include "WW3D2/RenderingMethod.h"
 #include "WWMath/Matrix3D.h"
 
 class MeshClass;
 class MeshModelClass;
 class MeshMatDescClass;
-namespace FXShader { class RenderingMethodDelegate; }
 
 class FXShaderRenderer
 {
@@ -29,9 +30,9 @@ private:
 		~RenderingTask(void);
 		RenderingTask &operator=(const RenderingTask &other);
 
-		MeshClass *Mesh;
+		RefCountPtr<MeshClass> Mesh;
 		int MethodCount;
-		FXShader::RenderingMethodDelegate *Methods[6];
+		FXShader::RenderingMethodRef Methods[6];
 	};
 	typedef char RenderingTaskSize[(sizeof(RenderingTask) == 0x20) ? 1 : -1];
 
