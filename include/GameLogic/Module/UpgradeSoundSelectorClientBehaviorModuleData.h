@@ -10,6 +10,8 @@
 
 #include <stddef.h>
 #include "Common/GameType.h"
+#include <vector>
+#include "GameLogic/Module/BfmeRecordOwner900.h"
 #include "GameLogic/Module/ModuleData.h"
 
 class INI;
@@ -18,12 +20,12 @@ class MultiIniFieldParse;
 class UpgradeSoundSelectorClientBehaviorModuleData : public ModuleData
 {
 public:
-	UpgradeSoundSelectorClientBehaviorModuleData();
+	UpgradeSoundSelectorClientBehaviorModuleData();							// 0x004CB9F3
 	static void buildFieldParse(MultiIniFieldParse &parse);
 	static ModuleData *friend_newModuleData(INI *ini);
 	static void parseSoundUpgrade(INI *ini, void *instance, void *store, const void *userData);
 
-	UnsignedByte m_unk0x8[0xC];
+	_STL::vector<BfmeRecordOwner900> m_unk0x08;						// +0x08 the SoundUpgrade blocks (parseSoundUpgrade appends)
 };
 // SIZE 0x14
 typedef char UpgradeSoundSelectorClientBehaviorModuleData_size[(sizeof(UpgradeSoundSelectorClientBehaviorModuleData) == 0x14) ? 1 : -1];

@@ -5,6 +5,8 @@
 // Extents and edges are hypotheses; byte verification alone does not establish original TU boundaries.
 // Edges: left=unknown-rows right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:K, hypothesis:name:Z, hypothesis:padding
+#include "GameLogic/Module/BfmeRecordOwner900.h"
+#include "GameLogic/Module/UpgradeSoundSelectorClientBehaviorModuleData.h"
 // FUNCTION: BFME2 0x004CB167 size=34 name=?rva004CB167@Rva004CB51CEntry@@QAE?AURva002C99FB@@H@Z evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x004CB189 size=369 name=?getUpgradeActivationMasks@UpgradeMuxData@@QBEXAAUUpgradeMaskType@@0@Z evidence=N:ledger tier=B hypothesis:name:Z
@@ -22,14 +24,29 @@
 // FUNCTION: BFME2 0x004CB572 size=343 name=?parse@Rva004CB572@@QAEXPAVINI@@@Z evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x004CB6C9 size=103 name=??1BfmeRecordOwner900@@QAE@XZ evidence=N:ledger tier=B hypothesis:K
+BfmeRecordOwner900::~BfmeRecordOwner900()
+{
+}
 
 // FUNCTION: BFME2 0x004CB74C size=162 name=??0BfmeRecordOwner900@@QAE@XZ evidence=N:ledger tier=B hypothesis:K
+BfmeRecordOwner900::BfmeRecordOwner900()
+	: m_unk0x37C(0)
+	, m_unk0x380(false)
+	, m_unk0x381(false)
+	, m_unk0x382(false)
+{
+}
 
 // FUNCTION: BFME2 0x004CB7EE size=231 name=??0BfmeRecordOwner900@@QAE@ABU0@@Z evidence=N:ledger tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x004CB9F3 size=28 name=??0UpgradeSoundSelectorClientBehaviorModuleData@@QAE@XZ evidence=N:ledger tier=B hypothesis:K
+UpgradeSoundSelectorClientBehaviorModuleData::UpgradeSoundSelectorClientBehaviorModuleData()
+	: m_unk0x08()
+{
+}
 
 // FUNCTION: BFME2 0x004CBAEA size=48 name=??1UpgradeSoundSelectorClientBehaviorModuleData@@UAE@XZ evidence=N:ledger tier=B hypothesis:K
+// (implicit destructor)
 
 // FUNCTION: BFME2 0x004CBB54 size=96 name=?parseSoundUpgrade@UpgradeSoundSelectorClientBehaviorModuleData@@SAXPAVINI@@PAX1PBX@Z evidence=N:ledger tier=B hypothesis:K
 

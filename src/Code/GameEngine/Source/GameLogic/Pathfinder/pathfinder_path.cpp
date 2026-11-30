@@ -11,7 +11,14 @@
 #include "GameLogic/PathfindLayer.h"
 #include "GameLogic/PathfindCell.h"
 #include "GameLogic/Map/PolygonTrigger.h"
+#include "GameLogic/Bridge.h"
 #include "Common/Xfer.h"
+#include "WWMath/FloatToLong.h"
+#include <math.h>
+#include <algorithm>
+#define REAL_TO_INT_FLOOR(x) Float_To_Long(floor(x))
+#define REAL_TO_INT_CEIL(x) Float_To_Long(ceil(x))
+typedef PathfindCell *PathfindCellP;
 void FreePooledNode(void *node);	// 0x00265488: returns a path node to its pool
 
 // FUNCTION: BFME2 0x003638BA size=67 name=?rva003638BA@Rva003638BA@@QAE_NXZ evidence=?:placeholder tier=A
@@ -108,6 +115,40 @@ Path::~Path()
 // FUNCTION: BFME2 0x00365B8A size=614 name=?rva00365B8A@Path@@QAEXPAVObject@@PAVPathNode@@1PBVCoord3D@@M@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=B hypothesis:Z
 
 // FUNCTION: BFME2 0x00365DF0 size=168 name=?SpliceAndPrepend@Path@@QAEXPAVRva00263404Product@@@Z evidence=N:ledger tier=B hypothesis:Z
+void Path::SpliceAndPrepend(Path *other)
+{
+	if (!other)
+		return;
+	PathNode *otherTail = other->m_pathTail;
+	if (!otherTail)
+	{
+		delete other;
+		return;
+	}
+	if (!DoAdvanceAlongPath(&otherTail->m_pos, false))
+	{
+		delete other;
+		return;
+	}
+	while (m_path != m_unk0x10)
+	{
+		PathNode *following = m_path->m_nextOpti;
+		if (m_path)
+			FreePooledNode(m_path);
+		m_path = following;
+	}
+	PathNode *next = m_unk0x10->m_nextOpti;
+	other->m_pathTail->m_next = next;
+	other->m_pathTail->m_nextOpti = next;
+	next->m_prev = other->m_pathTail;
+	if (m_path)
+		FreePooledNode(m_path);
+	m_path = other->m_path;
+	other->m_path = NULL;
+	delete other;
+	m_unk0x10 = m_path;
+	m_unk0x14 = 0.0f;
+}
 
 // FUNCTION: BFME2 0x00365E98 size=739 name=?rva00365E98@Path@@QAEXPAVObject@@PBVCoord3D@@H_N@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=B hypothesis:Z
 
@@ -177,14 +218,14 @@ PathfindLayer::PathfindLayer()
 	m_height = 0;
 	m_xOrigin = 0;
 	m_yOrigin = 0;
-	m_unk0x18.x = -1;
-	m_unk0x18.y = -1;
-	m_unk0x20.x = -1;
-	m_unk0x20.y = -1;
+	m_startCell.x = -1;
+	m_startCell.y = -1;
+	m_endCell.x = -1;
+	m_endCell.y = -1;
 	m_unk0x28 = 0;
-	m_unk0x2C = -1;
+	m_zone = -1;
 	m_unk0x30 = false;
-	m_unk0x34 = 0;
+	m_bridge = NULL;
 	m_areas = NULL;
 	m_unk0x3C = -1;
 }
@@ -203,11 +244,11 @@ void PathfindLayer::xfer(Xfer *xfer)
 	*xfer == m_height;
 	*xfer == m_xOrigin;
 	*xfer == m_yOrigin;
-	*xfer == m_unk0x18;
-	*xfer == m_unk0x20;
+	*xfer == m_startCell;
+	*xfer == m_endCell;
 	Int unk0x28 = m_unk0x28;
 	*xfer == unk0x28;
-	*xfer == m_unk0x2C;
+	*xfer == m_zone;
 	*xfer == m_unk0x30;
 	*xfer == m_unk0x3C;
 }
@@ -224,7 +265,7 @@ void PathfindLayer::releaseCells()
 		m_layerCells = NULL;
 	}
 	delete [] m_blockOfMapCells;
-	m_unk0x2C = -1;
+	m_zone = -1;
 	m_blockOfMapCells = NULL;
 	m_width = 0;
 	m_height = 0;
@@ -233,6 +274,67 @@ void PathfindLayer::releaseCells()
 }
 
 // FUNCTION: BFME2 0x0036683D size=678 name=?allocateCells@PathfindLayer@@QAEXPBUIRegion2D@@@Z evidence=N:ledger tier=B hypothesis:Z
+void PathfindLayer::allocateCells(const IRegion2D *extent)
+{
+	if (m_blockOfMapCells != NULL)
+		return;
+	Region2D bridgeBounds;
+	if (m_bridge)
+	{
+		bridgeBounds = m_bridge->m_bounds;
+	}
+	else if (m_areas)
+	{
+		IRegion2D bounds;
+		m_areas->getBounds(&bounds);
+		bridgeBounds.lo.x = (Real)bounds.lo.x;
+		bridgeBounds.hi.x = (Real)bounds.hi.x;
+		bridgeBounds.lo.y = (Real)bounds.lo.y;
+		bridgeBounds.hi.y = (Real)bounds.hi.y;
+		for (PolygonTrigger *area = m_areas->m_nextLayerArea; area; area = area->m_nextLayerArea)
+		{
+			area->getBounds(&bounds);
+			bridgeBounds.lo.x = _STL::min((Real)bounds.lo.x, bridgeBounds.lo.x);
+			bridgeBounds.hi.x = _STL::max((Real)bounds.hi.x, bridgeBounds.hi.x);
+			bridgeBounds.lo.y = _STL::min((Real)bounds.lo.y, bridgeBounds.lo.y);
+			bridgeBounds.hi.y = _STL::max((Real)bounds.hi.y, bridgeBounds.hi.y);
+		}
+	}
+	else
+	{
+		return;
+	}
+	Int maxX, maxY;
+	m_xOrigin = REAL_TO_INT_FLOOR((bridgeBounds.lo.x - PATHFIND_CELL_SIZE_F / 100) / PATHFIND_CELL_SIZE);
+	m_yOrigin = REAL_TO_INT_FLOOR((bridgeBounds.lo.y - PATHFIND_CELL_SIZE_F / 100) / PATHFIND_CELL_SIZE);
+	m_width = 0;
+	m_height = 0;
+	maxX = REAL_TO_INT_CEIL((bridgeBounds.hi.x + PATHFIND_CELL_SIZE_F / 100) / PATHFIND_CELL_SIZE);
+	maxY = REAL_TO_INT_CEIL((bridgeBounds.hi.y + PATHFIND_CELL_SIZE_F / 100) / PATHFIND_CELL_SIZE);
+	// Pad with 1 extra;
+	m_xOrigin--;
+	m_yOrigin--;
+	maxX++;
+	maxY++;
+
+	if (m_xOrigin < extent->lo.x) m_xOrigin = extent->lo.x;
+	if (m_yOrigin < extent->lo.y) m_yOrigin = extent->lo.y;
+	if (maxX > extent->hi.x) maxX = extent->hi.x;
+	if (maxY > extent->hi.y) maxY = extent->hi.y;
+	if (maxX <= m_xOrigin) return;
+	if (maxY <= m_yOrigin) return;
+	m_width = maxX - m_xOrigin;
+	m_height = maxY - m_yOrigin;
+
+	m_blockOfMapCells = new PathfindCell[m_width * m_height];
+	m_layerCells = new PathfindCellP[m_width];
+	for (Int i = 0; i < m_width; i++)
+	{
+		m_layerCells[i] = &m_blockOfMapCells[i * m_height];
+		for (Int j = 0; j < m_height; j++)
+			m_layerCells[i][j].setZone(m_zone);
+	}
+}
 
 // FUNCTION: BFME2 0x00366AE3 size=77 name=?AddWallConnectCell@PathfindLayer@@QAEXPBUICoord2D@@@Z evidence=N:ledger tier=B hypothesis:Z
 
@@ -245,17 +347,17 @@ void PathfindLayer::releaseCells()
 // FUNCTION: BFME2 0x00366DEC size=66 name=?rva00366DEC@PathfindLayer@@QAEXXZ evidence=?:placeholder tier=B hypothesis:Z
 void PathfindLayer::reset()
 {
-	m_unk0x34 = 0;
+	m_bridge = NULL;
 	releaseCells();
 	m_unk0x28 = 1;
 	if (m_areas)
 		::delete m_areas;
 	m_areas = NULL;
-	m_unk0x18.x = -1;
-	m_unk0x18.y = -1;
-	m_unk0x20.x = -1;
-	m_unk0x20.y = -1;
-	m_unk0x2C = -1;
+	m_startCell.x = -1;
+	m_startCell.y = -1;
+	m_endCell.x = -1;
+	m_endCell.y = -1;
+	m_zone = -1;
 	m_unk0x3C = -1;
 }
 

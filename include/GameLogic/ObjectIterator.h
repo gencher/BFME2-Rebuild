@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Common/GameType.h"
 #include "GameLogic/ObjectIteratorData.h"
 
 class Object;
@@ -13,6 +14,8 @@ public:
 
     unsigned count() const { return m_data->m_objects.size(); }
     Object *next() throw();
+    void append(Object *object, Real distance);
+    void resetCursor() { m_data->m_cursor = m_data->m_objects.begin(); }
 
 private:
     ObjectIteratorData *m_data;

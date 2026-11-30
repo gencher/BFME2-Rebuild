@@ -57,6 +57,7 @@ public:
 
 	UnsignedInt getType() const { return m_type; }
 	UnsignedInt getLayer() const { return m_layer; }
+	void setZone(UnsignedShort zone) { m_unk0x08 = zone; }
 	Bool IsObstaclePresent(ObjectID objID) const;			// 0x002E6C23 (Zero Hour's isObstaclePresent)
 	void setPinched(Bool pinched);							// 0x0052E0FC
 	Bool setFlag23(Bool set);								// 0x0052E0CE (provisional name): false when bit 23 already equals `set`
