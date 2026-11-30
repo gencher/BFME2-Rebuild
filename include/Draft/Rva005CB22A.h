@@ -2,16 +2,17 @@
 // DRAFT: X:vptr-store and retail slot targets
 #pragma once
 #include <stddef.h>
-#pragma pack(push,1) // DRAFT layout policy; all known offsets asserted below
+class AITarget;
+class Player;
 class Rva005CB22A {
 public:
-  virtual void vfunc_0x00(); // slot=0x0 target=0x005CB243 mangled=??_GRva005CB243@@UAEPAXI@Z
-  virtual void vfunc_0x04(); // slot=0x4 target=0x0003B810 mangled=__purecall
-  virtual void vfunc_0x08(); // slot=0x8 target=0x000B3FD0 mangled=??1Region2D@@QAE@XZ
+  Rva005CB22A(int kind); // 0x005CB22A, stores the argument at +0x4
+  virtual ~Rva005CB22A(); // slot=0x0 target=0x005CB243 mangled=??_GRva005CB243@@UAEPAXI@Z
+  virtual void findBestTarget(AITarget *, Player *, int) = 0; // slot=0x4 target=0x0003B810 mangled=__purecall
+  virtual void clear(); // slot=0x8 target=0x000B3FD0 (bare ret, folded)
+
+  int m_kind; // +0x4
 };
-#pragma pack(pop)
 // DRAFT STILL NEEDS:
 // - binary allocation size unknown
 // - slot 0x0 target 0x005CB243: no real translatable mangled signature
-// - slot 0x4 target 0x0003B810: no real translatable mangled signature
-// - slot 0x8 target 0x000B3FD0: folded/non-deleting destructor target requires slot identity evidence
