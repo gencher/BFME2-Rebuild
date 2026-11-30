@@ -7,6 +7,7 @@
 #include <new>
 #include <vector>
 #include "GameLogic/AIGroup.h"
+#include "GameLogic/SimpleObjectIterator.h"
 #include "Common/GlobalData.h"
 #include "Common/DisabledTypes.h"
 #include "GameLogic/Module/BodyModule.h"
@@ -957,6 +958,39 @@ const _STL::vector<ObjectID> &AIGroup::getAllIDs()
 // FUNCTION: BFME2 0x0036F757 size=448 name=?groupScatter@AIGroup@@QAEXW4CommandSourceType@@@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x0036F917 size=231 name=?groupTightenToPosition@AIGroup@@QAEXPBVCoord3D@@_NW4CommandSourceType@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+void AIGroup::groupTightenToPosition(const Coord3D *pos, bool addWaypoint, CommandSourceType cmdSource)
+{
+	SimpleObjectIterator *iter = new SimpleObjectIterator;
+
+	for (_STL::list<Object *>::const_iterator i = m_memberList.begin(); i != m_memberList.end(); ++i)
+	{
+		const Coord3D *from = (*i)->getPosition();
+		Coord3D unitPos;
+		unitPos.x = from->x;
+		unitPos.y = from->y;
+		unitPos.z = from->z;
+		if ((*i)->isDisabledByType(DISABLED_HELD))
+			continue;
+		if ((*i)->isKindOf(KINDOF_IMMOBILE))
+			continue;
+		if ((*i)->getAI() == 0)
+			continue;
+		Real dx = unitPos.x - pos->x;
+		Real dy = unitPos.y - pos->y;
+		iter->insert((Int)(*i), dx * dx + dy * dy);
+	}
+
+	iter->sort(ITER_SORTED_NEAR_TO_FAR);
+
+	for (Object *theUnit = (Object *)iter->first(); theUnit; theUnit = (Object *)iter->next())
+	{
+		AIUpdateInterface *ai = theUnit->getAI();
+		if (!addWaypoint)
+			ai->aiTightenToPosition(pos, cmdSource);
+		else
+			ai->aiFollowPathAppend(pos, cmdSource);
+	}
+}
 
 // FUNCTION: BFME2 0x0036F9FE size=88 name=?rva0036F9FE@AIGroup@@QAEXPBVWaypoint@@W4CommandSourceType@@H@Z evidence=?:placeholder tier=A
 void AIGroup::groupFollowWaypointPath(const Waypoint *way, CommandSourceType cmdSource, Int mode)
