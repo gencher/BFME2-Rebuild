@@ -32,6 +32,7 @@ extern "C" char *__cdecl _mbscpy(char *,const char *);
 #include "GameClient/FontLibrary.h"
 #include "GameClient/Image.h"
 #include "Common/Color.h"
+#include "GameClient/AptPlayer.h"
 extern "C" __declspec(dllimport) int __cdecl sscanf(const char *,const char *,...);
 int scanInt(const char *,int &);
 int scanBool(const char *,bool &);
@@ -259,20 +260,20 @@ Bool parseImageOffset(char *token, WinInstanceData *instData, char *buffer, void
 	return TRUE;
 }
 // FUNCTION: BFME2 0x00314FDC size=31 name=?parseStatus@@YA_NPADPAVWinInstanceData@@0PAX@Z evidence=N:ledger tier=B hypothesis:mm1-held-object-same-path
-Bool parseStatus(char *token, WinInstanceData *instData, char *buffer, void *data)
+bool parseStatus(char *token, WinInstanceData *instData, char *buffer, void *data)
 {
 	instData->m_status = 0;
 	parseBitString(buffer, &instData->m_status, WindowStatusNames);
 
-	return TRUE;
+	return true;
 }
 // FUNCTION: BFME2 0x00314FFB size=31 name=?parseStyle@@YA_NPADPAVWinInstanceData@@0PAX@Z evidence=N:ledger tier=B hypothesis:mm1-held-object-same-path
-Bool parseStyle(char *token, WinInstanceData *instData, char *buffer, void *data)
+bool parseStyle(char *token, WinInstanceData *instData, char *buffer, void *data)
 {
 	instData->m_style = 0;
 	parseBitString(buffer, &instData->m_style, WindowStyleNames);
 
-	return TRUE;
+	return true;
 }
 // FUNCTION: BFME2 0x0031501A size=300 name=?parseListboxData@@YA_NPADPAVWinInstanceData@@0PAX@Z evidence=N:ledger tier=B hypothesis:mm1-held-object-same-path
 Bool parseListboxData(char *token, WinInstanceData *instData, char *buffer, void *data)
@@ -1032,6 +1033,24 @@ Bool parseLayoutBlock(File *inFile, char *buffer, UnsignedInt version, WindowLay
 }
 
 // FUNCTION: BFME2 0x0031742C size=159 name=?load@WindowLayoutInfo@@QAE_NVAsciiString@@@Z evidence=N:ledger
+bool WindowLayoutInfo::load(AsciiString filename)
+{
+	if (filename.isEmpty())
+		return false;
+
+	const char *extension = filename.find('.');
+	GameWindow *result;
+	if (extension && _strcmpi(extension, ".apt") == 0)
+		result = g_bfmeAptWindowManager->WinCreate(&filename, this);
+	else
+		result = TheWindowManager->winCreateFromScript(filename, this, 0);
+
+	if (!result)
+		return false;
+
+	m_filename = filename;
+	return true;
+}
 
 // FUNCTION: BFME2 0x003174CB size=262 name=?duplicateGadget@GameWindowManager@@QAEPAVGameWindow@@PAV2@H@Z evidence=N:ledger
 

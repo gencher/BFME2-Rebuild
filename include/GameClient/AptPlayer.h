@@ -10,6 +10,8 @@ class AptCommandMap;
 class AptCustomRender;
 class AptExternHandler;
 class AptTimer;
+class AsciiString;
+class WindowLayoutInfo;
 class GameWindow;
 class Image;
 class UnicodeString;
@@ -31,6 +33,8 @@ class AptPlayer : public SubsystemInterface
 public:
 	AptPlayer();
 	virtual ~AptPlayer();
+
+	GameWindow *WinCreate(const AsciiString *filename, WindowLayoutInfo *info);	// 0x00223263
 
 	virtual void init();                         // slot 1, 0x224296
 	virtual void reset();                        // slot 9, 0x222471
