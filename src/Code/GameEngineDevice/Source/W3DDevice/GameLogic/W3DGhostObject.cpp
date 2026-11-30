@@ -209,29 +209,28 @@ W3DGhostObject::W3DGhostObject()
 // FUNCTION: BFME2 0x00063A1D size=90 name=?freeSnapShot@W3DGhostObject@@UAEXH@Z evidence=N:ledger tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x00063A77 size=167 name=?removeGhostObject@W3DGhostObjectManager@@QAEXPAVGhostObject@@@Z evidence=N:ledger tier=B hypothesis:cohesion
-void W3DGhostObjectManager::removeGhostObject(GhostObject *object)
+void W3DGhostObjectManager::removeGhostObject(GhostObject *ghost)
 {
-	if (!object)
+	if (!ghost)
 		return;
 
-	W3DGhostObject *mod = (W3DGhostObject *)object;
+	W3DGhostObject *mod = static_cast<W3DGhostObject *>(ghost);
 
 	mod->freeAllSnapShots();
 
-	// Only a module on the used list, and not on the free list, is moved.
-	W3DGhostObject *it;
-	for (it = m_usedModules; it; it = it->m_nextSystem)
-		if (it == mod)
-			break;
-	if (!it)
-		return;
-	for (it = m_freeModules; it; it = it->m_nextSystem)
-		if (it == mod)
-			break;
-	if (it)
+	// Verify the object is on the used list and not already on the free list.
+	W3DGhostObject *cur = m_usedModules;
+	while (cur && cur != mod)
+		cur = cur->m_nextSystem;
+	if (!cur)
 		return;
 
-	// remove module from used list
+	cur = m_freeModules;
+	while (cur && cur != mod)
+		cur = cur->m_nextSystem;
+	if (cur)
+		return;
+
 	if (mod->m_nextSystem)
 		mod->m_nextSystem->m_prevSystem = mod->m_prevSystem;
 	if (mod->m_prevSystem)
@@ -239,7 +238,6 @@ void W3DGhostObjectManager::removeGhostObject(GhostObject *object)
 	else
 		m_usedModules = mod->m_nextSystem;
 
-	// add module to free list
 	mod->m_prevSystem = 0;
 	mod->m_nextSystem = m_freeModules;
 	if (m_freeModules)
