@@ -12,6 +12,7 @@
 #include <stddef.h>
 #include "Common/SubsystemInterface.h"
 #include "Common/Snapshot.h"
+#include "Common/INI/FieldParse.h"
 class CellGrid;
 class Object;
 class DamageInfo;
@@ -28,6 +29,8 @@ public:
     virtual void xfer(Xfer *);
     virtual void newMap(); // primary slot14, +0x38
     void onObjectDied(Object *victim, const DamageInfo *damageInfo); // credits the kill to the killer's player (Object::onDie)
+
+    static const FieldParse m_victorySystemFieldParseTable[];
 
     float m_cellSize; //10
     unsigned int m_playerCount; //14
