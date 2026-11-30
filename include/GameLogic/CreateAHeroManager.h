@@ -67,7 +67,6 @@ public:
 	Int rva0021A041(Int heroClass, Int heroSubclass);
 	Int rva0021A06C(Int heroClass, Int heroSubclass);
 	// Bling count of a hero's bling group (retail 0x00219239; a null hero counts as zero).
-	const class CreateAHeroHero *GetHeroForPlayer(const class Player *player);	// 0x0021B5D6
 	Int GetBlingCount(Int blingKey, const class CreateAHeroHero *hero) const;
 	void *GetBling(UnsignedInt index);				// 0x00219D85: the bling record at index, or null
 	class CreateAHeroData *rva002197A6(Int objectID);		// 0x002197A6: the create-a-hero record of the object with this ID, or null (RespawnUpdate::getDeadImage 0x004AF2DE; a CreateAHeroHero)
