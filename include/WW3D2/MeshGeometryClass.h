@@ -72,7 +72,7 @@ public:
 	void Set_Sort_Level(int level) { SortLevel = level; }
 
 	// Inline in retail: Vertex_Split_Table's accessors 0x00144330 / 0x00143AC0 read the buffers' arrays directly.
-	const Vector3 *Get_Vertex_Array(void) const { return Vertex->Get_Array(); }
+	const Vector3 *Get_Vertex_Array(void) const { return Vertex[0]->Get_Array(); }
 	const TriIndex *Get_Polygon_Array(void) const { return Poly->Get_Array(); }
 
 	void Get_Bounding_Box(AABoxClass *set_box);						// 0x001692F0
@@ -141,10 +141,8 @@ protected:
 	int PolyCount;					// +0x24
 	int VertexCount;				// +0x28
 	ShareBufferClass<TriIndex> *Poly;		// +0x2C vertex index triples (Compute_Plane)
-	ShareBufferClass<Vector3> *Vertex;		// +0x30 vertex positions (Compute_Plane)
-	ShareBufferClass<Vector3> *SecondaryVertex;		// +0x34 optional second set of vertex positions
-	ShareBufferClass<Vector3> *VertexNorm;		// +0x38 normals read by get_vert_normals(false) 0x0016AAE0
-	ShareBufferClass<Vector3> *VertexNormWork;	// +0x3C normals get_vert_normals(true) allocates and zeroes (tag "MeshGeometryClass::VertexNorm")
+	ShareBufferClass<Vector3> *Vertex[2];		// +0x30 vertex positions (Compute_Plane); [1] is the optional second set
+	ShareBufferClass<Vector3> *VertexNorm[2];	// +0x38 normals read by get_vert_normals(false) 0x0016AAE0; [1] is the work set get_vert_normals(true) allocates and zeroes (tag "MeshGeometryClass::VertexNorm")
 	ShareBufferClass<Vector3> *VertexTangents;		// +0x40 vertex tangents
 	ShareBufferClass<Vector3> *VertexBinormals;		// +0x44 vertex binormals
 	ShareBufferClass<Vector4> *PlaneEq;		// +0x48 polygon planes (get_planes 0x0016AC00, 16-byte elements)

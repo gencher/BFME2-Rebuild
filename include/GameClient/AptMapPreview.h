@@ -42,13 +42,14 @@ public:
 	int getViewerSlot();												// 0x0057CB06 (the map spells its owner Rva0057CB06): the local slot, or for an observing host the first AI slot
 	GameSlot *rva0057C688(int startPos);								// 0x0057C688: the slot (of the first eight) holding a start position, or null
 	void UpdateStrategicStartSpots();									// 0x0057DB97
+	void UpdateMapStartSpots(MapMetaData *map);							// 0x0057DA21: places the map's start-spot buttons, or hides them all for no map
 	bool UpdateStartSpots(bool);										// 0x0057DFFB (the map spells its owner Rva0057DFFB): mode 0 refreshes the buttons from the game, mode 1 the strategic spots
 
 	unsigned char m_x00[0x0C];											// +0x00: two table pointers and the self link
 	unsigned char m_x0C[0x0C];											// +0x0C: a container
 	GameInfoTarget *m_target;											// +0x18
 	int m_mode;															// +0x1C
-	int m_x20;															// +0x20
+	GameWindow *m_mapWindow;											// +0x20: the window the map picture and the start spots sit in
 	int m_x24;															// +0x24
 	int m_x28;															// +0x28
 	GameWindow *m_descriptionList;										// +0x2C

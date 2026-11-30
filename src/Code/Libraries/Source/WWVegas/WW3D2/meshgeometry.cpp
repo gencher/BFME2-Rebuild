@@ -49,13 +49,63 @@ MeshGeometryClass::MeshGeometryClass(void) :
 	BoundSphereRadius(1.0f),
 	CullTree(NULL)
 {
-	Vertex = NULL;
-	VertexNorm = NULL;
-	SecondaryVertex = NULL;
-	VertexNormWork = NULL;
+	Vertex[0] = NULL;
+	VertexNorm[0] = NULL;
+	Vertex[1] = NULL;
+	VertexNorm[1] = NULL;
 }
 
 // FUNCTION: BFME2 0x00168FE0 size=778 name=??4MeshGeometryClass@@QAEAAV0@ABV0@@Z evidence=N:ledger tier=B hypothesis:Z
+#define REF_PTR_SET(dst, src) { if (src) (src)->Add_Ref(); if (dst) (dst)->Release_Ref(); (dst) = (src); }
+MeshGeometryClass &MeshGeometryClass::operator=(const MeshGeometryClass &that)
+{
+	if (this != &that) {
+		Flags = that.Flags;
+		SortLevel = that.SortLevel;
+		W3dAttributes = that.W3dAttributes;
+		PolyCount = that.PolyCount;
+		VertexCount = that.VertexCount;
+
+		BoundBoxMin = that.BoundBoxMin;
+		BoundBoxMax = that.BoundBoxMax;
+		BoundSphereCenter = that.BoundSphereCenter;
+		BoundSphereRadius = that.BoundSphereRadius;
+
+		REF_PTR_SET(MeshName, that.MeshName);
+		REF_PTR_SET(UserText, that.UserText);
+		REF_PTR_SET(Poly, that.Poly);
+		REF_PTR_SET(Buffer5C, that.Buffer5C);
+		REF_PTR_SET(PolySurfaceType, that.PolySurfaceType);
+
+		for (int i = 0; i < 2; i++) {
+			if (that.Vertex[i]) {
+				REF_PTR_SET(Vertex[i], that.Vertex[i]);
+			}
+			if (that.VertexNorm[i]) {
+				REF_PTR_SET(VertexNorm[i], that.VertexNorm[i]);
+			}
+		}
+
+		REF_PTR_SET(VertexTangents, that.VertexTangents);
+		REF_PTR_SET(VertexBinormals, that.VertexBinormals);
+		REF_PTR_SET(PlaneEq, that.PlaneEq);
+		REF_PTR_SET(VertexShadeIdx, that.VertexShadeIdx);
+		REF_PTR_SET(VertexBoneLink, that.VertexBoneLink);
+		REF_PTR_SET(BoneLinkSpans, that.BoneLinkSpans);
+
+		if (CullTree) {
+			CullTree->Release_Ref();
+			CullTree = NULL;
+		}
+		if (that.CullTree) {
+			CullTree = new AABTreeClass();
+			*CullTree = *that.CullTree;
+			CullTree->Set_Mesh(this);
+		}
+	}
+	return *this;
+}
+#undef REF_PTR_SET
 
 // FUNCTION: BFME2 0x001692F0 size=128 name=?Get_Bounding_Box@MeshGeometryClass@@QAEXPAVAABoxClass@@@Z evidence=N:ledger tier=B hypothesis:Z
 void MeshGeometryClass::Get_Bounding_Box(AABoxClass *out_box)
@@ -165,6 +215,35 @@ unsigned short *MeshGeometryClass::get_buffer54(int count)
 // FUNCTION: BFME2 0x0016A220 size=16 name=?Get_Poly_Surface_Type@MeshGeometryClass@@QBEEH@Z evidence=N:ledger tier=B hypothesis:Z
 
 // FUNCTION: BFME2 0x0016A230 size=235 name=??0MeshGeometryClass@@QAE@ABV0@@Z evidence=N:ledger tier=B hypothesis:Z
+MeshGeometryClass::MeshGeometryClass(const MeshGeometryClass &that) :
+	MeshName(NULL),
+	UserText(NULL),
+	Flags(0),
+	SortLevel(0),
+	W3dAttributes(0),
+	PolyCount(0),
+	VertexCount(0),
+	Poly(NULL),
+	VertexTangents(NULL),
+	VertexBinormals(NULL),
+	PlaneEq(NULL),
+	VertexShadeIdx(NULL),
+	VertexBoneLink(NULL),
+	BoneLinkSpans(NULL),
+	PolySurfaceType(NULL),
+	Buffer5C(NULL),
+	BoundBoxMin(0.0f, 0.0f, 0.0f),
+	BoundBoxMax(1.0f, 1.0f, 1.0f),
+	BoundSphereCenter(0.0f, 0.0f, 0.0f),
+	BoundSphereRadius(1.0f),
+	CullTree(NULL)
+{
+	for (int i = 0; i < 2; i++) {
+		Vertex[i] = NULL;
+		VertexNorm[i] = NULL;
+	}
+	*this = that;
+}
 
 // FUNCTION: BFME2 0x0016A320 size=911 name=?Reset_Geometry@MeshGeometryClass@@QAEXHH_N@Z evidence=N:ledger tier=B hypothesis:Z
 
@@ -213,7 +292,7 @@ void MeshGeometryClass::Set_User_Text(char *usertext)
 void MeshGeometryClass::Compute_Plane_Equations(Vector4 *peq)
 {
 	TriIndex *poly = Poly->Get_Array();
-	Vector3 *vert = Vertex->Get_Array();
+	Vector3 *vert = Vertex[0]->Get_Array();
 
 	for (int pidx = 0; pidx < PolyCount; pidx++) {
 		Vector3 a, b, normal;
@@ -238,7 +317,7 @@ void MeshGeometryClass::Compute_Bounds(Vector3 *verts)
 	BoundSphereRadius = 0.0f;
 	if (VertexCount != 0) {
 		if (verts == NULL)
-			verts = Vertex->Get_Array();
+			verts = Vertex[0]->Get_Array();
 		VectorProcessorClass::MinMax(verts, BoundBoxMin, BoundBoxMax, VertexCount);
 		BoundSphereCenter = (BoundBoxMin + BoundBoxMax) * 0.5f;
 		Vector3 corner = BoundBoxMax - BoundSphereCenter;
@@ -252,13 +331,13 @@ Vector3 *MeshGeometryClass::get_vert_normals(bool create)
 {
 	if (create) {
 		// The working normals are created on first use and start zeroed.
-		if (VertexNormWork == NULL) {
-			VertexNormWork = new ShareBufferClass<Vector3>(VertexCount, "MeshGeometryClass::VertexNorm", 0);
-			memset(VertexNormWork->Get_Array(), 0, VertexNormWork->Get_Count() * sizeof(Vector3));
+		if (VertexNorm[1] == NULL) {
+			VertexNorm[1] = new ShareBufferClass<Vector3>(VertexCount, "MeshGeometryClass::VertexNorm", 0);
+			memset(VertexNorm[1]->Get_Array(), 0, VertexNorm[1]->Get_Count() * sizeof(Vector3));
 		}
-		return VertexNormWork->Get_Array();
+		return VertexNorm[1]->Get_Array();
 	}
-	return VertexNorm->Get_Array();
+	return VertexNorm[0]->Get_Array();
 }
 
 // FUNCTION: BFME2 0x0016AB90 size=44 name=?Get_Vertex_Normal_Array@MeshGeometryClass@@QAEPBVVector3@@_N@Z evidence=N:ledger tier=B hypothesis:Z
@@ -303,7 +382,7 @@ Vector4 *MeshGeometryClass::get_planes(bool create)
 void MeshGeometryClass::Compute_Plane(int poly_index, PlaneClass *set_plane) const
 {
 	const TriIndex &poly = Poly->Get_Array()[poly_index];
-	const Vector3 *verts = Vertex->Get_Array();
+	const Vector3 *verts = Vertex[0]->Get_Array();
 	set_plane->Set(verts[poly.I], verts[poly.J], verts[poly.K]);
 }
 
@@ -312,7 +391,7 @@ void MeshGeometryClass::Generate_Culling_Tree(void)
 {
 	{
 		AABTreeBuilderClass builder;
-		builder.Build_AABTree(PolyCount, Poly->Get_Array(), VertexCount, Vertex->Get_Array());
+		builder.Build_AABTree(PolyCount, Poly->Get_Array(), VertexCount, Vertex[0]->Get_Array());
 
 		CullTree = new AABTreeClass(&builder);
 		CullTree->Set_Mesh(this);
@@ -326,10 +405,10 @@ int MeshGeometryClass::Compute_Ram_Size(void)
 	if (Poly != NULL) {
 		size = (Poly->Get_Count() + 0x42) * 6;
 	}
-	if (Vertex != NULL) size += Vertex->Get_Count() * 12;
-	if (VertexNorm != NULL) size += VertexNorm->Get_Count() * 12;
-	if (SecondaryVertex != NULL) size += SecondaryVertex->Get_Count() * 12;
-	if (VertexNormWork != NULL) size += VertexNormWork->Get_Count() * 12;
+	if (Vertex[0] != NULL) size += Vertex[0]->Get_Count() * 12;
+	if (VertexNorm[0] != NULL) size += VertexNorm[0]->Get_Count() * 12;
+	if (Vertex[1] != NULL) size += Vertex[1]->Get_Count() * 12;
+	if (VertexNorm[1] != NULL) size += VertexNorm[1]->Get_Count() * 12;
 	if (PlaneEq != NULL) size += PlaneEq->Get_Count() * 16;
 	if (VertexShadeIdx != NULL) size += VertexShadeIdx->Get_Count() * 4;
 	if (VertexBoneLink != NULL) size += VertexBoneLink->Get_Count() * 2;
@@ -345,13 +424,13 @@ bool MeshGeometryClass::read_vertices(ChunkLoadClass &cload, bool second_set)
 	Vector3 *dst;
 	if (second_set) {
 		// The second position set is created on first use and starts zeroed.
-		if (SecondaryVertex == NULL) {
-			SecondaryVertex = new ShareBufferClass<Vector3>(VertexCount, "MeshGeometryClass::Vertex", 0);
-			memset(SecondaryVertex->Get_Array(), 0, SecondaryVertex->Get_Count() * sizeof(Vector3));
+		if (Vertex[1] == NULL) {
+			Vertex[1] = new ShareBufferClass<Vector3>(VertexCount, "MeshGeometryClass::Vertex", 0);
+			memset(Vertex[1]->Get_Array(), 0, Vertex[1]->Get_Count() * sizeof(Vector3));
 		}
-		dst = SecondaryVertex->Get_Array();
+		dst = Vertex[1]->Get_Array();
 	} else {
-		dst = Vertex->Get_Array();
+		dst = Vertex[0]->Get_Array();
 	}
 	if (cload.Read(dst, sizeof(Vector3) * Get_Vertex_Count()) != sizeof(Vector3) * Get_Vertex_Count())
 		return false;

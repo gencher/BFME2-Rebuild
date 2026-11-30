@@ -5,6 +5,11 @@
 // Extents and edges are hypotheses; byte verification alone does not establish original TU boundaries.
 // Edges: left=unknown-rows right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:K, hypothesis:Z, hypothesis:name:Z, hypothesis:padding
+#include "WW3D2/Render2DClass.h"
+#include "WW3D2/Render2DBatch.h"
+#include "WWMath/RectClass.h"
+#include "WWMath/Vector2.h"
+
 // FUNCTION: BFME2 0x00118810 size=129 name=?Rva00118810@@YAXXZ evidence=?:placeholder tier=B hypothesis:mm1-neighbour-shared-data
 // FUNCTION: BFME2 0x001188A0 size=22 name=?Rva001188A0@@YAXXZ evidence=?:placeholder tier=B hypothesis:mm1-neighbour-shared-data
 // FUNCTION: BFME2 0x001188C0 size=202 name=?Set_Coordinate_Range@Render2DClass@@QAEXABVRectClass@@@Z evidence=N:ledger tier=B hypothesis:name:Z
@@ -34,22 +39,63 @@
 // FUNCTION: BFME2 0x00118CC0 size=121 name=?rva00118CC0@Render2DRawArray@@QAEPAXH@Z evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x00118D40 size=31 name=??ARender2DRawArray@@QAEAAUBfmeRenderVertex@@I@Z evidence=N:ledger tier=B hypothesis:K
+BfmeRenderVertex &Render2DRawArray::operator[](unsigned int index)
+{
+	if (index >= Count)
+		return Data[0];
+	return Data[index];
+}
 
 // FUNCTION: BFME2 0x00118D60 size=20 name=??0Render2DRawArray@@QAE@XZ evidence=N:ledger tier=B hypothesis:K
+Render2DRawArray::Render2DRawArray() : Data(0), Size(0), Count(0), GrowthStep(16)
+{
+}
 
 // FUNCTION: BFME2 0x00118D80 size=90 name=?Add@Render2DRawArray@@QAEPAURender2DCharElement@@H@Z evidence=N:ledger tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x00118DE0 size=22 name=?at@Rva009339F0Box@@QAEPAFH@Z evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x00118E50 size=209 name=??4BfmeRender2DBatch@@QAEAAV0@ABV0@@Z evidence=N:ledger tier=B hypothesis:K
+BfmeRender2DBatch &BfmeRender2DBatch::operator=(const BfmeRender2DBatch &other)
+{
+	Texture = other.Texture;
+	for (int i = 0; i < 7; ++i)
+		RangeA[i] = other.RangeA[i];
+	for (int j = 0; j < 7; ++j)
+		RangeB[j] = other.RangeB[j];
+	for (int k = 0; k < 7; ++k)
+		RangeC[k] = other.RangeC[k];
+	for (int l = 0; l < 7; ++l)
+		RangeD[l] = other.RangeD[l];
+	return *this;
+}
 
 // FUNCTION: BFME2 0x00118F50 size=2821 name=?Render@Rva00118F50@@QAEXXZ evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x00119A80 size=78 name=??0BfmeRender2DBatch@@QAE@ABV0@@Z evidence=N:ledger tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x00119D00 size=101 name=??1Render2DClass@@QAE@XZ evidence=N:ledger tier=B hypothesis:K
+Render2DClass::~Render2DClass()
+{
+}
 
 // FUNCTION: BFME2 0x00119F00 size=317 name=?Reset@Render2DClass@@QAEXXZ evidence=N:ledger tier=B hypothesis:K
+void Render2DClass::Reset()
+{
+	ArrayA.Reset_Active();
+	ArrayB.Reset_Active();
+	Batches.clear();
+	BfmeRender2DBatch batch;
+	for (int i = 0; i < 7; ++i) {
+		batch.RangeB[i] = -1;
+		batch.RangeC[i] = -1;
+		batch.RangeA[i] = -1;
+	}
+	for (int j = 0; j < 7; ++j)
+		batch.RangeD[j] = 0;
+	Batches.push_back(batch);
+	CurrentBatch = Texture.Has_Factory() ? -1 : 0;
+}
 
 // FUNCTION: BFME2 0x0011A040 size=7476 name=?Render@Render2DClass@@QAEXXZ evidence=N:ledger tier=B hypothesis:K
 
@@ -58,4 +104,11 @@
 // FUNCTION: BFME2 0x0011C0F0 size=202 name=??0Render2DClass@@QAE@XZ evidence=N:ledger tier=B hypothesis:Z
 
 // FUNCTION: BFME2 0x0011C1C0 size=318 name=?Add_Outline@Render2DClass@@QAEXABVRectClass@@MK@Z evidence=N:ledger tier=B hypothesis:Z
+void Render2DClass::Add_Outline(const RectClass &rect, float width, unsigned long color)
+{
+	Add_Line(Vector2(rect.Left + 1, rect.Bottom), Vector2(rect.Left + 1, rect.Top + 1), width, color);
+	Add_Line(Vector2(rect.Left, rect.Top + 1), Vector2(rect.Right - 1, rect.Top + 1), width, color);
+	Add_Line(Vector2(rect.Right, rect.Top), Vector2(rect.Right, rect.Bottom - 1), width, color);
+	Add_Line(Vector2(rect.Right, rect.Bottom), Vector2(rect.Left + 1, rect.Bottom), width, color);
+}
 
