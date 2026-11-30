@@ -148,6 +148,10 @@ LivingWorldRegion *LivingWorldLogic::getRegionByID(int id)
 // FUNCTION: BFME2 0x002B293F size=22 name=?rva002B293F@Rva002B293F@@QAEXXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002B2955 size=15 name=?rva002B2955@Rva002B2955@@QAEXHHHHHHH@Z evidence=?:placeholder tier=A
+void LivingWorldLogic::rva002B2955(int regionID, int reinforcements, int arg3, int arg4, int arg5, int arg6, int arg7)
+{
+	m_regionManager->SetRegionReinforcements(regionID, reinforcements, arg3, arg4, arg5, arg6, arg7);
+}
 
 // FUNCTION: BFME2 0x002B2964 size=11 name=?rva002B2964@Rva002B2964Owner@@QAEXPAX@Z evidence=?:placeholder tier=A
 
@@ -182,6 +186,12 @@ LivingWorldRegion *LivingWorldLogic::getBattleRegion()
 // FUNCTION: BFME2 0x002B2B5B size=11 name=?rva002B2B5B@Rva002B2B5B@@QAEHH@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002B2B66 size=18 name=?rva002B2B66@Rva002B2B66@@QAEHXZ evidence=?:placeholder tier=A
+int LivingWorldLogic::rva002B2B66()
+{
+	if (m_localPlayer)
+		return m_localPlayer->m_id;
+	return -1;
+}
 
 // FUNCTION: BFME2 0x002B2B78 size=28 name=?rva002B2B78@Rva002B2B78@@QAEHPAV1@@Z evidence=?:placeholder tier=A
 
@@ -815,8 +825,26 @@ void LivingWorldLogic::processArmyDestroyList()
 // FUNCTION: BFME2 0x002B88EC size=97 name=?rva002B88EC@LivingWorldLogic@@QAEXXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002B894D size=55 name=?rva002B894D@Rva002B894DHost@@QAEXH@Z evidence=?:placeholder tier=A
+void LivingWorldLogic::rva002B894D(int team)
+{
+	for (int i = (int)m_players.size() - 1; i >= 0; --i)
+	{
+		LivingWorldPlayer *player = m_players[i];
+		if (player->m_team == team)
+			RemovePlayer(player);
+	}
+}
 
 // FUNCTION: BFME2 0x002B8984 size=55 name=?rva002B8984@Rva002B894DHost@@QAEXH@Z evidence=?:placeholder tier=A
+void LivingWorldLogic::rva002B8984(int team)
+{
+	for (int i = (int)m_players.size() - 1; i >= 0; --i)
+	{
+		LivingWorldPlayer *player = m_players[i];
+		if (player->m_team != team)
+			RemovePlayer(player);
+	}
+}
 
 // FUNCTION: BFME2 0x002B89BB size=38 name=?rva002B89BB@Rva002B29F8@@UAE_NPAURva002B89BBArg@@@Z evidence=?:placeholder tier=A
 
