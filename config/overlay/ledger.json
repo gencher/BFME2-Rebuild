@@ -1654,6 +1654,26 @@
       },
       "before": "pathfinder.cpp 0x002E98C6 MISNAMED with the Coord3D pointer parameter",
       "after": "0x002E98C6 MATCH under the typed name"
+    },
+    {
+      "id": "weapon-iswithinattackrange-position-coord3d",
+      "rva": "0x002CB902",
+      "op": "set_name",
+      "replace": true,
+      "name": "?isWithinAttackRange@Weapon@@QBEDPAVObject@@PBVCoord3D@@MH@Z",
+      "change": "the position argument is a const Coord3D pointer, not void *: the body passes it unchanged as the target position of the six-argument isWithinAttackRange (0x002CB35C, PBVCoord3D), and every caller passes a Coord3D (GarrisonContain::attemptBestFirePointPosition its targetPos, the AI attack states their goal positions); the void * spelling forced casts at the callers (G4)",
+      "pin": {
+        "size": 49,
+        "role": "owned",
+        "name": "?isWithinAttackRange@Weapon@@QBEDPAVObject@@PAXMH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x002CB902 tests both arguments for NULL and forwards (source, source position, NULL, targetPos, range, arg) to 0x002CB35C, whose fourth parameter the ledger types const Coord3D *. The body compiles to the same bytes with the typed parameter.",
+        "verified": "verify_tu laptop/g2 Weapon.cpp GarrisonContain.cpp AIStates.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "Weapon.cpp 0x002CB902 MISNAMED with the Coord3D pointer parameter",
+      "after": "0x002CB902 MATCH under the typed name"
     }
   ]
 }
