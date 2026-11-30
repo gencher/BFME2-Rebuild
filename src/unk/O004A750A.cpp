@@ -195,7 +195,7 @@ void MissileUpdate::rva004A7767()
 {
 	if (m_frame <= TheGameLogic->getFrame() - 3)
 	{
-		if (m_40)
+		if (m_detonationWeaponTmpl)
 			TheGameLogic->destroyObject(getObject());
 		Rva004A7530Set(5);
 	}

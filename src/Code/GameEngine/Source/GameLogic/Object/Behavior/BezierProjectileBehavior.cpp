@@ -3,11 +3,58 @@
 // Tier B; object=O0045B4E2 evidence=invented flags=align=U;ehform=EH_prolog
 // Extent is a hypothesis; only Object VERIFIED establishes recovery.
 // Edges: left=unknown-rows right=unknown-rows
+#include "GameLogic/Module/BezierProjectileBehavior.h"
+#include "Common/INI.h"
+#include "Common/INI/FieldParse.h"
+#include "GameLogic/Module/BezierProjectileBehaviorModuleData.h"
+#include "GameLogic/Module/EmotionNugget.h"
+#include "Common/BitFlags.h"
+#include "GameLogic/Object.h"
+#include "GameLogic/Weapon.h"
 // FUNCTION: BFME2 0x0045B4AD size=10 name=?Rva0045B4AD@@YAXH@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-shared-data
 // FUNCTION: BFME2 0x0045B4C0 size=34 name=?rva0045B4C0@BezierProjectileBehavior@@UAEXPAVObject@@HH@Z evidence=X:proven (vtable) tier=B hypothesis:mm1-neighbour-pointers-mixed
 // FUNCTION: BFME2 0x0045B4E2 size=15 name=?rva0045B4E2@BezierProjectileBehavior@@UAEXH@Z evidence=?:placeholder
 
 // FUNCTION: BFME2 0x0045B4F1 size=242 name=??0BezierProjectileBehaviorModuleData@@QAE@XZ evidence=N:ledger
+BezierProjectileBehaviorModuleData::BezierProjectileBehaviorModuleData() :
+	m_firstHeight(0.0f),
+	m_secondHeight(0.0f),
+	m_firstPercentIndent(0.0f),
+	m_secondPercentIndent(0.0f),
+	m_crushStyle(false),
+	m_dieOnImpact(false),
+	m_bounceCount(0),
+	m_bounceDistance(0.0f),
+	m_bounceFirstHeight(0.0f),
+	m_bounceSecondHeight(0.0f),
+	m_bounceFirstPercentIndent(0.0f),
+	m_bounceSecondPercentIndent(0.0f),
+	m_curveFlattenMinDist(0.0f),
+	m_finalStuckTime(0),
+	m_preLandingStateTime(0),
+	m_invisibleFrames(0),
+	m_fadeInTime(0),
+	m_tumbleRandomly(false),
+	m_orientToFlightPath(true),
+	m_detonateCallsKill(false),
+	m_garrisonHitKillCount(0)
+{
+	m_garrisonHitKillFX = 0;
+	m_flightPathAdjustDistPerSecond = 0.0f;
+	m_ignoreTerrainHeight = false;
+	m_firstPercentHeight = 0.33f;
+	m_secondPercentHeight = 0.66f;
+	m_groundHitFX = 0;
+	m_groundBounceFX = 0;
+	m_groundHitWeapon = 0;
+	m_groundBounceWeapon = 0;
+	m_preLandingEmotion = -1;
+	m_preLandingEmotionRadius = 0.0f;
+	m_preLandingEmotionAffectsAllies = true;
+	m_postLandingStateTime = 0;
+	m_postLandingEmotion = -1;
+	m_postLandingEmotionRadius = 0.0f;
+}
 
 // FUNCTION: BFME2 0x0045B5E3 size=17 name=?buildFieldParse@BezierProjectileBehaviorModuleData@@SAXAAVMultiIniFieldParse@@@Z evidence=N:ledger
 
@@ -16,6 +63,28 @@
 // FUNCTION: BFME2 0x0045B921 size=21 name=?bfmeHasAny@Gen_001EFA70@@QBE_NXZ evidence=N:ledger
 
 // FUNCTION: BFME2 0x0045B936 size=197 name=?projectileLaunchAtObjectOrPosition@BezierProjectileBehavior@@UAEXPAVObject@@PBUCoord3D@@0HHPBURva0045B936Arg@@PAVRva002CBA7C@@PBVMatrix3D@@@Z evidence=N:ledger
+void BezierProjectileBehavior::projectileLaunchAtObjectOrPosition(Object *victim, const Coord3D *victimPos, Object *launcher, int wslot, int specificBarrel, const Rva0045B936Arg *detWeap, Rva002CBA7C *helper, const Matrix3D *mtx)
+{
+	m_launcherID = launcher ? launcher->getID() : INVALID_ID;
+	m_extraBonusFlags = launcher ? launcher->getWeaponBonusCondition() : 0;
+	m_victimID = victim ? victim->getID() : INVALID_ID;
+	m_weapon = detWeap->m_weapon;
+	m_bounceCount = 0;
+	m_detonationWeaponTmpl = helper;
+
+	Object *obj = getObject();
+	if (mtx)
+		obj->setTransformMatrix(mtx);
+	else
+		Weapon::positionProjectileForLaunch(obj, launcher, (WeaponSlotType)wslot, specificBarrel);
+
+	m_launchPos = launcher ? *launcher->getPosition() : *obj->getPosition();
+
+	projectileFireAtObjectOrPosition(victim, victimPos);
+
+	obj->setModelConditionState((ModelConditionFlagType)(4 * 32 + 26));
+	obj->setStatus(OBJECT_STATUS_NO_ATTACK, true);
+}
 
 // FUNCTION: BFME2 0x0045B9FB size=336 name=?rva0045B9FB@BezierProjectileBehavior@@QAEXPAVObject@@@Z evidence=?:placeholder
 
@@ -29,12 +98,6 @@
 
 // FUNCTION: BFME2 0x0045BF6E size=101 name=??1BezierProjectileBehavior@@UAE@XZ evidence=N:ledger
 
-#include "GameLogic/Module/BezierProjectileBehavior.h"
-#include "Common/INI.h"
-#include "Common/INI/FieldParse.h"
-#include "GameLogic/Module/BezierProjectileBehaviorModuleData.h"
-#include "GameLogic/Module/EmotionNugget.h"
-#include "Common/BitFlags.h"
 // FUNCTION: BFME2 0x0045BFD3 size=6 name=?GetSnapshotName@BezierProjectileBehavior@@MBEPBDXZ evidence=N:ledger
 const char *BezierProjectileBehavior::GetSnapshotName() const
 {
