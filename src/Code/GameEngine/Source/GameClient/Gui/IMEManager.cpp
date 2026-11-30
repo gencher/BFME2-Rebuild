@@ -21,7 +21,6 @@ extern GameWindowManager *TheWindowManager;
 extern Display *TheDisplay;
 extern NameKeyGenerator *TheNameKeyGenerator;
 enum { WIN_STATUS_ABOVE = 0x00000020 };
-enum { GWM_CHAR = 21, GWM_IME_CHAR = 25 };
 HKL nextKeyboardLayout(HKL current, Bool backward);	// 0x00233B31 (file static in retail)
 #include "GameClient/KeyDefs.h"
 #include "GameClient/Keyboard.h"
