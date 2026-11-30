@@ -16,6 +16,29 @@
 #include "GameNetwork/SkirmishGameInfo.h"
 #include "GameLogic/Module/UpdateModule.h"
 #include "GameLogic/HouseColorSystem.h"
+#include <stdlib.h>
+#include "Common/CommandLine.h"
+#include "Common/GlobalData.h"
+#include "Common/GlobalLanguage.h"
+#include "Common/INIException.h"
+#include "Common/Watchdog.h"
+#include "GameClient/Mouse.h"
+#include "GameClient/Shell.h"
+#include "GameClient/View.h"
+#include "GameLogic/ScriptEngine.h"
+#include "GameNetwork/Network.h"
+#include "debug/Debug.h"
+#include "profile/Profile.h"
+
+// The frame pacing figures execute keeps (W3DDisplay's network statistics show them).
+UnsignedInt SavedClientFrame;
+UnsignedInt EngineSleepTimeTotal;
+Int LastSleptMS;
+Int LastFrameDeltaMS;
+UnsignedInt EnginePreviousFrameTime;
+UnsignedInt EngineInitialFrameTime;
+Bool EngineLimitFrameRate;
+Real GameEngineTimeScalar = 1.0f;
 
 // The game engine singleton (retail VA 0x00DFE710; .bss, this object by data order, data_rows tier B).
 GameEngine *TheGameEngine = NULL;
@@ -259,6 +282,162 @@ const char *SaveGameInfo::GetSnapshotName() const
 // FUNCTION: BFME2 0x0022D287 size=9 name=?Rva0022D287Destroy@@YAXPAVRva0022CD2A@@@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0022D290 size=1388 name=?rva0022D290@GameEngine@@QAEXXZ evidence=?:placeholder tier=A
+void GameEngine::execute()
+{
+	if (!EngineInitialFrameTime)
+		EngineInitialFrameTime = timeGetTime();
+
+	if (!TheWritableGlobalData->m_initialFile.isEmpty())
+	{
+		AsciiString file = TheWritableGlobalData->m_initialFile;
+		file.toLower();
+		if (file.endsWithNoCase(".BfME2Campaign") || file.endsWithNoCase(".BfME2Skirmish")
+			|| file.endsWithNoCase(".BfME2WotR") || file.endsWithNoCase(".BfME2WotRMP"))
+		{
+			SaveGameEntry entry;
+			entry.filename = UnicodeString(file);
+			entry.next = NULL;
+			entry.prev = NULL;
+			Bool loaded = false;
+			if (TheGameState->getSaveGameInfoFromFile(entry.filename, &entry.info))
+			{
+				if (TheGameState->loadGame(entry) == 0)
+				{
+					loaded = true;
+					if (TheShell)
+						TheShell->rva0035BF4C(true);
+					if (TheMouse)
+						TheMouse->_bfme_setEngineVisibility(true);
+				}
+			}
+			if (TheWritableGlobalData->m_unk0x1111)
+			{
+				if (!loaded)
+					exit(666);
+				char command[100];
+				sprintf(command, "%i0:debug.exit", TheGameLogic->getFrame() + 30);
+				theDebug->Command(command);
+			}
+		}
+	}
+
+	while (!m_quitting)
+	{
+		try
+		{
+			Profile::StartRange();
+			update();
+			Profile::StopRange();
+		}
+		catch (INIException &e)
+		{
+			const char *failure = e.m_failureMessage;
+			if (failure)
+			{
+				_bfme_debugRecordCallsite(1);
+				theDebug->SkipNext();
+				Debug &report = theDebug->CrashBegin(0, 0, 0) << "\n\n";
+				const char *message = e.m_failureMessage;
+				(report << message).CrashDone(1);
+			}
+			else
+			{
+				_bfme_debugRecordCallsite(1);
+				theDebug->SkipNext();
+				(theDebug->CrashBegin(0, 0, 0) << "\n\nUncaught INI exception in GameEngine::update").CrashDone(1);
+			}
+		}
+		catch (...)
+		{
+			try
+			{
+				if (TheRecorder && TheRecorder->getMode() == RECORDERMODETYPE_RECORD && TheRecorder->isMultiplayer())
+					TheRecorder->cleanUpReplayFile();
+			}
+			catch (...)
+			{
+			}
+			_bfme_debugRecordCallsite(1);
+			theDebug->SkipNext();
+			(theDebug->CrashBegin(0, 0, 0) << "Uncaught Exception in GameEngine::update").CrashDone(1);
+		}
+
+		EngineLimitFrameRate = false;
+		if (TheTacticalView->getTimeMultiplier() <= 1 && !TheScriptEngine->isTimeFast())
+			EngineLimitFrameRate = TheWritableGlobalData->m_useFPSLimit;
+		if (TheWritableGlobalData->m_runFast)
+			EngineLimitFrameRate = false;
+
+		Real oldScale = GameEngineTimeScalar;
+		if (TheNetwork == NULL || TheDeepCRC || TheLiteCRC)
+		{
+			GameEngineTimeScalar = 1.0f;
+		}
+		else if (m_clientFrameInLogicFrame == 1)
+		{
+			GameEngineTimeScalar = 1.0f;
+			if (TheNetwork->getNumPlayers() == 1)
+			{
+				GameEngineTimeScalar = 1.0f;
+			}
+			else if (TheNetwork->isPacketRouter())
+			{
+				EngineLimitFrameRate = true;
+				Int headroom = TheNetwork->vslot5C();
+				if (headroom > 10)
+					headroom = 10;
+				if (headroom > 5)
+				{
+					Real desired = (10.0f - headroom) * 0.1f + 0.5f;
+					GameEngineTimeScalar = (desired + oldScale) * 0.5f;
+				}
+			}
+			else
+			{
+				Real desired = TheNetwork->getFramePacingStatus() * 0.1f + 0.7f;
+				if (!(desired < 1.0f))
+					desired = 1.0f;
+				GameEngineTimeScalar = (desired + oldScale) * 0.5f;
+			}
+		}
+		if (GameEngineTimeScalar != 1.0f)
+			EngineLimitFrameRate = true;
+
+		if (SavedClientFrame + 6 > TheGameClient->getFrame())
+			EngineLimitFrameRate = false;
+
+		if (EngineLimitFrameRate)
+		{
+			UnsignedInt now = timeGetTime();
+			UnsignedInt limit = (UnsignedInt)(1000.0f / (m_frameRateLimit * GameEngineTimeScalar));
+			LastFrameDeltaMS = now - EnginePreviousFrameTime;
+			UnsignedInt slept = (UnsignedInt)LastFrameDeltaMS < limit ? limit - LastFrameDeltaMS : 0;
+			EngineSleepTimeTotal += slept;
+			LastSleptMS = slept;
+			while (now - EnginePreviousFrameTime < limit)
+			{
+				Sleep(0);
+				now = timeGetTime();
+			}
+			EnginePreviousFrameTime = now;
+		}
+		else
+		{
+			UnsignedInt now = timeGetTime();
+			LastSleptMS = 0;
+			LastFrameDeltaMS = now - EnginePreviousFrameTime;
+			EnginePreviousFrameTime = now;
+		}
+
+		if (theBfmeDfe6e4)
+			theBfmeDfe6e4->heartbeat();
+	}
+
+	if (theBfmeDfe6e4)
+		theBfmeDfe6e4->stop();
+	if (TheGlobalLanguageData)
+		TheGlobalLanguageData->onGameEngineExit();
+}
 
 // FUNCTION: BFME2 0x0022D834 size=41 name=?rva0022D834@Rva00077710Value@@QAEPAV1@HHH@Z evidence=?:placeholder tier=A
 
