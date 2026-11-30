@@ -18,6 +18,10 @@
 #include "GameClient/WeatherSetting.h"
 #include "WW3D2/CameraClass.h"
 #include "WW3D2/WW3D.h"
+#include "WW3D2/LightClass.h"
+#include "WW3D2/MaterialPassClass.h"
+#include "WW3D2/VertexMaterialClass.h"
+#include "GameClient/W3DShroud.h"
 
 // Three reference bodies in this address range also serve network, object
 // and subsystem calls. They remain here pending evidence of the compiler
@@ -122,6 +126,61 @@ void SphereClass::Re_Center(const Vector3 &center)
 }
 
 // FUNCTION: BFME2 0x0006F470 size=806 name=??0RTS3DScene@@QAE@XZ evidence=N:ledger tier=A
+RTS3DScene::RTS3DScene()
+{
+	setName("RTS3DScene");
+	m_drawTerrainOnly = false;
+	m_numGlobalLights = 0;
+	m_useSceneLighting = true;
+	for (Int i = 0; i < LightEnvironmentClass::MAX_LIGHTS; i++)
+	{
+		m_globalLight[i] = 0;
+		m_infantryLight[i] = 0;
+	}
+	m_infantryAmbient.Set(0.0f, 0.0f, 0.0f);
+	m_scratchLight = new LightClass(LightClass::DIRECTIONAL);
+	m_shroudMaterialPass = new W3DShroudMaterialPassClass();
+	m_customPassMode = 0;
+	m_maskMaterialPass = new MaterialPassClass();
+	m_occludedMaterialPass = new MaterialPassClass();
+
+	VertexMaterialClass *material = new VertexMaterialClass();
+	material->Set_Lighting(true);
+	material->Set_Ambient(0.0f, 0.0f, 0.0f);
+	material->Set_Diffuse(0.02f, 0.01f, 0.0f);
+	material->Set_Emissive(0.5f, 0.2f, 0.0f);
+
+	m_maskMaterialPass->Set_Material(material);
+	ShaderClass shader = ShaderClass::_PresetAdditiveSolidShader;
+	shader.Set_Depth_Compare(ShaderClass::PASS_EQUAL);
+	m_maskMaterialPass->Set_Shader(shader);
+	material->Release_Ref();
+
+	m_occludedMaterialPass->Set_Material(material);
+	shader.Set_Depth_Compare(ShaderClass::PASS_LEQUAL);
+	shader.Set_Depth_Mask(ShaderClass::DEPTH_WRITE_DISABLE);
+	m_occludedMaterialPass->Set_Shader(shader);
+
+	m_translucentObjectsCount = 0;
+	if (TheWritableGlobalData && TheWritableGlobalData->m_maxTranslucentObjects)
+		m_translucentObjectsBuffer = new RenderObjClass *[TheWritableGlobalData->m_maxTranslucentObjects];
+	else
+		m_translucentObjectsBuffer = 0;
+
+	m_numPotentialOccluders = 0;
+	m_numPotentialOccludees = 0;
+	m_numNonOccluderOrOccludee = 0;
+	m_occludedObjectsCount = 0;
+
+	m_potentialOccluders = 0;
+	m_potentialOccludees = 0;
+	m_nonOccludersOrOccludees = 0;
+
+	m_potentialOccluders = new RenderObjClass *[TheWritableGlobalData->m_unk0x978];
+	m_potentialOccludees = new RenderObjClass *[TheWritableGlobalData->m_unk0x97C];
+	m_nonOccludersOrOccludees = new RenderObjClass *[TheWritableGlobalData->m_unk0x980];
+	m_camera = 0;
+}
 
 // FUNCTION: BFME2 0x0006F94A size=140 name=?getADynamicLight@RTS3DScene@@QAEPAVW3DDynamicLight@@XZ evidence=N:ledger tier=A
 
