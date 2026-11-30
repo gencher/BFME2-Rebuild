@@ -8,6 +8,7 @@
 #include <vector>
 #include "Common/GameType.h"
 #include "Common/ICoord2D.h"
+#include "Common/AsciiString.h"
 #include "WWLib/RefCountClass.h"
 
 // World units per height-map cell.
@@ -17,6 +18,18 @@
 
 struct DataChunkInfo;
 class DataChunkInput;
+
+// One terrain texture class: the run of tiles it owns and its name (retail record stride 0x28).
+struct TXTextureClass
+{
+	Int firstTile;
+	Int numTiles;
+	Int width;
+	Int isBlendEdgeTile;
+	AsciiString name;
+	unsigned char m_unk0x14[0x14];
+};
+typedef char TXTextureClassSize[(sizeof(TXTextureClass) == 0x28) ? 1 : -1];
 
 class WorldHeightMap : public RefCountClass
 {
@@ -28,6 +41,8 @@ public:
 	UnsignedShort getHeight(Int xIndex, Int yIndex) const;
 	void setHeight(Int xIndex, Int yIndex, UnsignedShort height);
 	Bool getFlipState(Int xIndex, Int yIndex) const;
+	Bool setDrawOrg(Int xOrg, Int yOrg);	// 0x000AC40D
+	AsciiString getTerrainNameAt(Real x, Real y);	// 0x000AEC4E
 
 	Int getXExtent() const { return m_width; }
 	Int getYExtent() const { return m_height; }
@@ -57,12 +72,26 @@ public:
 	UnsignedShort *m_data;
 	std::vector<UnsignedByte> m_cellFlipState;
 	Int m_flipStateWidth;
+	unsigned char m_unk0x38[0x60];
+	Short *m_tileNdxes;				// +0x98 tile index of every height cell (four cells pack into one tile)
+	unsigned char m_unk0x9C[0x802C];
+	Int m_numTextureClasses;		// +0x80C8
+	unsigned char m_unk0x80CC[4];
+	TXTextureClass m_textureClasses[256];	// +0x80D0
+	unsigned char m_unk0xA8D0[0x7810];
+	Int m_drawOriginX;				// +0x120E0
+	Int m_drawOriginY;				// +0x120E4
+	Int m_drawWidthX;				// +0x120E8
+	Int m_drawHeightY;				// +0x120EC
 };
 
 typedef char WorldHeightMapWidthOffset[(offsetof(WorldHeightMap, m_width) == 0x08) ? 1 : -1];
 typedef char WorldHeightMapBorderOffset[(offsetof(WorldHeightMap, m_borderSize) == 0x10) ? 1 : -1];
 typedef char WorldHeightMapDataSizeOffset[(offsetof(WorldHeightMap, m_dataSize) == 0x20) ? 1 : -1];
 typedef char WorldHeightMapDataOffset[(offsetof(WorldHeightMap, m_data) == 0x24) ? 1 : -1];
+typedef char WorldHeightMapDrawOriginOffset[(offsetof(WorldHeightMap, m_drawOriginX) == 0x120E0) ? 1 : -1];
+typedef char WorldHeightMapTileNdxOffset[(offsetof(WorldHeightMap, m_tileNdxes) == 0x98) ? 1 : -1];
+typedef char WorldHeightMapTexClassOffset[(offsetof(WorldHeightMap, m_textureClasses) == 0x80D0) ? 1 : -1];
 typedef char WorldHeightMapFlipWidthOffset[(offsetof(WorldHeightMap, m_flipStateWidth) == 0x34) ? 1 : -1];
 
 #endif

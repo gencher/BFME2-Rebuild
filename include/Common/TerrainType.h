@@ -13,6 +13,7 @@ public:
     virtual ~TerrainType();
     TerrainType &operator=(const TerrainType &that);
     void friend_setName(AsciiString name);
+    AsciiString getNrmTexture() const;                           // 0x000AF1F8
     static const FieldParse m_terrainTypeFieldParseTable[];
     const FieldParse *getFieldParse() const { return m_terrainTypeFieldParseTable; }
 private:
@@ -26,4 +27,6 @@ private:
     TerrainType *m_next; // 0x20
     unsigned char m_unk0x24[12];
 };
+AsciiString makeNrmTextureName(const AsciiString &name);        // 0x00317D89
+
 typedef char check_TerrainType_size[sizeof(TerrainType) == 0x30 ? 1 : -1];

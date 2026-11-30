@@ -7,6 +7,10 @@
 // Edges: left=unknown-rows right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:K, hypothesis:padding
 #include "GameClient/WorldHeightMap.h"
+#include "Common/TerrainType.h"
+#include "Common/GlobalData.h"
+#include <math.h>
+#include "WWMath/FloatToLong.h"
 // FUNCTION: BFME2 0x000ABD00 size=25 name=?rva000ABD00@Rva000ABD00@@QAEHI@Z evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x000ABD19 size=54 name=?rva000ABD19@Rva000ABD19@@QAE_NHH@Z evidence=?:placeholder tier=B hypothesis:K
@@ -28,6 +32,44 @@
 // FUNCTION: BFME2 0x000AC2F6 size=279 name=?getUVForNdx@WorldHeightMap@@QAEXHPAM000_N@Z evidence=N:ledger tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x000AC40D size=185 name=?setDrawOrg@WorldHeightMap@@QAE_NHH@Z evidence=N:ledger tier=B hypothesis:K
+#define STRETCH_DRAW_WIDTH 65
+#define STRETCH_DRAW_HEIGHT 65
+Bool WorldHeightMap::setDrawOrg(Int xOrg, Int yOrg)
+{
+	Int newX, newY;
+	Int newWidth, newHeight;
+	newX = xOrg;
+	newY = yOrg;
+	newWidth = m_drawWidthX;
+	newHeight = m_drawHeightY;
+	if (TheWritableGlobalData && TheWritableGlobalData->m_stretchTerrain) {
+		newWidth = STRETCH_DRAW_WIDTH;
+		newHeight = STRETCH_DRAW_HEIGHT;
+	}
+	if (TheWritableGlobalData && TheWritableGlobalData->m_drawEntireTerrain) {
+		newWidth = m_width;
+		newHeight = m_height;
+	}
+	if (newWidth > m_width) newWidth = m_width;
+	if (newHeight > m_height) newHeight = m_height;
+	if (newX > m_width - newWidth) newX = m_width - newWidth;
+	if (newX < 0) newX = 0;
+	if (newY > m_height - newHeight) newY = m_height - newHeight;
+	if (newY < 0) newY = 0;
+	Bool anythingDifferent = (m_drawOriginX != newX) ||
+		(m_drawOriginY != newY) ||
+		(m_drawWidthX != newWidth) ||
+		(m_drawHeightY != newHeight);
+
+	if (anythingDifferent) {
+		m_drawOriginX = newX;
+		m_drawOriginY = newY;
+		m_drawWidthX = newWidth;
+		m_drawHeightY = newHeight;
+		return true;
+	}
+	return false;
+}
 
 // FUNCTION: BFME2 0x000AC4C6 size=78 name=?rva000AC4C6@WorldHeightMap@@QAEHH@Z evidence=?:placeholder tier=B hypothesis:K
 
@@ -126,6 +168,29 @@ Bool WorldHeightMap::getFlipState(Int xIndex, Int yIndex) const
 // FUNCTION: BFME2 0x000AEBC7 size=56 name=?walk@BfmeGridWM@@QAEXXZ evidence=N:ledger tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x000AEC4E size=224 name=?getTerrainNameAt@WorldHeightMap@@QAE?AVAsciiString@@MM@Z evidence=N:ledger tier=B hypothesis:K
+AsciiString WorldHeightMap::getTerrainNameAt(Real x, Real y)
+{
+	Int xIndex = Float_To_Long((float)floor(x * (1.0f / MAP_XY_FACTOR)));
+	Int yIndex = Float_To_Long((float)floor(y * (1.0f / MAP_XY_FACTOR)));
+	xIndex += m_borderSize;
+	yIndex += m_borderSize;
+	if (xIndex < 0) xIndex = 0;
+	if (yIndex < 0) yIndex = 0;
+	if (xIndex >= m_width) xIndex = m_width - 1;
+	if (yIndex >= m_height) yIndex = m_height - 1;
+	Int ndx = (yIndex * m_width) + xIndex;
+	if (ndx < 0 || ndx >= m_dataSize) return AsciiString::TheEmptyString;
+	Int tileNdx = m_tileNdxes[ndx];
+	tileNdx = tileNdx >> 2;
+
+	Int i;
+	for (i = 0; i < m_numTextureClasses; i++) {
+		if (tileNdx >= m_textureClasses[i].firstTile && tileNdx < m_textureClasses[i].firstTile + m_textureClasses[i].numTiles) {
+			return m_textureClasses[i].name;
+		}
+	}
+	return AsciiString::TheEmptyString;
+}
 
 // FUNCTION: BFME2 0x000AED2E size=428 name=?rva000AED2E@Rva000AED2EWorldHeightMapView@@QAEPAEHHHHHH@Z evidence=?:placeholder tier=B hypothesis:K
 
@@ -138,6 +203,10 @@ Bool WorldHeightMap::getFlipState(Int xIndex, Int yIndex) const
 // FUNCTION: BFME2 0x000AF1C2 size=27 name=?rva000AF1C2@@YAXHHH@Z evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x000AF1F8 size=29 name=?getNrmTexture@TerrainType@@QBE?AVAsciiString@@XZ evidence=N:ledger tier=B hypothesis:K
+AsciiString TerrainType::getNrmTexture() const
+{
+	return makeNrmTextureName(m_texture);
+}
 
 // FUNCTION: BFME2 0x000AF238 size=1545 name=?parse@WorldHeightMap@@QAEXAAVDataChunkInput@@PAX11@Z evidence=N:ledger tier=B hypothesis:K
 
