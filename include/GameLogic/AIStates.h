@@ -1377,8 +1377,11 @@ protected:
 	virtual const char *GetSnapshotName() const;			// 0x00342972
 	virtual void xfer(Xfer *xfer);
 	virtual Bool computePath();
-	StateReturnType updateInternal();
 
+private:
+	StateReturnType updateInternal();						// private (the map's ?updateInternal@...@@AAE)
+
+protected:
 	Coord3D m_prevVictimPos;								// +0x4C
 	Coord3D m_unk0x58;										// +0x58
 	UnsignedInt m_approachTimestamp;						// +0x64

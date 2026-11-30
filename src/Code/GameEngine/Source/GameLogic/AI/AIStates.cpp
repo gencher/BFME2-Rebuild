@@ -52,6 +52,7 @@ extern bool BfmeAIExitDoorFlag;		// 0x00A03624: set around ExitInterface::exitOb
 #include "GameLogic/TerrainLogic.h"
 #include "GameLogic/Waypoint.h"
 #include "GameLogic/PathNode.h"
+#include "GameLogic/PartitionFilterLineOfSight.h"
 // cl: /O1
 NameKeyType Rva0045EE2CGet();	// 0x0045EE2C: the StancesBehavior module name key
 Real normalizeAngle(Real angle);	// 0x00238954 (GameCommon.cpp)
@@ -2209,6 +2210,17 @@ const char *AIMoveForBoarding::GetSnapshotName() const
 // FUNCTION: BFME2 0x00343095 size=14 name=?rva00343095@Locomotor@@QAEX_N@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x003430A3 size=123 name=?rva003430A3@@YA_NPAVObject@@0PAVWeapon@@@Z evidence=?:placeholder tier=A
+Bool hasLineOfSightToVictim(Object *source, Object *victim, const Weapon *weapon)
+{
+	if (weapon && victim && !weapon->getTemplate()->isMeleeWeapon() && !weapon->getTemplate()->isContactWeapon()
+		&& (source->isKindOf(KINDOF_ATTACK_NEEDS_LINE_OF_SIGHT) || source->isKindOf(KINDOF_CAN_SHOOT_OVER_WALLS)))
+	{
+		PartitionFilterLineOfSight filter(source);
+		if (!filter.allow(victim))
+			return false;
+	}
+	return true;
+}
 
 // FUNCTION: BFME2 0x0034311E size=48 name=?Rva0034311ECheck@@YA_NPAVObject@@@Z evidence=?:placeholder tier=A
 Bool isObjectOrProducerContained(Object *object)
@@ -2343,6 +2355,26 @@ StateReturnType AICowerState::onEnter()
 // FUNCTION: BFME2 0x00344D60 size=338 name=?rva00344D60@AIAttackMeleeHordeApproachTargetState@@QAE_NPAVCoord3D@@PAVObject@@1@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
 // FUNCTION: BFME2 0x00344EB2 size=165 name=?rva00344EB2Gate@@YA_NPAVObject@@PAVThing@@@Z evidence=?:placeholder tier=A
+Bool isVictimMovingAway(Object *source, Object *victim)
+{
+	if (victim == NULL || victim->isEffectivelyDead())
+		return false;
+	if (victim->testStatus(OBJECT_STATUS_HORDE_MEMBER) && victim->rva002931F5(false))
+		victim = victim->rva002931F5(false);
+	Coord3D delta;
+	delta.x = victim->getPosition()->x;
+	delta.y = victim->getPosition()->y;
+	delta.x -= source->getPosition()->x;
+	delta.y -= source->getPosition()->y;
+	Coord3D dir = *victim->getUnitDirectionVector2D();
+	if (dir.x * delta.x + dir.y * delta.y < 0.0f)
+		return false;
+	Locomotor *loco = victim->getCurLocomotor();
+	if (loco == NULL)
+		return false;
+	return loco->isAboveQuarterSpeed(victim);
+}
+
 
 // FUNCTION: BFME2 0x00344F57 size=287 name=?onEnter@AIAttackMeleeHordeWaitState@@UAE?AW4StateReturnType@@XZ evidence=N:ledger tier=A
 
@@ -3074,6 +3106,169 @@ void AIBackAwayState::onExit(StateExitType status)
 // FUNCTION: BFME2 0x0034804E size=776 name=?computePath@AIAttackApproachTargetState@@MAE_NXZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x00348356 size=1369 name=?updateInternal@AIAttackApproachTargetState@@AAE?AW4StateReturnType@@XZ evidence=N:ledger tier=A
+StateReturnType AIAttackApproachTargetState::updateInternal()
+{
+	AIUpdateInterface *ai = getMachineOwner()->getAI();
+	if (getMachine()->isGoalObjectDestroyed())
+	{
+		ai->notifyVictimIsDead();
+		ai->setCurrentVictim(NULL);
+		return STATE_FAILURE;
+	}
+
+	m_stopIfInRange = !ai->m_unk0x3B2;
+	if (m_unk0x71)
+		m_stopIfInRange = true;
+	StateReturnType code = STATE_FAILURE;
+
+	Object *source = getMachineOwner();
+	const Weapon *weapon = source->getCurrentWeapon();
+	Object *victim = getMachineGoalObject();
+	if (weapon && weapon->getTemplate()->isMeleeWeapon())
+		m_stopIfInRange = false;
+
+	if (victim)
+	{
+		if (victim->testStatus(OBJECT_STATUS_NOT_IN_WORLD))
+			return STATE_FAILURE;
+		if (victim->rva002943B2(source->getControllingPlayer()))
+			return STATE_FAILURE;
+
+		ai->setCurrentVictim(victim);
+
+		Bool movingAway = isVictimMovingAway(source, victim);
+		Bool inRange = false;
+		if (weapon)
+		{
+			if (movingAway)
+			{
+				Coord3D pos = *victim->getPosition();
+				Coord3D dir = *victim->getUnitDirectionVector2D();
+				dir.scale(victim->getLocomotorSpeed() * 4.0f);
+				pos.add(&dir);
+				inRange = const_cast<Weapon *>(weapon)->isWithinAttackRange(source, source->getPosition(), victim, &pos, 0.0f, 1);
+			}
+			else
+			{
+				inRange = weapon->isWithinAttackRange(source, victim, 0.0f, 1);
+			}
+		}
+		Bool viewBlocked = !hasLineOfSightToVictim(source, victim, weapon);
+
+		if (weapon && weapon->getTemplate()->isContactWeapon() && inRange)
+			return STATE_SUCCESS;
+		if (m_stopIfInRange && weapon && inRange && ai->isDoingGroundMovement() && !victim->isSignificantlyAboveTerrain() && !viewBlocked)
+			return STATE_SUCCESS;
+
+		if (m_unk0x71)
+			return TheGameLogic->getFrame() > m_unk0x68 ? STATE_FAILURE : STATE_CONTINUE;
+
+		if (ai->getAIUpdateModuleData()->m_standGround && source->rva0028B511() >= 17 && !inRange && !ai->isQuickPathAvailable(victim->getPosition()))
+		{
+			m_unk0x71 = true;
+			m_unk0x68 = TheGameLogic->getFrame() + BfmeLogicFramesPerSecond * 10;
+			return STATE_CONTINUE;
+		}
+
+		Bool checkRange = true;
+		Int stateID = ai->rva00260DED();
+		if (stateID == 0x11)
+			checkRange = false;
+		if (stateID == 0x10)
+			checkRange = false;
+		if (stateID == 0x23)
+			checkRange = false;
+		if (!ai->m_unk0x3C7)
+			checkRange = false;
+		Team *team = source->getTeam();
+		if (team && team->getPrototype()->getTemplateInfo()->m_attackCommonTarget && team->getTeamTargetObject())
+			checkRange = false;
+		if (checkRange && !isVictimMovingAway(source, victim))
+			checkRange = false;
+		if (checkRange)
+		{
+			Real range = ai->getAIUpdateModuleData()->m_stopChaseDistance;
+			if (range > 0.0f)
+			{
+				Coord3D delta = *victim->getPosition();
+				delta.sub(source->getPosition());
+				Real dist = delta.length();
+				UnsignedInt mood = ai->getMoodMatrixValue();
+				if ((mood & 1) == 0)
+				{
+					switch (mood & 0x1F00)
+					{
+						case 0x100:
+							range = 0.0f;
+							break;
+						case 0x800:
+							range *= TheAI->getAiData()->m_alertRangeModifier;
+							break;
+						case 0x1000:
+							range *= TheAI->getAiData()->m_aggressiveRangeModifier;
+							break;
+					}
+				}
+				if (dist > range)
+					return STATE_FAILURE;
+			}
+		}
+
+		if (!computePath())
+		{
+			Rva002CEC0A *log = theLogicRandomLogFile;
+			if (log)
+				log->addLine("%i AIAttackApproachTargetState success [3]", source->getID());
+			return STATE_SUCCESS;
+		}
+		if (m_unk0x71)
+			return STATE_CONTINUE;
+
+		code = AIInternalMoveToState::update();
+		if (code != STATE_CONTINUE)
+		{
+			Coord3D ownerDelta = m_unk0x58;
+			ownerDelta.sub(source->getPosition());
+			Coord3D victimDelta = *victim->getPosition();
+			victimDelta.sub(&m_prevVictimPos);
+			Bool victimMoved = false;
+			if (victimDelta.x * victimDelta.x + victimDelta.y * victimDelta.y + victimDelta.z * victimDelta.z > 100.0f)
+				victimMoved = true;
+			Bool ownerMoved = ownerDelta.x * ownerDelta.x + ownerDelta.y * ownerDelta.y + ownerDelta.z * ownerDelta.z > 100.0f;
+			if ((inRange && !viewBlocked) || victimMoved || ownerMoved)
+				return STATE_SUCCESS;
+			if (!TheAI->pathfinder()->CanApproachToTarget(source, victim->getPosition(), const_cast<Weapon *>(weapon), false))
+			{
+				m_unk0x71 = true;
+				m_unk0x68 = TheGameLogic->getFrame() + BfmeLogicFramesPerSecond * 10;
+				return STATE_CONTINUE;
+			}
+			return STATE_SUCCESS;
+		}
+	}
+	else
+	{
+		if (TheGameLogic->m_unk0x1B4 > 0 && m_stopIfInRange && weapon)
+		{
+			Rva002CEC0A *log = theLogicRandomLogFile;
+			if (log)
+				log->addLine("masiwar called by AIAttackApproachTargetState::updateInternal [2]");
+		}
+		if (m_stopIfInRange && weapon && weapon->isWithinAttackRange(source, &m_goalPosition, 0.0f, 1))
+		{
+			Bool viewBlocked = false;
+			if (ai->isDoingGroundMovement())
+				viewBlocked = TheAI->pathfinder()->isAttackViewBlockedByObstacle(source, *source->getPosition(), NULL, m_goalPosition);
+			if (!viewBlocked)
+				return STATE_SUCCESS;
+		}
+		if (!computePath())
+			return STATE_FAILURE;
+		code = AIInternalMoveToState::update();
+	}
+	return code;
+}
+
 
 // FUNCTION: BFME2 0x003488AF size=157 name=?update@AIAttackApproachTargetState@@UAE?AW4StateReturnType@@XZ evidence=N:ledger tier=A
 StateReturnType AIAttackApproachTargetState::update()
