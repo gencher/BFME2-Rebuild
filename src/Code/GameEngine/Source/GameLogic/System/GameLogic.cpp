@@ -7,6 +7,7 @@
 // Hypothesis rules: hypothesis:cohesion
 // Portions derived from Command & Conquer Generals and Command & Conquer Generals Zero Hour, (c) Electronic Arts Inc., GPL-3.0-or-later; see LICENSE and NOTICE.
 #include <stdio.h>
+#include <math.h>
 #include "GameLogic/TerrainLogic.h"
 #include "GameLogic/Bridge.h"
 #include "GameLogic/GameLogic.h"
@@ -974,6 +975,185 @@ void GameLogic::destroyAllObjectsImmediate()
 // FUNCTION: BFME2 0x002444BE size=926 name=?populateRandomSideAndColor@@YAXPAVGameInfo@@@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x0024485C size=1108 name=?populateRandomStartPosition@@YAXPAVGameInfo@@@Z evidence=N:ledger tier=A
+template <class T> inline T sqr(T v) { return v * v; }
+
+void populateRandomStartPosition(GameInfo *game)
+{
+	if (!game)
+		return;
+
+	Int i;
+	Int numPlayers = MAX_SLOTS;
+	const MapMetaData *md = TheMapCache->findMap(game->getMap());
+	if (md)
+		numPlayers = md->m_numPlayers;
+
+	// generate a map of start spot distances
+	Real startSpotDistance[MAX_SLOTS][MAX_SLOTS];
+	for (i = 0; i < MAX_SLOTS; ++i)
+	{
+		for (Int j = 0; j < MAX_SLOTS; ++j)
+		{
+			if (md && i != j && (i < numPlayers && j < numPlayers))
+			{
+				AsciiString w1, w2;
+				w1.format("Player_%d_Start", i + 1);
+				w2.format("Player_%d_Start", j + 1);
+				WaypointMap::const_iterator c1 = md->m_waypoints.find(w1);
+				WaypointMap::const_iterator c2 = md->m_waypoints.find(w2);
+				if (c1 == md->m_waypoints.end() || c2 == md->m_waypoints.end())
+				{
+					// couldn't find a waypoint.  must be kinda far away.
+					startSpotDistance[i][j] = 1000000.0f;
+				}
+				else
+				{
+					Coord3D p1 = c1->second;
+					Coord3D p2 = c2->second;
+					startSpotDistance[i][j] = sqrt(sqr(p1.x - p2.x) + sqr(p1.y - p2.y));
+				}
+			}
+			else
+			{
+				startSpotDistance[i][j] = 0.0f;
+			}
+		}
+	}
+
+	// see if a start spot has been chosen at all yet
+	Bool hasStartSpotBeenPicked = FALSE;
+	Bool taken[MAX_SLOTS];
+	Int slotForPos[MAX_SLOTS];
+	for (i = 0; i < MAX_SLOTS; ++i)
+	{
+		taken[i] = (i < numPlayers) ? FALSE : TRUE;
+		slotForPos[i] = -1;
+	}
+	for (i = 0; i < MAX_SLOTS; ++i)
+	{
+		GameSlot *slot = game->getSlot(i);
+
+		if (!slot || !slot->isOccupied() || slot->getPlayerTemplate() == -2)
+			continue;
+
+		Int posIdx = slot->getStartPos();
+		if (posIdx >= 0 && posIdx < numPlayers)
+		{
+			hasStartSpotBeenPicked = TRUE;
+			taken[posIdx] = TRUE;
+			slotForPos[posIdx] = i;
+		}
+	}
+
+	// now pick non-observer spots, keeping teammates together
+	for (i = 0; i < MAX_SLOTS; ++i)
+	{
+		Bool teammateFound = FALSE;
+		GameSlot *slot = game->getSlot(i);
+
+		if (!slot || !slot->isOccupied() || slot->getPlayerTemplate() == -2)
+			continue;
+
+		Int posIdx = slot->getStartPos();
+		if (posIdx >= 0 && posIdx < numPlayers)
+			continue;
+
+		if (hasStartSpotBeenPicked)
+		{
+			Real farthestDistance = 0.0f;
+			Int farthestIndex = -1;
+			for (posIdx = 0; posIdx < numPlayers; ++posIdx)
+			{
+				if (taken[posIdx])
+					continue;
+
+				if (farthestIndex < 0)
+				{
+					farthestIndex = posIdx; // take this one as best if none else
+					for (Int n = 0; n < numPlayers; ++n)
+					{
+						if (taken[n] && n != posIdx)
+							farthestDistance += startSpotDistance[posIdx][n];
+					}
+				}
+				else
+				{
+					Real dist = 0.0f;
+					for (Int n = 0; n < numPlayers; ++n)
+					{
+						if (!taken[n] || n == posIdx)
+							continue;
+
+						if (TheGameInfo->getSlot(i)->getTeamNumber() > -1 &&
+							TheGameInfo->getSlot(slotForPos[n])->getTeamNumber() == TheGameInfo->getSlot(i)->getTeamNumber())
+						{
+							teammateFound = TRUE;
+							if (farthestDistance > startSpotDistance[posIdx][n])
+							{
+								farthestDistance = startSpotDistance[posIdx][n];
+								farthestIndex = posIdx;
+							}
+						}
+						else if (!teammateFound)
+						{
+							dist += startSpotDistance[posIdx][n];
+							if (dist > farthestDistance)
+							{
+								farthestDistance = dist;
+								farthestIndex = posIdx;
+							}
+						}
+					}
+				}
+			}
+			slot->m_startPos = farthestIndex;
+			taken[farthestIndex] = TRUE;
+			slotForPos[farthestIndex] = i;
+		}
+		else
+		{
+			// We're the first real spot.  Pick randomly.
+			while (posIdx == -1)
+			{
+				posIdx = GetGameLogicRandomValue(0, numPlayers - 1, "C:\\projects\\bfme2patch103\\bfme2\\Code\\GameEngine\\Source\\GameLogic\\System\\GameLogic.cpp", 2166);
+				if (game->isStartPositionTaken(posIdx, -1))
+					posIdx = -1;
+			}
+			slot->m_startPos = posIdx;
+			taken[posIdx] = TRUE;
+			slotForPos[posIdx] = i;
+			hasStartSpotBeenPicked = TRUE;
+		}
+	}
+
+	// now go back & assign observer spots
+	Int numPlayersInGame = 0;
+	for (i = 0; i < MAX_SLOTS; ++i)
+	{
+		const GameSlot *slot = game->getConstSlot(i);
+		if (slot->isOccupied() && slot->getPlayerTemplate() != -2)
+			++numPlayersInGame;
+	}
+	for (i = 0; i < MAX_SLOTS; ++i)
+	{
+		GameSlot *slot = game->getSlot(i);
+
+		if (!slot || !slot->isOccupied() || slot->getPlayerTemplate() != -2)
+			continue;
+
+		Int posIdx = -1;
+		if (numPlayersInGame == 0)
+			posIdx = 0;
+		while (posIdx == -1)
+		{
+			posIdx = GetGameLogicRandomValue(0, numPlayers - 1, "C:\\projects\\bfme2patch103\\bfme2\\Code\\GameEngine\\Source\\GameLogic\\System\\GameLogic.cpp", 2203);
+			if (!game->isStartPositionTaken(posIdx, -1))
+				posIdx = -1;
+		}
+		slot->m_startPos = posIdx;
+	}
+}
+
 
 // FUNCTION: BFME2 0x00244CB0 size=166 name=?startNewGame_OpenLoadScreen@GameLogic@@QAEX_NPAVGameInfo@@@Z evidence=N:ledger tier=A
 
