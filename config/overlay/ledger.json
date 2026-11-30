@@ -1214,6 +1214,25 @@
       "after": "0x00723230, 0x007235F0 MATCH"
     },
     {
+      "id": "milesaudiomanager-getappropriatesamplehandle-typed",
+      "rva": "0x000526C5",
+      "op": "add_name",
+      "name": "?getAppropriateSampleHandleForPlayingAudio@MilesAudioManager@@QAEXAAVPlayingAudioRef@@PAPAUMilesSample@@1@Z",
+      "change": "add the typed spelling of the two sample out-parameters: they receive PlayingAudio::m_sample and LoopBuffer::m_3DSample/m_sample, which are MilesSample pointers, so the void ** (PAPAX) spelling is a stand-in that G4 refuses in source",
+      "pin": {
+        "size": 140,
+        "role": "owned",
+        "name": "?getAppropriateSampleHandleForPlayingAudio@MilesAudioManager@@QAEXAAVPlayingAudioRef@@PAPAX1@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "retail 0x000526C5 stores m_sample (+0x08 of PlayingAudio) or the loop buffer's +0x04/+0x08 handle into both out-parameters; the sibling rows 0x00052662 and 0x00052696 return the same fields, and the draft headers type them MilesSample *",
+        "verified": "verify_tu --overlay-effect MilesAudioManager.cpp"
+      },
+      "before": "0x000526C5 MISNAMED",
+      "after": "0x000526C5 MATCH"
+    },
+    {
       "id": "construct-asciistring",
       "rva": "0x0002C485",
       "op": "add_name",

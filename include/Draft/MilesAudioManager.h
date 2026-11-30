@@ -175,7 +175,7 @@ public:
   void *get3DSampleHandleForPlayingAudio(PlayingAudioRef &playing);
   void onPlayingAudioDeleted(PlayingAudio &playing);
   void releaseMilesHandles(PlayingAudio &playing);
-  void getAppropriateSampleHandleForPlayingAudio(PlayingAudioRef &playing, void **sample, void **sample3D);
+  void getAppropriateSampleHandleForPlayingAudio(PlayingAudioRef &playing, MilesSample **sample, MilesSample **sample3D);
   void *get2DSampleHandleForPlayingAudio(void *ref);
   void setMaxAmbientStreams(); // 0x00051565: caps the ambient stream count by the audio detail level
   AsciiString getProviderName(unsigned int providerNum) const; // 0x000547F3
