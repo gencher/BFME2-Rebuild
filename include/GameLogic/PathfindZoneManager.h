@@ -17,9 +17,11 @@
 #define BFME2_PATHFINDZONEMANAGER_H
 
 #include <stddef.h>
+#include <new>
 #include "Common/GameType.h"
 #include "Common/ICoord2D.h"
 #include "Common/IRegion2D.h"
+#include "Common/BooleanBitmapSet.h"
 
 // One 16x16-cell zone block (0x44 bytes: IsPassable steps y by 0x44; the map's
 // placeholder class Rva00531132). +0 counts the portal IDs held from +4 (at most 12:
@@ -41,9 +43,107 @@ public:
 
 typedef char ZoneBlockSize[(sizeof(ZoneBlock) == 0x44) ? 1 : -1];
 
-class PathfindZoneManager
+// What a locomotor asks of the zone grid (GetCollapseIndex reads the surface mask at +0 and
+// the flag byte at +0x0C; the words between are not recovered).
+struct PathfindZoneParams
+{
+	Int m_acceptableSurfaces;					// +0x00, bit mask of passable surface kinds
+	UnsignedInt m_unk0x04;						// +0x04
+	UnsignedInt m_unk0x08;						// +0x08
+	Bool m_0C;									// +0x0C
+};
+
+// The pool of zone ids at the start of the manager: capacity and the free-chain heads/ends
+// (four words) and the chain table the ids link through. The manager derives from it.
+class PathfindZoneIdPool
 {
 public:
+	PathfindZoneIdPool(UnsignedShort capacity) { init(capacity); }
+	~PathfindZoneIdPool() { delete [] m_table; }
+
+	PathfindZoneIdPool &init(UnsignedShort capacity);	// 0x00531D08
+
+	UnsignedShort m_capacity;					// +0x00
+	UnsignedShort m_first;						// +0x02
+	UnsignedShort m_second;						// +0x04
+	UnsignedShort m_end;						// +0x06
+	UnsignedShort *m_table;						// +0x08
+};
+
+// A union-find set over the zone ids (0x14 bytes): the parent, rank, next and last arrays of one
+// equivalence relation.
+class ZoneUnionFind
+{
+public:
+	ZoneUnionFind &init(UnsignedShort capacity);		// 0x00531A44
+	void release();										// 0x00531A93: frees the four arrays
+
+	UnsignedShort m_capacity;					// +0x00
+	UnsignedShort m_first;						// +0x02
+	UnsignedShort *m_parents;					// +0x04
+	UnsignedByte *m_ranks;						// +0x08
+	UnsignedShort *m_next;						// +0x0C
+	UnsignedShort *m_last;						// +0x10
+};
+
+// What the manager keeps per equivalence level: a union-find sized for every zone id.
+class ZoneEquivalencySet : public ZoneUnionFind
+{
+public:
+	ZoneEquivalencySet() { init(24000); }
+	~ZoneEquivalencySet() { release(); }
+};
+
+// The zone buckets: one chain head per zone and a count (0x3E88 bytes).
+class ZoneBucketTable
+{
+public:
+	ZoneBucketTable() : m_count(0)
+	{
+		for (Int i = 0; i < 4001; ++i)
+			m_heads[i] = 0;
+	}
+	~ZoneBucketTable() { release(); }
+
+	void release();								// 0x005320C1: clears the table and frees its node list
+
+	UnsignedInt m_heads[4001];
+	UnsignedInt m_count;
+};
+
+// The bitmap of zones whose equivalence data changed. Retail builds it through an inline forwarding
+// constructor (the this-pointer is formed before the argument is pushed, as in ZoneEquivalencySet's),
+// unlike the plain BooleanBitmapSet beside it; the derived type is inferred from that code shape only.
+class ZoneDirtyBitmap : public BooleanBitmapSet
+{
+public:
+	ZoneDirtyBitmap(Int numBits) : BooleanBitmapSet(numBits) {}
+};
+
+class PathfindZoneManager : public PathfindZoneIdPool
+{
+public:
+	// One zone cell, packed in a dword (the DoXfer at 0x00531978 writes the fields in this order).
+	struct CellType
+	{
+		UnsignedInt type : 3;
+		UnsignedInt id : 6;
+		UnsignedInt secondary : 6;
+		UnsignedInt m_unk15 : 1;
+		UnsignedInt m_unk16 : 1;
+		UnsignedInt m_unk17 : 2;
+		UnsignedInt bridge : 1;
+		UnsignedInt m_unk20 : 12;
+	};
+
+	enum { MAX_ZONES = 24000 };
+
+	PathfindZoneManager();	// 0x00532361
+
+	static Int GetCollapseIndex(const PathfindZoneParams &par);	// 0x0053123A
+	Bool CouldBeInEquivSet(UnsignedInt equivalent, UnsignedInt zone);	// 0x00531757
+	Bool InEquivSet(UnsignedInt equivalent, UnsignedInt first, UnsignedInt second);	// 0x005317D7
+
 	enum { ZONE_BLOCK_SIZE = 16 };	// cells per block side
 
 	UnsignedByte IsPassable(Int cellX, Int cellY);			// 0x00531512
@@ -58,7 +158,12 @@ public:
 	Bool hasPortals(Int cellX, Int cellY);					// 0x005315C8 (provisional name): the block holds a portal
 	Int GetPortal(Int cellX, Int cellY, Int index);			// 0x0053161A
 
-	UnsignedByte m_unk0x00[0x1BA30];			// +0x00, not recovered
+	CellType m_cells[MAX_ZONES];				// +0x0C, one packed cell per zone
+	ZoneBucketTable m_zoneBuckets;				// +0x1770C
+	ZoneEquivalencySet m_equivalencySets[8][7];	// +0x1B594
+	ZoneEquivalencySet m_extraEquivalencySet;	// +0x1B9F4
+	ZoneDirtyBitmap m_dirtyZones;				// +0x1BA08
+	BooleanBitmapSet m_pendingZones;			// +0x1BA1C
 	Bool m_dirty;								// +0x1BA30
 	Bool m_needToCalculateZones;				// +0x1BA31, true after construction; markZonesDirty 0x0052E112 sets it (donor name)
 	UnsignedInt m_unk0x1BA34;					// +0x1BA34
@@ -66,6 +171,10 @@ public:
 	ICoord2D m_zoneBlockExtent;					// +0x1BA3C, block counts
 };
 
+typedef char PathfindZoneManager_size_CellType[(sizeof(PathfindZoneManager::CellType) == 4) ? 1 : -1];
+typedef char PathfindZoneManager_off_m_cells[(offsetof(PathfindZoneManager, m_cells) == 0x0C) ? 1 : -1];
+typedef char PathfindZoneManager_off_m_zoneBuckets[(offsetof(PathfindZoneManager, m_zoneBuckets) == 0x1770C) ? 1 : -1];
+typedef char PathfindZoneManager_off_m_dirtyZones[(offsetof(PathfindZoneManager, m_dirtyZones) == 0x1BA08) ? 1 : -1];
 typedef char PathfindZoneManager_off_m_dirty[(offsetof(PathfindZoneManager, m_dirty) == 0x1BA30) ? 1 : -1];
 typedef char PathfindZoneManager_off_m_zoneBlockExtent[(offsetof(PathfindZoneManager, m_zoneBlockExtent) == 0x1BA3C) ? 1 : -1];
 

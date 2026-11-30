@@ -13,6 +13,7 @@
 #include "Common/GameType.h"
 #include "Common/AsciiString.h"
 #include "GameLogic/CreateAHeroDataList.h"
+#include "GameLogic/CreateAHeroData.h"
 
 // Records the manager's bling and binder arrays hold (0x10 and 0x14 bytes). The map names the bling record CreateAHeroBlingEntry.
 struct CreateAHeroBlingEntry
@@ -66,6 +67,7 @@ public:
 	Int rva0021A041(Int heroClass, Int heroSubclass);
 	Int rva0021A06C(Int heroClass, Int heroSubclass);
 	// Bling count of a hero's bling group (retail 0x00219239; a null hero counts as zero).
+	const class CreateAHeroHero *GetHeroForPlayer(const class Player *player);	// 0x0021B5D6
 	Int GetBlingCount(Int blingKey, const class CreateAHeroHero *hero) const;
 	void *GetBling(UnsignedInt index);				// 0x00219D85: the bling record at index, or null
 	class CreateAHeroData *rva002197A6(Int objectID);		// 0x002197A6: the create-a-hero record of the object with this ID, or null (RespawnUpdate::getDeadImage 0x004AF2DE; a CreateAHeroHero)
@@ -233,7 +235,8 @@ public:
 		UnsignedInt size() const { return (UnsignedInt)(last - first); }
 	};
 
-	unsigned char m_pad00[0x14C];		// +0x00..+0x14B, not yet recovered
+	unsigned char m_pad00[0x0C];		// +0x00..+0x0B, not yet recovered
+	CreateAHeroData m_localHero;		// +0x0C, the hero of the local player (GetHeroForPlayer returns its address when there is no game info)
 	ClassArray m_classes;				// +0x14C (first, last)
 	unsigned char m_unk0x154[0x08];		// +0x154..+0x15B
 	BlingArray m_bling;				// +0x15C
@@ -247,8 +250,20 @@ public:
 	Real m_rollChance;					// +0x1C0, percent
 	unsigned char m_unk0x1C4[0x1DC - 0x1C4];	// +0x1C4..+0x1DB, not yet recovered
 	AsciiString m_commandSetName;			// +0x1DC, the command set the required buttons come from
+	unsigned char m_unk0x1E0[0x1F0 - 0x1E0];	// +0x1E0..+0x1EF, not yet recovered
+	UnsignedInt m_crc;					// +0x1F0, the hero list's CRC; zero until LoadMyHeroList has built it
 };
+typedef char CreateAHeroManager_off_m_localHero[(offsetof(CreateAHeroManager, m_localHero) == 0x0C) ? 1 : -1];
+typedef char CreateAHeroManager_off_m_classes[(offsetof(CreateAHeroManager, m_classes) == 0x14C) ? 1 : -1];
+typedef char CreateAHeroManager_off_m_crc[(offsetof(CreateAHeroManager, m_crc) == 0x1F0) ? 1 : -1];
 typedef char CreateAHeroManager_off_m_rollChance[(offsetof(CreateAHeroManager, m_rollChance) == 0x1C0) ? 1 : -1];
+
+// The hero list's CRC as retail's getCRC reads it: the manager's own member, built lazily by LoadMyHeroList.
+class CreateAHeroCRC : public CreateAHeroManager
+{
+public:
+	UnsignedInt getCRC();	// 0x0021F5E3
+};
 
 extern CreateAHeroManager *TheCreateAHeroManager;
 // The out slot the bling lookups in rva0021C970's family store their find result to (retail's global
