@@ -51,6 +51,11 @@
 #include "GameLogic/VictoryConditions.h"
 #include "Common/CommandLine.h"
 #include "Common/GameMemory.h"
+#include "GameClient/AssetStreaming.h"
+#include "Common/WellKnownKeys.h"
+#include "GameLogic/LivingWorldRegion.h"
+#include "GameLogic/LivingWorldPlayer.h"
+#include "GameClient/MapMetaData.h"
 
 extern LivingWorldLogic *TheLivingWorldLogic;
 
@@ -480,6 +485,180 @@ void GameLogic::CreateWOTRMPPlayers()
 
 
 // FUNCTION: BFME2 0x0023EE5B size=1685 name=?CreateMPPlayers@GameLogic@@QAEX_NH@Z evidence=N:ledger tier=A
+void GameLogic::CreateMPPlayers(Bool isSkirmish, Int progressCount)
+{
+	if (TheGameInfo == NULL)
+		return;
+
+	GameInfo *game = TheGameInfo;
+	Int i;
+	for (i = 0; i < MAX_SLOTS; ++i)
+	{
+		GameSlot *slot = game->getSlot(i);
+		if (!slot || !slot->isOccupied())
+			continue;
+
+		AsciiString playerName;
+		if (slot->getPlayerTemplate() >= 0)
+		{
+			if (m_unk0x114 != 3)
+			{
+				LivingWorldPlayer *player = TheLivingWorldLogic->findPlayer(slot->getLivingWorldPlayerID(), NULL);
+				LivingWorldRegion *region = TheLivingWorldLogic->getBattleRegion();
+				if (player && region)
+				{
+					if (region->getOwnerPlayerID() == player->getID())
+						playerName.set("Player_1");
+					else
+						playerName.format("Player_%d", i + 2);
+				}
+			}
+			else
+				playerName.format("Player_%d", slot->getStartPos() + 1);
+		}
+		else
+			playerName.format("Observer_%d", i + 1);
+		slot->m_unk0x34 = playerName;
+	}
+
+	AsciiString creepsName("PlyrCreeps");
+	AsciiString creepsEnemies;
+	Bool hasCreeps = TheSidesList->findSideInfo(creepsName) != NULL;
+
+	for (i = 0; i < MAX_SLOTS; ++i)
+	{
+		TheAssetStreaming->update();
+		bfmeReleaseQueuedDeviceInterfaces();
+
+		GameSlot *slot = game->getSlot(i);
+		if (!slot || !slot->isHuman())
+		{
+			m_progressComplete[i] = true;
+			lastHeardFrom(i);
+		}
+		if (!slot || !slot->isOccupied())
+			continue;
+
+		Dict d(0);
+		d.clear();
+		const AsciiString &playerName = slot->m_unk0x34;
+		creepsEnemies.concat(" ");
+		creepsEnemies.concat(playerName);
+		d.setAsciiString(TheKey_playerName, playerName);
+		d.setBool(TheKey_playerIsHuman, slot->isHuman());
+		d.setUnicodeString(TheKey_playerDisplayName, slot->m_name);
+		const PlayerTemplate *pt;
+		if (slot->getPlayerTemplate() >= 0)
+			pt = ThePlayerTemplateStore->getNthPlayerTemplate(slot->getPlayerTemplate());
+		else
+			pt = ThePlayerTemplateStore->findPlayerTemplate(TheNameKeyGenerator->nameToKey("FactionObserver"));
+		if (pt)
+			d.setAsciiString(TheKey_playerFaction, TheNameKeyGenerator->keyToName(pt->getNameKey()));
+
+		if (game->isPlayerPreorder(i))
+			d.setBool(TheKey_playerIsPreorder, TRUE);
+
+		AsciiString enemiesString, alliesString;
+		Int team = slot->getTeamNumber();
+		for (Int j = 0; j < MAX_SLOTS; ++j)
+		{
+			TheAssetStreaming->update();
+			bfmeReleaseQueuedDeviceInterfaces();
+
+			GameSlot *teamSlot = game->getSlot(j);
+			if (i == j || !teamSlot->isOccupied())
+				continue;
+
+			const AsciiString &teamPlayerName = teamSlot->m_unk0x34;
+			Bool isEnemy = FALSE;
+			if (team == -1 || teamSlot->getTeamNumber() != team)
+				isEnemy = TRUE;
+
+			if (isEnemy)
+			{
+				if (!enemiesString.isEmpty())
+					enemiesString.concat(" ");
+				enemiesString.concat(teamPlayerName);
+			}
+			else
+			{
+				if (!alliesString.isEmpty())
+					alliesString.concat(" ");
+				alliesString.concat(teamPlayerName);
+			}
+		}
+		if (hasCreeps)
+		{
+			enemiesString.concat(" ");
+			enemiesString.concat(creepsName);
+		}
+		d.setAsciiString(TheKey_playerAllies, alliesString);
+		d.setAsciiString(TheKey_playerEnemies, enemiesString);
+		d.setInt(TheKey_playerHandicap, slot->getHandicap());
+		d.setInt(TheKey_playerColor, TheMultiplayerSettings->getColor(slot->getColor())->getColor());
+		d.setInt(TheKey_playerNightColor, TheMultiplayerSettings->getColor(slot->getColor())->getNightColor());
+		d.setInt(TheKey_multiplayerStartIndex, slot->getStartPos());
+		d.setBool(TheKey_multiplayerIsLocal, slot->isHuman() && slot->getName().compare(game->getSlot(game->getLocalSlotNum())->getName().str()) == 0);
+		Int startMoney = game->m_unk0x54;
+		if (startMoney >= 0)
+			d.setInt(TheKey_playerStartMoney, startMoney);
+
+		Int startPos = slot->getStartPos();
+		if (startPos >= 0 && startPos < MAX_SLOTS)
+		{
+			const MapMetaData *md = TheMapCache->findMap(game->getMap());
+			if (md)
+			{
+				const PlayerPosition &position = md->m_players.m_slot[startPos];
+				if (!position.m_loadAIScripts)
+					d.setAsciiString(TheKey_playerAIType, AsciiString::TheEmptyString);
+			}
+		}
+
+		if (isSkirmish)
+		{
+			d.setBool(TheKey_playerIsSkirmish, true);
+			switch (slot->m_state)
+			{
+				case SLOT_EASY_AI:
+					d.setInt(TheKey_skirmishDifficulty, 0);
+					break;
+				case SLOT_MED_AI:
+					d.setInt(TheKey_skirmishDifficulty, 1);
+					break;
+				case SLOT_HARD_AI:
+					d.setInt(TheKey_skirmishDifficulty, 2);
+					break;
+				case SLOT_BRUTAL_AI:
+					d.setInt(TheKey_skirmishDifficulty, 3);
+					break;
+			}
+		}
+		d.setInt(TheKey_livingWorldPlayerID, slot->getLivingWorldPlayerID());
+
+		TheSidesList->findSideInfo(playerName);
+		TheSidesList->addSide(&d);
+
+		AsciiString teamName;
+		teamName.set("team");
+		teamName.concat(playerName);
+		d.clear();
+		d.setAsciiString(TheKey_teamName, teamName);
+		d.setAsciiString(TheKey_teamOwner, playerName);
+		d.setBool(TheKey_teamIsSingleton, true);
+		TheSidesList->addTeam(&d);
+
+		updateLoadProgress(progressCount + i);
+	}
+
+	if (hasCreeps)
+	{
+		SidesInfo *creeps = TheSidesList->findSideInfo(creepsName);
+		creeps->getDict()->setAsciiString(TheKey_playerAllies, AsciiString(""));
+		creeps->getDict()->setAsciiString(TheKey_playerEnemies, creepsEnemies);
+	}
+}
+
 
 // FUNCTION: BFME2 0x0023F52C size=864 name=?rva0023F52C@GameLogic@@QAEX_N@Z evidence=?:placeholder tier=A
 

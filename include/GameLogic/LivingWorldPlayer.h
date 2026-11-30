@@ -25,6 +25,7 @@ public:
 	int rva002E0C2B();	// 0x002E0C2B: the player's money-scaling level in percent (Player::ScaleMoney 0x002A9E36)
 	void RemoveUpgrade(UpgradeTemplate *upgrade);
 	bool rva002E12F3(int id);				// 0x002E12F3: true when a revival record carries the id
+	int getID() const { return m_id; }
 	int GetNumRegionsOwned();				// 0x002E1001: regions whose owner id is this player's id
 	int rva002E199E(const ThingTemplate *unitTemplate);
 	bool rva002E0B30();					// 0x002E0B30 (LivingWorldLogic::rva002B4B83 calls it for each player)

@@ -184,6 +184,8 @@ public:
 	void DoExitMap(Bool selfDestruct);	// 0x0023D0E3
 	void TransitionFromLivingWorldTacticalBattle();	// 0x0023D0CD
 	void CreateWOTRMPPlayers();		// 0x0023E99A
+	void CreateMPPlayers(Bool isSkirmish, Int progressCount);	// names every slot's player and adds its side and singleton team
+	void updateLoadProgress(Int progress);	// Zero Hour's: forwards to the load screen when there is one
 	void friend_awakenUpdateModule(Object *obj, UpdateModule *module, UnsignedInt whenToWakeUp);	// 0x0024297F
 
 	// Map identities without a recovered name yet (spelled as the map has them).
