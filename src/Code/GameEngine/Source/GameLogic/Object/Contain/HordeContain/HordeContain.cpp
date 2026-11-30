@@ -307,6 +307,12 @@ Bool HordeContain::containSlot11()
 }
 
 // FUNCTION: BFME2 0x00469647 size=37 name=?slot38@HordeContain@@UAE_NPAVObject@@HH@Z evidence=N:ledger tier=A
+Bool HordeContain::isValidContainerFor(Object *obj, Bool checkCapacity, Bool flag)
+{
+	if (obj->getTemplate()->isKindOf0x115())
+		return false;
+	return TransportContain::isValidContainerFor(obj, checkCapacity, flag);
+}
 
 // FUNCTION: BFME2 0x0046966C size=29 name=?rva0046966C@Rva0046966C@@QAEXXZ evidence=?:placeholder tier=A
 
@@ -1579,6 +1585,10 @@ Bool HordeContain::rva0046F8F4()
 // FUNCTION: BFME2 0x0046FC1B size=638 name=?update@Rva0046FC1B@@QAEHXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0047042E size=25 name=?bfmeGoDSU@BfmeThingDSU@@QAEXPAX0@Z evidence=N:ledger tier=A
+void HordeContain::setMemberSlotIndex(Int memberID, Int slotIndex)
+{
+	m_slotIndexByMemberID[memberID] = slotIndex;
+}
 
 // FUNCTION: BFME2 0x00470447 size=101 name=?aiBfmeObjectCommand3D@AICommandInterface@@QAEXPAVObject@@W4CommandSourceType@@@Z evidence=N:ledger tier=A
 

@@ -45,6 +45,7 @@ public:
 	virtual NameKeyType getModuleNameKey() const;						// 0x00467EE1
 	virtual UpdateSleepTime update();									// 0x00468749
 	virtual void onCapture(Player *oldOwner, Player *newOwner);			// 0x004672B7 (map spells the arguments int)
+	virtual Bool isValidContainerFor(Object *obj, Bool checkCapacity, Bool flag);	// 0x00466EDE (the map spells it slot38 with int arguments)
 
 	virtual Bool vslot14(Int);
 

@@ -1269,6 +1269,101 @@
       },
       "before": "debug_except.cpp 0x0003CBC0 MISSING",
       "after": "debug_except.cpp 0x0003CBC0 MATCH"
+    },
+    {
+      "id": "horde-containment-isvalidcontainerfor",
+      "rva": "0x00469647",
+      "op": "add_name",
+      "name": "?isValidContainerFor@HordeContain@@UAE_NPAVObject@@_N1@Z",
+      "change": "add accepted name: the ledger spells the slot slot38 with two int arguments; it is OpenContain's isValidContainerFor virtual (Object *, Bool checkCapacity, Bool flag) that HordeContain overrides",
+      "pin": {
+        "size": 37,
+        "role": "owned",
+        "name": "?slot38@HordeContain@@UAE_NPAVObject@@HH@Z"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "retail vtable 0x00C44EC8 (ContainModuleInterface at +0x20) slot 38 targets 0x00469647; OpenContain::isValidContainerFor sits in the same slot (0x00462977) and the body refuses units whose template has the KindOf bit at byte +0x115 then tail-calls the TransportContain override 0x00466EDE with the same three arguments",
+        "verified": "verify_tu laptop/t1 HordeContain.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "HordeContain.cpp 0x00469647 MISNAMED",
+      "after": "HordeContain.cpp 0x00469647 MATCH"
+    },
+    {
+      "id": "transportcontain-isvalidcontainerfor",
+      "rva": "0x00466EDE",
+      "op": "add_name",
+      "name": "?isValidContainerFor@TransportContain@@UAE_NPAVObject@@_N1@Z",
+      "change": "add accepted name: the ledger spells the slot slot38 with two int arguments; it is TransportContain's override of OpenContain::isValidContainerFor",
+      "pin": {
+        "size": 258,
+        "role": "owned",
+        "name": "?slot38@TransportContain@@UAE_NPAVObject@@HH@Z"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "slot 38 of the ContainModuleInterface table at +0x20 (0x00C44EC8 for HordeContain, the TransportContain table likewise) is the isValidContainerFor slot OpenContain fills with 0x00462977; HordeContain's override 0x00469647 calls this body with the same (Object *, Bool, Bool)",
+        "verified": "verify_tu laptop/t1 HordeContain.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "HordeContain.cpp 0x00469647 WRONG_REFERENCE",
+      "after": "HordeContain.cpp 0x00469647 MATCH"
+    },
+    {
+      "id": "win32localfs-m7f3",
+      "rva": "0x006047F3",
+      "op": "add_name",
+      "name": "?M7F3@Win32LocalFileSystem@@UAEPAVFile@@PBDHH@Z",
+      "change": "add accepted name: the ledger spells the arguments (void *, int) and the result int; the body forwards its second and third arguments untouched to the wide openFile slot and returns its File *, so they are the access flags and buffer size ints",
+      "pin": {
+        "size": 62,
+        "role": "owned",
+        "name": "?M7F3@Win32LocalFileSystem@@UAEHPBDPAXH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "retail converts the path, then calls vtable+8 (the wide openFile, ledger row 0x00604AD3: File *, const unsigned short *, int, ...) with the arguments it received and returns eax unchanged",
+        "verified": "verify_tu laptop/t1 Win32LocalFileSystem.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "Win32LocalFileSystem.cpp 0x006047F3 MISNAMED",
+      "after": "Win32LocalFileSystem.cpp 0x006047F3 MATCH"
+    },
+    {
+      "id": "win32localfs-m948",
+      "rva": "0x00604948",
+      "op": "add_name",
+      "name": "?M948@Win32LocalFileSystem@@UAEHPBDPAUFileInfo@@@Z",
+      "change": "add accepted name: the ledger spells the second argument void *; it is the FileInfo record the wide slot fills (LocalFileSystem::getFileInfo takes the same argument)",
+      "pin": {
+        "size": 59,
+        "role": "owned",
+        "name": "?M948@Win32LocalFileSystem@@UAEHPBDPAX@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "retail converts the path and forwards the second argument untouched to vtable+0x24, the wide getFileInfo, whose result it returns",
+        "verified": "verify_tu laptop/t1 Win32LocalFileSystem.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "Win32LocalFileSystem.cpp 0x00604948 MISNAMED",
+      "after": "Win32LocalFileSystem.cpp 0x00604948 MATCH"
+    },
+    {
+      "id": "win32localfs-getfilelist",
+      "rva": "0x00604895",
+      "op": "add_name",
+      "name": "?getFileListInDirectory@Win32LocalFileSystem@@UAEXPBD000PAVFileNameList@@H@Z",
+      "change": "add accepted name: the ledger spells the last two arguments void *; they are the set of file names the enumerator fills and the recursion flag, forwarded untouched to the wide enumerator in slot 15",
+      "pin": {
+        "size": 179,
+        "role": "owned",
+        "name": "?getFileListInDirectory@Win32LocalFileSystem@@UAEXPBD000PAX1@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "retail converts four paths to UTF-16 and pushes its fifth and sixth arguments unchanged for the call through vtable+0x3C (row 0x00604E34 reads the flag as a byte and inserts into the set)",
+        "verified": "verify_tu laptop/t1 Win32LocalFileSystem.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "Win32LocalFileSystem.cpp 0x00604895 MISNAMED",
+      "after": "Win32LocalFileSystem.cpp 0x00604895 MATCH"
     }
   ]
 }
