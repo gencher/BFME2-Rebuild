@@ -11,6 +11,7 @@
 #include <d3dx9effect.h>
 #include <stddef.h>
 #include "WW3D2/FXShaderSetup.h"
+#include "WW3D2/BfmeResetShaderRef.h"
 
 // The asset manager's registry front end (assetmanager.cpp): whether an asset
 // of this name is known (0x0061F0D0) and adding a new factory (0x0061EF90).
@@ -57,8 +58,18 @@ ID3DXEffect *FXShaderAsset::Peek_Effect()
 // FUNCTION: BFME2 0x001514F5 size=94 name=?Get@FXShaderAsset@@SA?AVRva0015145C@@PBD@Z evidence=N:ledger tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x00151553 size=34 name=?Release_Device_Resources@BfmeResetShaderRef@@QAEXXZ evidence=N:ledger tier=B hypothesis:cohesion
+void BfmeResetShaderRef::Release_Device_Resources()
+{
+	if (m_factory != NULL && m_factory->m_impl != NULL && m_factory->m_impl->m_loaded != NULL)
+		m_factory->m_impl->m_loaded->OnLostDevice();
+}
 
 // FUNCTION: BFME2 0x00151575 size=34 name=?Recreate_Device_Resources@BfmeResetShaderRef@@QAEXXZ evidence=N:ledger tier=B hypothesis:cohesion
+void BfmeResetShaderRef::Recreate_Device_Resources()
+{
+	if (m_factory != NULL && m_factory->m_impl != NULL && m_factory->m_impl->m_loaded != NULL)
+		m_factory->m_impl->m_loaded->OnResetDevice();
+}
 
 FXShaderAsset::Factory::Factory(const char *name) : m_impl(0), m_name(name)
 {
@@ -170,6 +181,12 @@ FXShader::RenderingMethodRef FXShaderSetup::Get_Method()
 // FUNCTION: BFME2 0x00152BDB size=108 name=?resize@Rva00152BDBVector@@QAEXIURva00152BDBEntry@@@Z evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x00152CDA size=66 name=??4FXShaderSetup@@QAEAAV0@ABV0@@Z evidence=N:ledger tier=B hypothesis:K
+FXShaderSetup &FXShaderSetup::operator=(const FXShaderSetup &that)
+{
+	if (this != &that)
+		InitializeShader(that.ShaderAsset.Get_Name(), that.TechniqueName.str(), &that.Parameters, 4);
+	return *this;
+}
 
 // FUNCTION: BFME2 0x00152D1C size=170 name=?rva152d1c@Rva00152D1CObj@@QAEXH@Z evidence=?:placeholder tier=B hypothesis:K
 
