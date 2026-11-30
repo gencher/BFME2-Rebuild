@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Common/GameType.h"
+#include "Common/Vector.h"
 #include "Common/Snapshot.h"
 #include "Common/SubsystemInterface.h"
 #include "GameLogic/SkirmishAI/SkirmishAI.h"
@@ -17,15 +18,29 @@ typedef SkirmishAI Rva002A8AB1Record;
 
 struct Rva002A8F24Record
 {
+    // The AI's tracked units: a list of object IDs at +0x04 (W3DDisplay's skirmish AI stats count it through the
+    // shared size COMDAT 0x002BEDAB and fetch each object through 0x0025BFF8).
+    class UnitList
+    {
+    public:
+        unsigned int getCount() const;  // 0x002BEDAB (the size of the ID list; the COMDAT the map names hash_map::bucket_count)
+        Object *getObject(int index);   // 0x0025BFF8: the object of the index'th ID
+    private:
+        int m_unk0x00;
+        _STL::vector<ObjectID> m_ids;   // +0x04
+    };
+
     // ScoreKeeper::updateFrame (0x0039D1F1) adds this field to the
     // player's frame money after following the +0x0C pointer.
     struct ScoreMoneySource
     {
+        unsigned int getFarmCount() const;  // the same size COMDAT 0x002BEDAB on the record's list at +0x04
         unsigned char m_unk0x00[0x14];
         int m_moneyForScore;
     };
 
-    unsigned char m_unk0x00[0xC];
+    UnitList *m_units;                  // +0x00
+    unsigned char m_unk0x04[0x8];
     ScoreMoneySource *m_scoreMoneySource;
 };
 

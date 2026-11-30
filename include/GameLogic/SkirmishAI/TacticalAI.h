@@ -40,6 +40,7 @@ public:
     void DoXfer(Xfer *xfer);
     void updateInterestZones();
     bool checkEnemyForAttackMove(Object *object, Object *enemy);
+    const _STL::vector<AITarget *> *getTargets() const;  // 0x002C5FCB: the target chooser's targets, NULL without a chooser
 
 private:
     Player *m_player; // 0x002C6779 passes it to the generator when activating a tactic

@@ -29,6 +29,19 @@
 #include "GameClient/W3DTerrainTracks.h"
 #include "GameClient/W3DHordeModelDraw.h"
 #include "GameClient/W3DView.h"
+#include "GameLogic/Object.h"
+#include "Common/ThingTemplate.h"
+#include "Common/KindOf.h"
+#include "GameLogic/PartitionFilterAcceptByKindOf.h"
+#include "GameLogic/PartitionManager.h"
+#include "Common/Player.h"
+#include "Common/PlayerList.h"
+#include "GameLogic/AITarget.h"
+#include "GameLogic/SkirmishAI/TacticalAI.h"
+#include "GameLogic/SkirmishAI/SkirmishAIManager.h"
+#include "Common/GameEngine.h"
+#include "GameClient/DisplayStringManager.h"
+#include "GameNetwork/Network.h"
 #include "Common/Errors.h"
 #include "Common/GlobalLanguage.h"
 #include "GameClient/FontLibrary.h"
@@ -71,6 +84,25 @@ extern void *ApplicationHWnd;	// retail VA 0x00DDE024
 
 // State word toggled by 0x0004538C (retail data at VA 0x00DE1B28).
 static int capturePending = 0;
+
+// GameEngine's frame pacing figures (GameEngine.cpp) that the network debug display shows.
+extern UnsignedInt EngineSleepTimeTotal;
+extern UnsignedInt EngineInitialFrameTime;
+extern Bool EngineLimitFrameRate;
+extern Int SkippedClientFrames;
+extern Int LastSleptMS;
+extern Int LastFrameDeltaMS;
+extern Real GameEngineTimeScalar;
+
+// The skirmish AI whose stats the debug display shows (-1: none but the human players).
+Int W3DDisplaySkirmishAIDebugIndex = -1;
+
+// The AI target type names (AITarget's +0x04) and the empty kind-of mask.
+extern const char *AITargetTypeNames[];
+extern KindOfMaskType KINDOFMASK_NONE;
+
+// The run-ahead ceiling hits the network display last saw.
+static Int lastRunAheadCeilingHits = 0;
 
 // The 3D scene (retail .bss 0x00DE1B34; W3DDebrisDraw and W3DRopeDraw reach it through W3DDisplay).
 // .bss 0x00DE1B2C and 0x00DE1B30, between the state word and m_3DScene (data rows of this object, no reader written yet).
@@ -1220,6 +1252,179 @@ void W3DDisplay::unregisterVideoBuffer(VideoBuffer *buffer)
 // FUNCTION: BFME2 0x0004826C size=4101 name=?gatherDebugStats@W3DDisplay@@UAEXXZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x00049271 size=2249 name=?gatherNetworkStats@W3DDisplay@@UAEXXZ evidence=N:ledger tier=A
+void W3DDisplay::gatherNetworkStats()
+{
+	UnicodeString unibuffer;
+	UnicodeString unibuffer2;
+
+	if (m_networkDebugStrings[0] == NULL)
+	{
+		GameFont *font;
+		if (TheGlobalLanguageData && !TheGlobalLanguageData->m_nativeDebugDisplay.name.isEmpty())
+		{
+			font = TheFontLibrary->getFont(&TheGlobalLanguageData->m_nativeDebugDisplay.name,
+				(float)TheGlobalLanguageData->m_nativeDebugDisplay.size, TheGlobalLanguageData->m_nativeDebugDisplay.bold);
+		}
+		else
+		{
+			AsciiString fixedSys("FixedSys");
+			font = TheFontLibrary->getFont(&fixedSys, 8.0f, false);
+		}
+
+		for (Int i = 0; i < 17; ++i)
+		{
+			if (m_networkDebugStrings[i] == NULL)
+			{
+				m_networkDebugStrings[i] = TheDisplayStringManager->newDisplayString();
+				m_networkDebugStrings[i]->setFont(font);
+			}
+		}
+	}
+
+	Real fps = TheWritableGlobalData->m_framesPerSecondLimit * BfmeAverageFPSRatio;
+
+	Real sleptTime = EngineSleepTimeTotal;
+	Int sleptMinutes = sleptTime / 60000.0f;
+	Int sleptSeconds = (sleptTime - sleptMinutes * 60000.0f) / 1000.0f;
+	Int sleptTenths = (sleptTime - (sleptMinutes * 60000.0f + sleptSeconds * 1000.0f)) * 0.1f;
+
+	UnsignedInt elapsed = timeGetTime() - EngineInitialFrameTime;
+	Real totalTime = elapsed;
+	Int totalMinutes = totalTime / 60000.0f;
+	Int totalSeconds = (totalTime - totalMinutes * 60000.0f) / 1000.0f;
+	Int totalTenths = (totalTime - (totalMinutes * 60000.0f + totalSeconds * 1000.0f)) * 0.1f;
+
+	if (EngineLimitFrameRate)
+	{
+		unibuffer.format(L"FPS:%2.2f (%3d%% max) FPSLimit:%d, SCALAR:%1.2f, FSkipped:%d, Slept:%02dms, Delta:%02dms",
+			fps, (Int)(BfmeAverageFPSRatio * 100.0f), TheGameEngine->getFramesPerSecondLimit(),
+			GameEngineTimeScalar, SkippedClientFrames, LastSleptMS, LastFrameDeltaMS);
+	}
+	else
+	{
+		unibuffer.format(L"FPS:%2.2f (%3d%% max) FPSLimit:NA, SCALAR:%1.2f, FSkipped:%d, Slept:%02dms, Delta:%02dms",
+			fps, (Int)(BfmeAverageFPSRatio * 100.0f),
+			GameEngineTimeScalar, SkippedClientFrames, LastSleptMS, LastFrameDeltaMS);
+	}
+	unibuffer2.format(L", TSlept:%02d:%02d:%02d, Total:%02d:%02d:%02d",
+		sleptMinutes, sleptSeconds, sleptTenths, totalMinutes, totalSeconds, totalTenths);
+	unibuffer.concat(unibuffer2);
+	m_networkDebugStrings[0]->setText(unibuffer);
+
+	unibuffer.format(L"Session/Frame: %d/%d -- VER=%d, iniCRC=%d, cmdCRC=%d",
+		TheGameLogic->getTimestamp(), TheGameLogic->getFrame(), TheWritableGlobalData->m_exeCRC.getVersionNumber(),
+		TheWritableGlobalData->m_iniCRC, TheWritableGlobalData->m_extraCRC);
+	m_networkDebugStrings[1]->setText(unibuffer);
+
+	if (TheNetwork)
+	{
+		unibuffer.format(L"Bandwidth IN: %.2f bytes/sec, %.2f packets/sec",
+			TheNetwork->getIncomingBytesPerSecond(), TheNetwork->getIncomingPacketsPerSecond());
+		m_networkDebugStrings[2]->setText(unibuffer);
+		unibuffer.format(L"Bandwidth OUT: %.2f bytes/sec, %.2f packets/sec",
+			TheNetwork->getOutgoingBytesPerSecond(), TheNetwork->getOutgoingPacketsPerSecond());
+		m_networkDebugStrings[3]->setText(unibuffer);
+
+		UnsignedInt packetRouterSlot = TheNetwork->getPacketRouterSlot();
+		if (packetRouterSlot >= 8)
+			return;
+
+		if (TheNetwork->isPacketRouter())
+		{
+			UnicodeString name;
+			AsciiString routerName(TheNetwork->getPlayerName(packetRouterSlot));
+			unibuffer.format(L"**** I (Slot %d:%S) am the packet router ****", packetRouterSlot, routerName.str());
+			m_networkDebugStrings[7]->setText(unibuffer);
+			unibuffer.format(L"Session/Frame: %d/%d", TheGameLogic->getTimestamp(), TheGameLogic->getFrame());
+			m_networkDebugStrings[9]->setText(unibuffer);
+		}
+		else
+		{
+			AsciiString routerName(TheNetwork->getPlayerName(packetRouterSlot));
+			unibuffer.format(L"---- Other machine (Slot %d:%S) is the packet router ----", packetRouterSlot, routerName.str());
+			m_networkDebugStrings[7]->setText(unibuffer);
+			unibuffer.format(L"Frames behind the packet router: %d", TheNetwork->vslotEC());
+			m_networkDebugStrings[8]->setText(unibuffer);
+			unibuffer.format(L"Total # of times we've hit the run-ahead ceiling: %d times within %d frames",
+				TheNetwork->vslotF0(), TheGameLogic->getFrame());
+			m_networkDebugStrings[9]->setText(unibuffer);
+		}
+
+		for (Int i = 1; i < 8; ++i)
+		{
+			PlayerLeaveStatus *status = TheGameLogic->getPlayerLeaveStatus(i);
+			if (status->m_unk0x10)
+				continue;
+
+			if (status->m_reason)
+			{
+				if (status->m_reason == 2)
+					unibuffer.format(L"Player %d(%S) was voted out on frame %d", i, status->m_name.str(), status->m_quitFrame);
+				else if (status->m_reason == 1)
+					unibuffer.format(L"Player %d(%S) quit gracefully on frame %d", i, status->m_name.str(), status->m_quitFrame);
+			}
+			else
+			{
+				if (status->m_unk0x14 == 1)
+				{
+					unibuffer.format(L"AIPlayer %d(%S)", i, status->m_name.str());
+				}
+				else if (TheNetwork->isPacketRouter())
+				{
+					Int framesAhead = TheNetwork->vslotF8(i) + 1 - TheGameLogic->getFrame();
+					if (framesAhead == -10)
+						unibuffer.format(L"Player %d(%S) is on frame#: %d (%d) -- NETWORK SIGNAL FLATLINED (WAITING...)",
+							i, status->m_name.str(), TheNetwork->vslotF8(i), framesAhead);
+					else
+						unibuffer.format(L"Player %d(%S) is on frame#: %d (%d)", i, status->m_name.str(), TheNetwork->vslotF8(i), framesAhead);
+				}
+				else
+				{
+					unibuffer.format(L"Player %d(%S) is active", i, status->m_name.str());
+				}
+
+				if (status->m_victoryFrame)
+				{
+					unibuffer2.format(L" -- Victorious on frame %d", status->m_victoryFrame);
+					unibuffer.concat(unibuffer2);
+				}
+				else if (status->m_defeatFrame)
+				{
+					if (status->m_unk0x14 == 0)
+						unibuffer2.format(L" -- Defeated on frame %d (OBSERVING)", status->m_defeatFrame);
+					else
+						unibuffer2.format(L" -- Defeated on frame %d", status->m_defeatFrame);
+					unibuffer.concat(unibuffer2);
+				}
+			}
+			m_networkDebugStrings[9 + i]->setText(unibuffer);
+		}
+
+		if (lastRunAheadCeilingHits != TheNetwork->vslotF0() && TheGameLogic->getFrame() > 5)
+		{
+			lastRunAheadCeilingHits = TheNetwork->vslotF0();
+			BfmeNetworkRunAheadChangeFrame = TheGameLogic->getFrame();
+		}
+		unibuffer.format(L"No Run Ahead");
+		m_networkDebugStrings[4]->setText(unibuffer);
+
+		unibuffer = L"SequentialBuffers: ";
+		for (Int j = 0; j < 9; ++j)
+		{
+			unibuffer2.format(L"%d ", TheNetwork->vslotF4(j));
+			unibuffer.concat(unibuffer2);
+		}
+		m_networkDebugStrings[5]->setText(unibuffer);
+	}
+	else
+	{
+		unibuffer.format(L"");
+		m_networkDebugStrings[3]->setText(unibuffer);
+		m_networkDebugStrings[2]->setText(unibuffer);
+		m_networkDebugStrings[4]->setText(unibuffer);
+		m_networkDebugStrings[6]->setText(unibuffer);
+	}
+}
 
 // FUNCTION: BFME2 0x00049B3A size=174 name=?takeScreenShot@W3DDisplay@@QAEXPBD@Z evidence=N:ledger tier=A
 
@@ -1437,6 +1642,192 @@ bool W3DDisplay::drawFrame(unsigned int now)
 }
 
 // FUNCTION: BFME2 0x0004AA4A size=1846 name=?gatherSkirmishAIStats@W3DDisplay@@QAEXXZ evidence=N:ledger tier=A
+void W3DDisplay::gatherSkirmishAIStats()
+{
+	if (m_benchmarkDisplayString == NULL)
+	{
+		GameFont *font;
+		if (TheGlobalLanguageData && !TheGlobalLanguageData->m_nativeDebugDisplay.name.isEmpty())
+		{
+			font = TheFontLibrary->getFont(&TheGlobalLanguageData->m_nativeDebugDisplay.name,
+				(float)TheGlobalLanguageData->m_nativeDebugDisplay.size, TheGlobalLanguageData->m_nativeDebugDisplay.bold);
+		}
+		else
+		{
+			AsciiString fixedSys("FixedSys");
+			font = TheFontLibrary->getFont(&fixedSys, 8.0f, false);
+		}
+
+		if (m_benchmarkDisplayString == NULL)
+		{
+			m_benchmarkDisplayString = TheDisplayStringManager->newDisplayString();
+			m_benchmarkDisplayString->setFont(font);
+		}
+	}
+
+	UnicodeString unibuffer;
+	unibuffer.format(L"\n");
+	Int aiIndex = 0;
+	Int numPlayers = ThePlayerList->getPlayerCount();
+	for (Int i = 0; i < numPlayers; i++)
+	{
+		Player *player = ThePlayerList->getNthPlayer(i);
+		if (!player->rva002AA245())
+			continue;
+
+		if (player->m_playerType == 0 || aiIndex == W3DDisplaySkirmishAIDebugIndex)
+		{
+			UnicodeString line;
+			if (player->m_playerType == 1 || TheSkirmishAIManager->m_forceSkirmishPlayerAI)
+			{
+				AsciiString aiName;
+				aiName.format("AI (%s - %s)\n", player->m_playerName.str(), player->m_side.str());
+				line.translate(aiName);
+			}
+			else
+			{
+				line.format(L"Human\n");
+			}
+			unibuffer.concat(line);
+
+			Rva002A8F24Record *stats = TheSkirmishAIManager->rva002A8F24(player);
+			if (stats)
+			{
+				Rva002A8F24Record::ScoreMoneySource *economy = stats->m_scoreMoneySource;
+				line.format(L"<********* Economy Stats *********>\n");
+				unibuffer.concat(line);
+				line.format(L"...$: %d\n", player->getMoney()->countMoney());
+				unibuffer.concat(line);
+				line.format(L"...Saved: %d\n", economy->m_moneyForScore);
+				unibuffer.concat(line);
+				line.format(L"...# of Farms: %d\n", economy->getFarmCount());
+				unibuffer.concat(line);
+
+				Rva002A8F24Record::UnitList *units = stats->m_units;
+				line.format(L"<********* Unit Stats *********>\n");
+				unibuffer.concat(line);
+				Int hordeUnits = 0;
+				Int heroUnits = 0;
+				Int idleUnits = 0;
+				UnsignedInt unitCount = units->getCount();
+				for (UnsignedInt unitIndex = 0; unitIndex < unitCount; unitIndex++)
+				{
+					Object *unit = units->getObject(unitIndex);
+					if (unit->getTeam() == player->getDefaultTeam())
+						idleUnits++;
+					if (unit->getTemplate()->isKindOf(KINDOF_HERO))
+						heroUnits++;
+					else
+						hordeUnits++;
+				}
+				line.format(L"...Hordes units: %d\n", hordeUnits);
+				unibuffer.concat(line);
+				line.format(L"...Hero units: %d\n", heroUnits);
+				unibuffer.concat(line);
+				Real idleArmy;
+				if (unitCount > 0)
+					idleArmy = (Real)idleUnits / (Real)unitCount * 100.0f;
+				else
+					idleArmy = 0.0f;
+				line.format(L"...Idle Army: %.2f\n", idleArmy);
+				unibuffer.concat(line);
+				line.format(L"<********* Skill Points *********>\n");
+				unibuffer.concat(line);
+				Int skillPoints = player->getSkillPoints();
+				line.format(L"...Earned: %d\n", skillPoints);
+				unibuffer.concat(line);
+			}
+
+			SkirmishAI *ai = TheSkirmishAIManager->rva002A8AB1(player);
+			if (ai)
+			{
+				line.format(L"<********* Targets *********>\n");
+				unibuffer.concat(line);
+
+				AsciiString targetText;
+				if (ai->getPrimaryPlayerTarget())
+					targetText.format("Primary Target: %s (%s)\n\n", ai->getPrimaryPlayerTarget()->getPlayerName().str(),
+						ai->getPrimaryPlayerTarget()->getSide().str());
+				else
+					targetText.format("Primary Target: No Target\n\n");
+				line.translate(targetText);
+				unibuffer.concat(line);
+
+				const _STL::vector<AITarget *> *targets = ai->m_tacticalAI->getTargets();
+				if (targets)
+				{
+					AsciiString typeRow;
+					_STL::vector<AITarget *>::const_iterator end = targets->end();
+					_STL::vector<AITarget *>::const_iterator it;
+					for (it = targets->begin(); it != end; ++it)
+					{
+						AsciiString cell;
+						AITarget *target = *it;
+						Int count = target->m_20;
+						Int type = target->m_state;
+						cell.format("%s(%d/%d)", AITargetTypeNames[type], target->getAssignedCount(), count);
+						typeRow.concat(cell);
+						for (Int pad = 0; pad < 25 - cell.getLength(); pad++)
+							typeRow.concat(" ");
+					}
+					typeRow.concat("\n");
+					line.translate(typeRow);
+					unibuffer.concat(line);
+
+					AsciiString objectRow;
+					for (it = targets->begin(); it != end; ++it)
+					{
+						AsciiString cell;
+						AITarget *target = *it;
+						if (target->m_flag18)
+						{
+							cell.format("Destroyed");
+						}
+						else if (target->m_flag19)
+						{
+							cell.format("Cancelled");
+						}
+						else
+						{
+							Object *obj = target->getTargetObject();
+							if (obj)
+							{
+								if (obj->getTemplate()->isKindOf(KINDOF_CAPTUREFLAG))
+								{
+									ObjectIterator iter = ThePartitionManager->iterateObjectsInRange(obj->getPosition(), 300.0f, 0,
+										&PartitionFilterAcceptByKindOf(KindOfMaskType(KindOfMaskType::kInit, KINDOF_LINKED_TO_FLAG), KINDOFMASK_NONE), 1);
+									obj = iter.next();
+								}
+								if (obj)
+									cell.format("%s", obj->getTemplate()->getName().str());
+							}
+							else
+							{
+								cell.format("Positional");
+							}
+						}
+						objectRow.concat(cell);
+						for (Int pad = 0; pad < 25 - cell.getLength(); pad++)
+							objectRow.concat(" ");
+					}
+					objectRow.concat("\n");
+					line.translate(objectRow);
+					unibuffer.concat(line);
+				}
+				else
+				{
+					line.format(L"Slaved AI (no targets)\n");
+				}
+			}
+			line.format(L"*******************************\n");
+			unibuffer.concat(line);
+			line.format(L"\n\n\n");
+			unibuffer.concat(line);
+		}
+		aiIndex++;
+	}
+	m_benchmarkDisplayString->setText(unibuffer);
+}
 
 // FUNCTION: BFME2 0x0004B180 size=19 name=?Rva006F2890RegisterVideoBuffer@Display@@QAEXPAVVideoBuffer@@@Z evidence=?:placeholder tier=A
 

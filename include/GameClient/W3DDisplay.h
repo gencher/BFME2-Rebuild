@@ -125,7 +125,7 @@ public:
 	DisplayString *m_displayStrings[16];										// +0x18C..0x1CC (the destructor releases 16 through TheDisplayStringManager)
 	DisplayString *m_benchmarkDisplayString;									// +0x1CC
 	DisplayString *m_animDebugStrings[25];										// +0x1D0..0x234 (drawAnimStats 0x00043BF9 walks 0x19 of them; the destructor releases 25)
-	DisplayString *m_unk0x234[17];												// +0x234..0x278 (the destructor releases 17)
+	DisplayString *m_networkDebugStrings[17];									// +0x234..0x278 (gatherNetworkStats fills them; the destructor releases 17)
 	unsigned int m_unk0x278;													// +0x278
 	W3DDebugDisplay *m_nativeDebugDisplay;										// +0x27C (init creates it; Zero Hour's name)
 	unsigned char m_unk0x280[0x24];												// +0x280..0x2A4 (a 0x24-byte object constructed by 0x00045984)

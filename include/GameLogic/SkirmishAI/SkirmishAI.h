@@ -47,6 +47,7 @@ public:
 	Bool hasNamedValue(const AsciiString &key);
 	void setNamedValue(const AsciiString &key, Int value);
 	Int getNamedValue(const AsciiString &key);	// zero, and the key is created, when absent
+	Player *getPrimaryPlayerTarget();	// 0x002C6ACB: the player the brain's army targets first, NULL for none
 
 	Player *m_player;	// +0x15C
 	void *m_armyDefinition;	// +0x160 the army definition TheArmyDefinitionManager returns for the player; the constructor's second argument
