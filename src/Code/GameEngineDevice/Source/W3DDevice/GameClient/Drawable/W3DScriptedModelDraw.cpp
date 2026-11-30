@@ -53,6 +53,8 @@ void rva000C48DB(void*,void*,void*,void*);
 #include <set>
 #include "debug/Debug.h"
 #include "Common/ThingTemplate.h"
+#include "GameLogic/GameLogic.h"
+#include "Common/GameState.h"
 static const char *ParticleBoneTriggerNames[] = { "NONE", "CATAPULT_ROCK", "TREBUCHET_ROCK", 0 };
 static const char *ParticleBonePersistNames[] = { "NONE", "HOLD", "KILL", "SPAWN", 0 };
 
@@ -977,6 +979,11 @@ template void BitFlags<591>::parseFromINI(INI *ini, void *instance, void *store,
 // FUNCTION: BFME2 0x000B9567 size=13 name=?rva000B9567@Rva000B9567@@QAEHXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000B9596 size=27 name=?Rva000B9596Fill@@YAPAVAsciiString@@PAV1@IABV1@@Z evidence=?:placeholder tier=A
+AsciiString *Rva000B9596Fill(AsciiString *first, UnsignedInt count, const AsciiString &value)
+{
+	_STL::__false_type tag;
+	return _STL::__uninitialized_fill_n(first, count, value, tag);
+}
 
 // FUNCTION: BFME2 0x000B95B1 size=100 name=?rva000B95B1@Rva000B95B1@@QAEXPAX@Z evidence=?:placeholder tier=A
 
