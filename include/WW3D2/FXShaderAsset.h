@@ -85,6 +85,8 @@ public:
 	}
 
 	bool Is_Valid() const { return m_factory != 0; }
+	bool Is_Loaded() const { return m_factory ? m_factory->IsLoaded() : false; }
+	const char *Get_Name() const { return m_factory ? m_factory->GetName() : 0; }
 	ID3DXEffect *Peek_Effect();
 	static void Register(const char *name);						// 0x001516C1
 

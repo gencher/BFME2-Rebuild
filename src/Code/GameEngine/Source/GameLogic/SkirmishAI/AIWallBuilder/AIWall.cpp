@@ -5,6 +5,9 @@
 // Extents and edges are hypotheses; byte verification alone does not establish original TU boundaries.
 // Edges: left=unknown-rows right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:K, hypothesis:init-votes
+#include "GameLogic/SkirmishAI/AIBuilder.h"
+#include "GameLogic/Object.h"
+#include "Common/ThingTemplate.h"
 // FUNCTION: BFME2 0x004EA046 size=222 name=?needMoreFarms@AIEconomyBuilder@@QAE_NPAH@Z evidence=N:ledger tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x004EA124 size=37 name=?Rva004EA124Find@@YAPAXPAX@Z evidence=?:placeholder tier=B hypothesis:K
@@ -88,6 +91,21 @@
 // FUNCTION: BFME2 0x004EC30E size=94 name=?rva004EC30E@Rva002A8AB1Record@@QAEXPAVObject@@@Z evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x004EC3AC size=132 name=?onUnitCreated@AIBuilder@@QAEXPAVObject@@0_N@Z evidence=N:ledger tier=B hypothesis:K
+void AIBuilder::onUnitCreated(Object *factory, Object *unit, Bool isHorde)
+{
+	if (factory == 0)
+		return;
+	for (_STL::list<AIBuilderOrder *>::iterator it = m_orders.begin(); it != m_orders.end(); ++it)
+	{
+		AIBuilderOrder *order = *it;
+		if ((isHorde || !unit->getTemplate()->isKindOf0x115()) && order->m_state == 1 && order->m_objectID == factory->getID()
+			&& !unit->testStatus(OBJECT_STATUS_PENDING_CONSTRUCTION) && order->m_name.compare(unit->getTemplate()->getName()) == 0)
+		{
+			order->vslot07(2);
+			break;
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x004EC430 size=239 name=??0AIBuilder@@QAE@PAVPlayer@@@Z evidence=N:ledger tier=B hypothesis:K
 
