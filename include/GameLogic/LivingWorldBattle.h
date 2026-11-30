@@ -23,10 +23,24 @@ public:
 	virtual void onArmyPathChanged(LivingWorldArmy *army) {}	// 0x003198AE, after 0x00538DC1 updates the path
 };
 
+// The listener vector with the index of the callback being run (-1 when idle).
+class LivingWorldBattleListenerList
+{
+public:
+	LivingWorldBattleListenerList() : m_listenerIndex(-1) {}
+
+private:
+	_STL::vector<LivingWorldBattleListener *> m_listeners;
+	Int m_listenerIndex;
+};
+
+// The listener list is a base that the compiler lays out at +0x08, after the two polymorphic
+// bases (iterated through 0x003F5206; 0x003F4BE9 saves and updates its active index), but the
+// constructor 0x003F6A3A builds it first.
 // 0x00210158 constructs this in a 0x40-byte allocation. The constructor
 // 0x003F6A3A installs Snapshot table 0x0083709C at +0 and the army
 // listener table 0x00837088 at +4; 0x003F6E95 registers that subobject.
-class LivingWorldBattle : public Snapshot, public LivingWorldArmyListener
+class LivingWorldBattle : public LivingWorldBattleListenerList, public Snapshot, public LivingWorldArmyListener
 {
 public:
 	LivingWorldBattle();	// 0x003F6A3A
@@ -72,8 +86,6 @@ protected:
 	virtual void xfer(Xfer *xfer);	// Snapshot slot 3, 0x003F7023 (map: DoXfer(Xfer &))
 
 private:
-	_STL::vector<LivingWorldBattleListener *> m_listeners;	// +0x08, iterated through 0x003F5206
-	int m_listenerIndex;	// +0x14, 0x003F4BE9 saves and updates the active index
 	_STL::vector<BattleSide> m_sides;	// +0x18, 0x003F7023 xfers a 0x1C stride
 
 public:
