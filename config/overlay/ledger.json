@@ -78,6 +78,25 @@
       "after": "MATCH"
     },
     {
+      "id": "render2dclass-set-texture-asset",
+      "rva": "0x000456C9",
+      "op": "add_name",
+      "name": "?Set_Texture@Render2DClass@@QAEXABVTextureAsset@@@Z",
+      "change": "add accepted name: the ledger spells the parameter as a pointer to a RefCountPtr<TextureClass> instantiation; the 39-byte COMDAT compares the handle's asset factory pointer with Render2DClass's texture at +0x40, assigns it through the texture handle's operator= (0x000424D0, already accepted as TextureBaseClass::operator=) and resets the current batch (+0x44) to -1 or 0, i.e. it takes the texture handle (TextureAsset, one factory pointer) by const reference",
+      "pin": {
+        "size": 39,
+        "role": "comdat",
+        "name": "?Set_Texture@Render2DClass@@QAEXPBV?$RefCountPtr@VTextureClass@@@@@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "W3DDisplay::drawImage (0x0004776F) and drawImageClock (0x000471AD) compile byte for byte with retail; the only remaining difference is the callee: 'code target identity at 0x456C9: ledger name is a template instantiation; compiled symbol ?Set_Texture@Render2DClass@@QAEXABVTextureAsset@@@Z is a hand-written stand-in'. Both callers pass the TextureAsset returned by the image texture getter 0x000470D5 (TextureAsset::Get 0x00132D89 result or the image's raw handle)",
+        "verified": "verify_tu laptop/g1 W3DDisplay.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "W3DDisplay.cpp 0x0004776F and 0x000471AD WRONG_REFERENCE",
+      "after": "W3DDisplay.cpp 0x0004776F and 0x000471AD MATCH"
+    },
+    {
       "id": "milesaudiomanager-getappropriatesamplehandle-typed",
       "rva": "0x000526C5",
       "op": "add_name",
