@@ -62,6 +62,7 @@ public:
 	virtual void slot46(Int);
 
 	void registerOwnedObject(Object *object);
+	void teleportStragglersFromWallToGround(Bool filter);
 	Int apply(Int (__cdecl *check)(Object *, Int), Int argument);
 	void rva00398E4A(DamageInfo *damageInfo);
 	static NameKeyType rva0003955DA();

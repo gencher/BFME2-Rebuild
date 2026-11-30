@@ -26,6 +26,12 @@
 #include "GameLogic/Object.h"
 #include "GameLogic/Damage.h"
 #include "GameLogic/Module/CastleMemberBehavior.h"
+#include "GameLogic/PartitionManager.h"
+#include "GameLogic/PartitionFilterAcceptByKindOf.h"
+#include "GameLogic/PartitionFilterAlive.h"
+#include "GameLogic/ObjectIterator.h"
+#include "GameLogic/Module/HordeContainInterface.h"
+#include "GameClient/Drawable.h"
 #include "GameLogic/Module/CastleMemberBehaviorModuleData.h"
 #include "GameLogic/Module/CastleBehaviorModuleData.h"
 #include "Common/BitFlags.h"
@@ -423,6 +429,70 @@ CastleBehavior::~CastleBehavior()
 // FUNCTION: BFME2 0x003986EF size=464 name=?registerOwnedObject@CastleBehavior@@QAEXPAVObject@@@Z evidence=N:ledger
 
 // FUNCTION: BFME2 0x003988BF size=776 name=?teleportStragglersFromWallToGround@CastleBehavior@@QAEX_N@Z evidence=N:ledger
+void CastleBehavior::teleportStragglersFromWallToGround(Bool filter)
+{
+	FindPositionOptions options;
+	options.flags = 0x80;
+	Coord3D center = *getObject()->getPosition();
+	for (UnsignedInt i = 0; i < m_5C.size(); ++i)
+	{
+		Object *wall = TheGameLogic->findObjectByID(m_5C[i]);
+		if (!wall || !wall->getTemplate()->isKindOf(KINDOF_WALK_ON_TOP_OF_WALL))
+			continue;
+
+		const Coord3D *pos = wall->getPosition();
+		Coord3D out = *pos;
+		ObjectIterator iter = ThePartitionManager->iterateObjectsInRange(pos, wall->getMajorRadius(), FROM_CENTER_2D,
+			&PartitionFilterAcceptByKindOf(KINDOFMASK_NONE, KindOfMaskType(KindOfMaskType::kInit, KINDOF_IMMOBILE)).And(PartitionFilterAlive()), 0);
+		options.startAngle = getObject()->GetRelativeAngle(pos);
+		for (Object *object = iter.next(); object; object = iter.next())
+		{
+			if (filter && object->rva0028B511() < 17)
+				continue;
+
+			Coord3D delta;
+			Real distance = getObject()->getPlanarDirectionTo(&delta, wall)->length();
+			if (object->getRelationship(wall) == ENEMIES)
+			{
+				options.minRadius = distance * 1.3;
+				options.maxRadius = distance * 4.0;
+			}
+			else
+			{
+				options.minRadius = distance * 0.4f;
+				options.maxRadius = distance * 0.8f;
+			}
+
+			if (PartitionManager::findPositionAround(&center, &options, &out))
+			{
+				if (object->testStatus((ObjectStatusTypes)0x26))
+					object = object->rva002931F5(false);
+				if (object)
+				{
+					if (object->getTemplate()->isKindOf0x115())
+					{
+						HordeContainInterface *contain = object->rva0028C197();
+						if (contain)
+						{
+							HordeConstObjectList members;
+							contain->rva0046D1F7(members);
+							for (HordeConstObjectList::iterator it = members.begin(); it != members.end(); ++it)
+							{
+								Object *member = const_cast<Object *>(*it);
+								member->teleportTo(&out, false);
+								if (member->getDrawable())
+									member->getDrawable()->fadeIn(10);
+							}
+						}
+					}
+					object->teleportTo(&out, false);
+					if (object->getDrawable())
+						object->getDrawable()->fadeIn(10);
+				}
+			}
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x00398BC7 size=643 name=?rva00398BC7@CastleBehavior@@QAEXXZ evidence=?:placeholder
 
