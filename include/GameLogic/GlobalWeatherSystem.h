@@ -6,6 +6,7 @@
 #ifndef BFME2_GLOBALWEATHERSYSTEM_H
 #define BFME2_GLOBALWEATHERSYSTEM_H
 
+#include "Common/AsciiString.h"
 #include "Common/AudioEventRef.h"
 #include "Common/INI/FieldParse.h"
 #include "Common/Snapshot.h"
@@ -32,6 +33,9 @@ public:
 	virtual void update();
 
 	static void parseWeatherData(INI *ini);
+	void rva003186EE(Int, Int, Int);								// 0x003186EE
+	void rva00318719();												// 0x00318719
+	void rva00318807(Int, Int *, void *, const AsciiString *, const AsciiString *, Int);	// 0x00318807 (the map's placeholder argument types)
 
 protected:
 	virtual void loadPostProcess();

@@ -33,6 +33,13 @@
 #include "Common/GameAudio.h"
 #include "Common/AudioEventRTS.h"
 #include "Common/OpaqueRefElement4.h"
+#include "GameLogic/GlobalWeatherSystem.h"
+#include "GameLogic/PartitionManager.h"
+#include "GameLogic/PartitionFilterAlive.h"
+#include "GameLogic/PartitionFilterRelationship.h"
+#include "GameLogic/PartitionFilterSameMapStatus.h"
+#include "GameLogic/Rva002614ECFilter.h"
+#include "GameLogic/Module/HordeContainInterface.h"
 
 // Retail's command-option bit for a power fired from a script (the same value gates
 // every doSpecialPower* entry).
@@ -695,6 +702,153 @@ void SpecialPowerModule::rva0049402B(ObjectIterator *iter)
 }
 
 // FUNCTION: BFME2 0x004941F3 size=926 name=?triggerSpecialPower@SpecialPowerModule@@QAEXPBUCoord3D@@@Z evidence=N:ledger
+void SpecialPowerModule::triggerSpecialPower(const Coord3D *location)
+{
+	aboutToDoSpecialPower(location);
+	createViewObject(location);
+
+	const SpecialPowerModuleData *data = (const SpecialPowerModuleData *)m_moduleData;
+	if (!data->m_updateModuleStartsAttack)
+		startPowerRecharge(1.0f);
+
+	// A power named in OnTriggerRechargeSpecialPower recharges the object's other module for that power.
+	if (!data->m_onTriggerRechargeSpecialPower.isEmpty()
+		&& data->m_onTriggerRechargeSpecialPower != data->m_specialPowerTemplate->getName())
+	{
+		for (BehaviorModule **module = getObject()->getBehaviorModules(); *module; ++module)
+		{
+			SpecialPowerModuleInterface *power = (*module)->getSpecialPower();
+			if (power)
+			{
+				const SpecialPowerTemplate *powerTemplate = power->getSpecialPowerTemplate();
+				if (powerTemplate && powerTemplate->getName() == data->m_onTriggerRechargeSpecialPower)
+					power->startPowerRecharge(1.0f);
+			}
+		}
+	}
+
+	Player *player = getObject()->getControllingPlayer();
+	if (player)
+		player->rva002A9EFB(data->m_specialPowerTemplate->getFO()->m_lightPointCost);
+
+	if (data->m_setModelCondition != -1 && data->m_setModelConditionTime > 0.0f)
+	{
+		UnsignedInt frames = (UnsignedInt)(BfmeLogicFramesPerSecond * data->m_setModelConditionTime);
+		getObject()->setSpecialModelConditionState((ModelConditionFlagType)data->m_setModelCondition, frames);
+		if (data->m_disableDuringAnimDuration)
+			getObject()->setDisabledUntil((DisabledType)3, TheGameLogic->getFrame() + frames);
+	}
+
+	if (data->m_triggerFX)
+	{
+		if (location)
+			FXList::doFXPos(data->m_triggerFX, location, NULL, 0.0f, NULL);
+		else
+			FXList::doFXObj(data->m_triggerFX, getObject(), NULL);
+	}
+
+	if (data->m_attributeModifierWeatherBased)
+	{
+		if (data->m_reEnableAntiCategory)
+		{
+			TheGlobalWeatherSystem->rva00318719();
+		}
+		else
+		{
+			Int mode = 1;
+			if (data->m_affectEvil)
+				mode = 2;
+			else if (data->m_affectGood)
+				mode = 3;
+			TheGlobalWeatherSystem->rva00318807(mode, (Int *)&data->m_attributeModifierAffects, player,
+				&data->m_attributeModifier, (const AsciiString *)&data->m_antiCategory, data->m_weatherDuration);
+		}
+		if (data->m_changeWeather != 5)
+			TheGlobalWeatherSystem->rva003186EE(data->m_changeWeather, data->m_burnDecayModifier, data->m_weatherDuration);
+	}
+	else
+	{
+		Bool hasAntiCategory = FALSE;
+		if (data->m_antiCategory.any())
+			hasAntiCategory = TRUE;
+
+		Object *source = getObject();
+		Coord3D position;
+		if (location)
+			position = *location;
+		else
+			position = *source->getPosition();
+
+		{
+
+			Int relationships = 4;
+			if (data->m_targetEnemy)
+				relationships = 1;
+			if (data->m_targetAllSides)
+			{
+				relationships = 7;
+			}
+			else if (data->m_reEnableAntiCategory)
+			{
+				relationships = 5;
+			}
+			else if (hasAntiCategory)
+			{
+				if (relationships == 1)
+					relationships = 4;
+				else
+					relationships = 1;
+			}
+
+			Rva002614ECFilter affectsFilter(&data->m_attributeModifierAffects, getObject()->getControllingPlayer(), true);
+			PartitionFilterRelationship relationshipFilter(source, relationships, false);
+			PartitionFilterAlive aliveFilter;
+			PartitionFilterSameMapStatus sameMapFilter(source);
+			affectsFilter.link(relationshipFilter.link(&aliveFilter));
+			if (!source->getTemplate()->isKindOf(KINDOF_SPELL_BOOK))
+				affectsFilter.link(&sameMapFilter);
+
+			ObjectIterator iter = ThePartitionManager->iterateObjectsInRange(&position, data->m_attributeModifierRange, 0,
+				&affectsFilter, 1);
+
+			if (data->m_attributeModifierAffectsSelf)
+			{
+				if (source->getTemplate()->isKindOf(KINDOF_HORDE))
+				{
+					HordeContainInterface *horde = source->rva0028C197();
+					if (horde)
+					{
+						HordeConstObjectList members;
+						horde->rva0046D1F7(members);
+						for (HordeConstObjectList::iterator it = members.begin(); it != members.end(); ++it)
+						{
+							if (*it)
+								iter.append((Object *)*it, 0.0f);
+						}
+					}
+				}
+				else
+				{
+					Bool absent = TRUE;
+					Object *found;
+					while ((found = iter.next()) != NULL)
+					{
+						if (found == source)
+						{
+							absent = FALSE;
+							break;
+						}
+					}
+					iter.resetCursor();
+					if (absent)
+						iter.append(source, 0.0f);
+				}
+			}
+			rva0049402B(&iter);
+		}
+	}
+}
+
 
 void SpecialPowerModule::markSpecialPowerTriggered(const Coord3D *location)
 {
