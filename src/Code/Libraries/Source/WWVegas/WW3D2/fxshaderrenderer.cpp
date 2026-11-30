@@ -3,6 +3,7 @@
 // stlport46
 #include "WW3D2/FXShaderRenderer.h"
 #include "WW3D2/dxwrapper.h"
+#include "WW3D2/MeshClass.h"
 
 
 FXShaderRenderer *TheFXShaderRenderer = NULL;
@@ -13,6 +14,10 @@ FXShaderRenderer *TheFXShaderRenderer = NULL;
 // Edges: left=unknown-rows right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:K
 // FUNCTION: BFME2 0x0017330A size=71 name=??1BfmeAssignRecord32@@QAE@XZ evidence=N:ledger tier=B hypothesis:mm1-neighbour-callers+class+shared-data
+FXShaderRenderer::RenderingTask::~RenderingTask(void)
+{
+}
+
 // FUNCTION: BFME2 0x0017351C size=86 name=?Rva0017351CInsert@@YAXPAUBfmeAssignRecord32@@U1@P6A_NABU1@2@Z@Z evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x00173572 size=135 name=?Rva00173572PushHeap@@YAXPAUBfmeAssignRecord32@@HHU1@P6A_NABU1@2@Z@Z evidence=?:placeholder tier=B hypothesis:K
@@ -24,6 +29,10 @@ FXShaderRenderer *TheFXShaderRenderer = NULL;
 // FUNCTION: BFME2 0x001736A7 size=47 name=?Rva001736A7Compare@@YAIABURva0017368ATask@@0@Z evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x001736D6 size=62 name=??0BfmeAssignRecord32@@QAE@XZ evidence=N:ledger tier=B hypothesis:K
+FXShaderRenderer::RenderingTask::RenderingTask(void)
+{
+}
+
 
 // FUNCTION: BFME2 0x00173731 size=85 name=??0BfmeAssignRecord32@@QAE@ABU0@@Z evidence=N:ledger tier=B hypothesis:K
 

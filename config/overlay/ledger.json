@@ -2071,6 +2071,26 @@
       "after": "0x004AEC9B MATCH; 0x004AE883 MATCH"
     },
     {
+      "id": "livingworldautoresolvebattle-enumeratecurrentunits",
+      "rva": "0x004F6234",
+      "op": "set_name",
+      "replace": true,
+      "name": "?enumerateCurrentUnits@LivingWorldAutoResolveBattle@@QAEXHPAUAutoResolveUnitVisitor@@@Z",
+      "change": "the visitor parameter is the real interface type AutoResolveUnitVisitor (a struct with one virtual bool visit(int)); the ledger spells it with the address-named placeholder Pred004F6234",
+      "pin": {
+        "size": 52,
+        "role": "owned",
+        "name": "?enumerateCurrentUnits@LivingWorldAutoResolveBattle@@QAEXHPAUPred004F6234@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "52 bytes: walks the +0x0C begin/end pair of the side's 12-byte unit list and calls virtual slot 0 of the visitor with each unit id, stopping when it returns false; compiled bytes are identical and only the parameter type name differs",
+        "verified": "verify_tu laptop/t3 LivingWorldAutoResolveBattle.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "0x004F6234 MISNAMED",
+      "after": "0x004F6234 MATCH"
+    },
+    {
       "id": "vector-fxshaderparameter-alloc-ctor-fold",
       "rva": "0x004F710A",
       "op": "add_name",

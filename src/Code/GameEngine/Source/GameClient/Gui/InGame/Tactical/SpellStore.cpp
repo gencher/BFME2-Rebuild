@@ -1,5 +1,10 @@
 // cl: /O1
 #include "GameClient/AptSpellStore.h"
+#include "GameClient/SpellStore.h"
+#include "Common/Xfer.h"
+#include <string.h>
+#include "GameClient/InGameUI.h"
+#include "GameLogic/GameLogic.h"
 extern "C" __declspec(dllimport) int __cdecl strncmp(const char *, const char *, unsigned int);
 extern "C" __declspec(dllimport) int __cdecl atoi(const char *);
 void Rva0043C96FEnable();
@@ -16,6 +21,15 @@ extern GlobalA03314 *g_Va00A03314;
 // FUNCTION: BFME2 0x0043C712 size=6 name=?name@Rva0043C712Named@@QBEPBDXZ evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x0043C718 size=60 name=?xfer@SpellStore@@MAEXPAVXfer@@@Z evidence=N:ledger tier=B hypothesis:K
+void SpellStore::xfer(Xfer *xfer)
+{
+	if (xfer->IsCRC())
+		return;
+
+	Xfer::Version version(1, 1);
+	*xfer == version;
+	*xfer == m_unk0x04;
+}
 
 // FUNCTION: BFME2 0x0043C754 size=30 name=?rva0043C754@Rva0043D16F@@UAEXPAVCreateAHeroData@@PA_N@Z evidence=?:placeholder tier=B hypothesis:cohesion
 
@@ -68,6 +82,11 @@ void AptSpellStore::OnRollOutBttnSpell(const char *name)
 }
 
 // FUNCTION: BFME2 0x0043C8A3 size=65 name=?InputEnabled@AptSpellStore@@QAEXHPAD_N@Z evidence=N:ledger tier=B hypothesis:cohesion
+void AptSpellStore::InputEnabled(int query, char *result, bool skip)
+{
+	if (query == 0 && !skip)
+		strcpy(result, TheGameLogic->m_gameMode == 6 || TheInGameUI->getEngineInputEnabled() ? "1" : "0");
+}
 
 // FUNCTION: BFME2 0x0043C8E4 size=79 name=?rva0043C8E4@AptSpellStore@@QAEXHH@Z evidence=?:placeholder tier=A
 
