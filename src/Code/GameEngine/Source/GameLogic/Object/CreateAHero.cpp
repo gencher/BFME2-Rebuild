@@ -24,6 +24,9 @@ extern const FieldParse g_00DB9D48[];
 #include "Common/UpgradeInstance.h"
 #include "Common/ThingTemplate.h"
 #include "GameNetwork/GameInfo.h"
+#include "Common/WideConcatPair.h"
+#include "Common/NameKeyGenerator.h"
+#include <string.h>
 
 // The create-a-hero manager singleton (retail VA 0x00DFE344).
 CreateAHeroManager *TheCreateAHeroManager = NULL;
@@ -527,6 +530,13 @@ CreateAHeroData *CreateAHeroManager::GetDefaultHero(Int faction)
 // FUNCTION: BFME2 0x0021AAFE size=308 name=?rva0021AAFE@Rva0021AAFE@@QAE_NPBDPA_N1@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0021AC32 size=56 name=?copyPayloadTo@BFME2WideStringRef@@QBEHPAG@Z evidence=N:ledger tier=A
+int BFME2WideStringRef::copyPayloadTo(unsigned short *dst) const
+{
+	int length = m_string->getLength();
+	memcpy(dst, m_string->str(), length * 2);
+	return length;
+}
+
 
 // FUNCTION: BFME2 0x0021ACB9 size=74 name=?Rva0021ACB9Swap@@YAXPAVRva0021915B@@0@Z evidence=?:placeholder tier=A
 
@@ -698,6 +708,25 @@ CreateAHeroManager::CreateAHeroClass *CreateAHeroManager::rva0021B31C(const Asci
 // FUNCTION: BFME2 0x0021B474 size=354 name=?BindHeroToObjectAndUpdate@CreateAHeroManager@@QAEXPAVObject@@@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x0021B5D6 size=154 name=?GetHeroForPlayer@CreateAHeroManager@@QAEPBVCreateAHeroHero@@PBVPlayer@@@Z evidence=N:ledger tier=A
+const CreateAHeroHero *CreateAHeroManager::GetHeroForPlayer(const Player *player)
+{
+	if (TheGameInfo)
+	{
+		GameSlot *slot = 0;
+		for (UnsignedInt i = 0; slot == 0 && i < 8; ++i)
+		{
+			AsciiString playerName = TheGameInfo->getSlot(i)->m_unk0x34;
+			NameKeyType key = TheNameKeyGenerator->nameToKey(playerName);
+			if (player->getPlayerNameKey() == key)
+				slot = TheGameInfo->getSlot(i);
+		}
+		if (slot == 0)
+			return 0;
+		return slot->m_unk0x60 ? static_cast<const CreateAHeroHero *>(&slot->m_heroData) : 0;
+	}
+	return static_cast<const CreateAHeroHero *>(&m_localHero);
+}
+
 
 // FUNCTION: BFME2 0x0021B670 size=29 name=?GetButtonImageName@CreateAHeroManager@@QAEABVAsciiString@@PBVCreateAHeroHero@@@Z evidence=N:ledger tier=A
 // The button of the hero's class and sub-class (the hero's indices are read directly; see the friend in CreateAHeroData).
@@ -715,6 +744,13 @@ const AsciiString &CreateAHeroManager::GetButtonImageName(const CreateAHeroHero 
 // FUNCTION: BFME2 0x0021B7B6 size=234 name=?rva0021B7B6@Rva0021B7B6@@QAEXPAVINI@@PAX@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0021B8A0 size=37 name=?copyPayloads@BFME2WideConcatPair@@QBEHPAG@Z evidence=N:ledger tier=A
+int BFME2WideConcatPair::copyPayloads(unsigned short *dst) const
+{
+	int first = m_first.copyPayloadTo(dst);
+	int second = m_second.copyPayloadTo(dst + first);
+	return first + second;
+}
+
 
 // FUNCTION: BFME2 0x0021B9A0 size=101 name=?Rva0021B9A0Median@@YAABVRva0021915B@@ABV1@00URva0021B753@@@Z evidence=?:placeholder tier=A
 
@@ -745,8 +781,6 @@ Int CreateAHeroManager::CreateAHeroSubClass::rva0021BC2C(Int blingKey) const
 		return (Int)(group->second.end() - group->second.begin());
 	return 0;
 }
-
-// FUNCTION: BFME2 0x0021BC53 size=84 name=?GetDefaultBlingId@CreateAHeroSubClass@CreateAHeroManager@@QBEHH@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x0021BCA7 size=67 name=?GetBling@CreateAHeroSubClass@CreateAHeroManager@@QAEPAXHI@Z evidence=N:ledger tier=A
 // The manager's bling record for the id at index of blingKey's group, or null.
@@ -894,6 +928,8 @@ Int CreateAHeroManager::GetSubClassDefaultBlingId(Int blingKey, UnsignedInt clas
 	return 0;
 }
 
+// FUNCTION: BFME2 0x0021BC53 size=84 name=?GetDefaultBlingId@CreateAHeroSubClass@CreateAHeroManager@@QBEHH@Z evidence=N:ledger tier=A
+
 // FUNCTION: BFME2 0x0021BF42 size=50 name=?GetSubClassAttributeMinValue@CreateAHeroManager@@QAEHIII@Z evidence=N:ledger tier=A
 Int CreateAHeroManager::GetSubClassAttributeMinValue(UnsignedInt attribute, UnsignedInt classIndex, UnsignedInt subClassIndex)
 {
@@ -1034,6 +1070,13 @@ Bool CreateAHeroManager::FindBlingByUpgradeName(const AsciiString &upgradeName, 
 // FUNCTION: BFME2 0x0021F47E size=357 name=?LoadMyHeroList@CreateAHeroManager@@QAEXXZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x0021F5E3 size=21 name=?getCRC@CreateAHeroCRC@@QAEIXZ evidence=N:ledger tier=A
+UnsignedInt CreateAHeroCRC::getCRC()
+{
+	if (m_crc == 0)
+		LoadMyHeroList();
+	return m_crc;
+}
+
 
 // FUNCTION: BFME2 0x0021F5F8 size=415 name=?rva0021F5F8@CreateAHeroManager@@QAEXXZ evidence=?:placeholder tier=A
 
