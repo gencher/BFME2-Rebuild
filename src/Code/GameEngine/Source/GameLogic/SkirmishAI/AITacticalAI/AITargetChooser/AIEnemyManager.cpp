@@ -4,7 +4,20 @@
 // Extents and edges are hypotheses; byte verification alone does not establish original TU boundaries.
 // Edges: left=unknown-rows right=rests-on:name; proof_first=false
 // Hypothesis rules: hypothesis:K
+#include "Common/Xfer.h"
+#include "GameLogic/AIEnemyManager.h"
+
 // FUNCTION: BFME2 0x005A91BE size=87 name=?DoXfer@AIEnemyManager@@QAEXPAVXfer@@@Z evidence=N:ledger tier=B hypothesis:K
+void AIEnemyManager::DoXfer(Xfer *xfer)
+{
+	Xfer::Version version(1, 2);
+	*xfer == version;
+	UnsignedInt count = (UnsignedInt)m_enemies.size();
+	*xfer == count;
+	*xfer == m_counter;
+	if (version.m_minimum >= 2)
+		*xfer == m_chosen;
+}
 
 // FUNCTION: BFME2 0x005A92DE size=350 name=?rva005A92DE@Rva005A9562@@QAEMPAX@Z evidence=?:placeholder tier=B hypothesis:K
 
