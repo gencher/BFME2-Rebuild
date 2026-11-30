@@ -364,6 +364,25 @@
       "after": "0x00180EB0, 0x00180EF0, 0x00180F70 MATCH"
     },
     {
+      "id": "locomotorset-xfer-snapshot-slot",
+      "rva": "0x001E8730",
+      "op": "add_name",
+      "name": "?xfer@LocomotorSet@@MAEXPAVXfer@@@Z",
+      "change": "add accepted name: the row is Snapshot::xfer (slot 3) overridden by LocomotorSet, protected as in Zero Hour's LocomotorSet.h; the ledger spells it DoXfer, a name no Snapshot subclass can override slot 3 with",
+      "pin": {
+        "size": 413,
+        "role": "owned",
+        "name": "?DoXfer@LocomotorSet@@UAEXPAVXfer@@@Z"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "LocomotorSet's table at 0x007DE950, stored by the constructor 0x001E7087 and the destructor 0x001E86D0: slot 0 0x001E8F03 ??_GLocomotorSet@@MAEPAXI@Z, slot 1 0x000B3FD0 (loadPostProcess fold), slot 2 0x001E70BC ?GetSnapshotName@LocomotorSet@@MBEPBDXZ, slot 3 -> 0x001E8730, its only data reference; Snapshot.h declares slot 3 as virtual void xfer(Xfer *). The body (Zero Hour's LocomotorSet::xfer plus version 2's scales-walls flag) compiles to all 413 bytes",
+        "verified": "verify_tu mac/ov3 Locomotor.cpp --base fea31b1d5 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "Locomotor.cpp 0x001E8730 MISNAMED (compiled ?xfer@LocomotorSet@@MAEXPAVXfer@@@Z, all 413 bytes equal)",
+      "after": "Locomotor.cpp 0x001E8730 MATCH"
+    },
+    {
       "id": "objectcreationlist-create-typed",
       "rva": "0x001F081A",
       "op": "add_name",
