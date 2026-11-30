@@ -10,6 +10,7 @@
 #include "Common/GlobalData.h"
 #include "GameLogic/FPModeScope.h"
 #include "GameNetwork/GameSlot.h"
+#include "Common/AsciiStringPlusText.h"
 
 // The end-of-file token (.data 0x009BD038, a pointer to "SG_EOF" in game.dat): the block list's end marker
 // (used at lines below as the save token and the load loop's stop token).
@@ -201,6 +202,10 @@ void GameState::xfer(Xfer *xfer)
 // FUNCTION: BFME2 0x002DBE62 size=123 name=?determineCurrentGameSaveFileMode@GameState@@QAEHXZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x002DBF50 size=22 name=?length@AsciiStringPlusText@@QBEHXZ evidence=N:ledger tier=A
+int AsciiStringPlusText::length() const
+{
+	return m_string->getLength() + m_right.m_length;
+}
 
 // FUNCTION: BFME2 0x002DBF66 size=71 name=?Rva002DBF66Copy@@YAPAURva002DBF66Elem@@PAU1@00@Z evidence=?:placeholder tier=A
 
