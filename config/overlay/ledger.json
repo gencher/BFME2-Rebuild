@@ -1326,6 +1326,26 @@
       },
       "before": "MISNAMED",
       "after": "MATCH"
+    },
+    {
+      "id": "scorenote-dtor-fold",
+      "rva": "0x005B804E",
+      "op": "add_name",
+      "name": "??1ScoreNote@ScoreKeeper@@QAE@XZ",
+      "change": "add fold alias: the implicit destructor of the text-first record at ScoreKeeper +0x310 is a jmp to StringBase::releaseBuffer, the 5-byte body every UnicodeString-first record destructor folds into here",
+      "pin": {
+        "size": 5,
+        "role": "icf_fold",
+        "name": "??1?$StringBase@G@@AAE@XZ",
+        "fold_group": "F005B804E"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x005B804E is a 5-byte jmp thunk to StringBase<unsigned short>::releaseBuffer; the record {UnicodeString text; Int; Int} has only the string to destroy, so its implicit destructor compiles to the same jmp. The retail ScoreKeeper constructor (0x0039CAE1) unwind funclets and destructor (0x0039C2B5) call this row.",
+        "verified": "verify_tu laptop/t1 ScoreKeeper.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --why"
+      },
+      "before": "0x0039C2B5 ~ScoreKeeper and 0x0039CAE1 ScoreKeeper::ScoreKeeper WRONG_REFERENCE (hand-written stand-in at 0x5B804E)",
+      "after": "0x0039C2B5 MATCH, 0x0039CAE1 MATCH"
     }
   ]
 }
