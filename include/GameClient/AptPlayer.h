@@ -146,4 +146,5 @@ private:
 typedef char AptPlayer_size[(sizeof(AptPlayer) == 0x32C) ? 1 : -1];
 
 extern AptPlayer *g_bfmeAptWindowManager;
+extern UnsignedInt g_aptInputBlockMask;	// set by Apt screens that take the game's input (the window translator drops mouse messages while it is non-zero)
 int Rva002D3409Invoke(AptPlayer *player, int level, const char *name, const char *const &text);

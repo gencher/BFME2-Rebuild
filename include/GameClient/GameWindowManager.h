@@ -102,6 +102,7 @@ public:
     void unlinkWindow(GameWindow *);
     void unlinkChildWindow(GameWindow *);
     void insertWindowAheadOf(GameWindow *,GameWindow *);
+    void setInputMode(int mode) { m_unknown3C = mode; } // the window translator stores its mode here
 protected:
     void processDestroyList();
     int drawWindow(GameWindow *); // 0x002C0FC9
