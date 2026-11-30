@@ -20,8 +20,8 @@
 class ShroudGhostClient : public virtual ShroudClient
 {
 public:
-	virtual void vslot00() = 0;						// slot 0
-	virtual void vslot01() = 0;						// slot 1
+	virtual void detach() = 0;						// slot 0
+	virtual void reset() = 0;						// slot 1
 	virtual void snapShot(Int playerIndex) = 0;		// slot 2
 	virtual void freeSnapShot(Int playerIndex) = 0;	// slot 3
 };
