@@ -707,6 +707,52 @@ void GameState::reset()
 // FUNCTION: BFME2 0x002DEEC3 size=497 name=?getSaveGameInfoFromFile@GameState@@QAE_NVUnicodeString@@PAUBfmeSubobject0022CE19@@@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x002DF0B4 size=317 name=?addGameToAvailableList@@YAXVUnicodeString@@PAX@Z evidence=N:ledger tier=A
+void addGameToAvailableList(UnicodeString filename, void *userData)
+{
+	SaveGameEntry **listHead = (SaveGameEntry **)userData;
+
+	try
+	{
+		SaveGameInfo saveGameInfo;
+		if (!TheGameState->getSaveGameInfoFromFile(filename, &saveGameInfo))
+			return;
+
+		SaveGameEntry *newEntry = new SaveGameEntry;
+		newEntry->prev = 0;
+		newEntry->next = 0;
+		newEntry->info = saveGameInfo;
+		newEntry->filename = filename;
+
+		if (*listHead == 0)
+			*listHead = newEntry;
+		else
+		{
+			SaveGameEntry *curr, *prev = 0;
+			for (curr = *listHead; curr != 0; curr = curr->next)
+			{
+				prev = curr;
+				if (newEntry->info.date.isNewerThan(&curr->info.date))
+				{
+					if (curr->prev)
+						curr->prev->next = newEntry;
+					else
+						*listHead = newEntry;
+					newEntry->prev = curr->prev;
+					curr->prev = newEntry;
+					newEntry->next = curr;
+					goto done;
+				}
+			}
+			prev->next = newEntry;
+			newEntry->prev = prev;
+		}
+	done:
+		;
+	}
+	catch (...)
+	{
+	}
+}
 
 // FUNCTION: BFME2 0x002DF1F1 size=233 name=?iterateSaveFiles@GameState@@QAEXP6AXVUnicodeString@@PAX@Z1H@Z evidence=N:ledger tier=A
 

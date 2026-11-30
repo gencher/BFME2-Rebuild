@@ -64,6 +64,7 @@ class SaveGameInfo : public Snapshot
 public:
 	SaveGameInfo();													// 0x002DD173 (map: BfmeSubobject0022CE19)
 	virtual ~SaveGameInfo();										// 0x002DD1E9
+	SaveGameInfo &operator=(const SaveGameInfo &other);				// 0x002DDC76
 
 protected:
 	virtual void loadPostProcess();
@@ -76,7 +77,7 @@ public:
 	AsciiString m_unk0x4;											// 0x04
 	AsciiString m_unk0x8;											// 0x08 cleared by friend_xferSaveDataForCRC (0x002DDD0B)
 	AsciiString m_unk0xC;											// 0x0C
-	UnsignedByte m_unk0x10[0x10];									// 0x10 a timestamp (ctor 0x002DB9CB)
+	SaveDate date;													// 0x10 the save's timestamp (ctor 0x002DB9CB)
 	UnicodeString m_unk0x20;										// 0x20 cleared by friend_xferSaveDataForCRC
 	Int m_unk0x24;													// 0x24 zeroed by friend_xferSaveDataForCRC
 	Int m_unk0x28;													// 0x28
@@ -97,8 +98,8 @@ struct SaveGameEntry
 
 	UnicodeString filename;
 	SaveGameInfo info;
-	Int unk0xDEC;
-	Int unk0xDF0;
+	SaveGameEntry *next;
+	SaveGameEntry *prev;
 };
 typedef char SaveGameEntrySize[(sizeof(SaveGameEntry) == 0xDF4) ? 1 : -1];
 
@@ -137,6 +138,7 @@ public:
 	Bool doesSaveGameExist(UnicodeString fileName);							// 0x002DCCFB (map: Rva002DCCFB): the save file exists in the save directory
 	Bool isInSaveDirectory(const UnicodeString &path) const;				// 0x002DC7C1 (map: Rva002DC7C1)
 	SaveGameInfo *getSaveGameInfo() { return &m_saveGameInfo; }	// Zero Hour's accessor (GameLogic::loadMapINI reads +0x24 + 8)
+	Bool getSaveGameInfoFromFile(UnicodeString filename, SaveGameInfo *info);	// 0x002DEEC3
 	Int determineCurrentGameSaveFileMode();									// 0x002DBE62: the save kind (2 skirmish, 3/4 WotR, 6 WotR multiplayer, else campaign) of the running game
 	Int autoSave();															// 0x002DD7E6 (map: rva002DD7E6AutoSave): saveGame under the auto-save name
 	const UnsignedShort *getSaveFileExtension(Int mode);					// 0x002DBC97 (map: rva002DBC97Get@GameState): the file name suffix of a save mode
