@@ -1,4 +1,4 @@
-// cl: /O1 /D_CRTIMP= /EHs /EHc-
+// cl: /O1
 // stlport46
 #include <list>
 #include "GameLogic/Module/FellBeastSwoopPower.h"

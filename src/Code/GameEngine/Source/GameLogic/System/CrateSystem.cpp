@@ -1,4 +1,4 @@
-// cl: /O1 /EHs /EHc- /D_CRTIMP=
+// cl: /O1
 // stlport46
 // /D_CRTIMP= and /EHs /EHc-: ~CrateSystem 0x0035CB07 frees the vector storage with a direct
 // `call _free` inside EH state 0 (until the may-throw free, s01 R1, is in the STLport layer).

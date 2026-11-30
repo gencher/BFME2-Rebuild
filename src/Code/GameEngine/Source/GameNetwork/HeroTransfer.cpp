@@ -1,4 +1,4 @@
-// cl: /O1 /arch:SSE /D_CRTIMP=
+// cl: /O1 /arch:SSE
 // stlport46
 // platformsdk
 #include <vector>

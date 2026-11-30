@@ -1,4 +1,4 @@
-// cl: /O1 /D_CRTIMP=
+// cl: /O1
 // stlport46
 // Portions derived from Command & Conquer Generals and Command & Conquer Generals Zero Hour, (c) Electronic Arts Inc., GPL-3.0-or-later; see LICENSE and NOTICE.
 // Object boundaries may be unproven.
@@ -27,7 +27,7 @@
 // FUNCTION: BFME2 0x00487C75 size=349 name=?xfer@BoneFXUpdate@@MAEXPAVXfer@@@Z evidence=N:ledger
 // FUNCTION: BFME2 0x00487DEE size=332 name=?update@BoneFXUpdate@@UAE?AW4UpdateSleepTime@@XZ evidence=N:ledger
 // GameLogic/Object/Update/BoneFXUpdate.cpp: retail translation unit (skeleton).
-// cl: /EHsc- /D_CRTIMP=
+// cl: /EHsc-
 // stlport46
 #include <vector>
 #include "Common/Rva004874F4.h"

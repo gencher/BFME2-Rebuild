@@ -1,4 +1,4 @@
-// cl: /O1 /D_CRTIMP=
+// cl: /O1
 #define DEFINE_DAMAGE_NAMES
 #define DEFINE_DEATH_NAMES
 #include <math.h>

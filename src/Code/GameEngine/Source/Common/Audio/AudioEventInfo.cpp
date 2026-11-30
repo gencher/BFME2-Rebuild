@@ -1,4 +1,4 @@
-// cl: /O1 /D_CRTIMP=
+// cl: /O1
 // stlport46
 class INI;
 void Rva001DABB6Parse(INI *, void *, int *, void *);

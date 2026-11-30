@@ -1,4 +1,4 @@
-// cl: /O1 /D_CRTIMP= /EHs /EHc-
+// cl: /O1
 // stlport46
 // _CRTIMP= because retail calls the static CRT _free directly (canUseSpecialPower 0x003B1244, parseSpecialPowerDefinition, ~SpecialPowerStore)
 #include "Common/SpecialPowerStore.h"

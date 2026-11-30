@@ -1,4 +1,4 @@
-// cl: /O1 /D_CRTIMP= /Isrc/gamespy-sdk/GameSpy /Isrc/gamespy-sdk/GameSpy/gstats
+// cl: /O1 /Isrc/gamespy-sdk/GameSpy /Isrc/gamespy-sdk/GameSpy/gstats
 // stlport46
 // psdk
 // Portions derived from Command & Conquer Generals Zero Hour, (c) Electronic Arts Inc., GPL-3.0-or-later; see LICENSE and NOTICE.

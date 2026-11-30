@@ -1,4 +1,4 @@
-// cl: /O1 /Oi /D_CRTIMP= /EHs /EHc-
+// cl: /O1 /Oi
 // stlport46
 #include <string.h>
 #include "Common/ProductionPrerequisite.h"

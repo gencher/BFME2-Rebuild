@@ -1,4 +1,4 @@
-// cl: /O1 /EHs /EHc- /D_CRTIMP=
+// cl: /O1
 // stlport46
 // /D_CRTIMP= and /EHs /EHc-: the implicit CritterEmitterUpdateModuleData dtor 0x004C8F49 frees each
 // vector with a direct `call _free` inside its EH state (until s01's may-throw free, R1, is in).

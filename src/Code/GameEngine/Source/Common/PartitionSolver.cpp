@@ -1,4 +1,4 @@
-// cl: /D_CRTIMP= /EHs-c- /EHs
+// cl: /EHs-c- /EHs
 // stlport46
 // Portions derived from Command & Conquer Generals and Command & Conquer Generals Zero Hour, (c) Electronic Arts Inc., GPL-3.0-or-later; see LICENSE and NOTICE.
 #include "Common/PartitionSolver.h"

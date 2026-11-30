@@ -1,4 +1,4 @@
-// cl: /O2 /EHs /EHc-
+// cl: /O2
 // stlport46
 #include <ctype.h>
 #include <malloc.h>

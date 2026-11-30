@@ -1,4 +1,4 @@
-// cl: /O1 /EHs /EHc- /D_CRTIMP=
+// cl: /O1
 #include <stdarg.h>
 #include <stddef.h>
 namespace Msvcr71 { extern "C" __declspec(dllimport) __declspec(nothrow) int __cdecl _vsnprintf(char *, size_t, const char *, va_list); }	// retail calls msvcr71.dll!_vsnprintf through its import slot (the unit builds with /D_CRTIMP= for the direct _free of the inlined string)

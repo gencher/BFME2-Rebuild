@@ -1,4 +1,4 @@
-// cl: /O1 /EHs /EHc-
+// cl: /O1
 // stlport46
 // platformsdk
 #undef _CRTIMP

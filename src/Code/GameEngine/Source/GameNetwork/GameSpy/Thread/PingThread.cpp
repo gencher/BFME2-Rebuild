@@ -1,4 +1,4 @@
-// cl: /O1 /D_CRTIMP= /EHsc
+// cl: /O1 /EHsc
 // stlport46
 // psdk
 // Portions derived from Command & Conquer Generals and Command & Conquer Generals Zero Hour, (c) Electronic Arts Inc., GPL-3.0-or-later; see LICENSE and NOTICE.

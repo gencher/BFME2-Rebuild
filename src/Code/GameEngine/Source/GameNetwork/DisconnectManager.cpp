@@ -1,4 +1,4 @@
-// cl: /O1 /EHs /EHc- /D_CRTIMP=
+// cl: /O1
 // stlport46
 #include "GameNetwork/NetDisconnectPlayerCommandMsg.h"
 #include "GameNetwork/ConnectionManager.h"

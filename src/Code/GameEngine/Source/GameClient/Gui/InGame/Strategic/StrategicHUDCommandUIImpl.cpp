@@ -1,4 +1,4 @@
-// cl: /O1 /EHs /EHc-
+// cl: /O1
 #include <stdlib.h>
 #include "Common/AsciiString.h"
 bool __cdecl Rva004128F0GetParam(char const *a, char const *b, AsciiString &c);

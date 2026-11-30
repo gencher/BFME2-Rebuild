@@ -1,4 +1,4 @@
-// cl: /O1 /GX /D_CRTIMP=
+// cl: /O1 /GX
 // stlport46
 #include <vector>
 #include <set>

@@ -1,4 +1,4 @@
-// cl: /O1 /D_CRTIMP=
+// cl: /O1
 // stlport46
 // Portions derived from Command & Conquer Generals and Command & Conquer Generals Zero Hour, (c) Electronic Arts Inc., GPL-3.0-or-later; see LICENSE and NOTICE.
 // Object boundaries may be unproven.
@@ -24,7 +24,7 @@
 // FUNCTION: BFME2 0x0048D541 size=203 name=??0FlammableUpdateModuleData@@QAE@XZ evidence=N:ledger
 // FUNCTION: BFME2 0x0048D65F size=203 name=?Rva0048D65FParse@@YAXPAVINI@@PAX1PBX@Z evidence=?:placeholder
 // FUNCTION: BFME2 0x0048D72A size=17 name=?buildFieldParse@FlammableUpdateModuleData@@SAXAAVMultiIniFieldParse@@@Z evidence=N:ledger
-// cl: /EHsc- /D_CRTIMP=
+// cl: /EHsc-
 // stlport46
 // The module data's destructor chain collapses to a bare vptr store
 // (0x0048D075 ends in `mov [this],0x00BBB554` with no call).

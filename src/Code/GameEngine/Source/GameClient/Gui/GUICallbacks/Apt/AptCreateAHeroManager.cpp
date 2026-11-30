@@ -1,4 +1,4 @@
-// cl: /O1 /EHs /EHc- /D_CRTIMP=
+// cl: /O1 /D_CRTIMP=
 // stlport46
 #include "GameClient/AptCreateAHero.h"
 #include "GameClient/AptMyHero.h"

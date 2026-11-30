@@ -1,4 +1,4 @@
-// cl: /O1 /EHs /EHc-
+// cl: /O1
 // stlport46
 #include "Common/Player.h"
 #include "GameLogic/Module/ProductionSpeedBonus.h"

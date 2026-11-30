@@ -1,4 +1,4 @@
-// cl: /O1 /EHs /EHc-
+// cl: /O1
 // stlport46
 #include <stdlib.h>
 extern "C" void __cdecl free(void *);

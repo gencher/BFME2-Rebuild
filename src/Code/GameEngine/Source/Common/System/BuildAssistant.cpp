@@ -1,5 +1,5 @@
 // Portions derived from Command & Conquer Generals and Command & Conquer Generals Zero Hour, (c) Electronic Arts Inc., GPL-3.0-or-later; see LICENSE and NOTICE.
-// cl: /O1 /EHs /EHc- /D_CRTIMP=
+// cl: /O1
 // stlport46
 #include "Common/ObjectSellInfo.h"
 #include "Common/Xfer.h"
