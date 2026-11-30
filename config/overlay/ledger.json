@@ -306,6 +306,25 @@
       "after": "0x001703D0 MATCH (with the 0x000D206A entry)"
     },
     {
+      "id": "meshmatdescclass-get-single-texture-textureasset",
+      "rva": "0x0015A180",
+      "op": "add_name",
+      "name": "?Get_Single_Texture@MeshMatDescClass@@QBE?AVTextureAsset@@HH@Z",
+      "change": "add accepted name: the per-pass texture getter returns the texture handle by value; the ledger spells the handle RefCountPtr<TextureClass>, which is TextureAsset in this tree (as for the Peek_Single_Texture entry)",
+      "pin": {
+        "size": 42,
+        "role": "comdat",
+        "name": "?Get_Single_Texture@MeshMatDescClass@@QBE?AV?$RefCountPtr@VTextureClass@@@@HH@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "Store_Pass0_State 0x0015D5B0 calls 0x0015A180 out of line with a hidden return slot to copy Texture[0][stage]; the compiled body pairs with retail byte for byte and the judge's only complaint is the callee's name: the compiled symbol is the TextureAsset spelling",
+        "verified": "verify_tu laptop/ov1 meshmatdesc.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "0x0015D5B0 WRONG_REFERENCE",
+      "after": "0x0015D5B0 MATCH"
+    },
+    {
       "id": "meshmatdescclass-get-texture-textureasset",
       "rva": "0x0015A910",
       "op": "add_name",
