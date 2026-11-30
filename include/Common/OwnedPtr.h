@@ -11,6 +11,7 @@ public:
 	OwnedPtr() : m_ptr(0) {}
 	~OwnedPtr();
 	void reset(T *ptr);
+	void clear();
 	T *get() const { return m_ptr; }
 
 private:

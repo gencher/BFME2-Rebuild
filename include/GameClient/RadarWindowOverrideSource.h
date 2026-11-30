@@ -7,6 +7,7 @@
 #include "Common/GameType.h"
 class GameWindow;
 class AsciiString;
+class AptPalantir;
 
 class RadarWindowOverrideSource
 {
@@ -22,6 +23,10 @@ public:
 	void flashHeroSelectButton(Int slot, Int frames);	// 0x002D36AE
 	void flashSelectBuilderButton(Int frames);	// 0x002D36C3 (the map types its parameter void *)
 	void playAlertMovie(const AsciiString *movie, Int value);	// 0x002D4341: opens the named movie in the override window's playback
+
+private:
+	unsigned char m_unrecovered00[0x10];
+	AptPalantir *m_palantir;	// +0x10 the tactical sidebar; hasOverrideWindow tests its pending flags
 };
 
 extern RadarWindowOverrideSource *theRadarWindowOverrideSource;
