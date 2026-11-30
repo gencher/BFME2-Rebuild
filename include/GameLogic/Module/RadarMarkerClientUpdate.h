@@ -18,6 +18,7 @@
 class Thing;
 class ModuleData;
 class Xfer;
+class RadarMarker;
 
 // Rva00362EC7 ends at 0xC; this class's members follow it.
 typedef char RadarMarkerClientUpdate_base_size[(sizeof(Rva00362EC7) == 0xC) ? 1 : -1];
@@ -35,12 +36,12 @@ protected:
 	virtual void xfer(Xfer *xfer);
 
 public:
-	Int m_unk0xC;                                  // +0xC; constructor store
+	RadarMarker *m_marker;                         // +0xC; cleared by the constructor, released by the destructor
 public:
 	virtual void clientUpdate();	// override: ClientUpdateModule (Rva00362EC7) slot 12 (0x004C9CF7)
 };
 // SIZE 0x10
 typedef char RadarMarkerClientUpdate_size[(sizeof(RadarMarkerClientUpdate) == 0x10) ? 1 : -1];
-typedef char RadarMarkerClientUpdate_off_m_unk0xC[(offsetof(RadarMarkerClientUpdate, m_unk0xC) == 0xC) ? 1 : -1];
+typedef char RadarMarkerClientUpdate_off_m_marker[(offsetof(RadarMarkerClientUpdate, m_marker) == 0xC) ? 1 : -1];
 
 #endif

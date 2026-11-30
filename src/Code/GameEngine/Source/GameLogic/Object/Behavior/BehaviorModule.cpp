@@ -12,6 +12,7 @@
 #include "GameLogic/Module/RadarMarkerClientUpdate.h"
 #include "Common/NameKeyGenerator.h"
 #include "GameLogic/Module/BehaviorModule.h"
+#include "Common/Radar.h"
 
 // The table retail passes to MultiIniFieldParse::add (VA 0x00C5ED98), read back
 // entry by entry from the image.
@@ -46,6 +47,11 @@ NameKeyType RadarMarkerClientUpdate::getModuleNameKey() const
 }
 
 // FUNCTION: BFME2 0x004C9C38 size=69 name=??1RadarMarkerClientUpdate@@UAE@XZ evidence=N:ledger tier=B hypothesis:cohesion
+RadarMarkerClientUpdate::~RadarMarkerClientUpdate()
+{
+	if (m_marker != 0)
+		m_marker->DeleteReference();
+}
 
 // FUNCTION: BFME2 0x004C9C7D size=27 name=?xfer@BehaviorModule@@MAEXPAVXfer@@@Z evidence=N:ledger tier=B hypothesis:name:Z
 void BehaviorModule::xfer(Xfer *xfer)
