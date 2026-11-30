@@ -53,6 +53,8 @@ public:
 	void UpdateBattleMarkers();
 	void reset();
 	void CheckForBattles();
+	Bool captureRegion(LivingWorldRegion *region, LivingWorldPlayer *player);	// false when the region's act script took over
+	void markRegionCaptured(LivingWorldRegion *region, LivingWorldPlayer *player);
 	Bool GetRegionCenterPoint(LivingWorldRegion *region, Coord2D *center);
 	LivingWorldRegion *findRegionByName(const AsciiString *name);
 	Bool onBuildingObjectDestroyed(Int key);			// destroys the building whose RTS object had this key, in the owning region

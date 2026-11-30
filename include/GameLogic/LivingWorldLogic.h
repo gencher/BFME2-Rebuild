@@ -161,6 +161,11 @@ public:
 	Bool allRetreatsResolved();
 	Bool IsLocalPlayerAllowedToEndPhase();
 	Bool requestEndPhase();				// sends MSG_LW_DONE_PHASE for the local player when it may end the phase
+	void setupBattleMission();			// passes the battle region's map and opening to the game logic
+	DelayedEventModule *findDelayedEvent(Int type);
+	void captureRegion(LivingWorldRegion *region, LivingWorldPlayer *player, Bool quiet);
+	void awardRegion(LivingWorldRegion *region, LivingWorldPlayer *player);
+	void awardRegionIfValid(LivingWorldRegion *region, LivingWorldPlayer *player);
 
 	// The planning phase's time limit (the game rule at index 6, in seconds), outside battles and tutorials.
 	Bool isPhaseTimed();
@@ -218,7 +223,7 @@ public:
 	_STL::vector<DelayedEventModule *> m_queuedDelayedEvents;			// +0xD8
 	Int m_alertSoundDelay;								// +0xE4
 	Bool m_alertTimerActive;							// +0xE8
-	Bool m_lastMoveAllowed;								// +0xE9
+	Bool m_lastConquestScriptless;							// +0xE9, the last captured region ran no act script
 	Int m_difficulty;								// +0xEC, saved through XferGameDifficulty
 	_STL::list<CampaignActResult> m_actResults;					// +0xF0
 	int m_turnPhase;								// +0xF4

@@ -2977,6 +2977,25 @@
       },
       "before": "LivingWorldLogic.cpp 0x002B93B3 WRONG_REFERENCE (inconsistent relocation binding for this element's _Vector_base)",
       "after": "LivingWorldLogic.cpp 0x002B93B3 MATCH"
+    },
+    {
+      "id": "livingworldlogic-awardregionifvalid",
+      "rva": "0x002B388D",
+      "op": "add_name",
+      "name": "?awardRegionIfValid@LivingWorldLogic@@QAEXPAVLivingWorldRegion@@PAVLivingWorldPlayer@@@Z",
+      "change": "add accepted name: the 22-byte forwarder hands a non-null region and player to LivingWorldLogic's region award (0x002B37B4); the ledger's provisional spelling uses invented Refresh0023FA80 parameter classes",
+      "pin": {
+        "size": 22,
+        "role": "owned",
+        "name": "?scheduleNullable@LivingWorldLogic@@QAEXPAVRefresh0023FA80AI@@PAVRefresh0023FA80Object@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x002B388D tests both stack arguments for null and tail-jumps to 0x002B37B4, which reads the first argument's owner (+0x13C) and region id (+0x12C) as a LivingWorldRegion and the second's id (+0x14) and eliminated flag (+0x3C4) as a LivingWorldPlayer; callers are EnforceArmyRegionOwnership 0x002B4C35, AwardOwnershipSetsToPlayers 0x002B7582 and LivingWorldRegion::SetupRegionOwnership 0x003F300A",
+        "verified": "verify_tu mac/cr1 LivingWorldLogic.cpp --base ec74f775b --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B388D MISNAMED",
+      "after": "LivingWorldLogic.cpp 0x002B388D MATCH"
     }
   ]
 }
