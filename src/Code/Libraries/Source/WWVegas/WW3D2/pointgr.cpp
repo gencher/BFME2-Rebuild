@@ -165,6 +165,29 @@ int PointGroupClass::Get_Polygon_Count()
 }
 
 // FUNCTION: BFME2 0x00179180 size=108 name=?prepare_shader@PointGroupClass@@QAEXXZ evidence=N:ledger tier=B hypothesis:K
+void PointGroupClass::prepare_shader(void)
+{
+	Shader.Set_Cull_Mode(ShaderClass::CULL_MODE_DISABLE);
+
+	float value_255 = 0.9961f;
+	bool default_white_opaque = (DefaultPointColor.X > value_255 &&
+		DefaultPointColor.Y > value_255 &&
+		DefaultPointColor.Z > value_255 &&
+		DefaultPointAlpha > value_255);
+
+	if (PointDiffuse || !default_white_opaque || !Texture.Has_Factory()) {
+		// BFME 2 numbers its gradient modes past the ZH enum; this is the modulating one the point sprites use.
+		Shader.Set_Primary_Gradient((ShaderClass::PriGradientType)6);
+	} else {
+		Shader.Set_Primary_Gradient(ShaderClass::GRADIENT_DISABLE);
+	}
+
+	if (Texture.Has_Factory()) {
+		Shader.Set_Texturing(ShaderClass::TEXTURING_ENABLE);
+	} else {
+		Shader.Set_Texturing(ShaderClass::TEXTURING_DISABLE);
+	}
+}
 
 // FUNCTION: BFME2 0x00179950 size=194 name=?Fast_Cos@WWMath@@SAMM@Z evidence=N:ledger tier=B hypothesis:K
 

@@ -60,6 +60,8 @@ public:
 	// the per-vertex diffuse colours copied from the per-point colours.
 	void rva00912880(Vector4 *point_diffuse, int active_points);
 
+	void prepare_shader(void);							// 0x00179180
+
 protected:
 	ShareBufferClass<Vector3> *PointLoc;				// +0x04
 	ShareBufferClass<Vector4> *PointDiffuse;			// +0x08
