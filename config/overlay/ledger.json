@@ -1110,6 +1110,25 @@
       "after": "HordeContain.cpp 0x00469647 MATCH"
     },
     {
+      "id": "transportcontain-createpayloadmember-contain-interface",
+      "rva": "0x00466FE0",
+      "op": "add_name",
+      "name": "?createPayloadMember@TransportContain@@UAEPAVObject@@PBVThingTemplate@@PAVContainModuleInterface@@PAV2@PBD_N@Z",
+      "change": "add accepted name: the ledger spells the second parameter with an invented class PayloadContainView and the last parameter int; the body calls the contain interface's slots 31, 38 and 39 (getHordeContainInterface, isValidContainerFor, addToContain) on that pointer, so it is the ContainModuleInterface, and it forwards the last parameter as isValidContainerFor's bool checkCapacity argument",
+      "pin": {
+        "size": 246,
+        "role": "owned",
+        "name": "?createPayloadMember@TransportContain@@UAEPAVObject@@PBVThingTemplate@@PAVPayloadContainView@@PAV2@PBDH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "retail 0x00466FE0 loads the contain's vtable slot 0x7C (31, getHordeContainInterface), then calls slot 0x98 (38, isValidContainerFor) with (object, the caller's last argument pushed as a dword, 0) and slot 0x9C (39, addToContain); with the last parameter as int the compiler adds cmp/setne before the push, as bool the 246 bytes are identical",
+        "verified": "verify_tu laptop/t2 src/Code/GameEngine/Source/GameLogic/Object/Contain/TransportContain.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --why"
+      },
+      "before": "TransportContain.cpp 0x00466FE0 MISNAMED",
+      "after": "TransportContain.cpp 0x00466FE0 MATCH"
+    },
+    {
       "id": "horde-containment-isvalidcontainerfor",
       "rva": "0x00469647",
       "op": "add_name",

@@ -439,6 +439,12 @@ ModuleData *SpawnedModelConditionCreateModuleData::friend_newModuleData(INI *ini
 		ini->initFromINIMultiProc(data, SpawnedModelConditionCreateModuleData::buildFieldParse);
 	return data;
 }
+
+SpawnedModelConditionCreateModuleData::SpawnedModelConditionCreateModuleData() throw()
+{
+}
+
 // FUNCTION: BFME2 0x00257C88 size=48 name=??1SpawnedModelConditionCreateModuleData@@UAE@XZ evidence=N:ledger
+// The implicit destructor (the vector, then ModuleData), emitted with the constructor's vtable.
 
 // FUNCTION: BFME2 0x00257CB8 size=17032 name=?init@ModuleFactory@@UAEXXZ evidence=N:ledger

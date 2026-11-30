@@ -6,6 +6,7 @@
 // Extents and edges are hypotheses; byte verification alone does not establish original TU boundaries.
 // Edges: left=rests-on:name right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:K, hypothesis:Z, hypothesis:init-votes, hypothesis:name:L, hypothesis:padding
+#include <stdlib.h>
 #include <string.h>
 #include "WWLib/pk.h"
 
@@ -119,4 +120,42 @@ int PKey::Decrypt(const void *source, int slen, void *dest) const
 }
 
 // FUNCTION: BFME2 0x0061E7C0 size=737 name=?Generate@PKey@@SAXAAVStraw@@HAAV1@1@Z evidence=N:ledger tier=B hypothesis:K
+void PKey::Generate(Straw &random, int bits, PKey &fastkey, PKey &slowkey)
+{
+	/*
+	**	Key generation consists of create a key pair and then testing the key
+	**	pair. If the test fails, then repeat the process. The test and repeat
+	**	method is required since the prime number generating process can't
+	**	guarantee the generation of a prime number -- it can only generate a
+	**	highly likely prime number.
+	*/
+	for (;;) {
+		Int<MAX_UNIT_PRECISION> p = Generate_Prime(random, bits, &p);
+		Int<MAX_UNIT_PRECISION> q = Generate_Prime(random, bits, &q);
+
+		Int<MAX_UNIT_PRECISION> e = Fast_Exponent();
+		Int<MAX_UNIT_PRECISION> n = p * q;
+		Int<MAX_UNIT_PRECISION> pqmin = (p - (unsigned short)1) * (q - (unsigned short)1);
+		Int<MAX_UNIT_PRECISION> d = e.Inverse(pqmin);
+
+		fastkey.Exponent = e;
+		fastkey.Modulus = n;
+		fastkey.BitPrecision = n.BitCount() - 1;
+
+		slowkey.Exponent = d;
+		slowkey.Modulus = n;
+		slowkey.BitPrecision = fastkey.BitPrecision;
+
+		char before[256];
+		char after[256];
+
+		for (int index = 0; index < fastkey.Plain_Block_Size(); index++) {
+			before[index] = rand();
+		}
+		fastkey.Encrypt(before, fastkey.Plain_Block_Size(), after);
+		slowkey.Decrypt(after, slowkey.Crypt_Block_Size(), after);
+
+		if (memcmp(before, after, fastkey.Plain_Block_Size()) == 0) break;
+	}
+}
 
