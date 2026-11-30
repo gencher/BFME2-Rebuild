@@ -119,11 +119,18 @@ public:
 	void processArmyDestroyList();
 	bool IsCurrentTurnPhaseFinished();
 	bool rva002B3740();
-	int rva002B4DE2();
-	int rva002B5C1D();
+	int getCampaignVictoryLevel();
 	bool AdvanceTurnPhase();
 	void MarkTroopForUpgrades(int entryID, LivingWorldArmy *army, const LivingWorldBuilding *armory);	// 0x002B3FD3
 	void CancelTroopUpgrades(int entryID, LivingWorldArmy *army);	// 0x002B4026
+
+	int getTotalCampaignScore();
+	Int getStartingCashRTS();
+	int getStartingMoney();
+	Bool hasNoPlayers();
+	void addArmy(LivingWorldArmy *army);
+	void queueArmyForDestruction(LivingWorldArmy *army);
+	void addDelayedEvent(DelayedEventModule *event);
 
 	// Fresh ids for the objects the campaign creates; each counter is saved with the logic.
 	Int allocateBuildingID();

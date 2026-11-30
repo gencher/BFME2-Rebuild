@@ -5,14 +5,21 @@
 #define BFME2_LIVINGWORLDCAMPAIGNMANAGER_H
 
 #include "Common/GameType.h"
+#include "Common/Snapshot.h"
+#include "Common/SubsystemInterface.h"
+#include "Common/Vector.h"
 
+class LivingWorldCampaign;
 class LivingWorldTutorial;
 
-class LivingWorldCampaignManager
+class LivingWorldCampaignManager : public SubsystemInterface, public Snapshot
 {
 public:
 	Bool hasTutorial();					// the current campaign has a tutorial and a War of the Ring game runs
 	LivingWorldTutorial *getTutorial();			// the current campaign's tutorial, or 0
+
+	Int m_currentCampaign;					// +0x10, index into m_campaigns
+	_STL::vector<LivingWorldCampaign *> m_campaigns;	// +0x14
 };
 
 // The tutorial of a campaign: a list of tasks with a running flag.

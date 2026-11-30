@@ -5,12 +5,16 @@
 #ifndef BFME2_DELAYEDEVENTMODULE_H
 #define BFME2_DELAYEDEVENTMODULE_H
 
+#include "Common/GameType.h"
 #include "Common/Snapshot.h"
 
 class DelayedEventModule : public Snapshot
 {
 public:
 	virtual ~DelayedEventModule();
+
+	UnsignedInt m_framesLeft;		// +0x04, the delay in frames (at least one)
+	Bool m_sequential;			// +0x08, waits in LivingWorldLogic's queue until the running events finish
 };
 
 #endif

@@ -39,7 +39,9 @@ public:
 	Int m_ownerPlayerID;							// +0x54, isOwnedBy 0x00318CEB and setter 0x0031911F
 	unsigned char m_unk0x58[0x60 - 0x58];
 	AudioHandle m_soundHandle;						// +0x60, removed by stopSound 0x00318BEB
-	unsigned char m_unk0x64[0x78 - 0x64];
+	unsigned char m_unk0x64[0x75 - 0x64];
+	Bool m_destroyPending;							// +0x75, set once LivingWorldLogic queues the army for destruction
+	unsigned char m_unk0x76[0x78 - 0x76];
 	ArmySummary *m_summary;							// +0x78, passed to 0x0023D007 by removeArmy; GetEntry receiver
 	unsigned char m_unk0x7C[0x8C - 0x7C];
 	LivingWorldRegion *m_region;						// +0x8C, cached by getRegion 0x00318C32

@@ -21,6 +21,7 @@
 #include "GameLogic/LivingWorldRegion.h"
 #include "GameLogic/DelayedEventModule.h"
 #include "GameLogic/LivingWorldAutoResolveSession.h"
+#include "GameLogic/LivingWorldCampaign.h"
 #include "GameLogic/LivingWorldCampaignManager.h"
 #include "GameLogic/LivingWorldMessage.h"
 #include "GameLogic/LivingWorldMovieBeacon.h"
@@ -393,6 +394,10 @@ void LivingWorldLogic::startAlertTimer()
 // FUNCTION: BFME2 0x002B3740 size=19 name=?rva002B3740@Rva002BA8F1Logic@@QAE_NXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002B3753 size=22 name=?rva002B3753@Rva002B3753@@QAEHXZ evidence=?:placeholder tier=A
+Bool LivingWorldLogic::hasNoPlayers()
+{
+	return m_players.size() == 0;
+}
 
 // FUNCTION: BFME2 0x002B3769 size=75 name=?rva002B3769@Rva002B3769@@QBEPAURva002B3769Entry@@H@Z evidence=?:placeholder tier=A
 
@@ -531,8 +536,16 @@ void LivingWorldLogic::CancelTroopUpgrades(int entryID, LivingWorldArmy *army)
 // FUNCTION: BFME2 0x002B471B size=132 name=?rva002B471B@Rva002B471B@@QAE_NXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002B479F size=18 name=?rva002B479F@LivingWorldLogic@@QAEHXZ evidence=?:placeholder tier=A
+Int LivingWorldLogic::getStartingCashRTS()
+{
+	return TheCampaignManager->m_campaigns[TheCampaignManager->m_currentCampaign]->getStartingCashRTS();
+}
 
 // FUNCTION: BFME2 0x002B47B1 size=18 name=?getStartingMoney@LivingWorldLogic@@QAEHXZ evidence=N:ledger tier=A
+int LivingWorldLogic::getStartingMoney()
+{
+	return TheCampaignManager->m_campaigns[TheCampaignManager->m_currentCampaign]->getStartingCashRTSWithFort();
+}
 
 // FUNCTION: BFME2 0x002B47C3 size=203 name=?rva002B47C3@LivingWorldLogic@@QAEXXZ evidence=?:placeholder tier=A
 
@@ -589,6 +602,26 @@ bool LivingWorldLogic::rva002B4B83()
 // FUNCTION: BFME2 0x002B4D41 size=128 name=?rva002B4D41@Rva002B4D41@@QAEXXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002B4DE2 size=139 name=?rva002B4DE2@Rva002B4DE2@@QAEHXZ evidence=?:placeholder tier=A
+int LivingWorldLogic::getCampaignVictoryLevel()
+{
+	int good = 0;
+	int total = 0;
+	int best = 0;
+	for (_STL::list<CampaignActResult>::iterator it = m_actResults.begin(); it != m_actResults.end(); ++it)
+	{
+		CampaignActResult result = *it;
+		if (result.m_victoryLevel == 2)
+			++best;
+		else if (result.m_victoryLevel == 1)
+			++good;
+		++total;
+	}
+	if ((Real)best / (Real)total >= 0.75f)
+		return 2;
+	if ((Real)(best + good) / (Real)total >= 0.75f)
+		return 1;
+	return 0;
+}
 
 // FUNCTION: BFME2 0x002B4E6D size=22 name=?rva002B4E6D@Rva002B4CED@@QAEXPAURva002B4E6DArg@@@Z evidence=?:placeholder tier=A
 
@@ -706,6 +739,16 @@ void LivingWorldLogic::refreshLocalArmies()
 // FUNCTION: BFME2 0x002B5BBA size=99 name=?rva002B5BBA@Rva002B5BBA@@QAEXXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002B5C1D size=65 name=?rva002B5C1D@Rva002B4DE2@@QAEHXZ evidence=?:placeholder tier=A
+int LivingWorldLogic::getTotalCampaignScore()
+{
+	int total = 0;
+	for (_STL::list<CampaignActResult>::iterator it = m_actResults.begin(); it != m_actResults.end(); ++it)
+	{
+		CampaignActResult result = *it;
+		total += result.m_score;
+	}
+	return total;
+}
 
 // FUNCTION: BFME2 0x002B5C5E size=53 name=?rva002B5C5E@Rva002B5C5E@@QAEPAURva002B5C5EVal@@H@Z evidence=?:placeholder tier=A
 
@@ -920,6 +963,7 @@ void LivingWorldLogic::deleteAllPlayers()
 
 // FUNCTION: BFME2 0x002B8644 size=28 name=?rva002B8644@Rva002B8644@@QAEXH@Z evidence=?:placeholder tier=A
 
+
 // FUNCTION: BFME2 0x002B8660 size=74 name=?UseGenericSpawnArmyForPlayer@LivingWorldLogic@@QAEPAURva002B8660Army@@HPAURva002B8660Player@@@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x002B86AA size=71 name=?rva002B86AA@Rva002B86AA@@QBE_NPAURva002B86AAKey@@PAURva002B86AAVal@@@Z evidence=?:placeholder tier=A
@@ -963,8 +1007,16 @@ void LivingWorldLogic::rva002B8984(int team)
 // FUNCTION: BFME2 0x002B89E1 size=190 name=?rva002B89E1@LivingWorldLogic@@QAE_NH@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002B8A9F size=33 name=?rva002B8A9F@Rva002B8A9F@@QAEXPAVModuleData@@@Z evidence=?:placeholder tier=A
+void LivingWorldLogic::queueArmyForDestruction(LivingWorldArmy *army)
+{
+	if (army->m_destroyPending)
+		return;
+	army->m_destroyPending = true;
+	m_armyDestroyList.push_back(army);
+}
 
 // FUNCTION: BFME2 0x002B8AC0 size=42 name=?rva002B8AC0@Rva002B8AC0@@QAEXPBVModuleData@@@Z evidence=?:placeholder tier=A
+
 
 // FUNCTION: BFME2 0x002B8AEA size=276 name=?rva002B8AEA@Rva002B8AEA@@QAEXXZ evidence=?:placeholder tier=A
 
@@ -1129,4 +1181,5 @@ bool LivingWorldLogic::AdvanceTurnPhase()
 // FUNCTION: BFME2 0x002BD9B4 size=408 name=?update@LivingWorldLogic@@UAEXXZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x002BDB4C size=3058 name=?logicMessageDispatcher@LivingWorldLogic@@QAEXPAVGameMessage@@PAX@Z evidence=N:ledger tier=A
+
 
