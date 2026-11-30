@@ -6,12 +6,18 @@
 // two of these bodies W3DTankTruckDraw (Zero Hour's class); in retail they are only in this table.
 // The class is 0x488 bytes (friend_newModuleInstance 0x00064AB5 news 0x488). updateBones 0x000CB8CB
 // stores the bone indices at +0x320..+0x368, the bone count at +0x370 and the render object at +0x484.
+// The constructor clears the data members in declaration order: three flags, the three particle
+// handles, the wheel rotations, the bone indices and the two sounds.
 #pragma once
 #ifndef BFME2_W3DTRUCKDRAW_H
 #define BFME2_W3DTRUCKDRAW_H
 
 #include "GameClient/W3DScriptedModelDraw.h"
+#include "GameClient/ParticleSys.h"
+#include "Common/AudioEventRTS.h"
 #include "GameLogic/Module/W3DTruckDrawModuleData.h"
+
+class RenderObjClass;
 
 class W3DTruckDraw : public W3DScriptedModelDraw
 {
@@ -33,31 +39,43 @@ protected:
 	const W3DTruckDrawModuleData *getW3DTruckDrawModuleData() const { return static_cast<const W3DTruckDrawModuleData *>(m_moduleData); }
 	void updateBones();														// 0x000CB8CB
 
-	Byte m_unk0x2E8[0x320 - 0x2E8];		// 0x2E8
-	Int m_frontLeftTireBone;			// 0x320
-	Int m_frontRightTireBone;			// 0x324
-	Int m_rearLeftTireBone;				// 0x328
-	Int m_rearRightTireBone;			// 0x32C
-	Int m_midFrontLeftTireBone;			// 0x330
-	Int m_midFrontRightTireBone;		// 0x334
-	Int m_midRearLeftTireBone;			// 0x338
-	Int m_midRearRightTireBone;			// 0x33C
-	Int m_midMidLeftTireBone;			// 0x340
-	Int m_midMidRightTireBone;			// 0x344
-	Int m_frontLeftTireBone2;			// 0x348
-	Int m_frontRightTireBone2;			// 0x34C
-	Int m_rearLeftTireBone2;			// 0x350
-	Int m_rearRightTireBone2;			// 0x354
-	Int m_midMidLeftTireBone2;			// 0x358
-	Int m_midMidRightTireBone2;			// 0x35C
-	Int m_cabBone;						// 0x360
-	Byte m_unk0x364[4];					// 0x364
-	Int m_trailerBone;					// 0x368
-	Byte m_unk0x36C[4];					// 0x36C
-	Int m_prevNumBones;					// 0x370
-	Byte m_unk0x374[0x484 - 0x374];		// 0x374
-	RenderObjClass *m_prevRenderObj;	// 0x484
+	Bool m_effectsInitialized;												// 0x2E8
+	Bool m_wasAirborne;														// 0x2E9
+	Bool m_isPowersliding;													// 0x2EA
+	ParticleSystemHandle m_dustEffect;										// 0x2EC
+	ParticleSystemHandle m_dirtEffect;										// 0x2F8
+	ParticleSystemHandle m_powerslideEffect;								// 0x304
+	Real m_frontWheelRotation;												// 0x310
+	Real m_rearWheelRotation;												// 0x314
+	Real m_midFrontWheelRotation;											// 0x318
+	Real m_midRearWheelRotation;											// 0x31C
+	Int m_frontLeftTireBone;												// 0x320
+	Int m_frontRightTireBone;												// 0x324
+	Int m_rearLeftTireBone;													// 0x328
+	Int m_rearRightTireBone;												// 0x32C
+	Int m_midFrontLeftTireBone;												// 0x330
+	Int m_midFrontRightTireBone;											// 0x334
+	Int m_midRearLeftTireBone;												// 0x338
+	Int m_midRearRightTireBone;												// 0x33C
+	Int m_midMidLeftTireBone;												// 0x340
+	Int m_midMidRightTireBone;												// 0x344
+	Int m_frontLeftTireBone2;												// 0x348
+	Int m_frontRightTireBone2;												// 0x34C
+	Int m_rearLeftTireBone2;												// 0x350
+	Int m_rearRightTireBone2;												// 0x354
+	Int m_midMidLeftTireBone2;												// 0x358
+	Int m_midMidRightTireBone2;												// 0x35C
+	Int m_cabBone;															// 0x360
+	Real m_curCabRotation;													// 0x364
+	Int m_trailerBone;														// 0x368
+	Real m_curTrailerRotation;												// 0x36C
+	Int m_prevNumBones;														// 0x370
+	AudioEventRTS m_powerslideSound;										// 0x374
+	AudioEventRTS m_landingSound;											// 0x3FC
+	RenderObjClass *m_prevRenderObj;										// 0x484
 };
 // SIZE 0x488
+
+typedef char W3DTruckDrawSize[(sizeof(W3DTruckDraw) == 0x488) ? 1 : -1];
 
 #endif
