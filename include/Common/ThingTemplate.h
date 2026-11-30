@@ -54,6 +54,18 @@ enum ModuleParseMode
 
 class Image;
 
+// The Flammability setting (parseFlammability): the fuel of a fire cell and the three
+// per-cell fire fields that ThingTemplate-driven fires copy.
+struct ThingFlammability
+{
+	UnsignedShort m_fuel;				// +0x00
+	UnsignedShort m_unk0x02;			// +0x02
+	Int m_unkBits18;					// +0x04
+	Int m_flammability;					// +0x08
+	Int m_unkBits10;					// +0x0C
+};
+typedef char ThingFlammabilitySize[(sizeof(ThingFlammability) == 0x10) ? 1 : -1];
+
 class ThingTemplate : public Overridable
 {
 public:
@@ -121,6 +133,7 @@ public:
 	Bool isKindOf(KindOfType t) const { return Rva001E4426Test(const_cast<UnsignedInt *>(m_kindof.m_bits), t); }
 	Real getRamPower() const;										// 0x004BB968 (out of line; SquishCollide.cpp)
 	Real getRamZMult() const;										// 0x004BB96F
+	const ThingFlammability *getFlammability() const { return &m_flammability; }
 
 	Real m_camouflageDetectionMultiplier;								// 0x010 CamouflageDetectionMultiplier
 	UnsignedByte m_formationPreviewDecal[0xC];							// 0x014 FormationPreviewDecal (parsed by Rva0033A49B_ParseDecal)
@@ -163,7 +176,7 @@ public:
 	ModuleInfo m_drawModuleInfo;							// 0x2F0 Draw
 	ModuleInfo m_clientUpdateModuleInfo;							// 0x2FC ClientUpdate
 	ModuleInfo m_clientBehaviorModuleInfo;							// 0x308 ClientBehavior (BFME 2)
-	UnsignedByte m_flammability[0x10];							// 0x314 Flammability (parsed by parseFlammability)
+	ThingFlammability m_flammability;							// 0x314 Flammability (parsed by parseFlammability)
 	// 0x324 Prerequisites: parsePrerequisites 0x0033EBB5 clears it (vector::clear 0x0033EBAA ->
 	// erase 0x0033EB77) on an override load and refills it through INI::initFromINIMulti;
 	// getBuildFacilityTemplate reads it. Zero Hour's m_prereqInfo.

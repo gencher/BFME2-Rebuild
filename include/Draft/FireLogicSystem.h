@@ -36,14 +36,6 @@ public:
     Int m_unk0C;                    // +0x0C
     Int m_unk10;                    // +0x10
   };
-  // The block a ThingTemplate keeps for its Flammability setting (0x10 bytes at ThingTemplate::m_flammability).
-  struct Flammability {
-    UnsignedShort m_fuel;           // +0x00
-    UnsignedShort m_unk02;          // +0x02
-    Int m_unkBits18;                // +0x04
-    Int m_flammability;             // +0x08
-    Int m_unkBits10;                // +0x0C
-  };
   // The per-terrain-type values a reset cell is bounded by (0x18 bytes).
   struct Material {
     Int m_unk00;                    // +0x00

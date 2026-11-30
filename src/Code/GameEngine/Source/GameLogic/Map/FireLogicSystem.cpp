@@ -85,7 +85,7 @@ void FireLogicSystem::ResetCellToOriginalFlammability(Int x, Int y)
 // FUNCTION: BFME2 0x00285F43 size=102 name=?ChangeCellToObjectFlammability@FireLogicSystem@@QAEXHHPBVThingTemplate@@@Z evidence=N:ledger tier=A
 void FireLogicSystem::ChangeCellToObjectFlammability(Int x, Int y, const ThingTemplate *thingTemplate)
 {
-	const Flammability *flammability = (const Flammability *)thingTemplate->m_flammability;
+	const ThingFlammability *flammability = thingTemplate->getFlammability();
 	Cell *cell = &m_cells[x][y];
 	cell->m_fuel = flammability->m_fuel;
 	cell->m_flammability = flammability->m_flammability;
