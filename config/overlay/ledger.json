@@ -2422,6 +2422,26 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
+    },
+    {
+      "id": "aiteambuilder-registerteamprototype-arg",
+      "rva": "0x0059A71C",
+      "op": "set_name",
+      "replace": true,
+      "name": "?registerTeamPrototype@AITeamBuilder@@QAEXPAVTeamPrototype@@@Z",
+      "change": "replace the primary name: the ledger spells the argument with an invented struct Arg; retail compares the argument's name at +0x14 with the player's default team prototype name and files the argument in a vector of TeamPrototype pointers, so it is a TeamPrototype pointer",
+      "pin": {
+        "size": 90,
+        "role": "owned",
+        "name": "?registerTeamPrototype@AITeamBuilder@@QAEXPAUArg@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "retail loads this+0x14 (Player), +0x2EC (default Team), +0x30 (its TeamPrototype) and compares prototype +0x14 (AsciiString name) through StringBase compare, then find over the vector at +8 and push_back; the compiled body with a TeamPrototype pointer differs from retail only in relocations",
+        "verified": "verify_tu laptop/t1 AITeamBuilder.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --rva 0x0059A71C"
+      },
+      "before": "AITeamBuilder.cpp 0x0059A71C MISNAMED (bytes identical)",
+      "after": "AITeamBuilder.cpp 0x0059A71C MATCH"
     }
   ]
 }
