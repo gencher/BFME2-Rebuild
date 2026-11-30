@@ -1871,6 +1871,26 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
+    },
+    {
+      "id": "fxshaderparameterbinder-ctor-effect",
+      "rva": "0x00154058",
+      "op": "set_name",
+      "replace": true,
+      "name": "??0FXShaderParameterBinder@@QAE@PAUID3DXEffect@@@Z",
+      "change": "the constructor argument is the ID3DXEffect it forwards to Init; the ledger's void-pointer spelling is a placeholder",
+      "pin": {
+        "size": 73,
+        "role": "owned",
+        "name": "??0FXShaderParameterBinder@@QAE@PAX@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "73 bytes: Effect=0, Techniques vector construct, CurrentContext=0, then if the argument is non-null calls Init (0x00153F08, ledger FXShaderParameterBinder::Init(ID3DXEffect*)) with it",
+        "verified": "verify_tu laptop/t3 fxshaderparameterbinder.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "0x00154058 MISNAMED",
+      "after": "0x00154058 MATCH"
     }
   ]
 }
