@@ -2,6 +2,7 @@
 #include "GameLogic/Module/UpdateModule.h"
 #include "GameLogic/Module/ProjectileUpdateInterface.h"
 #include "GameLogic/Module/CollideModule.h"
+#include "Common/Coord3D.h"
 class BezierProjectileBehavior : public UpdateModule,public ProjectileUpdateInterface,public CollideModuleInterface
 {
 public:
@@ -24,8 +25,14 @@ public:
 protected:
  virtual const char *GetSnapshotName() const;
  virtual void xfer(Xfer *);
- unsigned char m_unk0x28[0x18];
- int m_40; // 0x40
- unsigned char m_unk0x44[0x44];
+ ObjectID m_launcherID;						// 0x28
+ Coord3D m_launchPos;							// 0x2C
+ ObjectID m_victimID;							// 0x38
+ const WeaponTemplate *m_weapon;				// 0x3C
+ Rva002CBA7C *m_detonationWeaponTmpl;			// 0x40
+ unsigned char m_unk0x44[0x30];					// 0x44 the flight path vector and its endpoints
+ UnsignedInt m_extraBonusFlags;				// 0x74 the launcher's weapon bonus condition
+ Int m_bounceCount;							// 0x78
+ unsigned char m_unk0x7C[0xC];					// 0x7C
 };
 // SIZE 0x88
