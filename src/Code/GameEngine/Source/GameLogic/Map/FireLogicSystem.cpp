@@ -7,6 +7,7 @@
 // Hypothesis rules: hypothesis:cohesion, hypothesis:padding
 #include "Draft/FireLogicSystem.h"
 #include "Common/Coord3D.h"
+#include "Common/ThingTemplate.h"
 #include "GameLogic/TerrainLogic.h"
 #include "WWMath/FloatToLong.h"
 #include <math.h>
@@ -82,6 +83,15 @@ void FireLogicSystem::ResetCellToOriginalFlammability(Int x, Int y)
 // FUNCTION: BFME2 0x00285DC5 size=382 name=?rva00285DC5@FireLogicSystem@@QAEXHHHHHHH_N@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x00285F43 size=102 name=?ChangeCellToObjectFlammability@FireLogicSystem@@QAEXHHPBVThingTemplate@@@Z evidence=N:ledger tier=A
+void FireLogicSystem::ChangeCellToObjectFlammability(Int x, Int y, const ThingTemplate *thingTemplate)
+{
+	const Flammability *flammability = (const Flammability *)thingTemplate->m_flammability;
+	Cell *cell = &m_cells[x][y];
+	cell->m_fuel = flammability->m_fuel;
+	cell->m_flammability = flammability->m_flammability;
+	cell->m_unkBits18 = flammability->m_unkBits18;
+	cell->m_unkBits10 = flammability->m_unkBits10;
+}
 
 // FUNCTION: BFME2 0x00285FA9 size=293 name=?Rva00285FA9Parse@@YAXPAVINI@@PAX1PBX@Z evidence=?:placeholder tier=A
 
@@ -136,6 +146,10 @@ void FireLogicSystem::ResetCellToOriginalFlammability(Int x, Int y)
 // FUNCTION: BFME2 0x00286EC8 size=185 name=??0FireLogicSystem@@QAE@XZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x00286F81 size=6 name=?GetSnapshotName@FireLogicSystem@@UBEPBDXZ evidence=N:ledger tier=A
+const char *FireLogicSystem::GetSnapshotName() const
+{
+	return "FireLogicSystem";
+}
 
 // FUNCTION: BFME2 0x00286F8F size=129 name=??1FireLogicSystem@@UAE@XZ evidence=N:ledger tier=A
 

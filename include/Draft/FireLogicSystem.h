@@ -3,27 +3,25 @@
 #pragma once
 #include <stddef.h>
 #include "Common/GameType.h"
+#include "Common/SubsystemInterface.h"
+#include "Common/Snapshot.h"
 class Xfer;
 class Coord3D;
+class ThingTemplate;
 #pragma pack(push,1) // DRAFT layout policy; all known offsets asserted below
-class FireLogicSystem {
+class FireLogicSystem : public SubsystemInterface, public Snapshot {
 public:
-  virtual ~FireLogicSystem(); // slot=0x0 target=0x00287C05 mangled=??_GFireLogicSystem@@UAEPAXI@Z
-  virtual void init(void); // slot=0x4 target=0x0028576D mangled=?init@FireLogicSystem@@UAEXXZ
-  virtual bool loadIniFilesFromLegend(void); // slot=0x8 target=0x001B5384 mangled=?loadIniFilesFromLegend@SubsystemInterface@@UAE_NXZ
-  virtual void vfunc_0x0C(); // slot=0xC target=0x000B3FD0 mangled=??1Region2D@@QAE@XZ
-  virtual bool vslot24_01(int); // slot=0x10 target=0x005CB9FF mangled=?vslot24_01@AIUpdateInterface@@UAE_NH@Z
-  virtual bool IsCRC(void) const; // slot=0x14 target=0x0047A699 mangled=?IsCRC@Xfer@@UBE_NXZ
-  virtual void vfunc_0x18(); // slot=0x18 target=0x000D43D0 mangled=?ControlBarInput@@YA?AW4WindowMsgHandledType@@PAVGameWindow@@III@Z
-  virtual void DoXfer(Xfer &); // slot=0x1C target=0x0047A69C mangled=?DoXfer@EmissionVelocityInfo@FXParticleSystem@@UAEXAAVXfer@@@Z
-  virtual void vfunc_0x20(); // slot=0x20 target=0x000B3FD0 mangled=??1Region2D@@QAE@XZ
-  virtual void reset(void); // slot=0x24 target=0x00287010 mangled=?reset@FireLogicSystem@@UAEXXZ
-  virtual void update(void); // slot=0x28 target=0x00287FAD mangled=?update@FireLogicSystem@@UAEXXZ
-  virtual void vfunc_0x2C(); // slot=0x2C target=0x005CB9FF mangled=?vslot24_01@AIUpdateInterface@@UAE_NH@Z
-  virtual void vfunc_0x30(); // slot=0x30 target=0x000B3FD0 mangled=??1Region2D@@QAE@XZ
-  virtual void vfunc_0x34(); // slot=0x34 target=0x0047A69C mangled=?DoXfer@EmissionVelocityInfo@FXParticleSystem@@UAEXAAVXfer@@@Z
+  FireLogicSystem();
+  virtual ~FireLogicSystem();
+  virtual void init(void);
+  virtual void reset(void);
+  virtual void update(void);
+  virtual void loadPostProcess();
+  virtual const char *GetSnapshotName() const;
+  virtual void xfer(Xfer *xfer);
 
   void ResetCellToOriginalFlammability(Int x, Int y); // 0x00285778
+  void ChangeCellToObjectFlammability(Int x, Int y, const ThingTemplate *thingTemplate); // 0x00285F43
 
   // One grid cell (an array of these per column; 0x14 bytes).
   struct Cell {
@@ -37,6 +35,14 @@ public:
     UnsignedInt m_unkBit31 : 1;     // +0x08 bit 31 (cleared when a cell is reset)
     Int m_unk0C;                    // +0x0C
     Int m_unk10;                    // +0x10
+  };
+  // The block a ThingTemplate keeps for its Flammability setting (0x10 bytes at ThingTemplate::m_flammability).
+  struct Flammability {
+    UnsignedShort m_fuel;           // +0x00
+    UnsignedShort m_unk02;          // +0x02
+    Int m_unkBits18;                // +0x04
+    Int m_flammability;             // +0x08
+    Int m_unkBits10;                // +0x0C
   };
   // The per-terrain-type values a reset cell is bounded by (0x18 bytes).
   struct Material {
@@ -55,13 +61,13 @@ public:
   void ChangeBurnRateInArea(const Coord3D *pos, Real radius, Int delta, Bool onlyBurning); // 0x002871A4
   void ChangeBurnRateInArea(const Coord3D *pos, Real radius, const Coord3D *dir, Real threshold, Int delta, Bool onlyBurning); // 0x002873DF
 
-  unsigned char m_unk04[0xC];       // +0x04 not yet recovered
   Material m_materials[4];          // +0x10 indexed by the terrain's fire material type (0 = not flammable)
   Cell **m_cells;                   // +0x70 m_cells[x][y]
 };
 #pragma pack(pop)
 typedef char FireLogicSystemCellSize[(sizeof(FireLogicSystem::Cell) == 0x14) ? 1 : -1];
 typedef char FireLogicSystemMaterialSize[(sizeof(FireLogicSystem::Material) == 0x18) ? 1 : -1];
+typedef char FireLogicSystemMaterialsOffset[(offsetof(FireLogicSystem, m_materials) == 0x10) ? 1 : -1];
 typedef char FireLogicSystemCellsOffset[(offsetof(FireLogicSystem, m_cells) == 0x70) ? 1 : -1];
 // DRAFT STILL NEEDS:
 // - binary allocation size unknown
