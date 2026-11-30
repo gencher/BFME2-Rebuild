@@ -374,6 +374,11 @@ void ScoreKeeper::reset(int playerIndex)
 // FUNCTION: BFME2 0x0039C7B8 size=804 name=?DoXfer@ScoreKeeper@@UAEXPAVXfer@@@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x0039CAE1 size=237 name=??0ScoreKeeper@@QAE@XZ evidence=N:ledger tier=A
+ScoreKeeper::ScoreKeeper()
+{
+	reset(0);
+}
+
 // FUNCTION: BFME2 0x0039CBCE size=546 name=?addObjectBuilt@ScoreKeeper@@QAEXPAVObject@@H@Z evidence=N:ledger tier=A
 // FUNCTION: BFME2 0x0039CDF0 size=301 name=?addObjectDestroyed@ScoreKeeper@@QAEXPBVObject@@@Z evidence=N:ledger tier=A
 // FUNCTION: BFME2 0x0039CF1D size=86 name=?addObjectsDestroyed@ScoreKeeper@@QAEXIPAVPlayer@@I@Z evidence=N:ledger tier=A
