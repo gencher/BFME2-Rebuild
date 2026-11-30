@@ -545,7 +545,7 @@ public:
 	virtual void rva00263404(Rva00263404Source *source);	// slot 141: calls its argument's virtual slot 6 and works on a path; the role is not established, so the ledger's own name stays
 	virtual Bool chooseLocomotorSet(Int);	// slot 142, N:ledger ?chooseLocomotorSet@AIUpdateInterface@@UAE_NH@Z
 	virtual CommandSourceType vslot143() const { return m_lastCommandSource; }	// slot 143, folded `mov eax,[ecx+48h]; ret` 0x005C4AFD
-	virtual void vslot144() {}	// slot 144, the shared `ret` 0x000B3FD0
+	virtual void notifyVictimIsDead() {}	// slot 144 (Zero Hour's name), the shared `ret` 0x000B3FD0
 	virtual void rva00267E46();	// slot 145, ?:placeholder ?rva00267E46@AIUpdateInterface@@UAEXXZ
 	virtual Bool vslot146() { return true; }	// slot 146, the shared `mov al,1; ret` 0x0050B5C6
 	virtual void vslot147() {}	// slot 147, the shared `ret` 0x000B3FD0

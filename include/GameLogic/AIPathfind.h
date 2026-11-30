@@ -285,7 +285,7 @@ public:
 	Bool IsValidMovementPositionForObject(const Coord3D *, Int, Int, const Object *);	// 0x002e909f N:ledger
 	Bool IsPointOnWall(Int, Bool);	// 0x002e940f N:ledger
 	Bool IsWaterCell(Int, Int);	// 0x002e9897 N:ledger
-	Bool IsCliffCell(Int, Int);	// 0x002e98c6 N:ledger
+	Bool IsCliffCell(const Coord3D *pos, Int layer);	// 0x002e98c6 (the map spells the position Int; its getCell call takes a Coord3D pointer)
 	Int isBlockedGateObstacleCell(Int, Int);	// 0x002e98ea N:ledger
 	Int IsNonPinchedCliffCell(Int, Int);	// 0x002e9919 N:ledger
 	Bool IsImpassableCell(Int, Int);	// 0x002e9948 N:ledger
@@ -322,6 +322,8 @@ public:
 	unsigned char bfmeWrapE6E90(void *, void *, void *, void *, void *, void *);	// 0x002f1c25 N:ledger
 	Bool adjustToPossibleDestination(Object *, const LocomotorSet &, Coord3D *);	// 0x002f287a N:ledger
 	void SnapClosestGoalPosition(Object *, Coord3D *);	// 0x002f2b88 N:ledger
+	Bool CanApproachToTarget(Object *obj, const Coord3D *targetPos, Weapon *weapon, Bool flag);	// 0x002fa2dc N:ledger
+	void setIgnoreObstacleID(ObjectID objID);	// Zero Hour's name: stores m_ignoreObstacleID (out of line, an identical-code fold)
 	Bool isAttackViewBlockedByObstacle(const Object *, const Coord3D &, const Object *, const Coord3D &);	// 0x002f314a N:ledger
 	Path * GetAircraftPath(const Object *, const Coord3D *);	// 0x002f3971 N:ledger
 	Bool isViewBlockedByObstacle(const Object *, const Object *);	// 0x002f3b6b N:ledger

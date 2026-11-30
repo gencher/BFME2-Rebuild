@@ -144,6 +144,9 @@ protected:
 	Bool m_waitingForPath;									// +0x49
 	Bool m_tryOneMoreRepath;								// +0x4A
 	Bool m_unk0x4B;											// +0x4B
+
+private:
+	void startMoveSound();									// 0x00347225
 };
 // SIZE 0x4C
 

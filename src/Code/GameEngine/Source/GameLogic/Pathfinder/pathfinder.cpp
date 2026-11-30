@@ -532,9 +532,9 @@ Bool Pathfinder::IsWaterCell(Int pos, Int layer)
 }
 
 // FUNCTION: BFME2 0x002E98C6 size=36 name=?IsCliffCell@Pathfinder@@QAE_NHH@Z evidence=N:ledger tier=A
-Bool Pathfinder::IsCliffCell(Int pos, Int layer)
+Bool Pathfinder::IsCliffCell(const Coord3D *pos, Int layer)
 {
-	PathfindCell *cell = getCell((PathfindLayerEnum)layer, (const Coord3D *)pos);
+	PathfindCell *cell = getCell((PathfindLayerEnum)layer, pos);
 	return cell ? cell->getType() == PathfindCell::CELL_CLIFF : false;
 }
 

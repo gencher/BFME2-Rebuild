@@ -542,6 +542,7 @@ public:
 	Bool isVisibleToPlayer(void *player, Int flag);	// 0x00294471 (EmotionTrackerUpdate::TauntPointFilter::Allow 0x004B0FEB)
 	Bool rva0028F44C(const Object *source) const;	// 0x0028F44C (Armor::adjustDamage 0x001D90A1: the source flanks this object)
 	Real getLocomotorSpeed() const;	// 0x0028AC7D (StealthUpdate::rva00373F59 0x00373F59)
+	Locomotor *getCurLocomotor() const;	// 0x0028AC4E: the AI's current locomotor, NULL without an AI
 	void replaceModelConditionFlags(const Int *flags, Bool forceDrawableUpdate);	// 0x0028CFF5 (StealthUpdate::changeVisualDisguise 0x00374BC8)
 	void forceRefreshSubObjectUpgradeStatus() const;	// 0x0028B3D7 (StealthUpdate::changeVisualDisguise 0x00374BC8)
 	// (ActiveBody::setCorrectDamageState 0x004BE8BD, loadPostProcess 0x004BF40F):
@@ -597,6 +598,7 @@ public:
 	UpdateModule *findUpdateModule(NameKeyType key) const { return (UpdateModule *)findModule(key); }
 	const Weapon *getCurrentWeapon(WeaponSlotType *slot = 0) const;	// 0x0028AEBD
 	void setFiringConditionForCurrentWeapon();	// 0x0028FC8F
+	void preFireCurrentWeapon(const Object *victim, const Coord3D *pos);	// 0x002919A7
 	void fireCurrentWeapon(const Coord3D *pos);	// 0x00291916 (fires the current weapon at pos; AIRampageState helper 0x0034BE57)
 	Bool isMobile() const;						// 0x002907A1 (AIUpdateInterface::privateFacePosition 0x00267D65, privateTightenToPosition 0x00267DAD)
 	Weapon *getWeaponInWeaponSlot(WeaponSlotType slot) const { return m_weaponSet.getWeaponInSlot(slot); }

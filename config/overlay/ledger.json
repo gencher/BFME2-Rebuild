@@ -523,6 +523,26 @@
       "after": "0x00180EB0, 0x00180EF0, 0x00180F70 MATCH"
     },
     {
+      "id": "locomotor-isabovequarterspeed-bool",
+      "rva": "0x001E543F",
+      "op": "set_name",
+      "replace": true,
+      "name": "?isAboveQuarterSpeed@Locomotor@@QAE_NPAVObject@@@Z",
+      "change": "the primary name returns Bool, not Int: every retail caller tests only al after the call, and the Bool body `return m_currentSpeed > getMaxSpeed(obj) * 0.25f;` compiles to the retail bytes (the 32-bit 0/1 is VC7.1's materialisation of the x87 compare)",
+      "pin": {
+        "size": 44,
+        "role": "owned",
+        "name": "?isAboveQuarterSpeed@Locomotor@@QAEHPAVObject@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the seven call sites of 0x001E543F (0x001E7BBF, 0x0026A64A, 0x00344F4B, 0x0034C477, 0x00365F16, 0x00366059, 0x00476E95) all follow the call with `test al,al`; the placeholder alias ?rva001E543F@Rva001E46E1@@QAE_NPAVObject@@@Z already carries the Bool return. AIInternalMoveToState::onEnter 0x0034C146 only matches with a Bool declaration (an Int one gives `test eax,eax`).",
+        "verified": "verify_tu laptop/g2 Locomotor.cpp AIStates.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "Locomotor.cpp 0x001E543F MISNAMED once the body returns Bool",
+      "after": "0x001E543F MATCH under the Bool name"
+    },
+    {
       "id": "locomotorset-xfer-snapshot-slot",
       "rva": "0x001E8730",
       "op": "add_name",
@@ -890,6 +910,26 @@
       "after": "0x002C986B MATCH"
     },
     {
+      "id": "weapon-iswithinattackrange-position-coord3d",
+      "rva": "0x002CB902",
+      "op": "set_name",
+      "replace": true,
+      "name": "?isWithinAttackRange@Weapon@@QBEDPAVObject@@PBVCoord3D@@MH@Z",
+      "change": "the position argument is a const Coord3D pointer, not void *: the body passes it unchanged as the target position of the six-argument isWithinAttackRange (0x002CB35C, PBVCoord3D), and every caller passes a Coord3D (GarrisonContain::attemptBestFirePointPosition its targetPos, the AI attack states their goal positions); the void * spelling forced casts at the callers (G4)",
+      "pin": {
+        "size": 49,
+        "role": "owned",
+        "name": "?isWithinAttackRange@Weapon@@QBEDPAVObject@@PAXMH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x002CB902 tests both arguments for NULL and forwards (source, source position, NULL, targetPos, range, arg) to 0x002CB35C, whose fourth parameter the ledger types const Coord3D *. The body compiles to the same bytes with the typed parameter.",
+        "verified": "verify_tu laptop/g2 Weapon.cpp GarrisonContain.cpp AIStates.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "Weapon.cpp 0x002CB902 MISNAMED with the Coord3D pointer parameter",
+      "after": "0x002CB902 MATCH under the typed name"
+    },
+    {
       "id": "radar-alert-movie-method",
       "rva": "0x002D4341",
       "op": "add_name",
@@ -1002,6 +1042,26 @@
       },
       "before": "MISSING",
       "after": "MATCH"
+    },
+    {
+      "id": "pathfinder-iscliffcell-coord3d",
+      "rva": "0x002E98C6",
+      "op": "set_name",
+      "replace": true,
+      "name": "?IsCliffCell@Pathfinder@@QAE_NPBVCoord3D@@H@Z",
+      "change": "the first parameter is the position pointer, not an Int: IsCliffCell hands it straight to getCell(layer, const Coord3D *) (0x001E3647), and both AIInternalMoveToState callers pass Object::getPosition(); the Int spelling forced a pointer-to-int cast at every caller (G4 cast-call-result ratchet)",
+      "pin": {
+        "size": 36,
+        "role": "owned",
+        "name": "?IsCliffCell@Pathfinder@@QAE_NHH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x002E98C6 pushes its two stack arguments in reverse order and calls 0x001E3647, whose ledger names take (PathfindLayerEnum, const Coord3D *); the callers AIInternalMoveToState::onEnter 0x0034C4E4 and update 0x003475EF push `lea eax,[obj+0x38]` (the object's position) as the first argument. The body compiles to the same bytes with either spelling.",
+        "verified": "verify_tu laptop/g2 pathfinder.cpp AIStates.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "pathfinder.cpp 0x002E98C6 MISNAMED with the Coord3D pointer parameter",
+      "after": "0x002E98C6 MATCH under the typed name"
     },
     {
       "id": "pathfinder-iteratecells-groundpathpassable",

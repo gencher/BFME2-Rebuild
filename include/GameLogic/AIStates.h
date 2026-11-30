@@ -263,19 +263,20 @@ protected:
 class AIAttackAimAtTargetState : public State
 {
 public:
-	AIAttackAimAtTargetState(StateMachine *machine, Bool unk20, Bool unk23)
-		: State(machine, 0x5C57BD74), m_unk0x20(unk20), m_canTurnInPlace(false), m_setLocomotor(false), m_unk0x23(unk23) {}	// 0x0033F3B6 (map placeholder; CRC-32 0x5C57BD74)
+	AIAttackAimAtTargetState(StateMachine *machine, Bool attackingObject, Bool forceAttacking)
+		: State(machine, 0x5C57BD74), m_isAttackingObject(attackingObject), m_canTurnInPlace(false), m_setLocomotor(false), m_isForceAttacking(forceAttacking) {}	// 0x0033F3B6 (map placeholder; CRC-32 0x5C57BD74)
 	virtual StateReturnType update();
 	virtual void onExit(StateExitType status);
+	StateReturnType updateInternal(Bool stopBeforeAim);
 
 protected:
 	virtual const char *GetSnapshotName() const;		// slot 2
 	virtual void xfer(Xfer *xfer);
 
-	Bool m_unk0x20;										// +0x20
+	Bool m_isAttackingObject;							// +0x20 (Zero Hour's name)
 	Bool m_canTurnInPlace;								// +0x21
 	Bool m_setLocomotor;								// +0x22
-	Bool m_unk0x23;										// +0x23
+	Bool m_isForceAttacking;							// +0x23 (Zero Hour's name)
 };
 
 // AIAttackPositionAimAtTargetState: xfer 0x00341275: version 1; Bools +0x20, +0x21.
@@ -1310,7 +1311,7 @@ protected:
 class AIAttackFireWeaponState : public State
 {
 public:
-	AIAttackFireWeaponState(StateMachine *machine, Int unk);	// 0x0033F483 (CRC-32 0x7252E66D)
+	AIAttackFireWeaponState(StateMachine *machine, NotifyWeaponFiredInterface *att);	// 0x0033F483 (CRC-32 0x7252E66D)
 	virtual StateReturnType onEnter();				// slot 4, 0x0034A879
 	virtual void onExit(StateExitType status);
 	virtual StateReturnType update();				// slot 6, 0x0034AAC8
@@ -1320,8 +1321,8 @@ protected:
 	virtual void xfer(Xfer *xfer);				// slot 3 (shared empty 0x0047A69C)
 
 public:
-	Int m_unk0x20;				// +0x20: the constructor 0x0033F483 stores its second argument here
-	Bool m_unk0x24;				// +0x24: the constructor 0x0033F483 clears it
+	NotifyWeaponFiredInterface *const m_att;	// +0x20 (Zero Hour's name): the constructor 0x0033F483 stores its second argument here; not owned
+	Bool m_waitOddFrame;		// +0x24: the constructor 0x0033F483 clears it; update pre-fires on the frame it is set
 };
 // SIZE 0x28
 
@@ -1377,8 +1378,11 @@ protected:
 	virtual const char *GetSnapshotName() const;			// 0x00342972
 	virtual void xfer(Xfer *xfer);
 	virtual Bool computePath();
-	StateReturnType updateInternal();
 
+private:
+	StateReturnType updateInternal();						// private (the map's ?updateInternal@...@@AAE)
+
+protected:
 	Coord3D m_prevVictimPos;								// +0x4C
 	Coord3D m_unk0x58;										// +0x58
 	UnsignedInt m_approachTimestamp;						// +0x64

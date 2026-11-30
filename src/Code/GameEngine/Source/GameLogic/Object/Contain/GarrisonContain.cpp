@@ -483,7 +483,7 @@ Bool GarrisonContain::attemptBestFirePointPosition(Object *source, Weapon *weapo
 		removeObjectFromGarrisonPoint(source, index);
 
 	putObjectAtBestGarrisonPoint(source, NULL, targetPos);
-	if (weapon->isWithinAttackRange(source, (void *)targetPos, 0.0f, 1))
+	if (weapon->isWithinAttackRange(source, targetPos, 0.0f, 1))
 		return TRUE;
 
 	index = getObjectGarrisonPointIndex(source->getID());

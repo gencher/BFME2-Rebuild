@@ -673,12 +673,10 @@ void Locomotor::updateCurrentSpeed(Real targetSpeed, Object *obj)
 }
 
 // FUNCTION: BFME2 0x001E543F size=44 name=?rva001E543F@Rva001E46E1@@QAE_NPAVObject@@@Z evidence=?:placeholder tier=A
-Int Locomotor::isAboveQuarterSpeed(Object *obj)
+Bool Locomotor::isAboveQuarterSpeed(Object *obj)
 {
 	Real current = m_currentSpeed;
-	if (current > getMaxSpeed(obj) * 0.25f)
-		return 1;
-	return 0;
+	return current > getMaxSpeed(obj) * 0.25f;
 }
 
 // FUNCTION: BFME2 0x001E546B size=625 name=?rva001E546B@Rva001E46E1@@QAEXPAVObject@@@Z evidence=?:placeholder tier=A
