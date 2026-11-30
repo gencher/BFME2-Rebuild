@@ -360,6 +360,18 @@ void CastleBehavior::rva0039792B()
 // FUNCTION: BFME2 0x00397B03 size=134 name=?rva00397B03@CastleBehavior@@QAEXW4ObjectStatusTypes@@_N@Z evidence=?:placeholder
 
 // FUNCTION: BFME2 0x00397B89 size=80 name=?checkValid@BfmeItemE63@@QAE_NXZ evidence=N:ledger
+Bool CastleMemberBehavior::checkValid()
+{
+	Object *castle = TheGameLogic->findObjectByID(m_14);
+	if (!castle || castle->isEffectivelyDead())
+		return true;
+	const ModelConditionFlags &conditions = castle->getModelConditionFlags();
+	if (conditions.testShifted((ModelConditionFlagType)219) || conditions.testShifted((ModelConditionFlagType)218) ||
+		conditions.testShifted((ModelConditionFlagType)69))
+		return true;
+	UnsignedByte bit = (conditions.m_bits[1] >> 30) & 1;
+	return bit;
+}
 
 // FUNCTION: BFME2 0x00397BD9 size=187 name=?onStateChanged@Rva00397BD9@@UAEXHHH@Z evidence=?:placeholder
 void CastleMemberBehavior::onBodyDamageStateChange(const DamageInfo *, BodyDamageType, BodyDamageType newState)

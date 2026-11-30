@@ -32,6 +32,7 @@ public:
 
 
 	virtual NameKeyType getModuleNameKey() const;
+	Bool checkValid();
 
 protected:
 	virtual const char *GetSnapshotName() const;
