@@ -40,6 +40,11 @@ public:
 	static bool Set_Device_Resolution(int w = -1, int h = -1, int bits = -1, int windowed = -1, bool resize_window = false);	// 0x00116FC0
 
 	static void Sync(unsigned int sync_time);					// 0x00117490
+	static bool Init(void *hwnd, char *defaultpal, bool lite);	// 0x00118040
+	static bool Shutdown(void);									// 0x001180E0
+	static void Set_Ext_Swap_Interval(long swap);				// 0x001174B0
+	static void Set_Collision_Box_Display_Mask(int mask);		// 0x001174D0 (Zero Hour's name)
+	static void Set_Texture_Bitdepth(int bitdepth);			// 0x00116E40 (Zero Hour's name)
 	static bool Prepare_Render_New_Frame(void);					// 0x001172B0: false when the device cannot render this frame
 	static bool Begin_Render(bool clear, bool clearz, const Vector3 &color, float dest_alpha);	// 0x00118170
 	static void Normalize_Coordinates(int x, int y, float &fx, float &fy);	// 0x001184D0: pixel coordinates to 0..1 screen coordinates

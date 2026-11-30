@@ -11,9 +11,12 @@
 class W3DFileSystem : public FileFactoryClass
 {
 public:
+	W3DFileSystem();												// 0x00078429: installs itself as _TheFileFactory
 	virtual FileClass *Get_File(const char *filename);			// slot 1, 0x00078780: a new GameFileClass for the name
 	virtual void Return_File(FileClass *file) { ::delete file; }	// slot 2, 0x004FC957
 };
 // SIZE 0x04
+
+extern W3DFileSystem *TheW3DFileSystem;	// VA 0x00DE1FAC (W3DDisplay::init creates it)
 
 #endif

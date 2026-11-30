@@ -33,6 +33,8 @@ public:
 	void Flush(RenderInfoClass &rinfo);
 	W3DDynamicLight *getADynamicLight();
 	void setCustomPassMode(Int mode) { m_customPassMode = mode; }	// Zero Hour's name
+	void setGlobalLight(LightClass *light, Int lightIndex);		// 0x0006E52A (Zero Hour's name)
+	void setInfantryLight(LightClass *light, Int lightIndex);	// 0x0006E567: the matching light of the infantry environment
 
 protected:
 	void renderOneObject(RenderInfoClass &rinfo, RenderObjClass *robj, Int localPlayerIndex, Int flags);
@@ -67,3 +69,38 @@ protected:
 };
 
 typedef char RTS3DSceneSize[(sizeof(RTS3DScene) == 0x818) ? 1 : -1];
+
+// The scene of the 3D interface models (the mouse cursor model): a plain SimpleSceneClass with its own render
+// (0x108 bytes; the constructor is a COMDAT, 0x0006EE5D).
+class RTS3DInterfaceScene : public SimpleSceneClass
+{
+public:
+	RTS3DInterfaceScene();
+
+protected:
+	virtual void Customized_Render(RenderInfoClass &rinfo);
+};
+
+typedef char RTS3DInterfaceSceneSize[(sizeof(RTS3DInterfaceScene) == 0x108) ? 1 : -1];
+
+// The 2D scene, a scene and a subsystem like RTS3DScene (0x11C bytes; the constructor is a COMDAT, 0x0006F9D6).
+class RTS2DScene : public SimpleSceneClass, public SubsystemInterface
+{
+public:
+	RTS2DScene();
+
+	virtual void init();
+	virtual void reset();
+	virtual void update();
+	virtual void draw();
+
+	void doRender(CameraClass *camera);		// 0x0006EE27
+
+protected:
+	virtual void Customized_Render(RenderInfoClass &rinfo);
+
+	RenderObjClass *m_status;					// +0x114
+	CameraClass *m_camera;						// +0x118
+};
+
+typedef char RTS2DSceneSize[(sizeof(RTS2DScene) == 0x11C) ? 1 : -1];

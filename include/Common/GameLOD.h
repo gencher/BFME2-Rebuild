@@ -31,6 +31,7 @@ public:
     int rva00202613(float fps);			// The highest dynamic level whose MinimumFPS is below fps, else 0
     void rva00202633(int level);		// Copies dynamic record `level` into the current settings
     unsigned char get() const;			// 0x002026C7 the byte at +0x17AA (the map spells the class Rva002026C7ByteField)
+    StaticGameLODLevel findStaticLODLevel();	// 0x00203288
     bool rva00202739(int level);		// Changes the static level (applies it through rva002022E9)
     bool rva0020276C(int level);		// Changes the dynamic level
     void rva00202790(int level);		// Changes the audio level (0 or 1)

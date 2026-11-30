@@ -66,7 +66,7 @@ public:
     virtual void setClipRegion(IRegion2D *) = 0;
     virtual bool isClippingEnabled() = 0;
     virtual void enableClipping(bool) = 0;
-    virtual void slot45() = 0;
+    virtual void setTimeOfDay(Int timeOfDay) = 0;	// slot 45
     virtual void slot46() = 0;
     virtual void createLightPulse(const Coord3D *, const RGBColor *, float, float, unsigned int, unsigned int) = 0;
     virtual void slot48(float) = 0;
@@ -152,7 +152,7 @@ protected:
     unsigned char pad19[3];
     View * m_viewList;
     Vector3 m_clearColor;	// +0x20: the colour W3DDisplay's frame clears the back buffer to
-    unsigned int field2C;
+    DebugDisplayInterface *m_debugDisplay;	// +0x2C the display the debug callback draws through
     DebugDisplayCallback * m_debugDisplayCallback;
     void * m_debugDisplayUserData;
     VideoStreamInterface *field38;	// the playing movie (VideoStreamInterface slot 7, close, is called by 0x0025D19E)
@@ -229,5 +229,9 @@ protected:
 };
 
 extern Display *TheDisplay;
+
+// The audio debug display (Zero Hour's DebugDisplay.h); an empty body in this build (the shared return at
+// 0x000B3FD0), which W3DDisplay::init installs when the command line asks for it.
+extern Display::DebugDisplayCallback AudioDebugDisplay;
 
 typedef char DisplaySizeCheck[sizeof(Display)==0x144?1:-1];

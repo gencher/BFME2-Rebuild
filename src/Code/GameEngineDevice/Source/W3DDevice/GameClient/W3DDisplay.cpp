@@ -29,6 +29,17 @@
 #include "GameClient/W3DTerrainTracks.h"
 #include "GameClient/W3DHordeModelDraw.h"
 #include "GameClient/W3DView.h"
+#include "Common/Errors.h"
+#include "Common/GlobalLanguage.h"
+#include "GameClient/FontLibrary.h"
+#include "GameClient/W3DShaderManager.h"
+#include "WW3D2/SimpleStreakRendererClass.h"
+#include "WW3D2/AssetInit.h"
+#include "WW3D2/SortingRendererClass.h"
+#include "WW3D2/LightClass.h"
+#include "GameClient/W3DFileSystem.h"
+#include "GameClient/W3DAssetSubsystem.h"
+#include "GameClient/W3DDebugDisplay.h"
 #include "GameClient/BfmeItemKA.h"
 #include "GameClient/VideoSubtitleManager.h"
 #include "GameClient/Video.h"
@@ -67,6 +78,8 @@ Real BfmeAverageFPSRatio = 0.0f;
 UnsignedInt BfmeNetworkRunAheadChangeFrame = 0;
 
 RTS3DScene *W3DDisplay::m_3DScene = 0;
+RTS2DScene *W3DDisplay::m_2DScene = 0;
+RTS3DInterfaceScene *W3DDisplay::m_3DInterfaceScene = 0;
 
 // The client frame the display last drew and the animation clock it drives (W3DDisplay::reset rewinds both).
 UnsignedInt W3DDisplayLastFrame = ~0;
@@ -755,6 +768,131 @@ unsigned int SubTitleManager::GetColor(int index)
 // FUNCTION: BFME2 0x00046A27 size=41 name=?rva00046A27@SubTitleManager@@QAEXXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x00046A50 size=1594 name=?init@W3DDisplay@@UAEXXZ evidence=N:ledger tier=A
+void W3DDisplay::init()
+{
+	if (m_initialized)
+		return;
+
+	// create our file system for W3D
+	TheW3DFileSystem = new W3DFileSystem;
+
+	WWMath::Init();
+
+	// create the 3D interface scene, the 2D scene and the 3D scene
+	m_3DInterfaceScene = new RTS3DInterfaceScene;
+	m_3DInterfaceScene->Set_Ambient_Light(Vector3(1.0f, 1.0f, 1.0f));
+	m_2DScene = new RTS2DScene;
+	m_2DScene->Set_Ambient_Light(Vector3(1.0f, 1.0f, 1.0f));
+	m_3DScene = new RTS3DScene;
+
+	Int i;
+	for (i = 0; i < TheWritableGlobalData->m_numberGlobalLights; i++)
+	{
+		m_myLight[i] = new LightClass(LightClass::DIRECTIONAL);
+		m_secondaryLights[i] = new LightClass(LightClass::DIRECTIONAL);
+	}
+	setTimeOfDay(TheWritableGlobalData->m_timeOfDay);
+	for (i = 0; i < TheWritableGlobalData->m_numberGlobalLights; i++)
+	{
+		m_3DScene->setGlobalLight(m_myLight[i], i);
+		m_3DScene->setInfantryLight(m_secondaryLights[i], i);
+	}
+
+	if (TheWritableGlobalData->m_incrementalAGPBuf)
+		SortingRendererClass::SetMinVertexBufferSize(1);
+
+	if (WW3D::Init(ApplicationHWnd, NULL, false) != true)
+		throw ERROR_INVALID_D3D;
+
+	WW3D::Set_Prelit_Mode(WW3D::PRELIT_MODE_LIGHTMAP_MULTI_PASS);
+	WW3D::Set_Collision_Box_Display_Mask(0x00);
+	WW3D::Enable_Static_Sort_Lists(true);
+	WW3D::Set_Thumbnail_Enabled(false);
+	WW3D::Set_Screen_UV_Bias(TRUE);
+	WW3D::Set_Texture_Bitdepth(32);
+
+	setWindowed(TheWritableGlobalData->m_windowed);
+
+	// create a 2D renderer helper
+	m_2DRender = new Render2DClass;
+
+	if (TheGameLODManager && TheGameLODManager->m_staticLevel == STATIC_GAME_LOD_UNKNOWN)
+		TheGameLODManager->rva00202739(TheGameLODManager->findStaticLODLevel());
+
+	setWidth(TheWritableGlobalData->m_xResolution);
+	setHeight(TheWritableGlobalData->m_yResolution);
+	setBitDepth(32);
+
+	{
+		DX8DeviceLock lock;
+		if (!WW3D::Set_Render_Device(0, getWidth(), getHeight(), getBitDepth(), getWindowed(), true, false, true))
+		{
+			// the requested mode failed: fall back to 800x600
+			TheWritableGlobalData->m_xResolution = 800;
+			TheWritableGlobalData->m_yResolution = 600;
+			setWidth(TheWritableGlobalData->m_xResolution);
+			setHeight(TheWritableGlobalData->m_yResolution);
+			if (WW3D::Set_Render_Device(0, getWidth(), getHeight(), getBitDepth(), getWindowed(), true, false, true) != true)
+			{
+				WW3D::Shutdown();
+				WWMath::Shutdown();
+				throw ERROR_INVALID_D3D;
+			}
+		}
+
+		if (getWindowed())
+			WW3D::Set_Ext_Swap_Interval(0);
+		else
+			clipCursorToClient();
+	}
+
+	m_2DRender->Set_Coordinate_Range(RectClass(0.0f, 0.0f, (float)getWidth(), (float)getHeight()));
+
+	TheW3DAssetSubsystem = new W3DAssetSubsystem;
+	InitializeAssetManager(TheWritableGlobalData->m_unk0xD38, TheWritableGlobalData->m_unk0xD3C, TheWritableGlobalData->m_unk0xD48 > 0);
+	if (TheWritableGlobalData->m_unk0x11C8)
+		bfmeClearReceiverFlag(0);
+
+	if (TheWritableGlobalData->m_gammaAdjustment != 1.0f)
+		setGamma(TheWritableGlobalData->m_gammaAdjustment, 0.0f, 1.0f, false);
+
+	{
+		DX8DeviceLock lock;
+		W3DShaderManager::init();
+	}
+
+	SimpleStreakRendererClass::Init(TheWritableGlobalData->m_useShadowMapping);
+
+	m_nativeDebugDisplay = new W3DDebugDisplay;
+	m_debugDisplay = m_nativeDebugDisplay;
+	if (m_nativeDebugDisplay)
+	{
+		m_nativeDebugDisplay->init();
+		GameFont *font;
+		if (TheGlobalLanguageData && !TheGlobalLanguageData->m_nativeDebugDisplay.name.isEmpty())
+		{
+			font = TheFontLibrary->getFont(&TheGlobalLanguageData->m_nativeDebugDisplay.name,
+				(float)TheGlobalLanguageData->m_nativeDebugDisplay.size, TheGlobalLanguageData->m_nativeDebugDisplay.bold);
+		}
+		else
+		{
+			AsciiString fixedSys("FixedSys");
+			font = TheFontLibrary->getFont(&fixedSys, 8.0f, false);
+		}
+		m_nativeDebugDisplay->setFont(font);
+		m_nativeDebugDisplay->setFontHeight(13);
+		m_nativeDebugDisplay->setFontWidth(9);
+	}
+
+	m_initialized = TRUE;
+
+	if (TheWritableGlobalData->m_unk0x9C3)
+		m_debugDisplayCallback = StatDebugDisplay;
+	else if (TheWritableGlobalData->m_unk0x9C4)
+		m_debugDisplayCallback = AudioDebugDisplay;
+	else
+		m_debugDisplayCallback = TheWritableGlobalData->m_unk0x9C8 ? AnimDebugDisplay : NULL;
+}
 
 // FUNCTION: BFME2 0x000470D5 size=216 name=?Rva000470D5GetTexture@@YA?AVBFME2ParticleTextureHandle@@PBURva000470D5Source@@@Z evidence=?:placeholder tier=A
 static TextureAsset getImageTexture(const Image *image)
