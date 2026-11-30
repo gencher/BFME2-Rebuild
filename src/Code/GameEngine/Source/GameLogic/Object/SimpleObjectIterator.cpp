@@ -5,6 +5,9 @@
 // Extents and edges are hypotheses; byte verification alone does not establish original TU boundaries.
 // Edges: left=unknown-rows right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:K, hypothesis:cohesion, hypothesis:name:Z
+#include "GameLogic/SimpleObjectIterator.h"
+#include <algorithm>
+
 // FUNCTION: BFME2 0x00549D30 size=75 name=?Rva00549D30Median@@YAABURva00549D30Elem@@ABU1@00@Z evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x00549DCB size=39 name=?rva00549DCB@Rva00549DCB@@QBE_NABQAUFoo00549DCB@@0@Z evidence=?:placeholder tier=B hypothesis:K
@@ -22,6 +25,9 @@
 // FUNCTION: BFME2 0x0054A82C size=75 name=?nextWithNumeric@Rva0054A82C@@QAEHPAH@Z evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x0054B7B7 size=69 name=??0SimpleObjectIterator@@QAE@XZ evidence=N:ledger tier=B hypothesis:name:Z
+SimpleObjectIterator::SimpleObjectIterator()
+{
+}
 
 // FUNCTION: BFME2 0x0054B7FC size=8 name=?next@SimpleObjectIterator@@UAEHXZ evidence=N:ledger tier=B hypothesis:cohesion
 
@@ -30,6 +36,34 @@
 // FUNCTION: BFME2 0x0054B81A size=54 name=??1SimpleObjectIterator@@UAE@XZ evidence=N:ledger tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x0054BBB5 size=37 name=?insert@SimpleObjectIterator@@QAEXHM@Z evidence=N:ledger tier=B hypothesis:K
+void SimpleObjectIterator::insert(Int object, Real key)
+{
+	ObjectKey entry;
+	entry.obj = (Object *)object;
+	entry.numeric = key;
+	m_keys.push_back(entry);
+}
 
 // FUNCTION: BFME2 0x0054C64A size=223 name=?sort@SimpleObjectIterator@@QAEXW4IterOrderType@@@Z evidence=N:ledger tier=B hypothesis:K
+void SimpleObjectIterator::sort(IterOrderType order)
+{
+	if (m_keys.empty())
+		return;
+	switch (order)
+	{
+	case ITER_SORTED_NEAR_TO_FAR:
+		std::sort(m_keys.begin(), m_keys.end(), ObjectKeyNearToFar());
+		break;
+	case ITER_SORTED_FAR_TO_NEAR:
+		std::sort(m_keys.begin(), m_keys.end(), ObjectKeyFarToNear());
+		break;
+	case ITER_SORTED_CHEAP_TO_EXPENSIVE:
+		std::sort(m_keys.begin(), m_keys.end(), ObjectKeyCheapToExpensive());
+		break;
+	case ITER_SORTED_EXPENSIVE_TO_CHEAP:
+		std::sort(m_keys.begin(), m_keys.end(), ObjectKeyExpensiveToCheap());
+		break;
+	}
+	m_cursor = m_keys.begin();
+}
 
