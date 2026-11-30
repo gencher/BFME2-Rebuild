@@ -5,6 +5,10 @@
 // Extents and edges are hypotheses; byte verification alone does not establish original TU boundaries.
 // Edges: left=unknown-rows right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:K, hypothesis:padding
+#include "collisionmanager/CollisionManagerImpl.h"
+#include "collisionmanager/CollisionNodePool.h"
+#include "GameClient/W3DTerrainVisualBase.h"
+#include "Common/Xfer.h"
 // FUNCTION: BFME2 0x007589F0 size=59 name=?collectAll@Rva007589F0@@QAEXXZ evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x00758A30 size=19 name=?rva00758A30@Rva009A2A20Table@@QAEXXZ evidence=?:placeholder tier=B hypothesis:K
@@ -12,6 +16,17 @@
 // FUNCTION: BFME2 0x00758A50 size=68 name=?nextNode@Rva009A2AB0Iter@@QAEPAURva009A2AB0Node@@XZ evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x00758AA0 size=71 name=?bfmeFreeZT@BfmeListZT@@QAEXPAUBfmeNodeZT@@@Z evidence=N:ledger tier=B hypothesis:K
+void CollisionNodePool::releaseNode(CollisionNode *node)
+{
+	if (m_cursor == node)
+		m_cursor = m_cursor->m_next;
+	if (node->m_next != 0)
+		node->m_next->m_prevLink = node->m_prevLink;
+	*node->m_prevLink = node->m_next;
+	node->m_prevLink = 0;
+	node->m_next = m_spare;
+	m_spare = node;
+}
 
 // FUNCTION: BFME2 0x00758B20 size=59 name=?collectAll@Rva00758B20@@QAEXXZ evidence=?:placeholder tier=B hypothesis:K
 
@@ -34,6 +49,11 @@
 // FUNCTION: BFME2 0x00758CE0 size=12 name=?combineWords@Rva00758CC0@@QBEIXZ evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x00758CF0 size=27 name=?xfer@W3DTerrainVisualBase@@MAEXPAVXfer@@@Z evidence=N:ledger tier=B hypothesis:K
+void W3DTerrainVisualBase::xfer(Xfer *xfer)
+{
+	Xfer::Version version(1, 1);
+	*xfer == version;
+}
 
 // FUNCTION: BFME2 0x00758D10 size=193 name=?bfmeOneCGD@CollisionManagerImpl@@QAEXXZ evidence=N:ledger tier=A
 
@@ -64,4 +84,15 @@
 // FUNCTION: BFME2 0x0075A1A0 size=750 name=?rva0075A1A0@CollisionManagerImpl@@QAEXXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0075A490 size=41 name=?Update@CollisionManagerImpl@@QAEXXZ evidence=N:ledger tier=A
+void CollisionManagerImpl::Update()
+{
+	if (m_first != 0)
+	{
+		m_busy = true;
+		bfmeOneCGD();
+		UpdateSort();
+		bfmeTwoCGD();
+		m_busy = false;
+	}
+}
 
