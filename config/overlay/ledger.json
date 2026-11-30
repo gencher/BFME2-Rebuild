@@ -2422,6 +2422,26 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
+    },
+    {
+      "id": "aistructurecreeptactic-vslot04",
+      "rva": "0x0008BB81",
+      "op": "add_name",
+      "name": "?vslot04@AIStructureCreepTactic@@UAEIXZ",
+      "shared_with": [],
+      "change": "add accepted name for the shared dword getter (mov eax,[ecx+0x5C]; ret) as AIStructureCreepTactic's vtable slot 4 target; the row already accepts View and DwordField names for the same body used by other vtables",
+      "pin": {
+        "size": 4,
+        "role": "owned",
+        "name": "?slot102@View@@UAE?AW4DrawableID@@XZ"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "??_7AIStructureCreepTactic@@6B@ at 0x008722EC slot 4 -> 0x0048BB81 (mov eax,[ecx+0x5C]; ret); judge at base: 'code target identity at 0x8BB81: compiled as ?vslot04@AIStructureCreepTactic@@UAEIXZ; the ledger name is ?slot102@View@@...'",
+        "verified": "verify_tu --overlay-effect AIStructureCreepTactic.cpp"
+      },
+      "before": "0x005AB91D WRONG_REFERENCE; 0x005AB9AF lost MATCH",
+      "after": "0x005AB91D MATCH; 0x005AB9AF MATCH"
     }
   ]
 }
