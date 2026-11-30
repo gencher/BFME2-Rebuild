@@ -106,6 +106,7 @@ public:
 	const AsciiString &GetSubClassImageName(UnsignedInt classIndex, UnsignedInt subClass);	// 0x0021B1B4
 	const AsciiString &GetButtonImageName(UnsignedInt classIndex, UnsignedInt subClass);	// 0x0021B22E
 	const AsciiString &GetButtonImageName(const class CreateAHeroHero *hero);	// 0x0021B670: the button of the hero's class and sub-class, or the empty string
+	const class CreateAHeroHero *GetHeroForPlayer(const class Player *player);	// 0x0021B5D6: the player's create-a-hero hero, or null
 	const AsciiString &GetSubClassDescTag(UnsignedInt classIndex, UnsignedInt subClass);	// 0x0021B2A2
 	const AsciiString &GetSubClassUpgradeName(UnsignedInt classIndex, UnsignedInt subClass);	// 0x0021A15D
 	void *GetBlingBinder(UnsignedInt index);		// 0x0021A106: the binder record at index, or null

@@ -8,17 +8,22 @@
 #define BFME2_AISIDEBUILDLIST_H
 
 #include "Common/GameType.h"
+#include "Common/AsciiString.h"
 
 class BuildListInfo;
 
 class AISideBuildList
 {
 public:
+	virtual ~AISideBuildList();						// +0x00 vtable; ~TAiData 0x002FDF72 deletes the chain through slot 0
 	void addInfo(BuildListInfo *info);
 
+	AsciiString m_side;								// +0x04
 protected:
-	UnsignedByte m_unk0x00[0x8];					// +0x00, not touched by addInfo
 	BuildListInfo *m_head;							// +0x08, first entry of the chain
+public:
+	AISideBuildList *m_next;						// +0x0C, the chain TAiData +0xF8 heads
 };
+typedef char AISideBuildList_size[(sizeof(AISideBuildList) == 0x10) ? 1 : -1];
 
 #endif

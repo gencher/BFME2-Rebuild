@@ -195,6 +195,33 @@ void TAiData::xfer( Xfer *xfer )
 // FUNCTION: BFME2 0x002FDF11 size=11 name=?count@Rva002FDF11Fields@@QAEHXZ evidence=?:placeholder
 
 // FUNCTION: BFME2 0x002FDF72 size=201 name=??1TAiData@@UAE@XZ evidence=N:ledger
+TAiData::~TAiData()
+{
+	AISideInfo *sideInfo = m_sideInfo;
+	m_sideInfo = 0;
+	while (sideInfo)
+	{
+		AISideInfo *doomed = sideInfo;
+		sideInfo = sideInfo->m_next;
+		::delete doomed;
+	}
+	AIAttackPrioritySet *prioritySet = m_attackPrioritySets;
+	m_attackPrioritySets = 0;
+	while (prioritySet)
+	{
+		AIAttackPrioritySet *doomed = prioritySet;
+		prioritySet = prioritySet->m_next;
+		::delete doomed;
+	}
+	AISideBuildList *buildList = m_sideBuildLists;
+	m_sideBuildLists = 0;
+	while (buildList)
+	{
+		AISideBuildList *doomed = buildList;
+		buildList = buildList->m_next;
+		::delete doomed;
+	}
+}
 
 // FUNCTION: BFME2 0x002FE03B size=6 name=?GetSnapshotName@TAiData@@UBEPBDXZ evidence=N:ledger
 
@@ -235,6 +262,39 @@ void AI::destroyGroup(AIGroup *group)
 // FUNCTION: BFME2 0x002FE76B size=46 name=?find@Rva002FE76BListPrefix@@QAEPAVRva001DB09DDwordField@@H@Z evidence=?:placeholder
 
 // FUNCTION: BFME2 0x002FE799 size=228 name=?xfer@AI@@UAEXPAVXfer@@@Z evidence=N:ledger
+void AI::xfer(Xfer *xfer)
+{
+	if (xfer->IsCRC())
+	{
+		*xfer == static_cast<Snapshot &>(*m_pathfinder);
+
+		AsciiString marker;
+		TAiData *aiData = m_aiData;
+		while (aiData)
+		{
+			marker.set("MARKER:TAiData");
+			*xfer == marker;
+			*xfer == static_cast<Snapshot &>(*aiData);
+			aiData = aiData->m_next;
+		}
+
+		for (_STL::list<AIGroup *>::iterator it = m_groupList.begin(); it != m_groupList.end(); ++it)
+		{
+			if (*it)
+			{
+				marker.set("MARKER:AIGroup");
+				*xfer == marker;
+				*xfer == static_cast<Snapshot &>(**it);
+			}
+		}
+	}
+	else
+	{
+		xfer->Version1();
+		*xfer == m_nextGroupID;
+		xfer->XferRawBytes(&m_nextFormationID, 4);
+	}
+}
 
 // FUNCTION: BFME2 0x002FE87D size=45 name=?Rva002FE87DConstruct@@YAXPAXPBX@Z evidence=?:placeholder
 

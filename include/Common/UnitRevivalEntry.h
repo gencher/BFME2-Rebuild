@@ -28,7 +28,9 @@ public:
 	Int revivalEntryCalcCostToBuild(const Player *player, Object *object);	// 0x0037E18A
 	Int revivalEntryCalcTimeToBuild(const Player *player, Object *object);	// 0x0037E1FD
 
-	unsigned char m_unk0x0[0x94];									// +0x0 not established beyond the constructor's stores
+	const Image *m_reviveImage;									// +0x0 returned by calcButtonImage (0x0037EBEA) while +0xA0 is set
+	const Image *m_cachedImage;										// +0x4 the create-a-hero button image calcButtonImage looks up once (0x0037EBEA)
+	unsigned char m_unk0x8[0x94 - 0x8];								// +0x8 not established beyond the constructor's stores
 	Int m_buildCost;												// +0x94 ThingTemplate::m_buildCost (ctor 0x0037E289, setThingTemplateName 0x0037E3D9)
 	Int m_unk0x98;													// +0x98 -1 until the entry is queued, then the frame (productionSystemQueueCreateUnit)
 	UnsignedInt m_buildFrames;										// +0x9C the template's build time converted to an unsigned int (ctor 0x0037E289, setThingTemplateName 0x0037E3D9)
