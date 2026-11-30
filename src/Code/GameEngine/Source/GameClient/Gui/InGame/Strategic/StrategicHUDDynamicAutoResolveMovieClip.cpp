@@ -5,19 +5,55 @@
 // Extents and edges are hypotheses; byte verification alone does not establish original TU boundaries.
 // Edges: left=unknown-rows right=rests-on:name; proof_first=false
 // Hypothesis rules: hypothesis:K
+#include <ctype.h>
+#include <stdlib.h>
+#include "GameClient/DynamicAutoResolveMovieClip.h"
+
 // FUNCTION: BFME2 0x005FBE5B size=23 name=?OnClosed@Impl@DynamicAutoResolveMovieClip@StrategicHUD@@QAEXPBD@Z evidence=N:ledger tier=B hypothesis:K
+void StrategicHUD::DynamicAutoResolveMovieClip::Impl::OnClosed(const char *path)
+{
+	if (m_state == 2)
+	{
+		m_state = 3;
+		m_owner->notifyClosed();
+	}
+}
 
 // FUNCTION: BFME2 0x005FBE72 size=16 name=?OnSkipButtonClicked@Impl@DynamicAutoResolveMovieClip@StrategicHUD@@QAEXPBD@Z evidence=N:ledger tier=B hypothesis:K
+void StrategicHUD::DynamicAutoResolveMovieClip::Impl::OnSkipButtonClicked(const char *path)
+{
+	if (m_state == 1)
+		m_owner->notifySkipButtonClicked();
+}
 
 // FUNCTION: BFME2 0x005FBE82 size=56 name=?OnPanelUnloaded@Impl@DynamicAutoResolveMovieClip@StrategicHUD@@QAEXPBDP823@AEXH@Z@Z evidence=N:ledger tier=B hypothesis:K
+void StrategicHUD::DynamicAutoResolveMovieClip::Impl::OnPanelUnloaded(const char *path, PanelUnloaded notify)
+{
+	if (!path)
+		return;
+	if (!isdigit(*path))
+		return;
+	int index = atoi(path);
+	if (index < 0 || index >= 5)
+		return;
+	(m_owner->*notify)(index);
+}
 
 // FUNCTION: BFME2 0x005FBEBA size=30 name=?rva005FBEBA@Rva005FBEBA@@QAEXXZ evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x005FBED8 size=157 name=?OnOpen@Impl@DynamicAutoResolveMovieClip@StrategicHUD@@QAEXPBD@Z evidence=N:ledger tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x005FBF75 size=17 name=?OnAllyPanelUnloaded@Impl@DynamicAutoResolveMovieClip@StrategicHUD@@QAEXPBD@Z evidence=N:ledger tier=B hypothesis:K
+void StrategicHUD::DynamicAutoResolveMovieClip::Impl::OnAllyPanelUnloaded(const char *path)
+{
+	OnPanelUnloaded(path, &DynamicAutoResolveMovieClip::notifyAllyPanelUnloaded);
+}
 
 // FUNCTION: BFME2 0x005FBF86 size=17 name=?OnEnemyPanelUnloaded@Impl@DynamicAutoResolveMovieClip@StrategicHUD@@QAEXPBD@Z evidence=N:ledger tier=B hypothesis:K
+void StrategicHUD::DynamicAutoResolveMovieClip::Impl::OnEnemyPanelUnloaded(const char *path)
+{
+	OnPanelUnloaded(path, &DynamicAutoResolveMovieClip::notifyEnemyPanelUnloaded);
+}
 
 // FUNCTION: BFME2 0x005FBFE5 size=69 name=?SetResult@Impl@DynamicAutoResolveMovieClip@StrategicHUD@@QAEXH@Z evidence=N:ledger tier=A
 
@@ -26,8 +62,16 @@
 // FUNCTION: BFME2 0x005FC064 size=280 name=?OnPanelLoaded@Impl@DynamicAutoResolveMovieClip@StrategicHUD@@QAEXPBDP823@AEXHHABVAsciiString@@@Z@Z evidence=N:ledger tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x005FC17C size=17 name=?OnAllyPanelLoaded@Impl@DynamicAutoResolveMovieClip@StrategicHUD@@QAEXPBD@Z evidence=N:ledger tier=B hypothesis:K
+void StrategicHUD::DynamicAutoResolveMovieClip::Impl::OnAllyPanelLoaded(const char *path)
+{
+	OnPanelLoaded(path, &DynamicAutoResolveMovieClip::notifyAllyPanelLoaded);
+}
 
 // FUNCTION: BFME2 0x005FC18D size=17 name=?OnEnemyPanelLoaded@Impl@DynamicAutoResolveMovieClip@StrategicHUD@@QAEXPBD@Z evidence=N:ledger tier=B hypothesis:K
+void StrategicHUD::DynamicAutoResolveMovieClip::Impl::OnEnemyPanelLoaded(const char *path)
+{
+	OnPanelLoaded(path, &DynamicAutoResolveMovieClip::notifyEnemyPanelLoaded);
+}
 
 // FUNCTION: BFME2 0x005FC19E size=8 name=?rva005FC19E@Rva005FC19E@@QAEXH@Z evidence=?:placeholder tier=B hypothesis:K
 
