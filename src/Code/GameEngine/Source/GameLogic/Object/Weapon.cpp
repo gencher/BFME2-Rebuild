@@ -957,11 +957,11 @@ const WeaponTemplate *WeaponStore::findWeaponTemplate(const AsciiString &name) c
 }
 
 // FUNCTION: BFME2 0x002CB902 size=49 name=?isWithinAttackRange@Weapon@@QBEDPAVObject@@PAXMH@Z evidence=N:ledger tier=A
-char Weapon::isWithinAttackRange(Object *source, void *targetPos, Real range, Int arg) const
+char Weapon::isWithinAttackRange(Object *source, const Coord3D *targetPos, Real range, Int arg) const
 {
 	if (source == NULL || targetPos == NULL)
 		return 0;
-	return const_cast<Weapon *>(this)->isWithinAttackRange(source, source->getPosition(), NULL, (const Coord3D *)targetPos, range, arg);
+	return const_cast<Weapon *>(this)->isWithinAttackRange(source, source->getPosition(), NULL, targetPos, range, arg);
 }
 
 // FUNCTION: BFME2 0x002CB933 size=52 name=?isWithinAttackRange@Weapon@@QBE_NPBVObject@@0MH@Z evidence=N:ledger tier=A

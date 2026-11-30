@@ -259,7 +259,7 @@ public:
 	Bool isTooClose(const Object *source, const Object *victim) const;					// 0x002C9AFE
 	Bool isTooClose(const Object *source, const Coord3D *pos) const;					// 0x002C9B3D
 	Bool isWithinAttackRange(const Object *source, const Object *victim, Real range, Int arg) const;	// 0x002CB933
-	char isWithinAttackRange(Object *source, void *targetPos, Real range, Int arg) const;	// 0x002CB902 (map: ?isWithinAttackRange@Weapon@@QBEDPAVObject@@PAXMH@Z; the position twin of 0x002CB933)
+	char isWithinAttackRange(Object *source, const Coord3D *targetPos, Real range, Int arg) const;	// 0x002CB902 (the position twin of 0x002CB933; the map spells the position void *)
 	// 0x002CB35C: its last argument is never read; 0x002CB933 and 0x002CB902 push their own Int
 	// argument straight into it (no bool conversion), so it is declared Int here.
 	Bool isWithinAttackRange(Object *source, const Coord3D *pos, Object *victim, const Coord3D *pos2, Real range, Int arg);	// 0x002CB35C
