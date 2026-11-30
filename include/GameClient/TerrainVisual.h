@@ -6,9 +6,15 @@
 #define BFME2_GAMECLIENT_TERRAINVISUAL_H
 
 #include "Common/AsciiString.h"
+#include "Common/GameType.h"
 #include "GameLogic/Map/AreaSet.h"
 
 class ChunkInputStream;
+class Coord3D;
+class Drawable;
+class Object;
+struct RGBColor;
+class TerrainType;
 class RiverArea;
 class StandingWaterArea;
 class StandingWaveArea;
@@ -23,6 +29,16 @@ public:
 	virtual Bool load(const AsciiString &filename, ChunkInputStream *stream,
 		AreaSet<StandingWaterArea> *standingWater, AreaSet<RiverArea> *rivers,
 		AreaSet<StandingWaveArea> *standingWaves) = 0;	// slot 4 (W3DTerrainVisual::load)
+	virtual void slot5() = 0;						// slot 5
+	virtual void getTerrainColorAt(Real x, Real y, RGBColor *color) = 0;		// slot 6
+	virtual TerrainType *getTerrainTile(Real x, Real y) = 0;					// slot 7
+	virtual Bool intersectTerrain(Coord3D *rayStart, Coord3D *rayEnd, Coord3D *result) = 0;	// slot 8
+	virtual void slot9() = 0;						// slot 9
+	virtual void addFactionBib(Object *object, Bool highlight, Real extra) = 0;	// slot 10
+	virtual void slot11() = 0;						// slot 11
+	virtual void addFactionBibDrawable(Drawable *drawable, Bool highlight, Real extra) = 0;	// slot 12
+	virtual void slot13() = 0;						// slot 13
+	virtual void removeAllBibs() = 0;				// slot 14
 };
 
 extern TerrainVisual *TheTerrainVisual;

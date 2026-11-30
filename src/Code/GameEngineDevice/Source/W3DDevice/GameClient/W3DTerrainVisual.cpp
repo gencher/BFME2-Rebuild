@@ -7,6 +7,13 @@
 // Edges: left=unknown-rows right=no-edge-evidence; proof_first=false
 // Hypothesis rules: hypothesis:K, hypothesis:cohesion, hypothesis:name:Z
 #include "GameClient/WorldHeightMap.h"
+#include "GameClient/W3DTerrainVisual.h"
+#include "GameClient/BaseHeightMapRenderObjClass.h"
+#include "Common/TerrainTypeCollection.h"
+#include "Common/Coord3D.h"
+#include "WWMath/LineSegClass.h"
+#include "WWMath/CastResultStruct.h"
+#include "WW3D2/RayCollisionTestClass.h"
 // FUNCTION: BFME2 0x00091A5A size=38 name=?setHeight@WorldHeightMap@@QAEXHHG@Z evidence=N:ledger tier=B hypothesis:K
 // Zero Hour's setRawHeight, with the 16-bit height samples BFME 2 stores.
 void WorldHeightMap::setHeight(Int xIndex, Int yIndex, UnsignedShort height)
@@ -37,6 +44,11 @@ void WorldHeightMap::setHeight(Int xIndex, Int yIndex, UnsignedShort height)
 // FUNCTION: BFME2 0x00091DE3 size=24 name=?rva00091DE3@Rva00091DC4@@QAEXPAVRva00091DE3Arg@@@Z evidence=?:placeholder tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x00091DFB size=15 name=?removeAllBibs@W3DTerrainVisual@@UAEXXZ evidence=N:ledger tier=B hypothesis:cohesion
+void W3DTerrainVisual::removeAllBibs()
+{
+	if (m_logicHeightMap)
+		m_terrainRenderObject->removeAllTerrainBibs();
+}
 
 // FUNCTION: BFME2 0x00091E0A size=15 name=?rva00091E0A@Rva00091DC4@@QAEXXZ evidence=?:placeholder tier=B hypothesis:cohesion
 
@@ -79,6 +91,16 @@ void WorldHeightMap::setHeight(Int xIndex, Int yIndex, UnsignedShort height)
 // FUNCTION: BFME2 0x0009203A size=233 name=??1W3DTerrainVisual@@UAE@XZ evidence=N:ledger tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x00092512 size=104 name=?getTerrainTile@W3DTerrainVisual@@UAEPAVTerrainType@@MM@Z evidence=N:ledger tier=B hypothesis:cohesion
+TerrainType *W3DTerrainVisual::getTerrainTile(Real x, Real y)
+{
+	TerrainType *tile = 0;
+	if (m_logicHeightMap)
+	{
+		AsciiString tileName = m_logicHeightMap->getTerrainNameAt(x, y);
+		tile = TheTerrainTypes->findTerrain(tileName);
+	}
+	return tile;
+}
 
 // FUNCTION: BFME2 0x0009257A size=306 name=?addProp@W3DTerrainVisual@@UAEXPBVThingTemplate@@PBVCoord3D@@MM@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=B hypothesis:cohesion
 
@@ -87,6 +109,25 @@ void WorldHeightMap::setHeight(Int xIndex, Int yIndex, UnsignedShort height)
 // FUNCTION: BFME2 0x000926EC size=269 name=?xfer@W3DTerrainVisual@@MAEXPAVXfer@@@Z evidence=N:ledger tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x00092832 size=249 name=?intersectTerrain@W3DTerrainVisual@@UAE_NPAVCoord3D@@00@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=B hypothesis:cohesion
+Bool W3DTerrainVisual::intersectTerrain(Coord3D *rayStart, Coord3D *rayEnd, Coord3D *result)
+{
+	Bool hit = false;
+	if (rayStart == 0 || rayEnd == 0)
+		return false;
+	if (m_terrainRenderObject)
+	{
+		CastResultStruct castResult;
+		LineSegClass ray(Vector3(rayStart->x, rayStart->y, rayStart->z), Vector3(rayEnd->x, rayEnd->y, rayEnd->z));
+		RayCollisionTestClass rayTest(ray, &castResult, 2, false, false);
+		hit = m_terrainRenderObject->Cast_Ray(rayTest);
+		if (hit)
+		{
+			if (result)
+				*result = *(Coord3D *)&rayTest.Result->ContactPoint;
+		}
+	}
+	return hit;
+}
 
 // FUNCTION: BFME2 0x00092A95 size=835 name=?addFactionBibDrawable@W3DTerrainVisual@@UAEXPAVDrawable@@_NM@Z evidence=N:ledger tier=B hypothesis:cohesion
 
