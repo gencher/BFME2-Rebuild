@@ -5,6 +5,9 @@
 // Extents and edges are hypotheses; byte verification alone does not establish original TU boundaries.
 // Edges: left=rests-on:name right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:K, hypothesis:cohesion
+#include "GameClient/LivingWorldEyeTower.h"
+#include "GameClient/GameClient.h"
+#include "Common/RandomValue.h"
 // FUNCTION: BFME2 0x003F92BB size=31 name=?GrabVisualObject@Rva003F92DA@@QAEXPAXPBVAsciiString@@@Z evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x003F92DA size=113 name=?rva003F92DA@Rva003F92DA@@QAEXXZ evidence=?:placeholder tier=A
@@ -30,8 +33,36 @@
 // FUNCTION: BFME2 0x003F99DC size=79 name=?processFrame@LivingWorldEyeTower@@AAEXXZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x003F9A2B size=110 name=?getPair@LivingWorldEyeTower@@AAEPAXXZ evidence=N:ledger tier=A
+void *LivingWorldEyeTower::getPair()
+{
+	static EyeTowerPair defaultPoint(1930.0f, 210.0f);
+	UnsignedInt count = m_points.size();
+	if (count == 0)
+		return &defaultPoint;
+	Int index = GetGameLogicRandomValue(0, count - 1,
+		"C:\\projects\\bfme2patch103\\bfme2\\Code\\GameEngine\\Source\\GameClient\\LivingWorld\\LivingWorldEyeTower.cpp", 355);
+	return &m_points[index];
+}
 
 // FUNCTION: BFME2 0x003F9A99 size=193 name=?processItems@LivingWorldEyeTower@@AAEXXZ evidence=N:ledger tier=A
+void LivingWorldEyeTower::processItems()
+{
+	m_from = m_current;
+	Int frames = (GetGameLogicRandomValue(0, 2,
+		"C:\\projects\\bfme2patch103\\bfme2\\Code\\GameEngine\\Source\\GameClient\\LivingWorld\\LivingWorldEyeTower.cpp", 366) + 4) * BfmeClientFramesPerSecond;
+	m_rate64 = 1.0f / (Real)frames;
+	m_progress68 = 0.0f;
+	do
+	{
+		EyeTowerPair *pair = (EyeTowerPair *)getPair();
+		m_to = *pair;
+	} while (m_to.first == m_current.first && m_to.second == m_current.second);
+	frames = (GetGameLogicRandomValue(0, 8,
+		"C:\\projects\\bfme2patch103\\bfme2\\Code\\GameEngine\\Source\\GameClient\\LivingWorld\\LivingWorldEyeTower.cpp", 374) + 4) * BfmeClientFramesPerSecond;
+	m_rate6C = 1.0f / (Real)frames;
+	m_progress70 = 0.0f;
+	m_state = 1;
+}
 
 // FUNCTION: BFME2 0x003F9B5A size=57 name=?rva003F9B5A@LivingWorldEyeTower@@QAEXXZ evidence=?:placeholder tier=A
 
