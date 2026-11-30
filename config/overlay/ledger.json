@@ -1614,6 +1614,46 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
+    },
+    {
+      "id": "buildqueuedetails-back-rollover",
+      "rva": "0x005F6916",
+      "op": "set_name",
+      "replace": true,
+      "name": "?OnBackButtonRollOver@Impl@BuildQueueDetailsMovieClip@StrategicHUD@@QAEXPBD@Z",
+      "change": "the callback takes the Apt path string (const char *), as the ArmyDetailsMovieClip twins (0x005F2550, 0x005F2557) already do in the ledger; the ledger's void-pointer spelling is a placeholder for an unused argument",
+      "pin": {
+        "size": 7,
+        "role": "owned",
+        "name": "?OnBackButtonRollOver@Impl@BuildQueueDetailsMovieClip@StrategicHUD@@QAEXPAX@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "7 bytes: mov byte [ecx+0x67],1; ret 4 - an Apt delegate target that takes one string argument and ignores it; the same shape as ArmyDetailsMovieClip::Impl::OnBackButtonRollOver whose ledger name takes const char *",
+        "verified": "verify_tu laptop/t4 StrategicHUDBuildQueueDetailsMovieClip.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "0x005F6916 MISNAMED",
+      "after": "0x005F6916 MATCH"
+    },
+    {
+      "id": "buildqueuedetails-back-rollout",
+      "rva": "0x005F691D",
+      "op": "set_name",
+      "replace": true,
+      "name": "?OnBackButtonRollOut@Impl@BuildQueueDetailsMovieClip@StrategicHUD@@QAEXPBD@Z",
+      "change": "the callback takes the Apt path string (const char *), as the ArmyDetailsMovieClip twins (0x005F2550, 0x005F2557) already do in the ledger; the ledger's void-pointer spelling is a placeholder for an unused argument",
+      "pin": {
+        "size": 7,
+        "role": "owned",
+        "name": "?OnBackButtonRollOut@Impl@BuildQueueDetailsMovieClip@StrategicHUD@@QAEXPAX@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "7 bytes: mov byte [ecx+0x67],0; ret 4 - an Apt delegate target that takes one string argument and ignores it; the same shape as ArmyDetailsMovieClip::Impl::OnBackButtonRollOut whose ledger name takes const char *",
+        "verified": "verify_tu laptop/t4 StrategicHUDBuildQueueDetailsMovieClip.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "0x005F691D MISNAMED",
+      "after": "0x005F691D MATCH"
     }
   ]
 }
