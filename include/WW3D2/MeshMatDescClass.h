@@ -138,6 +138,7 @@ public:
 	void Set_FXShader(int pidx, RefCountClass *object, int pass = 0);						// 0x0015D300
 	bool Has_Texture_Array(int pass, int stage) const { return TextureArray[pass][stage] != NULL; }
 	TextureAsset Peek_Single_Texture(int pass = 0, int stage = 0) const { return Texture[pass][stage]; }
+	TextureAsset Get_Single_Texture(int pass = 0, int stage = 0) const { return Texture[pass][stage]; }
 	TextureAsset Get_Texture(int pidx, int pass = 0, int stage = 0) const;
 	TexBufferClass *Get_Texture_Array(int pass, int stage, bool create = true);						// 0x0015D360
 	ShaderClass *Get_Shader_Array(int pass, bool create = true);							// 0x0015D450
@@ -175,6 +176,14 @@ public:
 	MeshMatDescRendererState(void);
 	~MeshMatDescRendererState(void);
 	MeshMatDescRendererState &operator=(const MeshMatDescRendererState &that);
+	void Set_Material(VertexMaterialClass *material)
+	{
+		if (material)
+			material->Add_Ref();
+		if (Material)
+			Material->Release_Ref();
+		Material = material;
+	}
 	TextureAsset Textures[MeshMatDescClass::MAX_TEX_STAGES];
 	ShaderClass Shader;
 	VertexMaterialClass *Material;

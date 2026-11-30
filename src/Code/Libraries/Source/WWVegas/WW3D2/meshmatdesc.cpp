@@ -598,6 +598,35 @@ void MeshMatDescClass::Make_UV_Array_Unique(int pass, int stage)
 }
 
 // FUNCTION: BFME2 0x0015D5B0 size=549 name=?Store_Pass0_State@MeshMatDescClass@@QAEX_N@Z evidence=N:ledger tier=A
+void MeshMatDescClass::Store_Pass0_State(bool store)
+{
+	if (store == (RendererState != NULL)) {
+		return;
+	}
+
+	if (store) {
+		RendererState = new MeshMatDescRendererState;
+
+		RendererState->Set_Material(Peek_Single_Material());
+		Set_Single_Material(NULL, 0);
+
+		RendererState->Shader = Get_Single_Shader(0);
+		Set_Single_Shader(NullShader, 0);
+
+		for (int stage = 0; stage < MAX_TEX_STAGES; ++stage) {
+			RendererState->Textures[stage].Assign(Get_Single_Texture(0, stage));
+			Set_Single_Texture(TextureAsset(), 0, stage);
+		}
+	} else {
+		Set_Single_Material(RendererState->Material, 0);
+		Set_Single_Shader(RendererState->Shader, 0);
+		for (int stage = 0; stage < MAX_TEX_STAGES; ++stage) {
+			Set_Single_Texture(RendererState->Textures[stage], 0, stage);
+		}
+		delete RendererState;
+		RendererState = NULL;
+	}
+}
 
 // FUNCTION: BFME2 0x0015D800 size=1082 name=??4MeshMatDescClass@@QAEAAV0@ABV0@@Z evidence=N:ledger tier=A
 
