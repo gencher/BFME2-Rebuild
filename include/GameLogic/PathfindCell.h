@@ -65,6 +65,13 @@ public:
 class PathfindCell
 {
 public:
+	// The setters that report a change (each returns false when the field already holds the value): the cell
+	// type, the layer the cell connects to (bits 10..15, Zero Hour's connect layer) and the cell's layer
+	// (bits 4..9). The map files the two layer setters under a placeholder class.
+	Bool SetType_Dirty(Int type);							// 0x0052DA1C
+	Bool setConnectLayer(Int layer);
+	Bool setLayer(Int layer);
+
 	// Cell types (Zero Hour's values; IS_IMPASSABLE 0x002E7569 takes the enum,
 	// IsObstaclePresent 0x002E6C23 tests CELL_OBSTACLE, the fling walk 0x002E85AD
 	// stops on CELL_CLIFF, CELL_OBSTACLE and CELL_BRIDGE_IMPASSABLE).
@@ -81,17 +88,33 @@ public:
 	};
 
 	~PathfindCell();
-	Bool SetType_Dirty(Int type);							// 0x0052DA1C
+	// Zero Hour's obstacle pair (the map spells their arguments as placeholder structs): setTypeAsObstacle marks
+	// the cell as the obstacle's, removeObstacle clears a rubble cell and releases the obstacle when it is the
+	// one the cell records.
+	Bool setTypeAsObstacle(Object *obstacle, Bool isFence, const ICoord2D *pos);
+	Bool removeObstacle(Object *obstacle);
 	Bool StartPathfind(Int unused);							// 0x0052DA95
 	void SetParentCell(PathfindCell *parent);				// 0x0052DAC4
+	void SetOpen(Bool open);								// the info block's open bit
+	void RemoveFromClosedList();							// leaves the closed list and clears the info block's closed bit
+	Int CalcCostToHierGoal(PathfindCell *goal);
+	Int CalcCostSoFar(const PathfindCell *parent);
+	void PutOnClosedList(PathfindCellInfo **list);			// (the map spells the list as a placeholder class)
 	static Int ReleaseClosedList(PathfindCellInfo *head);	// 0x0052DE9B
 
 	UnsignedInt getType() const { return m_type; }
 	UnsignedInt getLayer() const { return m_layer; }
+	UnsignedInt getConnectLayer() const { return m_unkBits10; }
+	ObjectID getObstacleID() const { return m_info ? m_info->m_obstacleID : INVALID_ID; }
 	void setZone(UnsignedShort zone) { m_unk0x08 = zone; }
 	Bool IsObstaclePresent(ObjectID objID) const;			// 0x002E6C23 (Zero Hour's isObstaclePresent)
+	Bool getPinched() const { return m_pinched; }
 	void setPinched(Bool pinched);							// 0x0052E0FC
-	Bool setFlag23(Bool set);								// 0x0052E0CE (provisional name): false when bit 23 already equals `set`
+	// The search state in the info block (Zero Hour's getOpen, getClosed and getParentCell; retail keeps
+	// out-of-line copies of all three).
+	Bool getOpen() const { return m_info ? m_info->m_open : false; }
+	Bool getClosed() const { return m_info ? m_info->m_closed : false; }
+	PathfindCell *getParentCell() const { return m_info ? m_info->m_pathParent ? m_info->m_pathParent->m_cell : NULL : NULL; }
 	PathfindCell();											// 0x0052DFF2
 	void rva0052DED3();										// 0x0052DED3, resets the cell then ReleaseInfo
 	void ReleaseInfo();										// 0x0052DE5B
@@ -108,6 +131,16 @@ public:
 	UnsignedInt m_unkBits17 : 6;					// +0x0C bits 17..22
 	UnsignedInt m_flag23 : 1;						// +0x0C bit 23 (setFlag23 0x0052E0CE)
 	UnsignedInt m_unkBits24 : 8;					// +0x0C bits 24..31
+
+	// BFME 2's flag setters, out of line in pathfinder_classify.cpp in this order; each returns false when the
+	// bits already hold the value. Declaration order matters here: VC7.1 orders the calls of an ORed chain by a
+	// key built from each callee's declaration position and its constant argument, and the bridge classifier
+	// (rva0052E914) only reproduces retail's call order with these setters declared after everything above (and
+	// with the two layer setters declared just after SetType_Dirty). Removing a declaration between the two
+	// groups breaks that function's match.
+	Bool rva0052E001(Bool set);								// bit 17
+	Bool rva0052E0A1(Int value);							// bits 19..20
+	Bool setFlag23(Bool set);								// 0x0052E0CE (provisional name): bit 23
 };
 
 typedef char PathfindCellSize[(sizeof(PathfindCell) == 0x10) ? 1 : -1];

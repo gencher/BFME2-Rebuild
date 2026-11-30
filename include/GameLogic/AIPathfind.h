@@ -364,6 +364,9 @@ public:
 	const char *name() const;							// 0x002F21EB (the map files the slot-2 body under this name)
 	PathfindCell *getCell(PathfindLayerEnum layer, const Coord3D *pos);	// 0x001E3647 (the map types it with a placeholder return)
 	void Rva0052F2EC();					// 0x0052F2EC (map placeholder name; ForceMapRecalculation's work)
+	// (map placeholder name) classifies one ground cell against a bridge being added (insert) or removed;
+	// otherCell and height are the cell and height of a bridge layer the bridge connects to.
+	void rva0052E914(Int i, Int j, PathfindCell *cell, Bridge *theBridge, Bool insert, PathfindCell *otherCell, Real height);
 
 	// World position to grid cell (0x002E7875, cdecl: every line walk's
 	// Coord3D form calls it with centerInCell true and passes the result on).
