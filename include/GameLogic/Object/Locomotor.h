@@ -62,6 +62,7 @@ public:
 	AsciiString getTemplateName() const;					// 0x001E4A63
 	void rva001E4147(Object *obj);							// 0x001E4147: copies the object's position (+0x38) into +0x14 (AIUpdateInterface::bfmePrivateCommand48 0x00264558 calls it; the map files it under placeholder class Rva001E4147)
 	Real getMaxSpeed(Object *obj) const;					// 0x001E46E1
+	void startMove();										// Zero Hour's name; empty in BFME 2 (folded with the other bare returns)
 	Bool isChargeSpeedActive(Object *obj);					// 0x001E468F (map placeholder class Rva001E468F): the template can charge and the object has status 0x16 or 0x1E, or its owner-flag byte +0x249 is set and it has kind 0x84; getMaxSpeed 0x001E46E1 asks it
 	Real getMaxTurnRate(Object *obj) const;					// 0x001E3E9F
 	// Provisional names (no strings); the map files these under placeholder class Rva001E46E1.
@@ -81,7 +82,7 @@ public:
 	Real getMaxBraking(Object *obj);						// 0x001E488A: getMaxSpeed / template Braking, capped by +0x34
 	Bool isShockStunned(Object *obj);							// 0x001E4194: the object is shock-wave stunned (PhysicsBehavior +0x5C, set by 0x003906BF)
 	Real getCurrentMaxSpeed(Object *obj);					// 0x001E48CF: +0x5C until frame +0x60, else getMaxSpeed
-	Int isAboveQuarterSpeed(Object *obj);					// 0x001E543F: +0x40 > getMaxSpeed * 0.25 (returns a 32-bit 1/0)
+	Bool isAboveQuarterSpeed(Object *obj);					// 0x001E543F: +0x40 > getMaxSpeed * 0.25 (Bool: every caller tests al)
 	void updateCurrentSpeed(Real targetSpeed, Object *obj);	// 0x001E53D8: +0x40 steps toward the target by getMaxAcceleration, then 0..getMaxSpeed
 
 protected:
