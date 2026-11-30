@@ -1,14 +1,32 @@
+// LivingWorldLogic.h: the War of the Ring (living world) game logic subsystem. SIZE 0x17C.
+//
+// Bases, in construction order: SubsystemInterface, Snapshot, seven listener lists (one per listener interface),
+// then the building, region and player observer interfaces. MSVC lays the polymorphic bases out first, so the
+// three observers sit at +0x10, +0x14 and +0x18 and the lists follow at +0x1C..+0x8B; the members start at +0x8C.
+// The constructor builds the region manager, registers the logic with LivingWorldManager and adds the building
+// and region observer bases to the two global registries; the destructor reverses that.
 #pragma once
 
+#include <list>
 #include <map>
 #include <set>
+#include <stddef.h>
 #include <vector>
 
+#include "Apt/AptRef.h"
+#include "Common/OwnedPtr.h"
 #include "Common/Snapshot.h"
 #include "Common/SubsystemInterface.h"
+#include "Common/UnicodeString.h"
+#include "GameLogic/ListenerList.h"
+#include "GameLogic/LivingWorldObservers.h"
 
+class DelayedEventModule;
 class LivingWorldArmy;
+class LivingWorldAutoResolveSession;
 class LivingWorldBuilding;
+class LivingWorldMessage;
+struct LivingWorldMovieBeacon;
 class LivingWorldPlayer;
 class LivingWorldRegion;
 class LivingWorldRegionManager;
@@ -22,9 +40,25 @@ struct DelayedRegionVictory
 	unsigned int flags;
 };
 
-#pragma pack(push, 1)
-// The constructor initializes SubsystemInterface, then Snapshot at +0xC.
-class LivingWorldLogic : public SubsystemInterface, public Snapshot
+// One finished campaign act as the campaign review lists it: its name, the score it earned and the victory level
+// (2 for the best result, 1 for the next, the constructor's 3 until the act is decided).
+struct CampaignActResult
+{
+	UnicodeString m_name;
+	Int m_score;
+	Int m_victoryLevel;
+	CampaignActResult() : m_score(0), m_victoryLevel(3) {}
+};
+
+class LivingWorldLogic : public SubsystemInterface, public Snapshot,
+	public ListenerList<LivingWorldTurnObserver>,
+	public ListenerList<LivingWorldAutoResolveEventObserver>,
+	public ListenerList<LivingWorldRTSEventObserver>,
+	public ListenerList<LivingWorldLogicObserver>,
+	public ListenerList<RegionAwardDisputeObserver>,
+	public ListenerList<LivingWorldRetreatObserver>,
+	public ListenerList<LivingWorldObserver>,
+	public LivingWorldBuildingObserver, public LivingWorldRegionObserver, public LivingWorldPlayerObserver
 {
 public:
 	LivingWorldLogic();
@@ -36,6 +70,15 @@ public:
 	virtual void loadPostProcess();
 	virtual const char *GetSnapshotName() const;
 	virtual void xfer(Xfer *xfer);
+
+	// LivingWorldBuildingObserver: a building's upgrades are dropped while the turn's first phase runs.
+	virtual void event1_1(LivingWorldBuilding *building);
+	// LivingWorldRegionObserver
+	virtual void OnRegionChangedOwnership(LivingWorldRegion *region, Int oldOwnerID, Int newOwnerID);
+	// LivingWorldPlayerObserver: a defeated player, a unified region, an announcement.
+	virtual void event5_0(const LivingWorldPlayer *player);
+	virtual void event5_1(const LivingWorldPlayer *player, LivingWorldRegion *region, LivingWorldRegion *other);
+	virtual void event5_2(const LivingWorldPlayer *player, const LivingWorldEvaEvent *event, LivingWorldRegion *region);
 
 	// Collect unique team keys for either the active players or all players.
 	void collectActiveTeams(_STL::set<int> *teams);
@@ -82,36 +125,80 @@ public:
 	void MarkTroopForUpgrades(int entryID, LivingWorldArmy *army, const LivingWorldBuilding *armory);	// 0x002B3FD3
 	void CancelTroopUpgrades(int entryID, LivingWorldArmy *army);	// 0x002B4026
 
-	unsigned char m_unk0x10[0x8C - 0x10]; // Includes the observer state and its embedded records.
-	_STL::vector<LivingWorldPlayer *> m_players; // +0x8C
-	LivingWorldPlayer *m_localPlayer; // +0x98
-	unsigned char m_unk0x9C[0xB0 - 0x9C]; // +0x9C not recovered
-	LivingWorldRegionManager *m_regionManager; // The constructor allocates this manager.
-	bool m_flagB4; // +0xB4
-	bool m_flagB5; // +0xB5
-	bool m_flagB6; // +0xB6
-	unsigned char m_unk0xB7; // +0xB7 not recovered
-	int m_battleRegionIndex; // +0xB8
-	unsigned char m_unk0xBC[0xF4 - 0xBC]; // +0xBC not recovered
-	int m_turnPhase; // +0xF4
-	int m_unk0xF8; // +0xF8
-	int m_turn; // +0xFC
-	unsigned int m_unk0x100; // +0x100
-	unsigned int m_unk0x104; // +0x104
-	unsigned char m_unk0x108[0x10C - 0x108]; // +0x108 not recovered
-	_STL::vector<LivingWorldArmy *> m_armies; // +0x10C
-	_STL::vector<LivingWorldArmy *> m_armyDestroyList; // +0x118
-	_STL::vector<LivingWorldArmy *> m_cityArmies; // +0x124
-	_STL::map<int, RegionAwardDispute *> m_regionAwardDisputes; // +0x130
-	unsigned char m_unk0x13C[0x148 - 0x13C];
-	_STL::vector<DelayedRegionVictory> m_delayedRegionVictories; // +0x148
-	unsigned char m_unk0x154[0x17C - 0x154];
+	// Fresh ids for the objects the campaign creates; each counter is saved with the logic.
+	Int allocateBuildingID();
+	Int allocateBuildingTemplateID();
+	Int allocatePlayerID();
+
+	// Empty the containers the logic owns.
+	void deleteAllPlayers();
+	void deleteCityArmies();
+	void clearArmies();
+	void deleteDelayedEvents();
+	void removeMovieBeacons();
+	void deleteRegionAwardDisputes();
+
+	bool isTutorialRunning();			// a War of the Ring game runs and its campaign has a tutorial
+	void stopAlertTimer();
+	void startAlertTimer();
+
+	_STL::vector<LivingWorldPlayer *> m_players;				// +0x8C
+	LivingWorldPlayer *m_localPlayer;						// +0x98
+	Int m_nextArmyID;								// +0x9C
+	Int m_nextBuildingID;								// +0xA0
+	Int m_nextBuildPlotID;								// +0xA4
+	Int m_nextBuildingTemplateID;							// +0xA8
+	Int m_nextPlayerID;								// +0xAC, -1 before the first player
+	LivingWorldRegionManager *m_regionManager;					// +0xB0
+	bool m_flagB4;									// +0xB4: a War of the Ring game is running
+	bool m_flagB5;									// +0xB5
+	bool m_flagB6;									// +0xB6
+	int m_battleRegionIndex;							// +0xB8
+	_STL::vector<LivingWorldMovieBeacon *> m_movieBeacons;				// +0xBC
+	Bool m_campaignAdvancePending;							// +0xC8
+	Bool m_hasCampaignState;							// +0xC9: saved with the game
+	_STL::vector<DelayedEventModule *> m_delayedEvents;				// +0xCC
+	_STL::vector<DelayedEventModule *> m_queuedDelayedEvents;			// +0xD8
+	Int m_alertSoundDelay;								// +0xE4
+	Bool m_alertTimerActive;							// +0xE8
+	Bool m_lastMoveAllowed;								// +0xE9
+	Int m_difficulty;								// +0xEC, saved through XferGameDifficulty
+	_STL::list<CampaignActResult> m_actResults;					// +0xF0
+	int m_turnPhase;								// +0xF4
+	int m_previousTurnPhase;							// +0xF8, -1 before the first transition
+	int m_turn;									// +0xFC
+	unsigned int m_frame;								// +0x100
+	unsigned int m_phaseStartFrame;							// +0x104
+	Bool m_localPlayerHasBattles;							// +0x108
+	Bool m_localPlayerHasDisputes;							// +0x109
+	Bool m_endPhaseRequested;							// +0x10A
+	Bool m_alliesShareControl;							// +0x10B
+	_STL::vector<LivingWorldArmy *> m_armies;					// +0x10C
+	_STL::vector<LivingWorldArmy *> m_armyDestroyList;				// +0x118
+	_STL::vector<LivingWorldArmy *> m_cityArmies;					// +0x124
+	_STL::map<int, RegionAwardDispute *> m_regionAwardDisputes;			// +0x130
+	_STL::multimap<NameKeyType, Int> m_genericSpawnArmyUsers;			// +0x13C: generic spawn army to player id
+	_STL::vector<DelayedRegionVictory> m_delayedRegionVictories;			// +0x148
+	_STL::vector<AptRef<LivingWorldMessage> > m_messages;				// +0x154
+	AptRef<LivingWorldMessage> m_currentMessage;					// +0x160
+	UnsignedInt m_gameOverExitFrame;						// +0x164
+	Bool m_gameOver;								// +0x168
+	Bool m_alertTimerWaiting;							// +0x169
+	Int m_alertTimerFrames;								// +0x16C
+	Int m_unusedCount;								// +0x170, only the constructor writes it
+	Bool m_exitRequested;								// +0x174
+	Bool m_leavingGame;								// +0x175
+	Bool m_soloWarningSent;								// +0x176
+	Bool m_allyWarningSent;								// +0x177
+	OwnedPtr<LivingWorldAutoResolveSession> m_autoResolveSession;			// +0x178
 private:
 	void AddDelayedRegionVictory(LivingWorldRegion *region, int player, unsigned int flags);	// 0x002B9B42
 	void CheckTurnPhaseTransitions();
 };
-#pragma pack(pop)
 
 typedef char LivingWorldLogicSizeCheck[sizeof(LivingWorldLogic) == 0x17C ? 1 : -1];
+typedef char LivingWorldLogicPlayersOffset[offsetof(LivingWorldLogic, m_players) == 0x8C ? 1 : -1];
+typedef char LivingWorldLogicTurnOffset[offsetof(LivingWorldLogic, m_turn) == 0xFC ? 1 : -1];
+typedef char LivingWorldLogicAutoResolveOffset[offsetof(LivingWorldLogic, m_autoResolveSession) == 0x178 ? 1 : -1];
 
 extern LivingWorldLogic *TheLivingWorldLogic;

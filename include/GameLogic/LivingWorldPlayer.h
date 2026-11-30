@@ -4,6 +4,7 @@
 
 #include "Common/AsciiString.h"
 #include "Common/RGBColor.h"
+#include "Common/Snapshot.h"
 #include "Common/UpgradeMaskType.h"
 #include "Common/Vector.h"
 
@@ -19,9 +20,13 @@ struct RevivalUnitRecord
 class LivingWorldArmy;
 class ThingTemplate;
 class UpgradeTemplate;
-class LivingWorldPlayer
+// A Snapshot (deleting destructor in slot 0, which LivingWorldLogic's ::delete calls with flag 0).
+class LivingWorldPlayer : public Snapshot
 {
 public:
+	virtual ~LivingWorldPlayer();
+	virtual void loadPostProcess();
+	virtual void xfer(Xfer *xfer);
 	void AddUpgrade(UpgradeTemplate *upgrade, bool persistentOnly);
 	int rva002E0C2B();	// 0x002E0C2B: the player's money-scaling level in percent (Player::ScaleMoney 0x002A9E36)
 	void RemoveUpgrade(UpgradeTemplate *upgrade);
@@ -32,10 +37,14 @@ public:
 	bool rva002E0B30();					// 0x002E0B30 (LivingWorldLogic::rva002B4B83 calls it for each player)
 	LivingWorldArmy *findArmy(int id);			// 0x002E0A9F: the m_armies entry whose +0x20 id matches (LivingWorldLogic::findPlayerArmy 0x002B488E asks each player)
 	void removeArmy(LivingWorldArmy *army);		// 0x002E10BD: erase it from m_armies, then GameLogic::rva0023D007(army +0x78)
-	void rva002E10BD(LivingWorldArmy *army);		// 0x002E10BD (LivingWorldLogic::destroyArmy 0x002B5B55 passes the army being destroyed)
+	void rva002E10BD(LivingWorldArmy *army);
+	void deleteArmies();					// removes each army's summary from the game logic, deletes the armies		// 0x002E10BD (LivingWorldLogic::destroyArmy 0x002B5B55 passes the army being destroyed)
+
+protected:
+	virtual const char *GetSnapshotName() const;
 
 private:
-	unsigned char m_unk0x00[0x14];				// +0x00 not yet recovered
+	unsigned char m_unk0x04[0x14 - 0x04];			// +0x04 the player observer list, not yet declared
 	int m_id;						// +0x14 (the player id)
 	friend class LivingWorldLogic;
 	friend class LivingWorldArmy;

@@ -10,17 +10,13 @@
 #include "Common/SubsystemInterface.h"
 #include "Common/Snapshot.h"
 #include "Draft/LivingWorldMapInfo.h"
+#include "GameLogic/LivingWorldObservers.h"
 
 class INI;
+class LivingWorldLogic;
 class LivingWorldEyeTower;
 class LivingWorldRegionEffectsManager;
 
-// Receives War of the Ring events; the base body is empty.
-class LivingWorldObserver
-{
-public:
-	virtual void onLivingWorldEvent(int event, int arg1, int arg2, int arg3);
-};
 
 class LivingWorldManager : public SubsystemInterface, public Snapshot, public LivingWorldObserver
 {
@@ -33,6 +29,8 @@ public:
 	virtual void update();
 
 	bool rva00210DC9();
+	void attachLogic(LivingWorldLogic *logic);		// stores the logic and joins its LivingWorldObserver list
+	void removeBeacon(int id);
 	void rva00211075();
 	int rva002122D4(int key);
 	int rva002122FD(const AsciiString &name);
