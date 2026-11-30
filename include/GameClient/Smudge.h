@@ -61,6 +61,7 @@ public:
 
 	SmudgeSet *addSmudgeSet(void);
 	void removeSmudgeSet(SmudgeSet &mySmudge);
+	void setSmudgeCountLastFrame(Int count) { m_smudgeCountLastFrame = count; }
 
 protected:
 	enum HardwareSmudgeSupport { SMUDGE_SUPPORT_UNKNOWN, SMUDGE_SUPPORT_NO, SMUDGE_SUPPORT_YES };
@@ -70,6 +71,9 @@ protected:
 	DLListClass<SmudgeSet> m_freeSmudgeSetList;	// +0x14
 	Int m_smudgeCountLastFrame;			// +0x20
 };
+
+extern SmudgeManager *TheSmudgeManager;	///< singleton
+extern Int TheVisibleSmudgeCount;		///< smudges drawn so far this frame
 
 typedef char SmudgeSize[(sizeof(Smudge) == 0x8C) ? 1 : -1];
 typedef char SmudgeSetSize[(sizeof(SmudgeSet) == 0x20) ? 1 : -1];

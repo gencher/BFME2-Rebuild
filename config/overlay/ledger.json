@@ -2442,6 +2442,86 @@
       },
       "before": "AITeamBuilder.cpp 0x0059A71C MISNAMED (bytes identical)",
       "after": "AITeamBuilder.cpp 0x0059A71C MATCH"
+    },
+    {
+      "id": "particlesystemhandle-attach",
+      "rva": "0x0004CB9A",
+      "op": "set_name",
+      "replace": true,
+      "name": "?attach@ParticleSystemHandle@@QAEXXZ",
+      "change": "replace the primary name: the ledger's RvaSmartPtr12 is ParticleSystemHandle (the 12-byte intrusive handle the particle system manager hands out (m_system, m_previous, m_next); ParticleSystemHandle::unlink at 0x0004CBC0 is the same class)",
+      "pin": {
+        "size": 38,
+        "role": "owned",
+        "name": "?attach@RvaSmartPtr12@@QAEXXZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "retail appends this handle to the system's list: loads system +0xA0 (last handle), stores it as the previous link, zeroes the next link, makes this the last, and links the old last or the system's first (+0x9C); unlink 0x0004CBC0 is the inverse",
+        "verified": "verify_tu laptop/t1 W3DFXParticleSystem.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "W3DFXParticleSystem.cpp 0x0004CB9A MISNAMED (bytes identical)",
+      "after": "W3DFXParticleSystem.cpp 0x0004CB9A MATCH"
+    },
+    {
+      "id": "particlesystemhandle-ctor-system",
+      "rva": "0x0004CBF7",
+      "op": "set_name",
+      "replace": true,
+      "name": "??0ParticleSystemHandle@@QAE@PAVParticleSystem@@@Z",
+      "change": "replace the primary name: the pointer constructor of ParticleSystemHandle (the 12-byte intrusive handle the particle system manager hands out (m_system, m_previous, m_next); ParticleSystemHandle::unlink at 0x0004CBC0 is the same class); the argument is the particle system",
+      "pin": {
+        "size": 34,
+        "role": "owned",
+        "name": "??0RvaSmartPtr12@@QAE@PAX@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "retail stores the argument as m_system and calls attach when it is non-null, otherwise zeroes both links",
+        "verified": "verify_tu laptop/t1 W3DFXParticleSystem.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "W3DFXParticleSystem.cpp 0x0004CBF7 MISNAMED (bytes identical)",
+      "after": "W3DFXParticleSystem.cpp 0x0004CBF7 MATCH"
+    },
+    {
+      "id": "particlesystemhandle-ctor-copy",
+      "rva": "0x0004CC19",
+      "op": "set_name",
+      "replace": true,
+      "name": "??0ParticleSystemHandle@@QAE@ABV0@@Z",
+      "change": "replace the primary name: the copy constructor of ParticleSystemHandle (the 12-byte intrusive handle the particle system manager hands out (m_system, m_previous, m_next); ParticleSystemHandle::unlink at 0x0004CBC0 is the same class)",
+      "pin": {
+        "size": 36,
+        "role": "owned",
+        "name": "??0RvaSmartPtr12@@QAE@ABV0@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "retail reads the other handle's m_system, stores it and calls attach when non-null, otherwise zeroes both links",
+        "verified": "verify_tu laptop/t1 W3DFXParticleSystem.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "W3DFXParticleSystem.cpp 0x0004CC19 MISNAMED (bytes identical)",
+      "after": "W3DFXParticleSystem.cpp 0x0004CC19 MATCH"
+    },
+    {
+      "id": "renderSmudges",
+      "rva": "0x0004CB32",
+      "op": "set_name",
+      "replace": true,
+      "name": "?renderSmudges@@YAXAAVRenderInfoClass@@@Z",
+      "change": "replace the primary name: the ledger spells the argument as an int; it is the RenderInfoClass reference Zero Hour's W3DParticleSystemManager::doParticles ends with: render the smudge manager, reset it, record the visible smudge count",
+      "pin": {
+        "size": 45,
+        "role": "owned",
+        "name": "?bfmeGo991B@@YAXH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "retail 0x0004CB32 tests the smudge manager global, calls W3DSmudgeManager::render (0x000A6E08) with its argument, calls virtual slot 2 (reset) and stores a global count into the manager's +0x20 (setSmudgeCountLastFrame); the sole caller is RTS3DScene::Flush 0x00071606",
+        "verified": "verify_tu laptop/t1 W3DFXParticleSystem.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "W3DFXParticleSystem.cpp 0x0004CB32 MISNAMED (bytes identical)",
+      "after": "W3DFXParticleSystem.cpp 0x0004CB32 MATCH"
     }
   ]
 }

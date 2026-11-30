@@ -6,12 +6,22 @@
 // Edges: left=no-edge-evidence right=no-edge-evidence; proof_first=false
 // Hypothesis rules: hypothesis:cohesion
 #include "GameClient/ParticleSys.h"
+#include "GameClient/W3DSmudge.h"
 
 // FUNCTION: BFME2 0x0004CB16 size=8 name=?enable@Rva0004CB16ByteOneSetter@@QAEXXZ evidence=?:placeholder tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x0004CB1E size=20 name=?Rva0004CB1E@@YAXH@Z evidence=?:placeholder tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x0004CB32 size=45 name=?bfmeGo991B@@YAXH@Z evidence=N:ledger tier=B hypothesis:cohesion
+void renderSmudges(RenderInfoClass &rinfo)
+{
+	if (TheSmudgeManager)
+	{
+		static_cast<W3DSmudgeManager *>(TheSmudgeManager)->render(rinfo);
+		TheSmudgeManager->reset();
+		TheSmudgeManager->setSmudgeCountLastFrame(TheVisibleSmudgeCount);
+	}
+}
 
 // FUNCTION: BFME2 0x0004CB5F size=20 name=?Rva0004CB5FSet@@YAXH@Z evidence=?:placeholder tier=B hypothesis:cohesion
 
@@ -37,8 +47,28 @@ void ParticleSystemHandle::unlink() throw()
 }
 
 // FUNCTION: BFME2 0x0004CBF7 size=34 name=??0RvaSmartPtr12@@QAE@PAX@Z evidence=N:ledger tier=B hypothesis:cohesion
+ParticleSystemHandle::ParticleSystemHandle(ParticleSystem *system) throw() : m_system(system)
+{
+	if (m_system)
+		attach();
+	else
+	{
+		m_next = 0;
+		m_previous = 0;
+	}
+}
 
 // FUNCTION: BFME2 0x0004CC19 size=36 name=??0RvaSmartPtr12@@QAE@ABV0@@Z evidence=N:ledger tier=B hypothesis:cohesion
+ParticleSystemHandle::ParticleSystemHandle(const ParticleSystemHandle &that) throw() : m_system(that.m_system)
+{
+	if (m_system)
+		attach();
+	else
+	{
+		m_next = 0;
+		m_previous = 0;
+	}
+}
 
 // FUNCTION: BFME2 0x0004CC3D size=44 name=??4RvaSmartPtr12@@QAEAAV0@ABV0@@Z evidence=N:ledger tier=B hypothesis:cohesion
 

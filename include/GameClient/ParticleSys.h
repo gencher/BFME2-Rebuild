@@ -38,6 +38,7 @@ class ParticleSystemHandle
 {
 public:
 	ParticleSystemHandle() throw() : m_system(0), m_previous(0), m_next(0) {}
+	ParticleSystemHandle(ParticleSystem *system) throw();
 	ParticleSystemHandle(const ParticleSystemHandle &that) throw();
 	~ParticleSystemHandle() throw() { if (m_system) unlink(); }
 	ParticleSystemHandle &operator=(const ParticleSystemHandle &that) throw();
@@ -46,6 +47,8 @@ public:
 
 	operator bool() const { return m_system != 0; }
 	ParticleSystem *operator->() const { if (m_system == 0) return Make001FCBD7(); return m_system; }
+
+	void attach() throw();								// appends this handle to the system's handle list
 
 	ParticleSystem *m_system;							// 0x00
 	ParticleSystemHandle *m_previous;					// 0x04
@@ -92,6 +95,18 @@ protected:
 	virtual const char *GetSnapshotName() const;
 	virtual void xfer(Xfer *xfer);
 };
+
+inline void ParticleSystemHandle::attach() throw()
+{
+	ParticleSystemHandle *last = m_system->m_lastHandle;
+	m_next = 0;
+	m_previous = last;
+	m_system->m_lastHandle = this;
+	if (m_previous)
+		m_previous->m_next = this;
+	else
+		m_system->m_firstHandle = this;
+}
 // Declared through 0x1A4; the full size is not recovered.
 
 
