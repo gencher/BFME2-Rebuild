@@ -42,6 +42,7 @@ enum WhichTurretType;
 class ClientUpdateModule;
 class View;
 class Image;
+class Anim2DTemplate;
 class ModelConditionFlags;
 enum TerrainDecalType;
 class DrawModule;
@@ -383,6 +384,20 @@ public:
 	virtual const char *GetSnapshotName() const;					// 0x00279669
 	virtual void xfer(Xfer *xfer);								// 0x0027A219
 
+	static void initStaticImages();	// 0x00274E7D (Zero Hour's name)
+	static void killStaticImages();	// 0x00270190 (Zero Hour's name)
+
+private:
+	static Bool s_staticImagesInited;			// VA 0x00DFEB6C
+	static const Image *s_fullAmmo;				// VA 0x00DFEB70 SCPAmmoFull
+	static const Image *s_emptyAmmo;			// VA 0x00DFEB74 SCPAmmoEmpty
+	static Anim2DTemplate **s_animationTemplates;	// VA 0x00DFEB78, MAX_ICONS entries
+	static const Image *s_fullContainer;		// VA 0x00DFEB80 ContainPip
+	static const Image *s_emptyContainer;		// VA 0x00DFEB84 ContainPipFrame
+	static const Image *s_goodVeterancyImage;		// VA 0x00DFEB88 Good_Vet
+	static const Image *s_goodVeterancyDotImage;	// VA 0x00DFEB8C Good_Vet_Dot
+	static const Image *s_evilVeterancyImage;		// VA 0x00DFEB90 Evil_Vet
+	static const Image *s_evilVeterancyDotImage;	// VA 0x00DFEB94 Evil_Vet_Dot
 private:
 	static Int s_modelLockCount;		// VA 0x00DFEB7C (map: ?s_modelLockCount@Drawable@@0HA)
 	void onComingOutOfShroud();			// 0x0027893E

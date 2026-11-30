@@ -27,6 +27,8 @@
 #include "Common/AsciiString.h"
 #include "Common/Xfer.h"
 #include "WWMath/wwmath.h"
+#include "GameClient/Anim2DCollection.h"
+#include "GameClient/Image.h"
 #include "Lib/trig.h"
 #include "Common/RandomValue.h"
 #include "GameLogic/TerrainLogic.h"
@@ -67,8 +69,18 @@ const char *TheDrawableIconNames[] =
 	NULL
 };
 
+Bool Drawable::s_staticImagesInited = false;
+const Image *Drawable::s_fullAmmo = NULL;
+const Image *Drawable::s_emptyAmmo = NULL;
+Anim2DTemplate **Drawable::s_animationTemplates = NULL;
 // VA 0x00DFEB7C: how many callers hold the dirty-stuff lock.
 Int Drawable::s_modelLockCount;
+const Image *Drawable::s_fullContainer = NULL;
+const Image *Drawable::s_emptyContainer = NULL;
+const Image *Drawable::s_goodVeterancyImage = NULL;
+const Image *Drawable::s_goodVeterancyDotImage = NULL;
+const Image *Drawable::s_evilVeterancyImage = NULL;
+const Image *Drawable::s_evilVeterancyDotImage = NULL;
 // FUNCTION: BFME2 0x0026FFF7 size=23 name=?get@Rva0026FFF7@@QBEHXZ evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
 // FUNCTION: BFME2 0x0027000E size=23 name=?rva0027000E@Rva0027000E@@QAE_NXZ evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
 // FUNCTION: BFME2 0x00270041 size=43 name=?rva00270041@Rva00270025@@QAEXXZ evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
@@ -89,6 +101,14 @@ DrawableIconType drawableIconNameToIndex(const char *name)
 }
 
 // FUNCTION: BFME2 0x00270190 size=24 name=?Rva00270190Free@@YAXXZ evidence=?:placeholder tier=A
+void Drawable::killStaticImages()
+{
+	if (s_animationTemplates)
+	{
+		delete[] s_animationTemplates;
+		s_animationTemplates = NULL;
+	}
+}
 
 // FUNCTION: BFME2 0x002701A8 size=76 name=?saturateRGB@Drawable@@QAEXAAURGBColor@@M@Z evidence=N:ledger tier=A
 void Drawable::saturateRGB(RGBColor &color, Real factor)
@@ -1483,6 +1503,39 @@ Bool Drawable::rva00274CB2(AsciiString *out)
 // FUNCTION: BFME2 0x00274DD4 size=135 name=?Rva00274DD4@@YA?AVRva0036CA00Str@@XZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x00274E7D size=1147 name=?Rva00274E7DInit@@YAXXZ evidence=?:placeholder tier=A
+void Drawable::initStaticImages()
+{
+	if (s_staticImagesInited)
+		return;
+
+	s_fullAmmo = TheMappedImageCollection->findImageByName("SCPAmmoFull");
+	s_emptyAmmo = TheMappedImageCollection->findImageByName("SCPAmmoEmpty");
+	s_fullContainer = TheMappedImageCollection->findImageByName("ContainPip");
+	s_emptyContainer = TheMappedImageCollection->findImageByName("ContainPipFrame");
+
+	s_animationTemplates = new Anim2DTemplate *[MAX_ICONS];
+
+	s_animationTemplates[ICON_DEFAULT_HEAL] = TheAnim2DCollection->findTemplate(TheDrawableIconNames[ICON_DEFAULT_HEAL]);
+	s_animationTemplates[ICON_STRUCTURE_HEAL] = TheAnim2DCollection->findTemplate(TheDrawableIconNames[ICON_STRUCTURE_HEAL]);
+	s_animationTemplates[ICON_VEHICLE_HEAL] = TheAnim2DCollection->findTemplate(TheDrawableIconNames[ICON_VEHICLE_HEAL]);
+	s_animationTemplates[ICON_BOMB_TIMED] = TheAnim2DCollection->findTemplate(TheDrawableIconNames[ICON_BOMB_TIMED]);
+	s_animationTemplates[ICON_BOMB_REMOTE] = TheAnim2DCollection->findTemplate(TheDrawableIconNames[ICON_BOMB_REMOTE]);
+	s_animationTemplates[ICON_DISABLED] = TheAnim2DCollection->findTemplate(TheDrawableIconNames[ICON_DISABLED]);
+	s_animationTemplates[ICON_BATTLEPLAN_BOMBARD] = TheAnim2DCollection->findTemplate(TheDrawableIconNames[ICON_BATTLEPLAN_BOMBARD]);
+	s_animationTemplates[ICON_BATTLEPLAN_HOLDTHELINE] = TheAnim2DCollection->findTemplate(TheDrawableIconNames[ICON_BATTLEPLAN_HOLDTHELINE]);
+	s_animationTemplates[ICON_BATTLEPLAN_SEEKANDDESTROY] = TheAnim2DCollection->findTemplate(TheDrawableIconNames[ICON_BATTLEPLAN_SEEKANDDESTROY]);
+	s_animationTemplates[ICON_EMOTICON] = NULL;	// Emoticons can be anything, so we'll need to handle it dynamically.
+	s_animationTemplates[ICON_ENTHUSIASTIC] = TheAnim2DCollection->findTemplate(TheDrawableIconNames[ICON_ENTHUSIASTIC]);
+	s_animationTemplates[ICON_SUBLIMINAL] = TheAnim2DCollection->findTemplate(TheDrawableIconNames[ICON_SUBLIMINAL]);
+	s_animationTemplates[ICON_CARBOMB] = TheAnim2DCollection->findTemplate(TheDrawableIconNames[ICON_CARBOMB]);
+
+	s_goodVeterancyImage = TheMappedImageCollection->findImageByName("Good_Vet");
+	s_goodVeterancyDotImage = TheMappedImageCollection->findImageByName("Good_Vet_Dot");
+	s_evilVeterancyImage = TheMappedImageCollection->findImageByName("Evil_Vet");
+	s_evilVeterancyDotImage = TheMappedImageCollection->findImageByName("Evil_Vet_Dot");
+
+	s_staticImagesInited = true;
+}
 
 // FUNCTION: BFME2 0x002752F8 size=55 name=?rva002752F8@Rva00275376@@QAEXXZ evidence=?:placeholder tier=A
 void Drawable::rva002752F8()
