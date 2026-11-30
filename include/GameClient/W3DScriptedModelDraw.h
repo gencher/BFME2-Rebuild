@@ -206,4 +206,6 @@ protected:
 	Byte m_unk0x28F[0x59];			// 0x28F
 };
 
+typedef char W3DScriptedModelDrawSize[(sizeof(W3DScriptedModelDraw) == 0x2E8) ? 1 : -1];
+
 #endif
