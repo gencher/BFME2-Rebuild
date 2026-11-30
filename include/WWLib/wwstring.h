@@ -170,8 +170,9 @@ inline StringClass::StringClass(const char *string, bool hint_temporary) : m_Buf
 
 inline StringClass::StringClass(const StringClass &string, bool hint_temporary) : m_Buffer(m_EmptyString)
 {
-	int len = string.Get_Length();
-	if (hint_temporary || len > 0) Get_String(len + 1, hint_temporary);
+	if (hint_temporary || (string.Get_Length() > 0)) {
+		Get_String(string.Get_Length() + 1, hint_temporary);
+	}
 	(*this) = string;
 }
 
