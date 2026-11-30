@@ -83,6 +83,12 @@ struct FontSizeLess
 	bool operator()(int size, const FontSizeSubstitution &row) const { return size < row.inputSize; }
 };
 
+// sort's predicate: ascending input size.
+struct FontSizeCompare
+{
+	bool operator()(const FontSizeSubstitution &a, const FontSizeSubstitution &b) const { return a.inputSize < b.inputSize; }
+};
+
 typedef _STL::vector<FontSizeSubstitution> FontSubstitutionList;
 typedef _STL::map<AsciiString, AptRef<FontDefaultSettingsTable> > FontDefaultSettingsMap;
 typedef _STL::map<AsciiString, FontSubstitutionList *> FontSubstitutionMap;
@@ -103,6 +109,7 @@ public:
 	void *rva002186A6(const AsciiString *name, float size);
 	static void ParseFontDefaultSettings(INI *);
 	static void parseFontSizeMapping(INI *, void *, void *, const void *);
+	FontSubstitutionList *getSubstitutionList(const AsciiString &name);
 protected:
 	virtual bool loadFontData(GameFont *)=0;
 	virtual void releaseFontData(GameFont *) {}
