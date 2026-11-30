@@ -11,6 +11,8 @@ class LivingWorldLogic;
 class LivingWorldRegion;
 class LivingWorldBattle;
 class LivingWorldPlayer;
+class AsciiString;
+class Coord2D;
 
 // The visitor that EnumeratePendingBattles (0x0020E7BD) calls for each pending battle until one returns false.
 // Only slot 0 is recovered: the call site 0x0020E7CF calls [vtable+0] with the battle as its argument.
@@ -50,6 +52,10 @@ public:
 	LivingWorldRegion *rva0020EAF6(int index); // (LivingWorldLogic::getBattleRegion 0x002B2B2D passes the battle region index)
 	void UpdateBattleMarkers();
 	void reset();
+	void CheckForBattles();
+	Bool GetRegionCenterPoint(LivingWorldRegion *region, Coord2D *center);
+	LivingWorldRegion *findRegionByName(const AsciiString *name);
+	Bool onBuildingObjectDestroyed(Int key);			// destroys the building whose RTS object had this key, in the owning region
 	Bool autoResolveUnplayableBattles();				// auto-resolves each pending battle that cannot be fought, until none is left
 	Bool hasPendingBattleFor(const LivingWorldPlayer *player) const;	// a pending battle involves the player							// removes the battle beacons, empties both battle lists and the region table
 	void SetRegionReinforcements(int regionID, int reinforcements, int arg3, int arg4, int arg5, int arg6, int arg7);

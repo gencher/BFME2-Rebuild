@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "Apt/AptRef.h"
+#include "Common/Coord2D.h"
 #include "Common/OwnedPtr.h"
 #include "Common/Snapshot.h"
 #include "Common/SubsystemInterface.h"
@@ -146,6 +147,17 @@ public:
 	void queueArmyForDestruction(LivingWorldArmy *army);
 	void addDelayedEvent(DelayedEventModule *event);
 	void destroyArmyByID(Int id);
+	Bool canLocalPlayerControl(Int playerID);
+
+	// The planning phase's time limit (the game rule at index 6, in seconds), outside battles and tutorials.
+	Bool isPhaseTimed();
+	Int getPhaseTimeLimitFrames();
+	UnsignedInt getPhaseTimeLimitSeconds();
+	Int GetTimeAllowedForCurrentPhaseInFrames();		// what is left of the limit
+	UnsignedInt getPhaseSecondsLeft();
+	Int GetTimeRemainingForCurrentPhaseInFrames();		// nonzero once a timed phase has run out
+	void moveArmy(LivingWorldArmy *army, LivingWorldRegion *region, Coord2D position, Int flags);
+	void moveArmyToRegion(LivingWorldArmy *army, LivingWorldRegion *region, Int flags);	// the local player, or an ally while allies share control
 	Bool hasUnresolvedDisputes() const;
 	void addActResult(CampaignActResult result);
 	void getCampaignSideText(AsciiString *text);

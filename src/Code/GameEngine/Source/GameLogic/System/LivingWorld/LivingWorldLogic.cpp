@@ -26,6 +26,7 @@
 #include "GameLogic/LivingWorldMessage.h"
 #include "GameLogic/LivingWorldMovieBeacon.h"
 #include "GameClient/GameClient.h"
+#include "GameNetwork/GameInfo.h"
 #include "Draft/LivingWorldManager.h"
 
 // The campaign logic singleton (retail VA 0x00DFEF10).
@@ -162,16 +163,47 @@ LivingWorldRegion *LivingWorldLogic::getRegionByID(int id)
 // FUNCTION: BFME2 0x002B2590 size=47 name=?Apply@Rva0059E647World@@QAEXPAURva0059E647Entry@@PAXPAURva0059E647Arg@@@Z evidence=?:placeholder tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x002B25BF size=23 name=?rva002B25BF@Rva002B25BFOwner@@QAE_NH@Z evidence=?:placeholder tier=B hypothesis:cohesion
+Bool LivingWorldLogic::findRegionContaining(Int key)
+{
+	if (key == 0)
+		return false;
+	return m_regionManager->onBuildingObjectDestroyed(key);
+}
 
 // FUNCTION: BFME2 0x002B2646 size=44 name=?rva002B2646@Rva002B2646@@QAE_NPAUArg54@@0@Z evidence=?:placeholder tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x002B2672 size=44 name=?rva002B2672@Rva002B2672@@QAE_NPAUArg54@@0@Z evidence=?:placeholder tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x002B269E size=50 name=?rva002B269E@Rva002B269E@@QAE_NH@Z evidence=?:placeholder tier=B hypothesis:cohesion
+Bool LivingWorldLogic::canLocalPlayerControl(Int playerID)
+{
+	if (m_localPlayer)
+	{
+		if (playerID == m_localPlayer->m_id)
+			return true;
+		if (m_localPlayer->isAlliedWith(playerID))
+			return m_alliesShareControl;
+	}
+	return false;
+}
 
 // FUNCTION: BFME2 0x002B26D0 size=50 name=?rva002B26D0@Rva002B26D0@@QAEXPAVRva00318C79Owner@@PAXURva002B2858Coord@@1@Z evidence=?:placeholder tier=B hypothesis:cohesion
+void LivingWorldLogic::moveArmy(LivingWorldArmy *army, LivingWorldRegion *region, Coord2D position, Int flags)
+{
+	if (army && region && army->getRegion() != region)
+		army->initiateMove(position, region, flags);
+}
 
 // FUNCTION: BFME2 0x002B2702 size=85 name=?rva002B2702@Rva002B2702@@QAEXPAX0H@Z evidence=?:placeholder tier=A
+void LivingWorldLogic::moveArmyToRegion(LivingWorldArmy *army, LivingWorldRegion *region, Int flags)
+{
+	if (army && region)
+	{
+		Coord2D center;
+		m_regionManager->GetRegionCenterPoint(region, &center);
+		moveArmy(army, region, center, flags);
+	}
+}
 
 // FUNCTION: BFME2 0x002B2757 size=94 name=?rva002B2757@Rva002B2757@@QAEXPAVRva00318C79Owner@@PAMPAX@Z evidence=?:placeholder tier=A
 
@@ -262,8 +294,20 @@ void LivingWorldLogic::updateBattleMarkers()
 // FUNCTION: BFME2 0x002B2B9F size=11 name=?Rva002B2B9F@@YAXXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002B2BAA size=66 name=?rva002B2BAA@Rva002B4650@@QAE_NXZ evidence=?:placeholder tier=A
+Bool LivingWorldLogic::isPhaseTimed()
+{
+	if (!TheGameLogic->isLivingWorldBattle() && !isTutorialRunning() && TheGameInfo != NULL)
+		return m_turnPhase == 0 && (UnsignedInt)TheGameInfo->m_gameRules[6] > 0;
+	return false;
+}
 
 // FUNCTION: BFME2 0x002B2BEC size=38 name=?rva002B2BEC@Rva002B2BEC@@QAEXPAURva002B2BECArg@@@Z evidence=?:placeholder tier=A
+void LivingWorldLogic::focusOnPlayerHomeRegion(LivingWorldPlayer *player)
+{
+	LivingWorldRegion *region = m_regionManager->findRegionByName(&player->m_homeRegionName);
+	if (region)
+		TheLivingWorld->zoomToRegion(region);
+}
 
 // FUNCTION: BFME2 0x002B2C12 size=46 name=?rva002B2C12@LivingWorldLogic@@QAEHPAVLivingWorldArmy@@0@Z evidence=?:placeholder tier=A
 
@@ -478,18 +522,54 @@ void LivingWorldLogic::cycleLocalPlayer()
 // FUNCTION: BFME2 0x002B3B07 size=95 name=?rva002B3B07@Rva002B3A48@@QAE_NPAV1@@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002B3B66 size=105 name=?rva002B3B66@Rva002B3B66@@QAEXXZ evidence=?:placeholder tier=A
+void LivingWorldLogic::startArmyMovement()
+{
+	for (unsigned int i = 0; i < m_players.size(); ++i)
+	{
+		_STL::vector<LivingWorldArmy *> &armies = m_players[i]->m_armies;
+		for (unsigned int j = 0; j < armies.size(); ++j)
+			armies[j]->startMoveToTarget();
+	}
+}
 
 // FUNCTION: BFME2 0x002B3BCF size=319 name=?AdjustArmyTargetLocations@LivingWorldLogic@@QAEXXZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x002B3D0E size=115 name=?rva002B3D0E@Rva002B3D0E@@QAEXXZ evidence=?:placeholder tier=A
+void LivingWorldLogic::moveArmies()
+{
+	for (unsigned int i = 0; i < m_players.size(); ++i)
+	{
+		_STL::vector<LivingWorldArmy *> &armies = m_players[i]->m_armies;
+		for (unsigned int j = 0; j < armies.size(); ++j)
+			armies[j]->registerInRegion();
+	}
+	m_regionManager->CheckForBattles();
+}
 
 // FUNCTION: BFME2 0x002B3D81 size=35 name=?rva002B3D81@@YAHXZ evidence=?:placeholder tier=A
 
+
 // FUNCTION: BFME2 0x002B3DA4 size=14 name=?Rva002B3DA4@@YAIXZ evidence=?:placeholder tier=A
+UnsignedInt LivingWorldLogic::getPhaseTimeLimitSeconds()
+{
+	return (UnsignedInt)getPhaseTimeLimitFrames() / BfmeLogicFramesPerSecond;
+}
 
 // FUNCTION: BFME2 0x002B3DB2 size=30 name=?GetTimeAllowedForCurrentPhaseInFrames@Rva002B3DB2@@QAEHXZ evidence=?:placeholder tier=A
+Int LivingWorldLogic::GetTimeAllowedForCurrentPhaseInFrames()
+{
+	UnsignedInt elapsed = m_frame - m_phaseStartFrame;
+	UnsignedInt limit = getPhaseTimeLimitFrames();
+	if (elapsed >= limit)
+		return 0;
+	return limit - elapsed;
+}
 
 // FUNCTION: BFME2 0x002B3DD0 size=20 name=?rva002B3DD0@Rva002B4650@@QAEHXZ evidence=?:placeholder tier=A
+UnsignedInt LivingWorldLogic::getPhaseSecondsLeft()
+{
+	return ((UnsignedInt)GetTimeAllowedForCurrentPhaseInFrames() + BfmeLogicFramesPerSecond - 1) / BfmeLogicFramesPerSecond;
+}
 
 // FUNCTION: BFME2 0x002B3DE4 size=108 name=?MoveArmyMember@@YAXPAVLivingWorldArmy@@H0@Z evidence=N:ledger tier=A
 
@@ -558,6 +638,10 @@ void LivingWorldLogic::CancelTroopUpgrades(int entryID, LivingWorldArmy *army)
 // FUNCTION: BFME2 0x002B4640 size=16 name=?rva002B4640@Rva002B4640@@QBEHH@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002B4650 size=30 name=?GetTimeRemainingForCurrentPhaseInFrames@Rva002B4650@@QAEHXZ evidence=?:placeholder tier=A
+Int LivingWorldLogic::GetTimeRemainingForCurrentPhaseInFrames()
+{
+	return isPhaseTimed() && GetTimeAllowedForCurrentPhaseInFrames() == 0;
+}
 
 // FUNCTION: BFME2 0x002B466E size=173 name=?rva002B466E@Rva002B466E@@QAE_NXZ evidence=?:placeholder tier=A
 

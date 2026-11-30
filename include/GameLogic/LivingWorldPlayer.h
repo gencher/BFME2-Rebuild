@@ -38,7 +38,8 @@ public:
 	LivingWorldArmy *findArmy(int id);			// 0x002E0A9F: the m_armies entry whose +0x20 id matches (LivingWorldLogic::findPlayerArmy 0x002B488E asks each player)
 	void removeArmy(LivingWorldArmy *army);		// 0x002E10BD: erase it from m_armies, then GameLogic::rva0023D007(army +0x78)
 	void rva002E10BD(LivingWorldArmy *army);
-	void deleteArmies();					// removes each army's summary from the game logic, deletes the armies		// 0x002E10BD (LivingWorldLogic::destroyArmy 0x002B5B55 passes the army being destroyed)
+	void deleteArmies();
+	Bool isAlliedWith(Int playerID);				// the player with that id is this player's ally					// removes each army's summary from the game logic, deletes the armies		// 0x002E10BD (LivingWorldLogic::destroyArmy 0x002B5B55 passes the army being destroyed)
 
 protected:
 	virtual const char *GetSnapshotName() const;
@@ -52,7 +53,9 @@ private:
 	friend class LivingWorldRegion;
 	unsigned char m_unk0x18[0x20 - 0x18];		// +0x18 not yet recovered
 	AsciiString m_name;					// +0x20: LivingWorldLogic::findPlayer(const AsciiString &) 0x002B6AEC compares it
-	unsigned char m_unk0x24[0x34 - 0x24];		// +0x24 not yet recovered
+	unsigned char m_unk0x24[0x2C - 0x24];		// +0x24 not yet recovered
+	AsciiString m_homeRegionName;				// +0x2C, the region the map centres on for this player
+	unsigned char m_unk0x30[0x34 - 0x30];		// +0x30 not yet recovered
 	int m_team;						// +0x34: the key LivingWorldLogic collects into a set (0x002B693F, 0x002B69A6)
 	unsigned char m_unk0x38[0x44 - 0x38];		// +0x38 not yet recovered
 	int m_kind;						// +0x44: 0 for a human player (LivingWorldLogic::getNumHumanPlayers 0x002B5256 counts those)

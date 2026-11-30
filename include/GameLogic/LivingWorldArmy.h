@@ -8,6 +8,7 @@
 #include "GameLogic/LivingWorldTurnObserver.h"
 
 class ArmySummary;
+class Coord2D;
 class LivingWorldRegion;
 class LivingWorldPlayer;
 
@@ -29,7 +30,10 @@ public:
 	bool isOwnedBy(const LivingWorldPlayer *player);				// 0x00318CEB
 	bool isOwnedBy(Int playerID);						// 0x00318D05
 	void rva00318C05(bool flag);
-	void endTurn();								// end-of-turn refresh of the army and its icon
+	void endTurn();
+	void initiateMove(const Coord2D &position, LivingWorldRegion *region, Int flags);
+	void startMoveToTarget();						// starts moving when the target position differs from the position
+	void registerInRegion();						// adds the army to its region's list of present armies								// end-of-turn refresh of the army and its icon
 
 	unsigned char m_unk0x08[0x20 - 0x08];					// +0x08 begins with the 0x330757 listener member
 	Int m_id;								// +0x20, LivingWorldLogic::findCityArmy 0x002B3187
