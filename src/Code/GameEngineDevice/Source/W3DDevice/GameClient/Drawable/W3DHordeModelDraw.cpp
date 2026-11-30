@@ -10,6 +10,7 @@
 #include "Common/NameKeyGenerator.h"
 #include "GameClient/W3DHordeModelDraw.h"
 #include "GameClient/W3DHordeModelDrawModuleData.h"
+#include "GameClient/HordeModelDrawHelper.h"
 #include "Common/INI.h"
 #include "Common/INI/FieldParse.h"
 #include "Common/INIException.h"
@@ -179,6 +180,9 @@ Shadow::ShadowTypeInfo::ShadowTypeInfo()
 // FUNCTION: BFME2 0x0007A41E size=122 name=?rva007A41E@W3DHordeModelDrawManager@@QAEXXZ evidence=?:placeholder tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x0007A498 size=78 name=??0BfmeHelperYS@@QAE@XZ evidence=N:ledger tier=B hypothesis:cohesion
+HordeModelDrawHelper::HordeModelDrawHelper()
+{
+}
 
 // FUNCTION: BFME2 0x0007A54B size=443 name=?rva0007A54B@W3DHordeModelDrawManager@@QAEHXZ evidence=?:placeholder tier=B hypothesis:cohesion
 
