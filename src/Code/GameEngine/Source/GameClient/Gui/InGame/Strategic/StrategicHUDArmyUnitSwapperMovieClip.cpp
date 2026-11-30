@@ -126,8 +126,24 @@ void StrategicHUD::ArmyUnitSwapperMovieClip::Impl::OnBottomPanelLoaded(const cha
 // FUNCTION: BFME2 0x005FD95E size=26 name=?clear@Rva005FD95E@@QAEXXZ evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x005FD978 size=67 name=?SetRegionName@Impl@ArmyUnitSwapperMovieClip@StrategicHUD@@QAEXHABVUnicodeString@@@Z evidence=N:ledger tier=B hypothesis:K
+void StrategicHUD::ArmyUnitSwapperMovieClip::Impl::SetRegionName(int index, const UnicodeString &text)
+{
+	PanelSlot *slot = &m_slots[index];
+	if (text.compare(slot->m_regionName) == 0)
+		return;
+	SetSlotString(index, "RegionName", text);
+	slot->m_regionName = text;
+}
 
 // FUNCTION: BFME2 0x005FD9BB size=68 name=?SetArmyName@Impl@ArmyUnitSwapperMovieClip@StrategicHUD@@QAEXHABVUnicodeString@@@Z evidence=N:ledger tier=B hypothesis:K
+void StrategicHUD::ArmyUnitSwapperMovieClip::Impl::SetArmyName(int index, const UnicodeString &text)
+{
+	PanelSlot *slot = &m_slots[index];
+	if (text.compare(slot->m_armyName) == 0)
+		return;
+	SetSlotString(index, "ArmyName", text);
+	slot->m_regionName = text;
+}
 
 // FUNCTION: BFME2 0x005FDA0D size=8 name=?rva005FDA0D@Rva005FD956@@QAEXHABVUnicodeString@@@Z evidence=?:placeholder tier=B hypothesis:K
 
