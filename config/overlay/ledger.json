@@ -2480,6 +2480,26 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
+    },
+    {
+      "id": "drawable-updateinterpolationhistory-bool",
+      "rva": "0x002747F9",
+      "op": "set_name",
+      "replace": true,
+      "name": "?updateInterpolationHistory@Drawable@@QAEX_N@Z",
+      "change": "set name: the snap argument is a Bool, not an int; the ledger's name came from a declaration that guessed int",
+      "pin": {
+        "size": 1129,
+        "role": "owned",
+        "name": "?updateInterpolationHistory@Drawable@@QAEXH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the body tests the argument as a byte (VA 0x0067493E: cmp byte ptr [ebp+8],0); an int parameter compiles to a dword compare; the callers getTransformMatrix 0x0027628E and getPosition 0x002763E6 push 0 either way; the name is not listed at any other RVA",
+        "verified": "verify_tu laptop/g1 Drawable.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "Drawable.cpp 0x002747F9 MISNAMED; 0x0027628E, 0x002763E6, 0x00276CFB WRONG_REFERENCE",
+      "after": "Drawable.cpp 0x002747F9, 0x0027628E, 0x002763E6, 0x00276CFB MATCH"
     }
   ]
 }
