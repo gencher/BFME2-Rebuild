@@ -2246,14 +2246,40 @@ void ScriptList::takeGroups(ScriptList *source, ScriptGroupLink **sourceHead, Sc
 // FUNCTION: BFME2 0x003B847B size=78 name=?bfmeMoveZK@ScriptList@@QAEXPAVBfmeKeyZK@@PAPAUBfmeNodeZK@@1@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x003B84C9 size=141 name=?takeScripts@ScriptList@@QAEXPAV1@PAPAUBfmeNodeZK@@1@Z evidence=N:ledger tier=A
+void ScriptList::takeScripts(ScriptList *source, ScriptLink **sourceHead, ScriptLink **destHead)
+{
+	_STL::deque<ScriptLink **> slots;
+	for (ScriptLink **slot = sourceHead; *slot; slot = &(*slot)->m_next)
+		slots.push_back(slot);
+	while (!slots.empty())
+	{
+		doTakeScript(source, slots.back(), destHead);
+		slots.pop_back();
+	}
+}
 
 // FUNCTION: BFME2 0x003B8556 size=51 name=?takeScript@ScriptList@@QAEXPAVBfmeKeyZK@@PAUBfmeHeadZK@@PAUBfmeNodeZK@@1PAPAU4@@Z evidence=N:ledger tier=A
+void ScriptList::takeScript(ScriptList *source, ScriptListBase *list, ScriptLink *wanted, ScriptListBase *fallback, ScriptLink **after)
+{
+	ScriptLink **link = &list->m_firstScript;
+	while (*link != wanted)
+	{
+		if (!*link)
+			return;
+		link = &(*link)->m_next;
+	}
+	doTakeScript(source, link, after ? after : &fallback->m_firstScript);
+}
 
 // FUNCTION: BFME2 0x003B8589 size=272 name=?read@Rva003B3485@@QAE_NAAVDataChunkInput@@PAUDataChunkInfo@@@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x003B8699 size=145 name=?read@Rva003B37C8@@QAE_NAAVDataChunkInput@@PAUDataChunkInfo@@@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x003B88DA size=107 name=??0ScriptList@@QAE@ABV0@@Z evidence=N:ledger tier=A
+ScriptList::ScriptList(const ScriptList &that)
+	: Snapshot(that), ScriptListBase(that), m_groups(that.m_groups), m_scripts(that.m_scripts)
+{
+}
 
 // FUNCTION: BFME2 0x003B8945 size=55 name=?duplicate@ScriptList@@QBEPAV1@XZ evidence=N:ledger tier=B hypothesis:K
 ScriptList *ScriptList::duplicate() const
@@ -2262,6 +2288,11 @@ ScriptList *ScriptList::duplicate() const
 }
 
 // FUNCTION: BFME2 0x003B897C size=43 name=?bfmeGoGE@BfmeThingGE@@QAEXPAUBfmeSubGE@@@Z evidence=N:ledger tier=B hypothesis:K
+void ScriptList::takeAllFrom(ScriptList *source)
+{
+	takeGroups(source, &source->m_firstGroup, &m_firstGroup);
+	takeScripts(source, &source->m_firstScript, &m_firstScript);
+}
 
 // FUNCTION: BFME2 0x003B89A7 size=34 name=?rva003B89A7@BfmeThingGE@@QAEXPAUBfmeSubGE@@@Z evidence=?:placeholder tier=B hypothesis:K
 

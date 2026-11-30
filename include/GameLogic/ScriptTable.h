@@ -59,6 +59,7 @@ public:
 	typedef ScriptTableEntry Entry;
 
 	ScriptTable() : m_freeHead(-1), m_liveHead(-1) {}	// 0x003B761E (inline in retail, shared by both tables)
+	ScriptTable(const ScriptTable &that);			// 0x003B8802 (groups) / 0x003B872A (scripts): copies the order, the entries and every version chain
 	~ScriptTable() { destroyEntries(&m_entries); }		// 0x003B766B (groups) / 0x003B7167 (scripts)
 
 	static void destroyVersions(Entry *entry);	// 0x003B675B (groups) / 0x003B578E (scripts): deletes every version of one entry
