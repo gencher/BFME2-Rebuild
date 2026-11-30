@@ -148,6 +148,9 @@ NameKeyType TransitionDamageFX::getModuleNameKey() const
 }
 
 // FUNCTION: BFME2 0x004BA47C size=76 name=??1TransitionDamageFX@@MAE@XZ evidence=N:ledger tier=B hypothesis:K
+TransitionDamageFX::~TransitionDamageFX()
+{
+}
 
 // FUNCTION: BFME2 0x004BA4C8 size=11 name=?rva004BA4C8@Rva004BA399Vector@@QAEXXZ evidence=?:placeholder tier=B hypothesis:K
 
