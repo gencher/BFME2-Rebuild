@@ -116,6 +116,46 @@
       "after": "0x00069130 MATCH"
     },
     {
+      "id": "renderingmethod-deleting-dtor-slot",
+      "rva": "0x000728C6",
+      "op": "add_name",
+      "name": "??_GRenderingMethod@FXShader@@MAEPAXI@Z",
+      "change": "add accepted name: the deleting destructor in slot 1 of FXShader::RenderingMethod's own table; the row's only reference is that slot, and RefCountClass's own deleting destructor is 0x00072899",
+      "pin": {
+        "size": 28,
+        "role": "icf_fold",
+        "name": "??_GRefCountClass@@UAEPAXI@Z",
+        "fold_group": "F000728C6"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "Table 0x007C6514 (between RefCountClass's 0x007C650C and RenderingMethodDelegate's 0x007C6540): slot 0 0x0006CE57 RefCountClass::Delete_This, slot 1 -> 0x000728C6, slots 2-9 0x0003B810 __purecall (RenderingMethod's eight pure virtuals). Its only store is the 16-byte COMDAT constructor 0x000728B6 'mov eax,ecx; mov [eax+4],1; mov [eax],0x00BC6514; ret', the bytes VC7.1 emits for ??0RenderingMethod@FXShader@@QAE@XZ from RenderingMethod.h. 0x000728C6's body calls 0x00072892, the folded 'mov [ecx],RefCountClass table; ret' that ??1RenderingMethod@FXShader@@MAE@XZ compiles to. Without the name the judge pairs the compiled ??_GRenderingMethod with the unrelated same-shape 0x00151896 (FXShaderAsset::Impl's) and reports an inconsistent binding for ??1RenderingMethod",
+        "verified": "verify_tu mac/ov3 fxshaderasset.cpp mapper.cpp --base fea31b1d5 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "fxshaderasset.cpp 0x00152411, 0x001525FB, 0x00152DE9 WRONG_REFERENCE (inconsistent relocation binding for ??1RenderingMethod@FXShader@@MAE@XZ)",
+      "after": "fxshaderasset.cpp 0x00152411, 0x001525FB, 0x00152DE9 MATCH, with the FXShaderAsset and FXShaderParameterList entries"
+    },
+    {
+      "id": "fxshaderparameterlist-dtor-fold",
+      "rva": "0x0007C632",
+      "op": "add_name",
+      "name": "??1FXShaderParameterList@@QAE@XZ",
+      "change": "add fold alias: the placeholder 'jmp 0x0007C5D5' destructor is FXShaderParameterList's (an STLport vector of FXShaderParameter with Append on top); its implicit destructor is a tail call of the vector destructor 0x0007C5D5",
+      "pin": {
+        "size": 5,
+        "role": "icf_fold",
+        "name": "??1Rva0007C632Dtor@@QAE@XZ",
+        "fold_group": "F0007C632"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x0007C632 is 'jmp 0x0007C5D5' (??1?$vector@URva0007BB16Record@@... the FXShaderParameter vector destructor). FXShaderSetup keeps an FXShaderParameterList at +0x0C: ~FXShaderSetup 0x00152411 destroys it inline with 'call 0x0007C5D5', while its unwind funclet 0x00766C61 and the copy constructor's 0x00766D84 are 'mov ecx,[ebp-0x10]; add ecx,0xC; jmp 0x0007C632', i.e. the member type's own destructor; FXShaderSetup::Load_W3D's local list [ebp-0x20] unwinds the same way (0x00766DBF). Append 0x00082EB8 (?Append@FXShaderParameterList@@...) walks the same begin/end pair at +0/+4 in 0x24-byte steps",
+        "verified": "verify_tu mac/ov3 fxshaderasset.cpp mapper.cpp --base fea31b1d5 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "fxshaderasset.cpp 0x00152411 ~FXShaderSetup and 0x00152DE9 FXShaderSetup(const FXShaderSetup &) WRONG_REFERENCE (all bytes equal; the unwind funclets name ??1FXShaderParameterList@@QAE@XZ)",
+      "after": "fxshaderasset.cpp 0x00152411 and 0x00152DE9 MATCH, with the 0x0017098D and 0x001F81BF entries"
+    },
+    {
       "id": "w3dmouse-released3dcursortextures-nested-enum",
       "rva": "0x00098F52",
       "op": "add_name",
@@ -344,6 +384,26 @@
       "after": "0x0016F220 MATCH (with the 0x000D2026 entry)"
     },
     {
+      "id": "fxshaderasset-dtor-fold",
+      "rva": "0x0017098D",
+      "op": "add_name",
+      "name": "??1FXShaderAsset@@QAE@XZ",
+      "change": "add fold alias: FXShaderAsset's destructor (the four-byte factory handle: if (m_factory) m_factory->ReleaseRef()) compiles to the same 12 bytes as the TextureAsset/TextureClass handle destructors this ICF fold already lists",
+      "pin": {
+        "size": 12,
+        "role": "icf_fold",
+        "name": "??1?$RefCountPtr@VTextureClass@@@@QAE@XZ",
+        "fold_group": "F0017098D"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x0017098D is 'mov ecx,[ecx]; test ecx,ecx; je; jmp 0x0061ED10' (AssetFactoryBase::ReleaseRef). FXShaderAsset.h's ~FXShaderAsset is 'if (m_factory) m_factory->ReleaseRef();', the body of TextureBaseClass's destructor. Retail reaches this row for FXShaderSetup::ShaderAsset (+8): the unwind funclets 0x00766C56 (~FXShaderSetup 0x00152411) and 0x00766D79 (copy constructor 0x00152DE9) are 'mov ecx,[ebp-0x10]; add ecx,8; jmp 0x0017098D', while ~FXShaderSetup itself inlines the same test and call to 0x0061ED10",
+        "verified": "verify_tu mac/ov3 fxshaderasset.cpp --base fea31b1d5 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "fxshaderasset.cpp 0x00152411 ~FXShaderSetup WRONG_REFERENCE ('code target identity at 0x17098D: ... compiled symbol ??1FXShaderAsset@@QAE@XZ'; all 173 bytes equal)",
+      "after": "fxshaderasset.cpp 0x00152411 MATCH"
+    },
+    {
       "id": "null3dobjclass-deleting-dtor",
       "rva": "0x001811B0",
       "op": "add_name",
@@ -400,6 +460,26 @@
       },
       "before": "MISNAMED",
       "after": "MATCH"
+    },
+    {
+      "id": "fxshaderparameterlist-default-ctor-fold",
+      "rva": "0x001F81BF",
+      "op": "add_name",
+      "name": "??0FXShaderParameterList@@QAE@XZ",
+      "change": "add fold alias: FXShaderParameterList's implicit default constructor builds its STLport vector over a default allocator, the 19 bytes every vector-only default constructor folds into here",
+      "pin": {
+        "size": 19,
+        "role": "icf_fold",
+        "name": "??0ObjectCreationList@@QAE@XZ",
+        "fold_group": "F001F81BF"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x001F81BF is 'push ecx; push esi; lea eax,[esp+7]; push eax; mov esi,ecx; call 0x00211E58 (_Vector_base(const allocator &)); mov eax,esi; pop esi; pop ecx; ret', the inline vector(const allocator_type & = allocator_type()) inside an out-of-line default constructor. FXShaderSetup's constructors 0x001525FB (+0x613 -> 'lea ecx,[esi+0xC]; call 0x001F81BF') and 0x00152DE9 (+0x2A) build their FXShaderParameterList member at +0x0C through it, while the plain vector member at +0x28 is built inline through 0x00211E58",
+        "verified": "verify_tu mac/ov3 fxshaderasset.cpp mapper.cpp --base fea31b1d5 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "fxshaderasset.cpp 0x001525FB FXShaderSetup() and 0x00152DE9 FXShaderSetup(const FXShaderSetup &) WRONG_REFERENCE (code target identity at 0x1F81BF: compiled ??0FXShaderParameterList@@QAE@XZ)",
+      "after": "fxshaderasset.cpp 0x001525FB and 0x00152DE9 MATCH, with the 0x0007C632 and 0x0017098D entries"
     },
     {
       "id": "globaldata-attemptreload-virtual",
@@ -1282,6 +1362,26 @@
       },
       "before": "0x004AEC9B MISNAMED; 0x004AE883 WRONG_REFERENCE (code target identity at 0x4AEC9B)",
       "after": "0x004AEC9B MATCH; 0x004AE883 MATCH"
+    },
+    {
+      "id": "vector-fxshaderparameter-alloc-ctor-fold",
+      "rva": "0x004F710A",
+      "op": "add_name",
+      "name": "??0?$vector@UFXShaderParameter@@V?$allocator@UFXShaderParameter@@@_STL@@@_STL@@QAE@ABV?$allocator@UFXShaderParameter@@@1@@Z",
+      "change": "add fold alias: STLport's vector<FXShaderParameter>(const allocator_type &) compiles to the same 18 bytes as the vector constructors this ICF fold already lists (forward to _Vector_base(const allocator &) 0x00211E58)",
+      "pin": {
+        "size": 18,
+        "role": "icf_fold",
+        "name": "??0?$vector@PBVObjectCreationList@@V?$allocator@PBVObjectCreationList@@@_STL@@@_STL@@QAE@ABV?$allocator@PBVObjectCreationList@@@1@@Z",
+        "fold_group": "F004F710A"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x004F710A is 'push esi; push [esp+8]; mov esi,ecx; call 0x00211E58; mov eax,esi; pop esi; ret 4', the only out-of-line vector(const allocator &) body over 0x00211E58 in retail. fxshaderasset.cpp emits this COMDAT for FXShaderParameterList's implicit default constructor (base vector<FXShaderParameter>) and inlines it there, exactly as retail's 0x001F81BF calls 0x00211E58 directly; the stray copy has the same bytes. Without the name the judge pairs it by shape with 0x001524DC (an 18-byte forwarder to the vector assignment 0x001522CF) and reports an inconsistent binding for _Vector_base",
+        "verified": "verify_tu mac/ov3 fxshaderasset.cpp mapper.cpp --base fea31b1d5 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "fxshaderasset.cpp 0x001525FB and 0x00152DE9 WRONG_REFERENCE (inconsistent relocation binding for ??0?$_Vector_base@UFXShaderParameter@@...)",
+      "after": "fxshaderasset.cpp 0x001525FB and 0x00152DE9 MATCH, with the FXShaderParameterList entries"
     },
     {
       "id": "pathfindcellinfo-ctor",

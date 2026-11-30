@@ -12,6 +12,7 @@
 #include <stddef.h>
 #include "WW3D2/FXShaderSetup.h"
 #include "WW3D2/BfmeResetShaderRef.h"
+#include "WW3D2/DX8DeviceLock.h"
 
 // The asset manager's registry front end (assetmanager.cpp): whether an asset
 // of this name is known (0x0061F0D0) and adding a new factory (0x0061EF90).
@@ -165,6 +166,17 @@ void FXShaderSetup::End_Rendering()
 // FUNCTION: BFME2 0x0015229C size=51 name=?EraseRange@Rva0015229CVector@@QAEPAURva0007BB16Record@@PAU2@0@Z evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x00152411 size=173 name=??1FXShaderSetup@@MAE@XZ evidence=N:ledger tier=B hypothesis:K
+// Releases the effect's parameter block under the device lock, if the shader still has its effect.
+FXShaderSetup::~FXShaderSetup()
+{
+	if (ParameterBlock)
+	{
+		DX8DeviceLock lock;
+		if (ShaderAsset.Is_Loaded())
+			ShaderAsset.Peek_Effect()->DeleteParameterBlock(ParameterBlock);
+		ParameterBlock = NULL;
+	}
+}
 
 // FUNCTION: BFME2 0x001524BE size=12 name=?rva001524BE@Rva001524BE@@QAEXVRva00087A93@@@Z evidence=?:placeholder tier=B hypothesis:K
 
@@ -177,6 +189,9 @@ FXShader::RenderingMethodRef FXShaderSetup::Get_Method()
 // FUNCTION: BFME2 0x001524EE size=11 name=?clear@Rva0015229CVector@@QAEXXZ evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x001525FB size=66 name=??0FXShaderSetup@@QAE@XZ evidence=N:ledger tier=B hypothesis:K
+FXShaderSetup::FXShaderSetup() : LOD(4), Technique(NULL), ParameterBlock(NULL)
+{
+}
 
 // FUNCTION: BFME2 0x00152BDB size=108 name=?resize@Rva00152BDBVector@@QAEXIURva00152BDBEntry@@@Z evidence=?:placeholder tier=B hypothesis:K
 
@@ -193,6 +208,11 @@ FXShaderSetup &FXShaderSetup::operator=(const FXShaderSetup &that)
 // FUNCTION: BFME2 0x00152DC6 size=35 name=?rva00152DC6@Rva00152DC6@@QAEXH@Z evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x00152DE9 size=100 name=??0FXShaderSetup@@QAE@ABV0@@Z evidence=N:ledger tier=B hypothesis:K
+// Builds empty members (LOD is left for the assignment) and copies through operator=.
+FXShaderSetup::FXShaderSetup(const FXShaderSetup &that) : Technique(NULL), ParameterBlock(NULL)
+{
+	*this = that;
+}
 
 // FUNCTION: BFME2 0x00152E4D size=385 name=?Load_W3D@FXShaderSetup@@QAE_NAAVChunkLoadClass@@@Z evidence=N:ledger tier=B hypothesis:K
 

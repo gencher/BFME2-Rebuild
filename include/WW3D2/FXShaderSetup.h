@@ -10,6 +10,7 @@
 #include "Common/AsciiString.h"
 #include "WW3D2/FXShaderAsset.h"
 #include "WW3D2/FXShaderParameter.h"
+#include "WW3D2/FXShaderParameterList.h"
 #include "WW3D2/RenderingMethod.h"
 #include "WW3D2/TextureAsset.h"
 
@@ -45,7 +46,7 @@ private:
 	};
 
 	FXShaderAsset ShaderAsset;					// +0x08
-	std::vector<FXShaderParameter> Parameters;	// +0x0C
+	FXShaderParameterList Parameters;			// +0x0C
 	AsciiString TechniqueName;				// +0x18
 	int LOD;							// +0x1C
 	const char *Technique;					// +0x20
