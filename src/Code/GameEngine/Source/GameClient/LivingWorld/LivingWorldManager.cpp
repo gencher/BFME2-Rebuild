@@ -1,6 +1,7 @@
 // cl: /O1
 // stlport46
 #include "GameLogic/GameLogic.h"
+#include "GameClient/CloudEffectManager.h"
 #include "Common/AudioEventInfo.h"
 #include "Draft/Impl00211E75.h"
 #include "Common/INI.h"
@@ -163,6 +164,23 @@ unsigned int LoadGameFadeWrapper::invoke(float progress, bool fadeIn)
 // FUNCTION: BFME2 0x002120C2 size=86 name=?rva002120C2@Rva002120A4@@QAEPAURva002120C2Entry@@ABVAsciiString@@@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x00212118 size=107 name=?setCloudEffectState@@YGXVAsciiString@@@Z evidence=N:ledger tier=A
+void __stdcall setCloudEffectState(AsciiString text)
+{
+	if (TheCloudEffectManager)
+	{
+		TheCloudEffectManager->vslot14();
+		if (text.compare("ACTIVE") == 0)
+		{
+			TheCloudEffectManager->m_active = true;
+			if (TheCloudEffectManager->m_unk0xB8 == 0)
+				TheCloudEffectManager->vslot16();
+		}
+		else
+		{
+			TheCloudEffectManager->m_active = false;
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x00212183 size=27 name=?rva00212183@LivingWorldManager@@QAEXPAX0@Z evidence=?:placeholder tier=A
 

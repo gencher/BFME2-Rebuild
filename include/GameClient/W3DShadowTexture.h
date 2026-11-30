@@ -37,6 +37,13 @@ public:
 	SphereClass m_areaEffectSphere;											// +0x7C
 	Vector3 m_shadowUV[2];													// +0x8C
 };
+// The per-manager table of W3DShadowTexture entries (Zero Hour's W3DShadowTextureManager); only its clear is written.
+class W3DShadowTextureManager
+{
+public:
+	void freeAllTextures();
+};
+
 typedef char W3DShadowTextureSize[(sizeof(W3DShadowTexture) == 0xA4) ? 1 : -1];
 
 #endif
