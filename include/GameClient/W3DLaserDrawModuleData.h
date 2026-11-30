@@ -14,19 +14,26 @@
 #include "Common/GameType.h"
 #include "Common/AsciiString.h"
 #include "Common/Vector.h"
+#include "GameClient/OrnamentData.h"
 #include "GameLogic/Module/ModuleData.h"
 
 class MultiIniFieldParse;
 
-class W3DLaserDrawModuleData : public ModuleData
+// The two beam colours; a plain base (no table) whose constructor retail inlines ahead of the derived table store.
+struct LaserDrawColors
+{
+	LaserDrawColors() : InnerColor(-1), OuterColor(-1) {}
+	Int InnerColor;																// 0x08 InnerColor (parseColorInt)
+	Int OuterColor;																// 0x0C OuterColor
+};
+
+class W3DLaserDrawModuleData : public ModuleData, public LaserDrawColors
 {
 public:
 	W3DLaserDrawModuleData();													// 0x000C9A6F
 	virtual ~W3DLaserDrawModuleData();
 	static void buildFieldParse(MultiIniFieldParse &parse);
 
-	Int InnerColor;																// 0x08 InnerColor (parseColorInt)
-	Int OuterColor;																// 0x0C OuterColor
 	Real InnerBeamWidth;														// 0x10
 	Real OuterBeamWidth;														// 0x14
 	Real ScrollRate;															// 0x18
@@ -40,7 +47,7 @@ public:
 	Real SegmentOverlapRatio;													// 0x40
 	Real TilingScalar;															// 0x44
 	Real FanWidth;																// 0x48
-	UnsignedByte Envelope[0x28];												// 0x4C INI token Envelope: initialised by 0x000C9251, parsed by 0x00338E52 (layout not recovered)
+	OrnamentData Envelope;														// 0x4C INI token Envelope: initialised by 0x000C9251, parsed by 0x00338E52 (layout not recovered)
 };
 // SIZE 0x74
 typedef char W3DLaserDrawModuleData_size[(sizeof(W3DLaserDrawModuleData) == 0x74) ? 1 : -1];

@@ -83,6 +83,7 @@ public:
 	void groupAttackPosition(const Coord3D *pos, Int maxShotsToFire, CommandSourceType cmdSource);	// 0x0036FF74 (Zero Hour's): passengers allowed to fire, slaves, then the member attack pos (a null pos: each member's own position)
 	void groupAttackTeam(const Team *team, Int maxShots, CommandSourceType cmdSource);	// map: ?groupAttackTeam@AIGroup@@QAEXPBVTeam@@HW4CommandSourceType@@@Z
 	void groupAttackArea(PolygonTrigger *area, CommandSourceType cmdSource);	// map: ?groupAttackArea@AIGroup@@QAEXPAVPolygonTrigger@@W4CommandSourceType@@@Z
+	void groupTightenToPosition(const Coord3D *pos, bool addWaypoint, CommandSourceType cmdSource);
 	void groupMoveToAndEvacuate(const Coord3D *pos, CommandSourceType cmdSource);
 	void groupMoveToAndEvacuateAndExit(const Coord3D *pos, CommandSourceType cmdSource);
 	void groupRepair(Object *target, CommandSourceType cmdSource);

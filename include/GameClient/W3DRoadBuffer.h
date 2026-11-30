@@ -104,12 +104,15 @@ typedef char RoadSegmentSize[(sizeof(RoadSegment) == 0xBC) ? 1 : -1];
 class RoadType
 {
 public:
-	TextureClass *m_roadTexture;		// +0x00 roads texture
-	VertexBufferClass *m_vertexRoad;	// +0x04 road vertex buffer.
-	DX8IndexBufferClass *m_indexRoad;	// +0x08 indices defining the triangles for the road drawing.
-	int m_numRoadVertices;				// +0x0C number of vertices used in m_vertexRoad.
-	int m_numRoadIndices;				// +0x10 number of indices used in m_indexRoad.
-	int m_unk0x14;						// +0x14 BFME 2's insertion before the unique id (role not recovered)
+	RoadType();							// 0x000D4F2F
+	~RoadType();						// 0x000D4F4F
+
+	TextureClass m_roadTexture;			// +0x00 roads texture
+	TextureClass m_unk0x04;				// +0x04 BFME 2's second handle (role not recovered)
+	VertexBufferClass *m_vertexRoad;	// +0x08 road vertex buffer.
+	DX8IndexBufferClass *m_indexRoad;	// +0x0C indices defining the triangles for the road drawing.
+	int m_numRoadVertices;				// +0x10 number of vertices used in m_vertexRoad.
+	int m_numRoadIndices;				// +0x14 number of indices used in m_indexRoad.
 	int m_uniqueID;						// +0x18 ID of the road type in INI.
 	bool m_isAutoLoaded;				// +0x1C
 	int m_stackingOrder;				// +0x20 order in the drawing. 0 drawn first, then 1 and so on.
