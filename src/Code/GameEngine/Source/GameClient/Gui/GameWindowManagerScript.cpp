@@ -83,6 +83,24 @@ AsciiString g_tooltipCallbackName, g_drawCallbackName;
 
 extern LayoutScriptParse layoutScriptTable[];
 
+// These strings must be in the same order as the WIN_STATUS_* and GWS_* enums.
+const char *WindowStatusNames[] = { "ACTIVE", "TOGGLE", "DRAGABLE", "ENABLED", "HIDDEN",
+	"ABOVE", "BELOW", "IMAGE", "TABSTOP", "NOINPUT",
+	"NOFOCUS", "DESTROYED", "BORDER",
+	"SMOOTH_TEXT", "ONE_LINE", "NO_FLUSH", "SEE_THRU",
+	"RIGHT_CLICK", "WRAP_CENTERED", "CHECK_LIKE", "HOTKEY_TEXT",
+	"USE_OVERLAY_STATES", "NOT_READY", "FLASHING", "ALWAYS_COLOR",
+	"ON_MOUSE_DOWN",
+	NULL };
+
+const char *WindowStyleNames[] = { "PUSHBUTTON", "RADIOBUTTON", "CHECKBOX",
+	"VERTSLIDER", "HORZSLIDER", "SCROLLLISTBOX",
+	"ENTRYFIELD", "STATICTEXT", "PROGRESSBAR",
+	"USER", "MOUSETRACK", "ANIMATED",
+	"TABSTOP", "TABCONTROL", "TABPANE",
+	"COMBOBOX",
+	NULL };
+
 static void readUntilSemicolon(File *fp, char *buffer, int maxBufLen)
 {
 	int i = 0;
@@ -241,7 +259,21 @@ Bool parseImageOffset(char *token, WinInstanceData *instData, char *buffer, void
 	return TRUE;
 }
 // FUNCTION: BFME2 0x00314FDC size=31 name=?parseStatus@@YA_NPADPAVWinInstanceData@@0PAX@Z evidence=N:ledger tier=B hypothesis:mm1-held-object-same-path
+Bool parseStatus(char *token, WinInstanceData *instData, char *buffer, void *data)
+{
+	instData->m_status = 0;
+	parseBitString(buffer, &instData->m_status, WindowStatusNames);
+
+	return TRUE;
+}
 // FUNCTION: BFME2 0x00314FFB size=31 name=?parseStyle@@YA_NPADPAVWinInstanceData@@0PAX@Z evidence=N:ledger tier=B hypothesis:mm1-held-object-same-path
+Bool parseStyle(char *token, WinInstanceData *instData, char *buffer, void *data)
+{
+	instData->m_style = 0;
+	parseBitString(buffer, &instData->m_style, WindowStyleNames);
+
+	return TRUE;
+}
 // FUNCTION: BFME2 0x0031501A size=300 name=?parseListboxData@@YA_NPADPAVWinInstanceData@@0PAX@Z evidence=N:ledger tier=B hypothesis:mm1-held-object-same-path
 Bool parseListboxData(char *token, WinInstanceData *instData, char *buffer, void *data)
 {
