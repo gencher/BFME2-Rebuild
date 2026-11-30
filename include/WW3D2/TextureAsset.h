@@ -136,6 +136,13 @@ public:
 	static TextureAsset Get(const char *name, int mip_level_count, int format);	// 0x00132D89
 };
 
+// The ledger's spelling of the texture handle that the statistics report reads names from.
+class BFME2ParticleTextureHandle : public TextureAsset
+{
+public:
+	StringClass Get_Texture_Name() const;						// 0x00129D30 (the factory's name)
+};
+
 class ChunkLoadClass;
 TextureAsset Load_Texture(ChunkLoadClass &cload);					// 0x00132FFB
 
