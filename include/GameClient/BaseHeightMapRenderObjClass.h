@@ -112,6 +112,7 @@ public:
 	UnsignedByte rva0006730B(Real x, Real y);
 	void loadRoadsAndBridges(W3DTerrainLogic *terrain, Bool saveGame);
 
+	Int getStaticDiffuse(Int x, Int y, Bool alpha);
 	WorldHeightMap *getMap() const { return m_map; }
 	Real getTransparentWaterDepth() const { return m_transparentWaterDepth; }
 	Real getMinWaterOpacity() const { return m_minWaterOpacity; }

@@ -2,6 +2,11 @@
 // Portions derived from Command & Conquer Generals and Command & Conquer Generals Zero Hour, (c) Electronic Arts Inc., GPL-3.0-or-later; see LICENSE and NOTICE.
 #include "WW3D2/DX8DeviceLock.h"
 #include "GameClient/W3DRoadBuffer.h"
+#include "WW3D2/IndexBufferClass.h"
+#include "WW3D2/VertexBufferClass.h"
+#include "WW3D2/VertexFormats.h"
+#include "GameClient/BaseHeightMapRenderObjClass.h"
+#include "GameClient/WorldHeightMap.h"
 #include <string.h>
 #include <new>
 #include "Common/Region2D.h"
@@ -88,6 +93,19 @@ int RoadSegment::GetIndices(unsigned short *destination_ib, int numToCopy, int o
 }
 
 // FUNCTION: BFME2 0x000D4613 size=187 name=?updateSegLighting@RoadSegment@@QAEXXZ evidence=N:ledger tier=B hypothesis:K
+void RoadSegment::updateSegLighting()
+{
+	if (TheTerrainRenderObject == NULL)
+		return;
+	if (TheTerrainRenderObject->getMap() == NULL)
+		return;
+	for (Int i = 0; i < m_numVertex; i++)
+	{
+		Int x = (Int)(((VertexFormatXYZNDUV1 *)m_vb)[i].x / MAP_XY_FACTOR + 0.5) + TheTerrainRenderObject->getMap()->getBorderSize();
+		Int y = (Int)(((VertexFormatXYZNDUV1 *)m_vb)[i].y / MAP_XY_FACTOR + 0.5) + TheTerrainRenderObject->getMap()->getBorderSize();
+		((VertexFormatXYZNDUV1 *)m_vb)[i].diffuse = 0xFF000000 | TheTerrainRenderObject->getStaticDiffuse(x, y, true);
+	}
+}
 
 // FUNCTION: BFME2 0x000D46CE size=21 name=?Cross_Product_Z@Vector3@@SAMABV1@0@Z evidence=N:ledger tier=B hypothesis:K
 
@@ -179,6 +197,19 @@ void W3DRoadBuffer::updateLighting()
 // FUNCTION: BFME2 0x000D4F2F size=32 name=??0RoadType@@QAE@XZ evidence=N:ledger tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x000D4F4F size=108 name=??1RoadType@@QAE@XZ evidence=N:ledger tier=B hypothesis:K
+RoadType::~RoadType()
+{
+	if (m_vertexRoad)
+	{
+		m_vertexRoad->Release_Ref();
+		m_vertexRoad = NULL;
+	}
+	if (m_indexRoad)
+	{
+		m_indexRoad->Release_Ref();
+		m_indexRoad = NULL;
+	}
+}
 
 // FUNCTION: BFME2 0x000D4FBB size=275 name=?loadRoadsInVertexAndIndexBuffers@W3DRoadBuffer@@IAEXXZ evidence=N:ledger tier=B hypothesis:K
 
