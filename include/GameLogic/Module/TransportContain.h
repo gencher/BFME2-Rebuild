@@ -52,6 +52,12 @@ public:
 	// ContainModuleInterface
 	virtual Bool containSlot50() { return true; }
 	virtual Int containSlot51() const;
+	virtual void onRemoving(Object *obj);
+	virtual void containSlot24();
+	virtual void containSlot27(Int, Int);
+	virtual void containSlot59(Object *object);
+	virtual void containSlot60();
+	virtual Int getContainMax() const;
 	virtual void onContaining(Object *obj, Bool wasSelected);			// slot 22 of table 0x00844030: 0x0046781F (calls OpenContain's 0x00463097 first)
 
 	// ExitInterface
@@ -69,9 +75,9 @@ public:
 	virtual void createPayload();										// 28, 0x004670D6
 protected:
 	virtual void vslot29();												// 29, 0x0046740C
+	virtual void vslot25();												// 25: kills the riders who cannot exit (the ledger spells it killRidersWhoAreNotFreeToExit)
 	virtual void letRidersUpgradeWeaponSet();							// 30, 0x0046760D
 
-	void killRidersWhoAreNotFreeToExit();								// 0x00467F3B
 public:
 	void UpdateUpgradeCreationTriggers();								// 0x00468045
 
