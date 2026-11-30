@@ -193,6 +193,19 @@ void LivingWorldRegionManager::EnumeratePendingBattles(PendingBattleVisitor &vis
 // FUNCTION: BFME2 0x0020EE5C size=51 name=?rva0020EE5C@Rva0020EE5C@@QAEXXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0020EE8F size=57 name=?GetDefaultArmyPlacementPos@LivingWorldRegionManager@@QAE_NHPAUPair8@@@Z evidence=N:ledger tier=A
+Bool LivingWorldRegionManager::GetDefaultArmyPlacementPos(Int index, Pair8 *pos)
+{
+	if (m_table && index >= 0)
+	{
+		Pair8 *first = m_table->m_defaultArmyPlacements.begin();
+		if ((UnsignedInt)index < (UnsignedInt)(m_table->m_defaultArmyPlacements.end() - first))
+		{
+			*pos = first[index];
+			return true;
+		}
+	}
+	return false;
+}
 
 // FUNCTION: BFME2 0x0020EEC8 size=44 name=?SetRegionReinforcements@LivingWorldRegionManager@@QAEXHHHHHHH@Z evidence=N:ledger tier=A
 
