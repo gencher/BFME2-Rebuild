@@ -3854,6 +3854,12 @@ void ScriptActions::doFireSpecialPowerAtWaypoint(const AsciiString &player, cons
 }
 
 // FUNCTION: BFME2 0x003C420A size=59 name=?bfmeAddBH@ScriptActions@@QAEXABVAsciiString@@0PAVBfmeTargetBH@@@Z evidence=N:ledger tier=A
+void ScriptActions::fireSpecialPowerAtObject(const AsciiString &player, const AsciiString &specialPower, const Object *target)
+{
+	const SpecialPowerTemplate *power = TheSpecialPowerStore->findSpecialPowerTemplate(specialPower);
+	if (power)
+		FireSpecialPowerAtPosition(player, power, target->getPosition());
+}
 
 // FUNCTION: BFME2 0x003C4245 size=116 name=?doNamedFireSpecialPowerAtNamed@ScriptActions@@QAEXPAVParameter@@ABVAsciiString@@1@Z evidence=N:ledger tier=A
 void ScriptActions::doNamedFireSpecialPowerAtNamed(Parameter *unit, const AsciiString &specialPower, const AsciiString &target)

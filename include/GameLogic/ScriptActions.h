@@ -278,6 +278,7 @@ protected:
   void doPlayerSetSpecialPowerCountdown(const AsciiString &player, const AsciiString &specialPower, Int seconds);
 public:
   void doFireSpecialPowerAtWaypoint(const AsciiString &player, const AsciiString &specialPower, const AsciiString &waypoint);
+  void fireSpecialPowerAtObject(const AsciiString &player, const AsciiString &specialPower, const Object *target);	// 0x003C420A (the map spells it bfmeAddBH on a placeholder target class; the callers 0x003C55A6 and 0x003C56D6 pass the object found)
 public:
   Bool FireSpecialPowerAtPosition(const AsciiString &player, const SpecialPowerTemplate *power, const Coord3D *position);
 public:
