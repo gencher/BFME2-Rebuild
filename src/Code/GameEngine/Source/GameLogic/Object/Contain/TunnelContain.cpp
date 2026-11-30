@@ -204,6 +204,17 @@ void evictRiderVisitor(Object *rider, void *userData)
 // FUNCTION: BFME2 0x0047DEE1 size=99 name=?rva0047DEE1@TunnelContain@@UAEPAVRva0047DEE1Rider@@H@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0047DF44 size=61 name=?rva0047DF44@TunnelContain@@UAE_NH@Z evidence=?:placeholder tier=A
+Bool TunnelContain::containSlot58(Int object)
+{
+	Player *player = getObject()->getControllingPlayer();
+	ContainmentListView view = player->m_tunnelSystem->getContainedItemsList();
+	for (ContainedItemsList::const_iterator it = view.objects().begin(); it != view.objects().end(); ++it)
+	{
+		if ((Int)*it == object)
+			return true;
+	}
+	return false;
+}
 
 // FUNCTION: BFME2 0x0047DF81 size=88 name=?rva0047DF81@TunnelContain@@QAEXXZ evidence=?:placeholder tier=A
 void TunnelContain::onSelling()
@@ -230,14 +241,14 @@ void TunnelContain::onSelling()
 void TunnelContain::onDie(const DamageInfo *damageInfo)
 {
 	if (getOpenContainModuleData()->m_dieMuxData.isDieApplicable(getObject(), damageInfo))
-		onSelling();
+		TunnelContain::onSelling();
 }
 
 // FUNCTION: BFME2 0x0047DFFF size=16 name=?onDelete@TunnelContain@@UAEXXZ evidence=N:ledger tier=A
 void TunnelContain::onDelete()
 {
 	HordeGarrisonContain::onDelete();
-	onSelling();
+	TunnelContain::onSelling();
 }
 
 // FUNCTION: BFME2 0x0047E017 size=183 name=?update@TunnelContain@@UAE?AW4UpdateSleepTime@@XZ evidence=N:ledger tier=A

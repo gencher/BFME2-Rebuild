@@ -127,6 +127,7 @@ public:
 	virtual void onBuildComplete();	// 0x0047DE30
 	virtual void onRemoving(Object *obj);	// ContainModuleInterface slot 23
 	virtual void onDie(const DamageInfo *damageInfo);	// DieModuleInterface slot 0 (this at +0x28)
+	virtual Bool containSlot58(Int object);	// ContainModuleInterface slot 58
 	virtual void onSelling();	// ContainModuleInterface slot 25; onDie and onDelete tail into it
 	const char *name() const;						// (non-virtual, the literal)
 	const TunnelContainModuleData *getTunnelContainModuleData() const { return (const TunnelContainModuleData *)getModuleData(); }
