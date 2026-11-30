@@ -1871,6 +1871,86 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
+    },
+    {
+      "id": "fontsubst-sort-push-heap",
+      "rva": "0x0021773C",
+      "op": "set_name",
+      "replace": true,
+      "name": "??$__push_heap@PAUFontSizeSubstitution@@HU1@UFontSizeCompare@@@_STL@@YAXPAUFontSizeSubstitution@@HHU1@UFontSizeCompare@@@Z",
+      "change": "the ledger's invented Q3SortElem16/Q3SortCompare global spelling is std::sort's __push_heap instantiated for FontSizeSubstitution (16 bytes: input size, output size, weight, AsciiString) ordered by input size, called from parseFontSubstitutionDefinition's sort",
+      "pin": {
+        "size": 116,
+        "role": "owned",
+        "name": "?__push_heap@@YAXPAUQ3SortElem16@@HHU1@UQ3SortCompare@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "116 bytes; sift-up with the key compared inline (shl 4 element stride, assign through the element copy), push_heap's helper; the element is the FontSubstitutionList row (parseFontSizeMapping builds it) and the only caller chain is sort 0x00218FC2 from parseFontSubstitutionDefinition 0x00219005; compiled bytes equal retail",
+        "verified": "verify_tu laptop/t2 GameFont.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "0x0021773C MISNAMED",
+      "after": "0x0021773C MATCH"
+    },
+    {
+      "id": "fontsubst-sort-make-heap",
+      "rva": "0x00217BAE",
+      "op": "set_name",
+      "replace": true,
+      "name": "??$__make_heap@PAUFontSizeSubstitution@@UFontSizeCompare@@U1@H@_STL@@YAXPAUFontSizeSubstitution@@0UFontSizeCompare@@0PAH@Z",
+      "change": "the ledger's invented Q3SortElem16/Q3SortCompare global spelling is std::sort's __make_heap instantiated for FontSizeSubstitution (16 bytes: input size, output size, weight, AsciiString) ordered by input size, called from parseFontSubstitutionDefinition's sort",
+      "pin": {
+        "size": 83,
+        "role": "owned",
+        "name": "?__make_heap@@YAXPAUQ3SortElem16@@0UQ3SortCompare@@0PAH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "83 bytes; make_heap's helper over the same 16-byte element; the element is the FontSubstitutionList row (parseFontSizeMapping builds it) and the only caller chain is sort 0x00218FC2 from parseFontSubstitutionDefinition 0x00219005; compiled bytes equal retail",
+        "verified": "verify_tu laptop/t2 GameFont.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "0x00217BAE MISNAMED",
+      "after": "0x00217BAE MATCH"
+    },
+    {
+      "id": "fontsubst-sort-linear-insert",
+      "rva": "0x00217F0E",
+      "op": "set_name",
+      "replace": true,
+      "name": "??$__linear_insert@PAUFontSizeSubstitution@@U1@UFontSizeCompare@@@_STL@@YAXPAUFontSizeSubstitution@@0U1@UFontSizeCompare@@@Z",
+      "change": "the ledger's invented Q3SortElem16/Q3SortCompare global spelling is std::sort's __linear_insert instantiated for FontSizeSubstitution (16 bytes: input size, output size, weight, AsciiString) ordered by input size, called from parseFontSubstitutionDefinition's sort",
+      "pin": {
+        "size": 111,
+        "role": "owned",
+        "name": "?__linear_insert@@YAXPAUQ3SortElem16@@0U1@UQ3SortCompare@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "111 bytes; insertion sort's linear insert over the same 16-byte element; the element is the FontSubstitutionList row (parseFontSizeMapping builds it) and the only caller chain is sort 0x00218FC2 from parseFontSubstitutionDefinition 0x00219005; compiled bytes equal retail",
+        "verified": "verify_tu laptop/t2 GameFont.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "0x00217F0E MISNAMED",
+      "after": "0x00217F0E MATCH"
+    },
+    {
+      "id": "fontsubst-sort-insertion-sort",
+      "rva": "0x00218398",
+      "op": "set_name",
+      "replace": true,
+      "name": "??$__insertion_sort@PAUFontSizeSubstitution@@UFontSizeCompare@@@_STL@@YAXPAUFontSizeSubstitution@@0UFontSizeCompare@@@Z",
+      "change": "the ledger's invented Q3SortElem16/Q3SortCompare global spelling is std::sort's __insertion_sort instantiated for FontSizeSubstitution (16 bytes: input size, output size, weight, AsciiString) ordered by input size, called from parseFontSubstitutionDefinition's sort",
+      "pin": {
+        "size": 57,
+        "role": "owned",
+        "name": "?__insertion_sort@@YAXPAUQ3SortElem16@@0UQ3SortCompare@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "57 bytes; insertion sort over the same 16-byte element; the element is the FontSubstitutionList row (parseFontSizeMapping builds it) and the only caller chain is sort 0x00218FC2 from parseFontSubstitutionDefinition 0x00219005; compiled bytes equal retail",
+        "verified": "verify_tu laptop/t2 GameFont.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "0x00218398 MISNAMED",
+      "after": "0x00218398 MATCH"
     }
   ]
 }
