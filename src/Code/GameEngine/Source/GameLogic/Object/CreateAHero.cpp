@@ -1070,7 +1070,7 @@ Bool CreateAHeroManager::FindBlingByUpgradeName(const AsciiString &upgradeName, 
 // FUNCTION: BFME2 0x0021F47E size=357 name=?LoadMyHeroList@CreateAHeroManager@@QAEXXZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x0021F5E3 size=21 name=?getCRC@CreateAHeroCRC@@QAEIXZ evidence=N:ledger tier=A
-UnsignedInt CreateAHeroCRC::getCRC()
+UnsignedInt CreateAHeroManager::getCRC()
 {
 	if (m_crc == 0)
 		LoadMyHeroList();

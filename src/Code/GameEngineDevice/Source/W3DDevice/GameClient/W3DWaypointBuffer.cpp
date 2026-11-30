@@ -7,8 +7,23 @@
 // Hypothesis rules: hypothesis:Z, hypothesis:name:Z
 #include "GameClient/W3DWaypointBuffer.h"
 #include "WW3D2/SegmentedLineClass.h"
+#include "WW3D2/HLodClass.h"
+#include "WW3D2/ShaderClass.h"
 
 // FUNCTION: BFME2 0x000DFCD5 size=260 name=??0W3DWaypointBuffer@@QAE@XZ evidence=N:ledger tier=B hypothesis:name:Z
+W3DWaypointBuffer::W3DWaypointBuffer()
+{
+	m_waypointNodeRobj = Create_Render_Obj("SCMoveHintSml");
+	m_line = new SegmentedLineClass;
+	m_texture = TextureAsset::Get("EXLaser.tga", 0, 0);
+	m_line->Set_Texture((TextureClass *)&m_texture);
+	ShaderClass lineShader = ShaderClass::_PresetAdditiveShader;
+	lineShader.Set_Depth_Compare(ShaderClass::PASS_ALWAYS);
+	m_line->Set_Shader(lineShader);
+	m_line->Set_Width(1.5f);
+	m_line->Set_Color(Vector3(0.97f, 0.64f, 0.15f));
+	m_line->Set_Texture_Mapping_Mode(SegLineRendererClass::TILED_TEXTURE_MAP);
+}
 
 // FUNCTION: BFME2 0x000DFDD9 size=88 name=??1W3DWaypointBuffer@@QAE@XZ evidence=N:ledger tier=B hypothesis:Z
 W3DWaypointBuffer::~W3DWaypointBuffer()

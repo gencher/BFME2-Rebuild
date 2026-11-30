@@ -9,6 +9,7 @@
 #define BFME2_PROFILERESULTFILES_H
 
 #include "profile/ProfileResultInterface.h"
+#include "profile/ProfileFuncLevel.h"
 
 void *ProfileAllocMemory(unsigned int numBytes);	// 0x006C5460
 void *ProfileReAllocMemory(void *oldPtr, unsigned int newSize);	// 0x006C54B0
@@ -23,6 +24,8 @@ public:
 	virtual const char *GetName() const;							// slot 2: 0x006C75F0
 
 private:
+	void WriteThread(ProfileFuncLevel::Thread &thread);
+
 	char *m_fileName;												// +0x04
 };
 

@@ -114,6 +114,7 @@ public:
 	Bool FindBlingByUpgradeName(const AsciiString &upgradeName, Int *outIndex, Int *outValue);	// 0x0021D4CE: the bling with this upgrade name; its index and value
 	class CreateAHeroData *GetDefaultHero(Int faction);	// 0x0021A6C8: the first default hero whose class prefers this faction, or null
 	void LoadMyHeroList();							// 0x0021F47E
+	UnsignedInt getCRC();							// the hero list's CRC (m_crc), built by LoadMyHeroList on first use
 	void UnbindHeroFromObjectAndUpdate(class Object *object);	// 0x00219757: grants the player the unbind upgrade for a Create-a-Hero object
 	Rva0040A3F9 *rva0021F797();						// 0x0021F797: loads the heroes, then returns the list
 	Bool GetAvailableHeroesForFaction(_STL::vector<UnsignedInt> *available, Int faction);	// 0x0021D548
@@ -256,13 +257,6 @@ typedef char CreateAHeroManager_off_m_localHero[(offsetof(CreateAHeroManager, m_
 typedef char CreateAHeroManager_off_m_classes[(offsetof(CreateAHeroManager, m_classes) == 0x14C) ? 1 : -1];
 typedef char CreateAHeroManager_off_m_crc[(offsetof(CreateAHeroManager, m_crc) == 0x1F0) ? 1 : -1];
 typedef char CreateAHeroManager_off_m_rollChance[(offsetof(CreateAHeroManager, m_rollChance) == 0x1C0) ? 1 : -1];
-
-// The hero list's CRC as retail's getCRC reads it: the manager's own member, built lazily by LoadMyHeroList.
-class CreateAHeroCRC : public CreateAHeroManager
-{
-public:
-	UnsignedInt getCRC();	// 0x0021F5E3
-};
 
 extern CreateAHeroManager *TheCreateAHeroManager;
 // The out slot the bling lookups in rva0021C970's family store their find result to (retail's global
