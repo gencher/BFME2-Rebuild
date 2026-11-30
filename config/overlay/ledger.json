@@ -1634,6 +1634,26 @@
       },
       "before": "Locomotor.cpp 0x001E543F MISNAMED once the body returns Bool",
       "after": "0x001E543F MATCH under the Bool name"
+    },
+    {
+      "id": "pathfinder-iscliffcell-coord3d",
+      "rva": "0x002E98C6",
+      "op": "set_name",
+      "replace": true,
+      "name": "?IsCliffCell@Pathfinder@@QAE_NPBVCoord3D@@H@Z",
+      "change": "the first parameter is the position pointer, not an Int: IsCliffCell hands it straight to getCell(layer, const Coord3D *) (0x001E3647), and both AIInternalMoveToState callers pass Object::getPosition(); the Int spelling forced a pointer-to-int cast at every caller (G4 cast-call-result ratchet)",
+      "pin": {
+        "size": 36,
+        "role": "owned",
+        "name": "?IsCliffCell@Pathfinder@@QAE_NHH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x002E98C6 pushes its two stack arguments in reverse order and calls 0x001E3647, whose ledger names take (PathfindLayerEnum, const Coord3D *); the callers AIInternalMoveToState::onEnter 0x0034C4E4 and update 0x003475EF push `lea eax,[obj+0x38]` (the object's position) as the first argument. The body compiles to the same bytes with either spelling.",
+        "verified": "verify_tu laptop/g2 pathfinder.cpp AIStates.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "pathfinder.cpp 0x002E98C6 MISNAMED with the Coord3D pointer parameter",
+      "after": "0x002E98C6 MATCH under the typed name"
     }
   ]
 }
