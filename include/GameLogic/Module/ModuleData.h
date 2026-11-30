@@ -22,6 +22,7 @@
 #include "Common/ModelConditionFlags.h"	// slot 14's argument (a typedef of BitFlags, so no forward declaration)
 
 class Xfer;
+class CommandSetUpgradeModuleData;
 class HordeContainModuleData;
 class HordeGarrisonContainModuleData;
 class MultiIniFieldParse;
@@ -59,7 +60,7 @@ public:
 	virtual const void *slot20() const { return 0; }
 	virtual const HordeContainModuleData *getHordeModuleData() const { return 0; }	// slot 21
 	virtual Int getMinimumRequiredGameLOD() const { return 0; }		// slot 22
-	virtual const void *slot23() const { return 0; }
+	virtual const CommandSetUpgradeModuleData *getAsCommandSetUpgradeModuleData() const { return 0; }	// slot 23
 	virtual const void *slot24() const { return 0; }
 	virtual const QueueProductionExitUpdateModuleData *slot25() const { return 0; }
 	virtual const LevelUpUpgradeModuleData *slot26() const { return 0; }

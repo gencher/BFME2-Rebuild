@@ -27,6 +27,8 @@ public:
 	static void buildFieldParse(MultiIniFieldParse &parse);
 	static ModuleData *friend_newModuleData(INI *ini);
 
+	virtual const CommandSetUpgradeModuleData *getAsCommandSetUpgradeModuleData() const { return this; }	// slot 23
+
 	AsciiString m_commandSet;                              // +0x118 CommandSet
 };
 // SIZE 0x11C

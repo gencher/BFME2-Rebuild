@@ -6,6 +6,7 @@
 // 32 button pointers+14 and dwords+94/+98. Table83906C has one destructor.
 class INI;
 struct FieldParse;
+enum { MAX_COMMANDS_PER_SET = 32 };
 class CommandSet : public Overridable
 {
 public:
@@ -20,7 +21,7 @@ public:
  static void parseCommandButton(INI *,void *,const CommandButton **,int);
  static const FieldParse m_commandSetFieldParseTable[];
  AsciiString m_name; // +10
- const CommandButton *m_command[32]; // +14
+ const CommandButton *m_command[MAX_COMMANDS_PER_SET]; // +14
  unsigned int m_commandCount; // +94; ctor stores32, setter updates maximum
  int m_mode; // +98; ctor argument, setters distinguish1
 };

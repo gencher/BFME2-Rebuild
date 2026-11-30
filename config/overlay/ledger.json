@@ -308,6 +308,26 @@
       "after": "0x001703D0 MATCH (with the 0x00143560 entry)"
     },
     {
+      "id": "moduledata-getascommandsetupgrademoduledata-base",
+      "rva": "0x000D43D0",
+      "op": "add_name",
+      "name": "?getAsCommandSetUpgradeModuleData@ModuleData@@UBEPBVCommandSetUpgradeModuleData@@XZ",
+      "change": "add accepted name: ModuleData's slot 23 (the default, which returns null) (Zero Hour's getAsCommandSetUpgradeModuleData)",
+      "pin": {
+        "size": 3,
+        "role": "icf_fold",
+        "name": "?ControlBarInput@@YA?AW4WindowMsgHandledType@@PAVGameWindow@@III@Z",
+        "fold_group": "F000D43D0"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "slot 23 of the shared module-data tables (0x00C4ED70 / 0x00C549F8) is the shared `xor eax,eax; ret` 0x000D43D0, the same stub as every other null-returning slot; ScriptActions::doRemoveCommandBarButton 0x003C5CF9 calls it through [vtable+0x5C] and treats a non-null result as CommandSetUpgradeModuleData",
+        "verified": "verify_tu laptop/t5 ScriptActions.cpp G002555AC.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "ScriptActions.cpp 0x003C5CF9 would be MISNAMED/WRONG_REFERENCE in units that emit the slot's inline copy",
+      "after": "the inline copies pair with the shared stub by name"
+    },
+    {
       "id": "textureasset-get-surface-level-int",
       "rva": "0x0013289D",
       "op": "add_name",
@@ -1712,6 +1732,26 @@
       },
       "before": "HordeContain.cpp 0x00469647 MISNAMED",
       "after": "HordeContain.cpp 0x00469647 MATCH"
+    },
+    {
+      "id": "moduledata-getascommandsetupgrademoduledata-derived",
+      "rva": "0x0047A6A9",
+      "op": "add_name",
+      "name": "?getAsCommandSetUpgradeModuleData@CommandSetUpgradeModuleData@@UBEPBV1@XZ",
+      "change": "add accepted name: CommandSetUpgradeModuleData's slot 23, returning this (Zero Hour's getAsCommandSetUpgradeModuleData)",
+      "pin": {
+        "size": 3,
+        "role": "icf_fold",
+        "name": "??0RealRange@@QAE@XZ",
+        "fold_group": "F0047A6A9"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "CommandSetUpgradeModuleData's table (stored by its constructor 0x00255652) holds 0x0047A6A9, the shared `mov eax,ecx; ret`, in slot 23 where the base table has the null-returning stub",
+        "verified": "verify_tu laptop/t5 ScriptActions.cpp G002555AC.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "ScriptActions.cpp 0x003C5CF9 would be MISNAMED/WRONG_REFERENCE in units that emit the slot's inline copy",
+      "after": "the inline copies pair with the shared stub by name"
     },
     {
       "id": "particleboneinfo-dtor-fold",

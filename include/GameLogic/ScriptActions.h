@@ -95,6 +95,7 @@ protected:
   void doSetUnitReferenceToHomeBaseOfPlayer(const AsciiString &playerName, const AsciiString &unitReference, bool flag);
   void doSetCounterToPlayerOwnershipOfUnitsWithModelCondition(const AsciiString &playerName, const AsciiString &kindName, const AsciiString &counterName);
   void doUnitStandGround(Parameter *unit, Parameter *standGround);	// (IAE; the unit, and for a horde each member)
+  void doRemoveCommandBarButton(const AsciiString &buttonName, const AsciiString &objectType);
   void doTeamStandGround(Parameter *team, Parameter *standGround);
 public:
   void deleteAllUnmanned();	// 0x003C1FAD (map placeholder ?Rva003C1FADDestroy@ScriptActions@@QAEXXZ; Zero Hour's name and body: destroys every object disabled DISABLED_UNMANNED)

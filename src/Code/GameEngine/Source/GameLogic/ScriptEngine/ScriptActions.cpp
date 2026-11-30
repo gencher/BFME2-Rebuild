@@ -16,6 +16,8 @@
 #include "Common/RGBColor.h"
 #include "GameLogic/Module/SupplyWarehouseDockUpdate.h"
 #include "GameLogic/Module/CaveContain.h"
+#include "GameLogic/Module/CommandSetUpgradeModuleData.h"
+#include "GameClient/CommandSet.h"
 #include "GameLogic/Module/GateOpenAndCloseBehavior.h"
 #include "GameLogic/Module/DualWeaponBehavior.h"
 #include "math.h"
@@ -4144,6 +4146,46 @@ void ScriptActions::doAffectObjectPanelFlagsTeam(const AsciiString& teamName, co
 }
 
 // FUNCTION: BFME2 0x003C5CF9 size=279 name=?doRemoveCommandBarButton@ScriptActions@@IAEXABVAsciiString@@0@Z evidence=N:ledger tier=A
+void ScriptActions::doRemoveCommandBarButton(const AsciiString &buttonName, const AsciiString &objectType)
+{
+	const ThingTemplate *templ = TheThingFactory->findTemplate(objectType);
+	if (!templ)
+	{
+		return;
+	}
+
+	const CommandSet *commandSet = TheControlBar->findCommandSet(templ->m_commandSet);
+	for (Int i = 0; i < MAX_COMMANDS_PER_SET; ++i)
+	{
+		if (commandSet && commandSet->getCommandButton(i) && commandSet->getCommandButton(i)->getName() == buttonName)
+		{
+			TheGameLogic->setControlBarOverride(templ->m_commandSet, i, NULL);
+		}
+	}
+
+	const ModuleInfo &modules = templ->m_behaviorModuleInfo;
+	for (Int j = 0; j < modules.getCount(); ++j)
+	{
+		const ModuleData *data = modules.getNthData(j);
+		if (!data)
+		{
+			continue;
+		}
+		const CommandSetUpgradeModuleData *upgrade = data->getAsCommandSetUpgradeModuleData();
+		if (!upgrade)
+		{
+			continue;
+		}
+		const CommandSet *upgradeSet = TheControlBar->findCommandSet(upgrade->m_commandSet);
+		for (Int i = 0; i < MAX_COMMANDS_PER_SET; ++i)
+		{
+			if (upgradeSet && upgradeSet->getCommandButton(i) && upgradeSet->getCommandButton(i)->getName() == buttonName)
+			{
+				TheGameLogic->setControlBarOverride(upgrade->m_commandSet, i, NULL);
+			}
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x003C5E10 size=267 name=?doSetCounterToThreatFinderThreat@ScriptActions@@IAEXABVAsciiString@@000@Z evidence=N:ledger tier=A
 
