@@ -5,12 +5,19 @@
 // Extents and edges are hypotheses; byte verification alone does not establish original TU boundaries.
 // Edges: left=unknown-rows right=no-edge-evidence; proof_first=false
 // Hypothesis rules: hypothesis:K
+#include "GameClient/RegionDetailsMovieClip.h"
 // FUNCTION: BFME2 0x005E2CFA size=44 name=?PageIDToSlot@@YAPAXPBD@Z evidence=N:ledger tier=B hypothesis:mm1-neighbour-callers+shared-data
 // FUNCTION: BFME2 0x005E2D26 size=32 name=?Rva005E2D26Get@@YAPBDH@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x005E2D46 size=5 name=?rva005E2D46@Rva005E2D46@@QBEHXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x005E2D4B size=27 name=?OnTabClicked@Impl@RegionDetailsMovieClip@StrategicHUD@@QAEXPBD@Z evidence=N:ledger tier=A
+void StrategicHUD::RegionDetailsMovieClip::Impl::OnTabClicked(const char *path)
+{
+	int slot = PageIDToSlot(path);
+	if (m_pages[slot] != 0)
+		m_selectedTab = slot;
+}
 
 // FUNCTION: BFME2 0x005E2D66 size=14 name=?rva005E2D66@Rva005E2D66@@QBE_NH@Z evidence=?:placeholder tier=A
 
@@ -37,6 +44,18 @@
 // FUNCTION: BFME2 0x005E314B size=95 name=?SetTabsState@Impl@RegionDetailsMovieClip@StrategicHUD@@QAEXH@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x005E31AA size=68 name=?SetCurrentPage@Impl@RegionDetailsMovieClip@StrategicHUD@@QAEXH@Z evidence=N:ledger tier=B hypothesis:K
+void StrategicHUD::RegionDetailsMovieClip::Impl::SetCurrentPage(int page)
+{
+	if (page == m_currentPage)
+		return;
+	if (m_currentPage != -1)
+		HidePage(m_currentPage);
+	m_currentPage = page;
+	SetTabsState(page);
+	if (m_currentPage != -1)
+		ShowPage(m_currentPage);
+	m_owner->vslot2(m_currentPage);
+}
 
 // FUNCTION: BFME2 0x005E31EE size=48 name=?rva005E31EE@Rva005E31EE@@QAEXXZ evidence=?:placeholder tier=B hypothesis:K
 
