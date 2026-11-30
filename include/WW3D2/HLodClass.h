@@ -68,6 +68,8 @@ public:
 
 // Retail creates render objects by name through this free function (renderasset.cpp, 0x00136175).
 RenderObjClass *Create_Render_Obj(const char *name);
+// Whether the asset manager knows a render object of this name (assetmanager.cpp, 0x0061F0D0; the map's spelling).
+bool Render_Obj_Exists(const char *name);
 
 class HLodClass : public Animatable3DObjClass
 {

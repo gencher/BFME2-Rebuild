@@ -21,6 +21,7 @@
 #include "WW3D2/Shadow.h"
 #include "GameClient/ParticleBoneInfo.h"
 #include "WWMath/Matrix3D.h"
+#include "Common/ModelConditionFlags.h"
 #include <vector>
 
 class INI;
@@ -208,6 +209,7 @@ public:
 	PolygonTrigger *getPolygon(RenderObjClass *robj, Real *height);
 	Bool getRamp(BridgeInfo *info, AsciiString boneName, PolygonTrigger **polygon, RenderObjClass **mesh, Bool useObjectTransform);
 	Bool rva000B4CE2(Real *angle);
+	AsciiString rva000C2E3A(const AsciiString &modelName);
 	void rva000B38F9(SubObjectVisibility *info, RenderObjClass *subObject, Int subObjectIndex);	// the fade list's counterpart of applySubObjectVisibility
 protected:
 
@@ -237,9 +239,12 @@ protected:
 	DrawableID m_parentDrawableID;	// 0xA4: the drawable whose bone this one rides on
 	Byte m_unk0xA8[0xC];			// 0xA8
 	AsciiString m_parentBoneName;	// 0xB4
-	Byte m_unk0xB8[0xC];			// 0xB8
+	Byte m_unk0xB8[4];				// 0xB8
+	Int m_lodLevel;					// 0xBC: the model level of detail (Rva000B2BA3Get at construction)
+	Byte m_unk0xC0[4];				// 0xC0
 	Int m_missingSubObjectReports;	// 0xC4: asset errors left to report for a missing sub object (the constructor allows five)
-	Byte m_unk0xC8[0x100];			// 0xC8
+	Byte m_unk0xC8[0xB4];			// 0xC8
+	ModelConditionFlags m_conditionFlags;	// 0x17C
 	Bool m_subObjectsChanged;		// 0x1C8: the show/hide list needs applying
 	Bool m_fadeSubObjectsChanged;	// 0x1C9: the fade list needs applying
 	Byte m_unk0x1CA[0x9A];			// 0x1CA

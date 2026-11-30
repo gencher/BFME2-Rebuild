@@ -49,6 +49,8 @@ void rva000C48DB(void*,void*,void*,void*);
 #include "GameLogic/Module/AIUpdate.h"
 #include "GameLogic/Weapon.h"
 #include "Common/StateMachine.h"
+#include "Common/GameLOD.h"
+#include <set>
 #include "debug/Debug.h"
 #include "Common/ThingTemplate.h"
 static const char *ParticleBoneTriggerNames[] = { "NONE", "CATAPULT_ROCK", "TREBUCHET_ROCK", 0 };
@@ -72,7 +74,39 @@ float millisecondsToSeconds(float value)
 // FUNCTION: BFME2 0x000B2B87 size=14 name=?Rva000B2B87FloatMin@@YAMMM@Z evidence=?:placeholder tier=B hypothesis:mm1-contiguity-callers
 // FUNCTION: BFME2 0x000B2B95 size=14 name=?Rva000B2B95FloatMax@@YAMMM@Z evidence=?:placeholder tier=B hypothesis:mm1-contiguity-callers
 // FUNCTION: BFME2 0x000B2BA3 size=66 name=?Rva000B2BA3Get@@YAHPBURva000B2BE5Src@@PA_N@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
+// The model level for a drawable from the detail setting (0 gives 2, 1 gives 1, others 0); a drawable with status bit
+// 0x20 counts as setting 0 and sets *forcedLow, unless the setting is 3.
+Int Rva000B2BA3Get(const Drawable *draw, Bool *forcedLow)
+{
+	Int level = TheGameLODManager->m_modelDetailLevel;
+	if (level != 3 && draw && (draw->getStatusBits() & 0x20))
+	{
+		if (forcedLow)
+			*forcedLow = true;
+		level = 0;
+	}
+	switch (level)
+	{
+	case 0:
+		return 2;
+	case 1:
+		return 1;
+	case 2:
+	case 3:
+		return 0;
+	}
+	return 0;
+}
+
 // FUNCTION: BFME2 0x000B2BE5 size=26 name=?Rva000B2BE5Get@@YAHPBURva000B2BE5Src@@H@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
+// Level 2 for a drawable with status bit 0x20, else the given level.
+Int Rva000B2BE5Get(const Drawable *draw, Int level)
+{
+	if (draw && (draw->getStatusBits() & 0x20))
+		return 2;
+	return level;
+}
+
 // FUNCTION: BFME2 0x000B2BFF size=190 name=?Rva000B2BFFClamp@@YAXPAMM@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
 // Turns the angle one tenth of a radian toward the target (the long way round when they are more than
 // half a turn apart), then wraps it back into [-pi, pi].
@@ -646,6 +680,8 @@ AsciiString ModuleData::getBestModelNameForWB(const ModelConditionFlags &) const
 // FUNCTION: BFME2 0x000B69D8 size=18 name=?rva000B69D8@Rva000B69D8@@QAEXH@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000B69EA size=125 name=?Rva000B69EAGet@@YA?AVAsciiString@@ABV1@H@Z evidence=?:placeholder tier=A
+// The model name for a level of detail (defined here; the name is the map's).
+AsciiString Rva000B69EAGet(const AsciiString &modelName, Int level);
 
 // FUNCTION: BFME2 0x000B6AA9 size=76 name=?Rva000B6AA9Build@@YAPAURva000B6AA9Rec@@PAU1@PAPAXH@Z evidence=?:placeholder tier=A
 
@@ -1321,6 +1357,126 @@ Int W3DScriptedModelDraw::slot66()
 // FUNCTION: BFME2 0x000C2CA4 size=27 name=?Rva000C2CA4ParseTurretPitch@INI@@SAXPAV1@PAX1PBX@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000C2E3A size=1165 name=?rva000C2E3A@W3DScriptedModelDraw@@QAE?AVAsciiString@@ABV2@@Z evidence=?:placeholder tier=A
+// The model to draw for a model name: the level-of-detail variant when the module asks for one (or the drawable is
+// forced to low detail), falling back to the name itself when no such model exists, then the damaged, night and
+// snow variants (_[n][d|e|r][s]) the module's standard model names allow.
+AsciiString W3DScriptedModelDraw::rva000C2E3A(const AsciiString &modelName)
+{
+	AsciiString name = modelName;
+	if (name.isEmpty())
+		return name;
+
+	const W3DModelDrawModuleData *d = static_cast<const W3DModelDrawModuleData *>(m_moduleData);
+	{
+		Bool forcedLow = false;
+		Int level = Rva000B2BA3Get(getDrawable(), &forcedLow);
+		if (d->m_staticModelLODMode || forcedLow)
+			name = Rva000B69EAGet(modelName, level);
+		else if (d->m_switchModelLODMode)
+			name = Rva000B69EAGet(modelName, Rva000B2BE5Get(getDrawable(), m_lodLevel));
+
+		if (!d->m_staticModelLODMode && forcedLow)
+		{
+			static std::set<AsciiString> s_reportedStaticLOD;
+			std::set<AsciiString>::iterator found = s_reportedStaticLOD.find(name);
+			if (found == s_reportedStaticLOD.end())
+			{
+				s_reportedStaticLOD.insert(name);
+				if (bfmeRva000387C0())
+				{
+					_bfme_debugRecordCallsite(1);
+					theDebug->SkipNext();
+					(theDebug->CrashBegin(0, 0, 0) << name << " INI setting required: Model " << getDrawable()->getTemplate()->getName()
+						<< " does not have StaticModelLODMode = Yes entry... Please correct this. Still attempting low detail use.").CrashDone(2);
+				}
+			}
+		}
+
+		if (!Render_Obj_Exists(name.str()))
+		{
+			if (forcedLow)
+			{
+				static std::set<AsciiString> s_reportedMissing;
+				std::set<AsciiString>::iterator found = s_reportedMissing.find(name);
+				if (found == s_reportedMissing.end())
+				{
+					s_reportedMissing.insert(name);
+					if (bfmeRva000387C0())
+					{
+						_bfme_debugRecordCallsite(1);
+						theDebug->SkipNext();
+						(theDebug->CrashBegin(0, 0, 0) << name << " MISSING: Model " << getDrawable()->getTemplate()->getName()
+							<< " requires low detail model " << name << " but doesn't exist, so using regular model " << modelName
+							<< ". Please add this model for horde performance reasons.").CrashDone(2);
+					}
+				}
+			}
+			name = modelName;
+		}
+	}
+
+	if (d->m_useStandardModelNames)
+	{
+		Bool snow = m_conditionFlags.testBool(MODELCONDITION_SNOW);
+		Bool night = m_conditionFlags.testBool(MODELCONDITION_NIGHT);
+		if (!m_conditionFlags.testBool(MODELCONDITION_RUBBLE) && !m_conditionFlags.testBool(MODELCONDITION_REALLYDAMAGED)
+			&& !m_conditionFlags.testBool(MODELCONDITION_DAMAGED) && !night && !snow)
+			return name;
+
+		for (Int damage = 3; damage >= 0; --damage)
+		{
+			switch (damage)
+			{
+			case 3:
+				if (!m_conditionFlags.testBool(MODELCONDITION_RUBBLE))
+					continue;
+				break;
+			case 2:
+				if (!m_conditionFlags.testBool(MODELCONDITION_REALLYDAMAGED) && !m_conditionFlags.testBool(MODELCONDITION_RUBBLE))
+					continue;
+				break;
+			case 1:
+				if (!m_conditionFlags.testBool(MODELCONDITION_REALLYDAMAGED) && !m_conditionFlags.testBool(MODELCONDITION_DAMAGED)
+					&& !m_conditionFlags.testBool(MODELCONDITION_RUBBLE))
+					continue;
+				break;
+			}
+
+			for (Int n = 1; n >= 0; --n)
+			{
+				if (n && !night)
+					continue;
+				for (Int s = 1; s >= 0; --s)
+				{
+					if (s && !snow)
+						continue;
+
+					AsciiString candidate = name;
+					candidate.concat('_');
+					if (n)
+						candidate.concat('n');
+					switch (damage)
+					{
+					case 1:
+						candidate.concat('d');
+						break;
+					case 2:
+						candidate.concat('e');
+						break;
+					case 3:
+						candidate.concat('r');
+						break;
+					}
+					if (s)
+						candidate.concat('s');
+					if (Render_Obj_Exists(candidate.str()))
+						return candidate;
+				}
+			}
+		}
+	}
+	return name;
+}
 
 // FUNCTION: BFME2 0x000C32C7 size=18 name=?Rva000C32C7@@YAXPAVRva000C19C3@@PAXPB_N@Z evidence=?:placeholder tier=A
 
