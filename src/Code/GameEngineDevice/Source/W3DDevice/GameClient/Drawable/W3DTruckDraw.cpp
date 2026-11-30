@@ -157,8 +157,35 @@ void W3DTruckDraw::updateBones()
 }
 
 // FUNCTION: BFME2 0x000CC781 size=32 name=?setHidden@W3DTruckDraw@@UAEX_N@Z evidence=N:ledger tier=A
+void W3DTruckDraw::setHidden(Bool hidden)
+{
+	W3DScriptedModelDraw::setHidden(hidden);
+	if (hidden)
+		enableEmitters(false);
+}
 
 // FUNCTION: BFME2 0x000CC7A1 size=109 name=?onRenderObjRecreated@W3DTruckDraw@@UAEXXZ evidence=N:ledger tier=A
+void W3DTruckDraw::onRenderObjRecreated()
+{
+	m_prevRenderObj = 0;
+	m_frontLeftTireBone = 0;
+	m_frontRightTireBone = 0;
+	m_rearLeftTireBone = 0;
+	m_rearRightTireBone = 0;
+	m_midFrontLeftTireBone = 0;
+	m_midFrontRightTireBone = 0;
+	m_midRearLeftTireBone = 0;
+	m_midRearRightTireBone = 0;
+	m_midMidLeftTireBone = 0;
+	m_midMidRightTireBone = 0;
+	m_frontLeftTireBone2 = 0;
+	m_frontRightTireBone2 = 0;
+	m_rearLeftTireBone2 = 0;
+	m_rearRightTireBone2 = 0;
+	m_midMidLeftTireBone2 = 0;
+	m_midMidRightTireBone2 = 0;
+	updateBones();
+}
 
 // FUNCTION: BFME2 0x000CC80E size=5689 name=?doDrawModule@W3DTruckDraw@@UAEXPBVMatrix3D@@@Z evidence=N:ledger tier=A
 

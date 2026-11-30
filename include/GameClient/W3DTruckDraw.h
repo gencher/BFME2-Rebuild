@@ -38,6 +38,9 @@ protected:
 
 	const W3DTruckDrawModuleData *getW3DTruckDrawModuleData() const { return static_cast<const W3DTruckDrawModuleData *>(m_moduleData); }
 	void updateBones();														// 0x000CB8CB
+	void tossEmitters();													// 0x000CB5C3
+	void createEmitters();													// 0x000CB682
+	void enableEmitters(Bool enable);										// 0x000CB826
 
 	Bool m_effectsInitialized;												// 0x2E8
 	Bool m_wasAirborne;														// 0x2E9
