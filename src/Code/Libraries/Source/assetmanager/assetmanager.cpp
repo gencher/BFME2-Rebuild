@@ -5,17 +5,46 @@
 // Extents and edges are hypotheses; byte verification alone does not establish original TU boundaries.
 // Edges: left=unknown-rows right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:K, hypothesis:padding
+#include "assetmanager/AssetRegistry.h"
+#include "Common/AsciiString.h"
 // FUNCTION: BFME2 0x0061F0D0 size=28 name=?Render_Obj_Exists@@YA_NPBD@Z evidence=N:ledger tier=A
+bool Render_Obj_Exists(const char *name)
+{
+	if (name && TheAssetRegistry)
+		return TheAssetRegistry->Render_Obj_Exists_Impl(name);
+	return false;
+}
 
 // FUNCTION: BFME2 0x0061F0F0 size=25 name=?Rva0061F0F0@@YAXPAX@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0061F110 size=21 name=?bfmeBeginResourceEnumeration@@YAXI@Z evidence=N:ledger tier=A
+void bfmeBeginResourceEnumeration(unsigned int tag)
+{
+	if (TheAssetRegistry)
+		TheAssetRegistry->Begin(tag);
+}
 
 // FUNCTION: BFME2 0x0061F130 size=21 name=?bfmeSetReceiverFlag@@YAXH@Z evidence=N:ledger tier=A
+void bfmeSetReceiverFlag(int which)
+{
+	if (TheAssetRegistry)
+		TheAssetRegistry->Enable(which);
+}
 
 // FUNCTION: BFME2 0x0061F150 size=21 name=?bfmeClearReceiverFlag@@YAXH@Z evidence=N:ledger tier=A
+void bfmeClearReceiverFlag(int which)
+{
+	if (TheAssetRegistry)
+		TheAssetRegistry->Disable(which);
+}
 
 // FUNCTION: BFME2 0x0061F170 size=24 name=?bfmeGoEMEa@@YA_NPAX@Z evidence=N:ledger tier=A
+unsigned char bfmeGoEMEa(int which)
+{
+	if (TheAssetRegistry == 0)
+		return 0;
+	return TheAssetRegistry->bfmeMarkXS(which);
+}
 
 // FUNCTION: BFME2 0x0061F190 size=16 name=?rva0061F190@@YAXXZ evidence=?:placeholder tier=A
 
@@ -27,5 +56,11 @@
 
 
 // FUNCTION: BFME2 0x0061F3E0 size=45 name=?bfmeGo1025F@@YADPAUBfmeR1025@@@Z evidence=N:ledger tier=B hypothesis:mm1-contiguity-shared-data
+char bfmeGo1025F(const AsciiString *name)
+{
+	if (TheAssetRegistry != 0)
+		return TheAssetRegistry->Render_Obj_Exists_Impl(name->str());
+	return 0;
+}
 
 // FUNCTION: BFME2 0x0061F410 size=196 name=?Rva009EBEC0@@YA?AVAssetReference@@ABVAssetName@@@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-shared-data

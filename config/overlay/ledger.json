@@ -2542,6 +2542,26 @@
       },
       "before": "CreateAHeroHero.cpp 0x00406F51 MISNAMED (bytes identical)",
       "after": "CreateAHeroHero.cpp 0x00406F51 MATCH"
+    },
+    {
+      "id": "bfmegoemea-int-uchar",
+      "rva": "0x0061F170",
+      "op": "set_name",
+      "replace": true,
+      "name": "?bfmeGoEMEa@@YAEH@Z",
+      "change": "replace the primary name: the ledger spells the argument as a void pointer and the result as bool; retail passes its stack argument unchanged to bfmeMarkXS(int) const (which returns an unsigned char) and returns that byte unchanged, so the function takes an int and returns an unsigned char (a bool result would add a test)",
+      "pin": {
+        "size": 24,
+        "role": "owned",
+        "name": "?bfmeGoEMEa@@YA_NPAX@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "retail loads the global registry pointer, returns 0 when it is null, otherwise pushes the stack argument and calls the const flag getter 0x0061FF70 (its switch over the argument 0..2 returns one of three byte flags), returning al as is; a bool-returning compile adds `test al,al` (24 vs 29 bytes), an unsigned char return is byte-identical",
+        "verified": "verify_tu laptop/t1 assetmanager.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "assetmanager.cpp 0x0061F170 MISNAMED (bytes identical)",
+      "after": "assetmanager.cpp 0x0061F170 MATCH"
     }
   ]
 }
