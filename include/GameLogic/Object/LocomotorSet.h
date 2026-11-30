@@ -41,7 +41,7 @@ public:
 	// The predecessor game's findLocomotor (the map files it under a placeholder class; AIUpdateInterface::chooseGoodLocomotorFromCurrentSet passes &m_locomotorSet as the receiver): the first locomotor whose template's Surfaces (+0x14) share a bit with t.
 	Locomotor *findLocomotor(UnsignedInt t);
 	_STL::vector<Locomotor *> m_locomotors;		// +0x04
-	UnsignedInt m_validLocomotorSurfaces;		// +0x10
+	Int m_validLocomotorSurfaces;				// +0x10 Zero Hour's LocomotorSurfaceTypeMask (Int); xfer transfers it as an Int
 	Bool m_downhillOnly;						// +0x14
 	Bool m_scalesWalls;							// +0x15
 	AsciiString m_unk0x18;						// +0x18: released by the destructor
