@@ -51,8 +51,7 @@ bool bfmeRva000387C0();	// 0x000387C0 (the debug-enabled test the Debug macros o
 void _bfme_debugRecordCallsite(int kind);	// 0x00038790
 #include "Common/PlayerList.h"
 #include "Common/INI.h"
-// cl: /O1 /G7 /arch:SSE /D_BFME_RETAIL_TREE_INSERT_LAYOUT /D_STLP_USE_STATIC_LIB /D_STLP_BFME_COPY_TRIVIAL_EXTERN /D_STLP_NO_EXCEPTIONS
-// bfmealloc_alloconly
+// cl: /O1 /G7 /arch:SSE
 
 Real Sin(Real x);
 Real Cos(Real x);

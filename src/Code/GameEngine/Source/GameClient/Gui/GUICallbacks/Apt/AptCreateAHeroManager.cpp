@@ -1,6 +1,5 @@
-// cl: /O1 /D_BFME_RETAIL_TREE_INSERT_LAYOUT /D_STLP_USE_STATIC_LIB /D_STLP_BFME_COPY_TRIVIAL_EXTERN /D_STLP_NO_EXCEPTIONS /EHs /EHc- /D_CRTIMP=
+// cl: /O1 /EHs /EHc- /D_CRTIMP=
 // stlport46
-// bfmealloc_alloconly
 #include "GameClient/AptCreateAHero.h"
 #include "GameClient/AptMyHero.h"
 #include "GameLogic/CreateAHeroManager.h"

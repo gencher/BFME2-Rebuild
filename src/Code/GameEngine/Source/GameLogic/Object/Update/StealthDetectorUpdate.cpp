@@ -8,7 +8,6 @@
 // FUNCTION: BFME2 0x004A2D49 size=30 name=?rva004A2D49@Rva004A2D49@@QAEX_N@Z evidence=?:placeholder
 // FUNCTION: BFME2 0x004A2D82 size=17 name=?buildFieldParse@StealthDetectorUpdateModuleData@@SAXAAVMultiIniFieldParse@@@Z evidence=N:ledger
 // FUNCTION: BFME2 0x004A2D93 size=1579 name=?update@StealthDetectorUpdate@@UAE?AW4UpdateSleepTime@@XZ evidence=N:ledger
-// cl: /D_STLP_USE_MALLOC /D_STLP_USE_STATIC_LIB /D_STLP_NO_EXCEPTIONS
 // stlport46
 #include <list>
 // GameLogic/Object/Update/StealthDetectorUpdate.cpp: retail translation unit.

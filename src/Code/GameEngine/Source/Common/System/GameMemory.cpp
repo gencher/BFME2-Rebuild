@@ -1,6 +1,5 @@
-// cl: /O2 /G6 /D_STLP_USE_STATIC_LIB
+// cl: /O2 /G6
 // stlport46
-// bfmealloc_alloconly
 #include <memory>
 #include "Common/GameMemory.h"
 extern "C" __declspec(dllimport) void * __stdcall TlsGetValue(unsigned long index);

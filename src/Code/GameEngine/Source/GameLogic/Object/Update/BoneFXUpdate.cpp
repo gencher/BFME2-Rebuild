@@ -1,6 +1,5 @@
-// cl: /O1 /D_BFME_RETAIL_TREE_INSERT_LAYOUT /D_STLP_USE_MALLOC /D_STLP_USE_STATIC_LIB /D_STLP_BFME_COPY_TRIVIAL_EXTERN /D_STLP_NO_EXCEPTIONS /D_CRTIMP=
+// cl: /O1 /D_CRTIMP=
 // stlport46
-// bfmealloc_alloconly
 // Portions derived from Command & Conquer Generals and Command & Conquer Generals Zero Hour, (c) Electronic Arts Inc., GPL-3.0-or-later; see LICENSE and NOTICE.
 // Object boundaries may be unproven.
 // FUNCTION: BFME2 0x0048707A size=124 name=?onObjectCreated@BoneFXUpdate@@MAEXXZ evidence=N:ledger
@@ -28,7 +27,7 @@
 // FUNCTION: BFME2 0x00487C75 size=349 name=?xfer@BoneFXUpdate@@MAEXPAVXfer@@@Z evidence=N:ledger
 // FUNCTION: BFME2 0x00487DEE size=332 name=?update@BoneFXUpdate@@UAE?AW4UpdateSleepTime@@XZ evidence=N:ledger
 // GameLogic/Object/Update/BoneFXUpdate.cpp: retail translation unit (skeleton).
-// cl: /EHsc- /D_BFME_RETAIL_TREE_INSERT_LAYOUT /D_STLP_USE_MALLOC /D_STLP_USE_STATIC_LIB /D_CRTIMP=
+// cl: /EHsc- /D_CRTIMP=
 // stlport46
 #include <vector>
 #include "Common/Rva004874F4.h"

@@ -1,6 +1,5 @@
 // cl: /O1
 // stlport46
-// bfmealloc_alloconly
 #include <stdlib.h>
 extern "C" void __cdecl free(void *);
 #include "GameLogic/SkirmishAI/TacticalAI.h"

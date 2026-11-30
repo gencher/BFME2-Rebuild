@@ -1,6 +1,5 @@
 // cl: /O1 /EHs /EHc-
 // stlport46
-// bfmealloc_alloconly
 #include <stdlib.h>
 extern "C" void __cdecl free(void *);
 #include <deque>
@@ -34,9 +33,8 @@ extern ScriptEngine *TheScriptEngine;
 #include "GameLogic/ScriptEngine.h"
 #include "GameLogic/ScriptTemplate.h"
 #include "Common/BitFlags.h"
-// cl: /O1 /D_BFME_RETAIL_TREE_INSERT_LAYOUT /D_STLP_USE_STATIC_LIB /D_STLP_BFME_COPY_TRIVIAL_EXTERN /D_STLP_NO_EXCEPTIONS
+// cl: /O1
 // stlport46
-// bfmealloc_alloconly
 
 
 // The engine error code the loaders throw (retail stores 0xDEAD0001 in the thrown value).

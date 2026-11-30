@@ -27,7 +27,7 @@
 class Coord3D;
 namespace _STL { template<> Coord3D *allocator<Coord3D>::allocate(size_type,const void *); }
 // GameLogic/Object/Update/PhysicsUpdate.cpp: retail translation unit (skeleton).
-// cl: /GX /EHsc- /D_STLP_USE_MALLOC /D_STLP_USE_STATIC_LIB /D_CRTIMP=
+// cl: /GX /EHsc- /D_CRTIMP=
 #include "GameLogic/Module/AIUpdate.h"
 #include "Common/Vector.h"
 #include "Common/XferException.h"

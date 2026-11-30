@@ -1,4 +1,4 @@
-// cl: /O1 /D_BFME_RETAIL_TREE_INSERT_LAYOUT /D_STLP_USE_MALLOC /D_STLP_USE_STATIC_LIB /D_STLP_BFME_COPY_TRIVIAL_EXTERN /D_STLP_NO_EXCEPTIONS /D_CRTIMP= /EHs /EHc- /Isrc/gamespy-sdk/GameSpy /Isrc/gamespy-sdk/GameSpy/qr2 /Isrc/gamespy-sdk/GameSpy/serverbrowsing /Isrc/Code/Libraries/Source/GameSpy/GameSpy/chat /Isrc/Code/Libraries/Source/GameSpy/GameSpy/peer /Isrc/Code/Libraries/Source/GameSpy/GameSpy/pinger
+// cl: /O1 /D_CRTIMP= /EHs /EHc- /Isrc/gamespy-sdk/GameSpy /Isrc/gamespy-sdk/GameSpy/qr2 /Isrc/gamespy-sdk/GameSpy/serverbrowsing /Isrc/Code/Libraries/Source/GameSpy/GameSpy/chat /Isrc/Code/Libraries/Source/GameSpy/GameSpy/peer /Isrc/Code/Libraries/Source/GameSpy/GameSpy/pinger
 // stlport46
 // psdk
 // Portions derived from Command & Conquer Generals Zero Hour, (c) Electronic Arts Inc., GPL-3.0-or-later; see LICENSE and NOTICE.

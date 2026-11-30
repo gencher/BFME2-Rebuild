@@ -1,6 +1,5 @@
-// cl: /O1 /D_BFME_RETAIL_TREE_INSERT_LAYOUT /D_STLP_USE_MALLOC /D_STLP_USE_STATIC_LIB
+// cl: /O1
 // stlport46
-// bfmealloc_alloconly
 // Portions derived from Command & Conquer Generals Zero Hour, (c) Electronic Arts Inc., GPL-3.0-or-later; see LICENSE and NOTICE.
 #define DEFINE_IMAGE_STATUS_NAMES
 #ifdef _CRTIMP

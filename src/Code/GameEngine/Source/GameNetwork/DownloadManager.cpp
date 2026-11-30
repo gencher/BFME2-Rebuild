@@ -1,6 +1,5 @@
 // cl: /O1
 // stlport46
-// bfmealloc_alloconly
 // psdk
 // Portions derived from Command & Conquer Generals and Command & Conquer Generals Zero Hour, (c) Electronic Arts Inc., GPL-3.0-or-later; see LICENSE and NOTICE.
 #include <winsock2.h>

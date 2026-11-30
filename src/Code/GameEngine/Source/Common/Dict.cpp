@@ -1,6 +1,5 @@
-// cl: /O1 /D_CRTIMP= /EHs /EHc- /D_STLP_USE_STATIC_LIB
+// cl: /O1 /D_CRTIMP= /EHs /EHc-
 // stlport46
-// bfmealloc_alloconly
 // Portions derived from Command & Conquer Generals and Command & Conquer Generals Zero Hour, (c) Electronic Arts Inc., GPL-3.0-or-later; see LICENSE and NOTICE.
 #include "Common/Dict.h"
 #include "Common/AsciiString.h"

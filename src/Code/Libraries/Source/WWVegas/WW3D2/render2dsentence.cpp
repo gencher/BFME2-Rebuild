@@ -1,6 +1,5 @@
-// cl: /O2 /G7 /arch:SSE /DNOMINMAX /D_STLP_USE_STATIC_LIB
+// cl: /O2 /G7 /arch:SSE /DNOMINMAX
 // stlport46
-// bfmealloc_alloconly
 // psdk
 // dxsdk
 // Portions derived from Command & Conquer Generals and Command & Conquer Generals Zero Hour, (c) Electronic Arts Inc., GPL-3.0-or-later; see LICENSE and NOTICE.

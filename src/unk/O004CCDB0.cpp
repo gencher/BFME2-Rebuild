@@ -1,4 +1,4 @@
-// cl: /O1 /D_BFME_RETAIL_TREE_INSERT_LAYOUT /D_STLP_USE_MALLOC /D_STLP_USE_STATIC_LIB
+// cl: /O1
 // stlport46
 #include <list>
 #include "GameLogic/Module/CurseSpecialPower.h"

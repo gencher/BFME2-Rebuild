@@ -1,4 +1,4 @@
-// cl: /O1 /D_STLP_USE_STATIC_LIB
+// cl: /O1
 // stlport46
 #include <set>
 #include <vector>
