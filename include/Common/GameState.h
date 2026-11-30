@@ -137,6 +137,8 @@ public:
 	Bool doesSaveGameExist(UnicodeString fileName);							// 0x002DCCFB (map: Rva002DCCFB): the save file exists in the save directory
 	Bool isInSaveDirectory(const UnicodeString &path) const;				// 0x002DC7C1 (map: Rva002DC7C1)
 	SaveGameInfo *getSaveGameInfo() { return &m_saveGameInfo; }	// Zero Hour's accessor (GameLogic::loadMapINI reads +0x24 + 8)
+	Int determineCurrentGameSaveFileMode();									// 0x002DBE62: the save kind (2 skirmish, 3/4 WotR, 6 WotR multiplayer, else campaign) of the running game
+	Int autoSave();															// 0x002DD7E6 (map: rva002DD7E6AutoSave): saveGame under the auto-save name
 	const UnsignedShort *getSaveFileExtension(Int mode);					// 0x002DBC97 (map: rva002DBC97Get@GameState): the file name suffix of a save mode
 
 	void xferSaveData(Xfer *xfer, SnapshotType which);				// 0x002DCE24

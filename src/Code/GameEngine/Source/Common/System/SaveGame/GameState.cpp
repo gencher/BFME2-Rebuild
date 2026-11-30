@@ -7,6 +7,10 @@
 #include <string.h>
 
 #include "GameClient/MapCache.h"
+#include "GameClient/GameText.h"
+#include "GameLogic/GameLogic.h"
+#include "GameLogic/LivingWorldLogic.h"
+#include "GameLogic/LinearCampaignManager.h"
 #include "Common/GlobalData.h"
 #include "GameLogic/FPModeScope.h"
 #include "GameNetwork/GameSlot.h"
@@ -200,6 +204,21 @@ void GameState::xfer(Xfer *xfer)
 // FUNCTION: BFME2 0x002DBDB4 size=174 name=?rva002DBDB4@Rva002DBDB4@@QAEXPAVRva002DBD05@@@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002DBE62 size=123 name=?determineCurrentGameSaveFileMode@GameState@@QAEHXZ evidence=N:ledger tier=A
+Int GameState::determineCurrentGameSaveFileMode()
+{
+	GameLogic *logic = TheGameLogic;
+	if (logic == 0 || TheLivingWorldLogic == 0)
+		return 2;
+	if (TheLivingWorldLogic->isSelectionLocked())
+		return logic->m_unk0x114 != 0 ? 6 : 4;
+	if (TheLinearCampaignManager->hasCurrentCampaign())
+		return logic->m_gameMode == 9;
+	if (logic->m_unk0x114 == 0)
+		return 3;
+	if (logic->isWarOfTheRingGame())
+		return 5;
+	return logic->m_gameMode == 6 ? 0 : 2;
+}
 
 // FUNCTION: BFME2 0x002DBF50 size=22 name=?length@AsciiStringPlusText@@QBEHXZ evidence=N:ledger tier=A
 int AsciiStringPlusText::length() const
@@ -214,6 +233,24 @@ int AsciiStringPlusText::length() const
 // FUNCTION: BFME2 0x002DC081 size=233 name=?Rva002DC081@@YA?AVUnicodeString@@USYSTEMTIME@@H@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002DC16A size=253 name=?getMapDisplayName@@YA?AVUnicodeString@@ABVAsciiString@@@Z evidence=N:ledger tier=A
+static UnicodeString getMapDisplayName(const AsciiString &mapLabel)
+{
+	UnicodeString name(L"");
+	if (TheMapCache)
+	{
+		const MapMetaData *map = TheMapCache->findMap(mapLabel);
+		if (map)
+			name = const_cast<MapMetaData *>(map)->bfme_getBaseDisplayName();
+	}
+	if (name.isEmpty())
+	{
+		bool exists = false;
+		name = TheGameText->fetch(mapLabel, &exists);
+		if (!exists)
+			name.format(L"%S", mapLabel.str());
+	}
+	return name;
+}
 
 // FUNCTION: BFME2 0x002DC267 size=118 name=?rva002DC267@Rva002DC267@@QBE?AVUnicodeString@@XZ evidence=?:placeholder tier=A
 UnicodeString GameState::getSaveDirectory() const
@@ -570,6 +607,23 @@ void GameState::addPostProcessSnapshot(Snapshot *snapshot, UnsignedInt flag)
 // FUNCTION: BFME2 0x002DD38D size=1113 name=?saveGame@GameState@@QAEHVUnicodeString@@ABV2@H_NH@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x002DD7E6 size=290 name=?rva002DD7E6AutoSave@GameState@@QAEHXZ evidence=?:placeholder tier=A
+Int GameState::autoSave()
+{
+	Int mode = determineCurrentGameSaveFileMode();
+	UnicodeString nameFormat(TheAutoSaveFileNameBase);
+	if (TheGameText)
+		nameFormat = TheGameText->fetch("GUI:AutoSaveName");
+	UnicodeString mapName = getMapDisplayName(m_saveGameInfo.m_unk0x8);
+	UnicodeString filename;
+	filename.format(nameFormat.str(), mapName.str());
+	filename.concat(getSaveFileExtension(mode));
+	Int result;
+	{
+		UnicodeString description(TheAutoSaveDescription);
+		result = saveGame(filename, description, 0, false, 1);
+	}
+	return result;
+}
 
 // FUNCTION: BFME2 0x002DD908 size=18 name=?Rva002DD908@@YAXPAVSnapshot@@PAVGameState@@I@Z evidence=?:placeholder tier=A
 void addPostProcessSnapshotCallback(Snapshot *snapshot, GameState *state, UnsignedInt sequence)
