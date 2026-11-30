@@ -13,6 +13,7 @@
 #include "GameClient/AptPlayer.h"
 #include "GameClient/Mouse.h"
 #include "GameClient/AptTranslator.h"
+#include "GameClient/AptCallForwarder.h"
 #include "Common/GameAudio.h"
 #include "Common/AudioEventRTS.h"
 extern "C" __declspec(dllimport) int __cdecl _strcmpi(const char *, const char *);
@@ -209,6 +210,10 @@ bool Rva004128F0GetParam(const char *input, const char *key, AsciiString &value)
 // FUNCTION: BFME2 0x004129DF size=93 name=?Rva004129DF@@YAXPBVCoord2D@@0PBD1@Z evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x00412A3C size=21 name=?bfmeGoCN@BfmeThingCN@@QAEXHHH@Z evidence=N:ledger tier=B hypothesis:K
+void AptCallForwarder::call(int first, int second, int third)
+{
+	m_function(first, second, third);
+}
 
 // FUNCTION: BFME2 0x00412A51 size=162 name=?PlaySound@@YAXPBD@Z evidence=N:ledger tier=B hypothesis:K
 void PlaySound(const char *eventName)
