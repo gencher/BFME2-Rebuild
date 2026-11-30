@@ -4,7 +4,8 @@
 // Edges: left=unknown-rows right=unknown-rows
 // FUNCTION: BFME2 0x00625790 size=46 name=?And@PartitionFilter@@QAEAAV1@AAV1@@Z evidence=N:ledger
 
-// cl: /O2
+// cl: /O2 /G6
+// cl-arch: x87
 #include "GameLogic/PartitionFilter.h"
 
 PartitionFilter &PartitionFilter::And(PartitionFilter &rhs)
