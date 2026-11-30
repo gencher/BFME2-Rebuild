@@ -70,6 +70,17 @@ public:
 		unsigned short m_unk0x10;		// +0x10 xfer slot 0x80 (version 3 and up)
 	};
 
+	// The text and two words at +0x310: the default constructor is inline (text empty, 0 and 3);
+	// 0x0039BD7D copies the record through the copy constructor 0x002B4DC1.
+	struct ScoreNote
+	{
+		ScoreNote() : m_value(0), m_kind(3) {}
+		~ScoreNote() {}
+		UnicodeString m_text;			// +0x00
+		Int m_value;				// +0x04
+		Int m_kind;				// +0x08
+	};
+
 	ScoreKeeper();				// 0x0039CAE1
 	virtual ~ScoreKeeper();
 
@@ -179,9 +190,7 @@ public:
 	// ~UnicodeString body 0x005B804E, so the dtor sees a plain UnicodeString member here; the ctor
 	// stores 0, 0 and 3 through one lea and 0x0039BD7D copies the three through 0x002B4DC1, which
 	// suggests a small record type that is not yet named.
-	UnicodeString m_unk0x310;		// +0x310 the dtor releases it (releaseBuffer<G> 0x00036E70)
-	Int m_unk0x314;				// +0x314 0 after the ctor
-	Int m_unk0x318;				// +0x318 3 after the ctor
+	ScoreNote m_unk0x310;			// +0x310 the dtor releases its text (releaseBuffer<G> 0x00036E70)
 	_STL::vector<PerFrameStats> m_frameStats;	// +0x31C the per-frame records (stride 0x14); reset clears it
 	_STL::vector<Int> m_unk0x328;		// +0x328 addObjectBuilt pushes the frame-stats count; the unwind destroys it with the vector<int> body 0x0007FAB3
 	unsigned char m_unk0x334[0x4];		// +0x334 padding to SIZE

@@ -18,19 +18,46 @@
 
 #include <stddef.h>
 #include "Common/GameType.h"
+#include "Common/ICoord2D.h"
 
 class Xfer;
+class PathfindCell;
+class Object;
 
 // The per-search block a cell borrows (Zero Hour's PathfindCellInfo). Only the
 // obstacle ID is placed so far: IsObstaclePresent 0x002E6C23 and the zone-change
 // walk callback 0x002E7261 read +0x28, which is Zero Hour's m_obstacleID offset.
+// One entry of a per-cell object list: next link at +0x00, the object at +0x08 (DoXfer 0x0052D84C walks them).
+struct PathfindCellObjectLink
+{
+	PathfindCellObjectLink *m_next;					// +0x00
+	UnsignedInt m_unk0x04;							// +0x04
+	Object *m_object;								// +0x08
+};
+
 class PathfindCellInfo
 {
 public:
+	PathfindCellInfo();								// 0x0052DB99 (the map files it under a placeholder class)
 	void unlink();									// 0x002E6BE2 (the map files it under a placeholder class): leaves the list the info sits in
-	UnsignedByte m_unk0x00[0x28];					// +0x00 (Zero Hour: open-list links, path parent, cell, costs, position, goal and position unit IDs)
+	void linkInto(PathfindCellInfo **head);			// 0x0052DBA4: pushes the info on the front of the list at head
+	void releaseInto(PathfindCellInfo **head);		// 0x0052DD41: leaves its list, joins the list at head and counts one info fewer in use (the ledger files it under a placeholder class)
+	static PathfindCellInfo *s_freeList;			// the list a cell's info returns to when the cell is destroyed
+	static Int s_infosInUse;						// the count releaseInto lowers
+	ICoord2D m_pos;									// +0x00 the cell's coordinates (DoXfer transfers it first)
+	PathfindCellInfo *m_pathParent;					// +0x08
+	UnsignedByte m_unk0x0C[0x4];					// +0x0C
+	UnsignedShort m_totalCost;						// +0x10
+	UnsignedShort m_costSoFar;						// +0x12
+	PathfindCellObjectLink *m_objectLists[5];		// +0x14 five object lists (Zero Hour keeps unit IDs here)
 	ObjectID m_obstacleID;							// +0x28
-	UnsignedByte m_unk0x2C[0x8];					// +0x2C
+	UnsignedInt m_flag0 : 1;						// +0x2C bit 0
+	UnsignedInt m_flag1 : 1;						// +0x2C bit 1
+	UnsignedInt m_flag2 : 1;						// +0x2C bit 2
+	UnsignedInt m_open : 1;							// +0x2C bit 3
+	UnsignedInt m_closed : 1;						// +0x2C bit 4
+	UnsignedInt m_unkFlags5 : 27;					// +0x2C bits 5..31
+	PathfindCell *m_cell;							// +0x30 the cell this info belongs to
 	PathfindCellInfo *m_next;						// +0x34 the next info in the list
 	PathfindCellInfo **m_prevLink;					// +0x38 the link that points at this info (the previous info's m_next, or the list head)
 };
@@ -54,6 +81,10 @@ public:
 	};
 
 	~PathfindCell();
+	Bool SetType_Dirty(Int type);							// 0x0052DA1C
+	Bool StartPathfind(Int unused);							// 0x0052DA95
+	void SetParentCell(PathfindCell *parent);				// 0x0052DAC4
+	static Int ReleaseClosedList(PathfindCellInfo *head);	// 0x0052DE9B
 
 	UnsignedInt getType() const { return m_type; }
 	UnsignedInt getLayer() const { return m_layer; }

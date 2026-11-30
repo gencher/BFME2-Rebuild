@@ -27,6 +27,7 @@ public:
 	virtual void unknownSlot7() = 0;	// leaf 0x0009C144
 	virtual void unknownSlot8() = 0;	// leaf 0x0009BC17
 	virtual void setViewport(Int x, Int y, Int width, Int height) = 0;	// slot 9, stores all four viewport fields at 0x0009C545
+	Bool isActive() const { return m_active; }
 	virtual void setActive(Bool active);	// slot 10, 0x002BF391 writes +0x18 and notifies listeners
 	virtual void unknownSlot11(const Vector2 *position, Real factor) = 0;	// leaf 0x0009BD98
 	virtual void unknownSlot12() = 0;	// leaf 0x0009AD42
