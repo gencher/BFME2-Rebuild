@@ -522,6 +522,86 @@
       "after": "Locomotor.cpp 0x001E8730 MATCH"
     },
     {
+      "id": "opencontain-asciimap-tree-ctor",
+      "rva": "0x001F068F",
+      "op": "add_name",
+      "name": "??0?$_Rb_tree@W4ObjectID@@U?$pair@$$CBW4ObjectID@@VAsciiString@@@_STL@@U?$_Select1st@U?$pair@$$CBW4ObjectID@@VAsciiString@@@_STL@@@3@U?$less@W4ObjectID@@@3@V?$allocator@U?$pair@$$CBW4ObjectID@@VAsciiString@@@_STL@@@3@@_STL@@QAE@ABU?$less@W4ObjectID@@@1@ABV?$allocator@U?$pair@$$CBW4ObjectID@@VAsciiString@@@_STL@@@1@@Z",
+      "change": "add accepted name to ICF fold F001F068F: the shared _Rb_tree(const less &, const allocator &) body (empty-tree header setup) is also the tree constructor of map<ObjectID, AsciiString>, called by the folded map constructor 0x0033C432",
+      "pin": {
+        "size": 42,
+        "role": "icf_fold",
+        "name": "??0?$_Rb_tree@EU?$pair@$$CBEH@_STL@@U?$_Select1st@U?$pair@$$CBEH@_STL@@@2@U?$less@E@2@V?$allocator@U?$pair@$$CBEH@_STL@@@2@@_STL@@QAE@ABU?$less@E@1@ABV?$allocator@U?$pair@$$CBEH@_STL@@@1@@Z",
+        "fold_group": "F001F068F"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "the folded map constructor 0x0073C432 (RVA 0x0033C432) pushes two empty function objects and calls 0x005F068F (RVA 0x001F068F), which allocates the header node and points its links at itself; every STLport tree with a 12-byte-node header compiles to that body, and OpenContain's constructor builds four such maps",
+        "verified": "verify_tu laptop/t5 OpenContain.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "OpenContain.cpp 0x004649F8 WRONG_REFERENCE (inconsistent relocation binding on the tree constructor)",
+      "after": "OpenContain.cpp 0x004649F8 MATCH"
+    },
+    {
+      "id": "opencontain-enterexitmap-tree-ctor",
+      "rva": "0x001F068F",
+      "op": "add_name",
+      "name": "??0?$_Rb_tree@W4ObjectID@@U?$pair@$$CBW4ObjectID@@W4ObjectEnterExitType@@@_STL@@U?$_Select1st@U?$pair@$$CBW4ObjectID@@W4ObjectEnterExitType@@@_STL@@@3@U?$less@W4ObjectID@@@3@V?$allocator@U?$pair@$$CBW4ObjectID@@W4ObjectEnterExitType@@@_STL@@@3@@_STL@@QAE@ABU?$less@W4ObjectID@@@1@ABV?$allocator@U?$pair@$$CBW4ObjectID@@W4ObjectEnterExitType@@@_STL@@@1@@Z",
+      "change": "add accepted name to ICF fold F001F068F: the shared _Rb_tree(const less &, const allocator &) body (empty-tree header setup) is also the tree constructor of map<ObjectID, ObjectEnterExitType>, called by the folded map constructor 0x0033C432",
+      "pin": {
+        "size": 42,
+        "role": "icf_fold",
+        "name": "??0?$_Rb_tree@EU?$pair@$$CBEH@_STL@@U?$_Select1st@U?$pair@$$CBEH@_STL@@@2@U?$less@E@2@V?$allocator@U?$pair@$$CBEH@_STL@@@2@@_STL@@QAE@ABU?$less@E@1@ABV?$allocator@U?$pair@$$CBEH@_STL@@@1@@Z",
+        "fold_group": "F001F068F"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "the folded map constructor 0x0073C432 (RVA 0x0033C432) pushes two empty function objects and calls 0x005F068F (RVA 0x001F068F), which allocates the header node and points its links at itself; every STLport tree with a 12-byte-node header compiles to that body, and OpenContain's constructor builds four such maps",
+        "verified": "verify_tu laptop/t5 OpenContain.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "OpenContain.cpp 0x004649F8 WRONG_REFERENCE (inconsistent relocation binding on the tree constructor)",
+      "after": "OpenContain.cpp 0x004649F8 MATCH"
+    },
+    {
+      "id": "opencontain-framemap-tree-ctor",
+      "rva": "0x001F068F",
+      "op": "add_name",
+      "name": "??0?$_Rb_tree@W4ObjectID@@U?$pair@$$CBW4ObjectID@@I@_STL@@U?$_Select1st@U?$pair@$$CBW4ObjectID@@I@_STL@@@3@U?$less@W4ObjectID@@@3@V?$allocator@U?$pair@$$CBW4ObjectID@@I@_STL@@@3@@_STL@@QAE@ABU?$less@W4ObjectID@@@1@ABV?$allocator@U?$pair@$$CBW4ObjectID@@I@_STL@@@1@@Z",
+      "change": "add accepted name to ICF fold F001F068F: the shared _Rb_tree(const less &, const allocator &) body (empty-tree header setup) is also the tree constructor of map<ObjectID, UnsignedInt>, called by the folded map constructor 0x0033C432",
+      "pin": {
+        "size": 42,
+        "role": "icf_fold",
+        "name": "??0?$_Rb_tree@EU?$pair@$$CBEH@_STL@@U?$_Select1st@U?$pair@$$CBEH@_STL@@@2@U?$less@E@2@V?$allocator@U?$pair@$$CBEH@_STL@@@2@@_STL@@QAE@ABU?$less@E@1@ABV?$allocator@U?$pair@$$CBEH@_STL@@@1@@Z",
+        "fold_group": "F001F068F"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "the folded map constructor 0x0073C432 (RVA 0x0033C432) pushes two empty function objects and calls 0x005F068F (RVA 0x001F068F), which allocates the header node and points its links at itself; every STLport tree with a 12-byte-node header compiles to that body, and OpenContain's constructor builds four such maps",
+        "verified": "verify_tu laptop/t5 OpenContain.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "OpenContain.cpp 0x004649F8 WRONG_REFERENCE (inconsistent relocation binding on the tree constructor)",
+      "after": "OpenContain.cpp 0x004649F8 MATCH"
+    },
+    {
+      "id": "opencontain-intmap-tree-ctor",
+      "rva": "0x001F068F",
+      "op": "add_name",
+      "name": "??0?$_Rb_tree@W4ObjectID@@U?$pair@$$CBW4ObjectID@@H@_STL@@U?$_Select1st@U?$pair@$$CBW4ObjectID@@H@_STL@@@3@U?$less@W4ObjectID@@@3@V?$allocator@U?$pair@$$CBW4ObjectID@@H@_STL@@@3@@_STL@@QAE@ABU?$less@W4ObjectID@@@1@ABV?$allocator@U?$pair@$$CBW4ObjectID@@H@_STL@@@1@@Z",
+      "change": "add accepted name to ICF fold F001F068F: the shared _Rb_tree(const less &, const allocator &) body (empty-tree header setup) is also the tree constructor of map<ObjectID, int>, called by the folded map constructor 0x0033C432",
+      "pin": {
+        "size": 42,
+        "role": "icf_fold",
+        "name": "??0?$_Rb_tree@EU?$pair@$$CBEH@_STL@@U?$_Select1st@U?$pair@$$CBEH@_STL@@@2@U?$less@E@2@V?$allocator@U?$pair@$$CBEH@_STL@@@2@@_STL@@QAE@ABU?$less@E@1@ABV?$allocator@U?$pair@$$CBEH@_STL@@@1@@Z",
+        "fold_group": "F001F068F"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "the folded map constructor 0x0073C432 (RVA 0x0033C432) pushes two empty function objects and calls 0x005F068F (RVA 0x001F068F), which allocates the header node and points its links at itself; every STLport tree with a 12-byte-node header compiles to that body, and OpenContain's constructor builds four such maps",
+        "verified": "verify_tu laptop/t5 OpenContain.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "OpenContain.cpp 0x004649F8 WRONG_REFERENCE (inconsistent relocation binding on the tree constructor)",
+      "after": "OpenContain.cpp 0x004649F8 MATCH"
+    },
+    {
       "id": "objectcreationlist-create-typed",
       "rva": "0x001F081A",
       "op": "add_name",
@@ -1154,6 +1234,86 @@
       "after": "SidesList.cpp 0x0032D742 MATCH"
     },
     {
+      "id": "opencontain-asciimap-ctor",
+      "rva": "0x0033C432",
+      "op": "add_name",
+      "name": "??0?$map@W4ObjectID@@VAsciiString@@U?$less@W4ObjectID@@@_STL@@V?$allocator@U?$pair@$$CBW4ObjectID@@VAsciiString@@@_STL@@@4@@_STL@@QAE@XZ",
+      "change": "add accepted name to ICF fold F0033C432: the shared default constructor of a STLport map (it calls the tree constructor 0x001F068F with two empty function-object arguments) is also OpenContain's map<ObjectID, AsciiString> at +0x3C default constructor",
+      "pin": {
+        "size": 25,
+        "role": "icf_fold",
+        "name": "??0?$map@EHU?$less@E@_STL@@V?$allocator@U?$pair@$$CBEH@_STL@@@2@@_STL@@QAE@XZ",
+        "fold_group": "F0033C432"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "OpenContain's constructor 0x004649F8 calls 0x0073C432 (RVA 0x0033C432) once for each of its maps (this+0x3C, +0x48, +0x5C, +0xF0); the instances differ only in the key and value types and compile to the same 25 bytes (push ebp .. call tree constructor 0x005F068F), so retail folded them",
+        "verified": "verify_tu laptop/t5 OpenContain.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "OpenContain.cpp 0x004649F8 WRONG_REFERENCE (map constructor name not accepted at the fold)",
+      "after": "OpenContain.cpp 0x004649F8 MATCH"
+    },
+    {
+      "id": "opencontain-enterexitmap-ctor",
+      "rva": "0x0033C432",
+      "op": "add_name",
+      "name": "??0?$map@W4ObjectID@@W4ObjectEnterExitType@@U?$less@W4ObjectID@@@_STL@@V?$allocator@U?$pair@$$CBW4ObjectID@@W4ObjectEnterExitType@@@_STL@@@4@@_STL@@QAE@XZ",
+      "change": "add accepted name to ICF fold F0033C432: the shared default constructor of a STLport map (it calls the tree constructor 0x001F068F with two empty function-object arguments) is also OpenContain's map<ObjectID, ObjectEnterExitType> at +0x5C default constructor",
+      "pin": {
+        "size": 25,
+        "role": "icf_fold",
+        "name": "??0?$map@EHU?$less@E@_STL@@V?$allocator@U?$pair@$$CBEH@_STL@@@2@@_STL@@QAE@XZ",
+        "fold_group": "F0033C432"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "OpenContain's constructor 0x004649F8 calls 0x0073C432 (RVA 0x0033C432) once for each of its maps (this+0x3C, +0x48, +0x5C, +0xF0); the instances differ only in the key and value types and compile to the same 25 bytes (push ebp .. call tree constructor 0x005F068F), so retail folded them",
+        "verified": "verify_tu laptop/t5 OpenContain.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "OpenContain.cpp 0x004649F8 WRONG_REFERENCE (map constructor name not accepted at the fold)",
+      "after": "OpenContain.cpp 0x004649F8 MATCH"
+    },
+    {
+      "id": "opencontain-framemap-ctor",
+      "rva": "0x0033C432",
+      "op": "add_name",
+      "name": "??0?$map@W4ObjectID@@IU?$less@W4ObjectID@@@_STL@@V?$allocator@U?$pair@$$CBW4ObjectID@@I@_STL@@@3@@_STL@@QAE@XZ",
+      "change": "add accepted name to ICF fold F0033C432: the shared default constructor of a STLport map (it calls the tree constructor 0x001F068F with two empty function-object arguments) is also OpenContain's map<ObjectID, UnsignedInt> at +0xF0 default constructor",
+      "pin": {
+        "size": 25,
+        "role": "icf_fold",
+        "name": "??0?$map@EHU?$less@E@_STL@@V?$allocator@U?$pair@$$CBEH@_STL@@@2@@_STL@@QAE@XZ",
+        "fold_group": "F0033C432"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "OpenContain's constructor 0x004649F8 calls 0x0073C432 (RVA 0x0033C432) once for each of its maps (this+0x3C, +0x48, +0x5C, +0xF0); the instances differ only in the key and value types and compile to the same 25 bytes (push ebp .. call tree constructor 0x005F068F), so retail folded them",
+        "verified": "verify_tu laptop/t5 OpenContain.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "OpenContain.cpp 0x004649F8 WRONG_REFERENCE (map constructor name not accepted at the fold)",
+      "after": "OpenContain.cpp 0x004649F8 MATCH"
+    },
+    {
+      "id": "opencontain-intmap-ctor",
+      "rva": "0x0033C432",
+      "op": "add_name",
+      "name": "??0?$map@W4ObjectID@@HU?$less@W4ObjectID@@@_STL@@V?$allocator@U?$pair@$$CBW4ObjectID@@H@_STL@@@3@@_STL@@QAE@XZ",
+      "change": "add accepted name to ICF fold F0033C432: the shared default constructor of a STLport map (it calls the tree constructor 0x001F068F with two empty function-object arguments) is also OpenContain's map<ObjectID, int> at +0x48 default constructor",
+      "pin": {
+        "size": 25,
+        "role": "icf_fold",
+        "name": "??0?$map@EHU?$less@E@_STL@@V?$allocator@U?$pair@$$CBEH@_STL@@@2@@_STL@@QAE@XZ",
+        "fold_group": "F0033C432"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "OpenContain's constructor 0x004649F8 calls 0x0073C432 (RVA 0x0033C432) once for each of its maps (this+0x3C, +0x48, +0x5C, +0xF0); the instances differ only in the key and value types and compile to the same 25 bytes (push ebp .. call tree constructor 0x005F068F), so retail folded them",
+        "verified": "verify_tu laptop/t5 OpenContain.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "OpenContain.cpp 0x004649F8 WRONG_REFERENCE (map constructor name not accepted at the fold)",
+      "after": "OpenContain.cpp 0x004649F8 MATCH"
+    },
+    {
       "id": "aiattackstate-notifynewvictimchosen",
       "rva": "0x003413FD",
       "op": "add_name",
@@ -1304,6 +1464,63 @@
       },
       "before": "MISNAMED",
       "after": "MATCH"
+    },
+    {
+      "id": "openclose-asciimap-tree-erase",
+      "rva": "0x00463782",
+      "op": "add_name",
+      "name": "?_M_erase@?$_Rb_tree@W4ObjectID@@U?$pair@$$CBW4ObjectID@@VAsciiString@@@_STL@@U?$_Select1st@U?$pair@$$CBW4ObjectID@@VAsciiString@@@_STL@@@3@U?$less@W4ObjectID@@@3@V?$allocator@U?$pair@$$CBW4ObjectID@@VAsciiString@@@_STL@@@3@@_STL@@AAEXPAU?$_Rb_tree_node@U?$pair@$$CBW4ObjectID@@VAsciiString@@@_STL@@@2@@Z",
+      "change": "add accepted name: the ledger stand-in Rva00463782 is STLport's _Rb_tree<ObjectID, pair<const ObjectID, AsciiString>>::_M_erase, the recursive subtree erase of OpenContain's map at +0x3C",
+      "pin": {
+        "size": 53,
+        "role": "owned",
+        "name": "?rva00463782@Rva00463782@@QAEXPAX@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x00463782 (53 bytes) recurses on the right child (+0xC), saves the left child (+0x8), runs the AsciiString destructor 0x0069D7C2 on the value at node+0x10, frees the node through 0x00430830 and loops on the left child; clear 0x00463D72 calls it with the root's parent, and the map destructor 0x00464391 (reached from OpenContain's constructor unwind state 1 through the thunk 0x0046468D, applied to this+0x3C) calls clear then frees the header",
+        "verified": "verify_tu laptop/t5 OpenContain.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "OpenContain.cpp 0x00463782 WRONG_REFERENCE once OpenContain's constructor instantiates the map destructor",
+      "after": "the instance is paired with 0x00463782 by name"
+    },
+    {
+      "id": "openclose-asciimap-tree-clear",
+      "rva": "0x00463D72",
+      "op": "add_name",
+      "name": "?clear@?$_Rb_tree@W4ObjectID@@U?$pair@$$CBW4ObjectID@@VAsciiString@@@_STL@@U?$_Select1st@U?$pair@$$CBW4ObjectID@@VAsciiString@@@_STL@@@3@U?$less@W4ObjectID@@@3@V?$allocator@U?$pair@$$CBW4ObjectID@@VAsciiString@@@_STL@@@3@@_STL@@QAEXXZ",
+      "change": "add accepted name: the ledger stand-in Rva00463782 (rva00463D72) is STLport's _Rb_tree<ObjectID, pair<const ObjectID, AsciiString>>::clear for OpenContain's map at +0x3C",
+      "pin": {
+        "size": 41,
+        "role": "owned",
+        "name": "?rva00463D72@Rva00463782@@QAEXXZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x00463D72 (41 bytes): if the node count at +4 is non-zero, call _M_erase 0x00463782 with the root (header->parent), reset header left/right to the header, the root to null and the count to zero; the map destructor 0x00464391 calls it",
+        "verified": "verify_tu laptop/t5 OpenContain.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "OpenContain.cpp 0x00463D72 WRONG_REFERENCE once OpenContain's constructor instantiates the map destructor",
+      "after": "the instance is paired with 0x00463D72 by name"
+    },
+    {
+      "id": "opencontain-containslot53",
+      "rva": "0x004647D1",
+      "op": "add_name",
+      "name": "?containSlot53@OpenContain@@UAEMXZ",
+      "change": "add accepted name: the ledger stand-in spells the row on CaveContain with a void return; the body is OpenContain's slot 53 of the ContainModuleInterface table and returns the float 1.0",
+      "pin": {
+        "size": 7,
+        "role": "owned",
+        "name": "?vfunc_0xD4@CaveContain@@UAEXXZ"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "ContainModuleInterface table of OpenContain (installed at this+0x20 by its constructor 0x004649F8) slot 53 points at 0x004647D1: `fld dword ptr [1.0f]; ret`, so the return type is float; the judge's own reason names the table and slot",
+        "verified": "verify_tu laptop/t5 OpenContain.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "OpenContain.cpp 0x004647D1 MISNAMED; the constructor 0x004649F8 WRONG_REFERENCE through its vtable-slot reference",
+      "after": "OpenContain.cpp 0x004647D1 MATCH"
     },
     {
       "id": "quantitymodifier-copy-ctor-fold",

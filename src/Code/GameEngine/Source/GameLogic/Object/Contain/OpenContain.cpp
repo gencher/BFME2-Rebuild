@@ -872,6 +872,29 @@ void OpenContain::addToContain(Object *rider)
 // FUNCTION: BFME2 0x004649A1 size=87 name=?rva004649A1@@YAXPAVINI@@PAX1PBX@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x004649F8 size=386 name=??0OpenContain@@QAE@PAVThing@@PBVModuleData@@@Z evidence=N:ledger tier=A
+OpenContain::OpenContain(Thing *thing, const ModuleData *moduleData)
+	: UpdateModule(thing, moduleData)
+	, m_unk0x38(0)
+{
+	m_playerEnteredMask = 0;
+	m_lastUnloadSoundFrame = 0;
+	m_lastLoadSoundFrame = 0;
+	m_containListSize = 0;
+	m_stealthUnitsContained = 0;
+	m_doorCloseCountdown = 0;
+	m_unk0xDF = false;
+	m_unk0xE0 = false;
+	m_unk0xE1 = true;
+	m_rallyPoint.zero();
+	m_rallyPointExists = false;
+	m_conditionState.clear();
+	m_unk0x6C = 1;
+	m_loadSoundsEnabled = true;
+	m_unk0xE4 = INVALID_ID;
+	m_unk0xEC = 0;
+	m_unk0xE8 = INVALID_ID;
+	m_enabled = getOpenContainModuleData() ? getOpenContainModuleData()->m_enabled : 0;
+}
 
 // FUNCTION: BFME2 0x00464B96 size=364 name=?rva00464B96@Rva00464B96@@QAEXPAVObject@@@Z evidence=?:placeholder tier=A
 

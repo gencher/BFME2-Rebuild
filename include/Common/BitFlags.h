@@ -83,7 +83,8 @@ public:
 	Int countInverseIntersection(const BitFlags &that) const;
 	Bool testSetAndClear(const BitFlags &mustBeSet, const BitFlags &mustBeClear) const;
 	// In-class, so inlined: WeaponTemplateSet::clear 0x002C752F memsets each set in place.
-	void clear() { memset(m_bits, 0, sizeof(m_bits)); }
+	// Nothrow: OpenContain's constructor keeps no exception state for its last member across the call.
+	void clear() throw() { memset(m_bits, 0, sizeof(m_bits)); }
 	void buildDescription(AsciiString *str, Int unused) const;
 	Bool setBitByName(const char *token);
 	// 0x0049B6AE (map: Rva0049B6AE::append): appends token to *str, a space first when it is non-empty.
