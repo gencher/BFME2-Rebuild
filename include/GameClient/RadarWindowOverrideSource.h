@@ -4,12 +4,16 @@
 // Only the two accessors the map names are declared; the layout is not recovered (both read the
 // record at +0x10: hasOverrideWindow 0x002D35D6 tests its flags byte at +0x60 against 7, the window
 // is its pointer at +0x64). TheRadarWindowOverrideSource's VA is 0x00DFF028.
+// It is a subsystem: the object's vftable has SubsystemInterface's shape (slot 2 is its
+// loadIniFilesFromLegend, slots 3-8 and 11 its inline bodies), and InGameUI::update calls
+// update (slot 10) through the global.
 #include "Common/GameType.h"
+#include "Common/SubsystemInterface.h"
 class GameWindow;
 class AsciiString;
 class AptPalantir;
 
-class RadarWindowOverrideSource
+class RadarWindowOverrideSource : public SubsystemInterface
 {
 public:
 	bool hasOverrideWindow() const;
@@ -25,7 +29,7 @@ public:
 	void playAlertMovie(const AsciiString *movie, Int value);	// 0x002D4341: opens the named movie in the override window's playback
 
 private:
-	unsigned char m_unrecovered00[0x10];
+	unsigned char m_unrecovered0C[0x10 - 0xC];
 	AptPalantir *m_palantir;	// +0x10 the tactical sidebar; hasOverrideWindow tests its pending flags
 };
 

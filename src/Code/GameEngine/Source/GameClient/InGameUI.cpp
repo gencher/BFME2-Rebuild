@@ -59,6 +59,13 @@ extern LivingWorldLogic *TheLivingWorldLogic;
 #include "GameClient/DisplayString.h"
 #include "Common/GlobalLanguage.h"
 #include "Common/RGBColor.h"
+#include "GameClient/GadgetStaticText.h"
+#include "GameClient/WindowLayout.h"
+#include "GameClient/InGameNotificationBoxMovieClip.h"
+#include "GameClient/IngameNoticeDisplay.h"
+#include "GameClient/BannerUI.h"
+#include "GameClient/SpellStore.h"
+#include <math.h>
 
 // The in-game UI singleton (retail VA 0x00DFEDF0).
 InGameUI *TheInGameUI = NULL;
@@ -343,14 +350,14 @@ void InGameUI::setInputEnabled(bool enabled, bool *gate)
 		m_inForceMoveMode = false;
 		m_inWaypointMode = false;
 		m_8BA = false;
-		m_8BB = false;
-		m_8BC = false;
-		m_8BD = false;
-		m_8BE = false;
-		m_8BF = false;
-		m_8C0 = false;
-		m_8C1 = false;
-		m_8C2 = false;
+		m_cameraRotatingLeft = false;
+		m_cameraRotatingRight = false;
+		m_cameraZoomingIn = false;
+		m_cameraZoomingOut = false;
+		m_keyboardScrollLeft = false;
+		m_keyboardScrollRight = false;
+		m_keyboardScrollUp = false;
+		m_keyboardScrollDown = false;
 		GameMessage *message = TheMessageStream->appendMessage(GameMessage::MSG_CHANGE_ORDERMODE);
 		message->appendIntegerArgument(0);
 		message->appendIntegerArgument(1);
@@ -1547,6 +1554,154 @@ void InGameUI::rva002A1283(Object *obj)
 // FUNCTION: BFME2 0x002A14FA size=28 name=?Rva002A14FAFree@@YGXPAX@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002A1582 size=1413 name=?update@InGameUI@@UAEXXZ evidence=N:ledger tier=A
+void InGameUI::update()
+{
+	Int i;
+
+	// a finished movie is stopped
+	if (m_videoStream && (m_videoStream->update(0) & 4) && m_videoStream->isLastFrame())
+		stopMovie();
+
+	if (m_5CC)
+		m_5CC->update(0);
+
+	// fade out the old messages
+	UnsignedInt currLogicFrame = TheGameLogic->getFrame();
+	const int messageTimeout = m_messageDelayMS / BfmeLogicFramesPerSecond / 1000;
+	UnsignedByte r, g, b, a;
+	Int amount;
+	for (i = 6 - 1; i >= 0; i--)
+	{
+		if (currLogicFrame - m_uiMessages[i].timestamp > messageTimeout)
+		{
+			GameGetColorComponents(m_uiMessages[i].color, &r, &g, &b, &a);
+			amount = (Int)((currLogicFrame - m_uiMessages[i].timestamp) * 0.01f);
+			if (a - amount < 0)
+				a = 0;
+			else
+				a -= amount;
+			m_uiMessages[i].color = GameMakeColor(r, g, b, a);
+			if (a == 0)
+				freeMessageResource(i);
+		}
+	}
+
+	updateMilitarySubtitle();
+
+	m_noticeDisplay->update();
+
+	static Int lastMoney = -1;
+	static NameKeyType moneyWindowKey = TheNameKeyGenerator->nameToKey("ControlBar.wnd:MoneyDisplay");
+	static NameKeyType powerWindowKey = TheNameKeyGenerator->nameToKey("ControlBar.wnd:PowerWindow");
+
+	GameWindow *moneyWin = TheWindowManager->winGetWindowFromId(NULL, moneyWindowKey);
+	GameWindow *powerWin = TheWindowManager->winGetWindowFromId(NULL, powerWindowKey);
+
+	Player *moneyPlayer = ThePlayerList->bfmePickRV();
+	if (moneyPlayer)
+	{
+		Int currentMoney = moneyPlayer->getMoney()->countMoney();
+		if (lastMoney != currentMoney)
+		{
+			UnicodeString buffer;
+			buffer.format(TheGameText->fetchPtr("GUI:ControlBarMoneyDisplay"), currentMoney);
+			GadgetStaticTextSetText(moneyWin, buffer);
+			lastMoney = currentMoney;
+		}
+		if (moneyWin->winIsHidden())
+		{
+			moneyWin->winHide(false);
+			powerWin->winHide(false);
+		}
+	}
+	else
+	{
+		if (!moneyWin->winIsHidden())
+		{
+			moneyWin->winHide(true);
+			powerWin->winHide(true);
+		}
+	}
+
+	updateFloatingText();
+
+	TheControlBar->update();
+
+	updateIdleWorker();
+
+	for (_STL::list<WindowLayout *>::iterator it = m_windowLayouts.begin(); it != m_windowLayouts.end(); ++it)
+		(*it)->runUpdate(NULL);
+
+	// keyboard camera rotation, zoom and scrolling
+	if (m_cameraRotatingLeft && !m_cameraRotatingRight)
+		TheTacticalView->setAngle(TheTacticalView->getAngle() - TheWritableGlobalData->m_keyboardCameraRotateSpeed);
+	else if (m_cameraRotatingRight && !m_cameraRotatingLeft)
+		TheTacticalView->setAngle(TheTacticalView->getAngle() + TheWritableGlobalData->m_keyboardCameraRotateSpeed);
+
+	if (m_cameraZoomingIn && !m_cameraZoomingOut)
+		TheTacticalView->zoomIn();
+	else if (m_cameraZoomingOut && !m_cameraZoomingIn)
+		TheTacticalView->zoomOut();
+
+	static Real keyboardScrollScale = 250.0f;
+	Coord2D scroll;
+	scroll.x = 0.0f;
+	scroll.y = 0.0f;
+	if (m_keyboardScrollLeft && !m_keyboardScrollRight)
+		scroll.x = -(TheWritableGlobalData->m_keyboardScrollSpeedFactor * TheWritableGlobalData->m_horizontalScrollSpeedFactor * keyboardScrollScale);
+	else if (m_keyboardScrollRight && !m_keyboardScrollLeft)
+		scroll.x = TheWritableGlobalData->m_keyboardScrollSpeedFactor * TheWritableGlobalData->m_horizontalScrollSpeedFactor * keyboardScrollScale;
+	if (m_keyboardScrollUp && !m_keyboardScrollDown)
+		scroll.y = -(TheWritableGlobalData->m_keyboardScrollSpeedFactor * TheWritableGlobalData->m_horizontalScrollSpeedFactor * keyboardScrollScale);
+	else if (m_keyboardScrollDown && !m_keyboardScrollUp)
+		scroll.y = TheWritableGlobalData->m_keyboardScrollSpeedFactor * TheWritableGlobalData->m_horizontalScrollSpeedFactor * keyboardScrollScale;
+
+	Real length;
+	if (fabs(scroll.x) > fabs(scroll.y))
+		length = fabs(scroll.x) + fabs(scroll.y) * 0.25f;
+	else
+		length = fabs(scroll.y) + fabs(scroll.x) * 0.25f;
+	if (length > 0.0f)
+		TheTacticalView->scrollBy(&scroll);
+
+	updateFormationPreview();
+
+	theRadarWindowOverrideSource->update();
+	TheBannerUI->update();
+
+	if (Rva0043C99AGet())
+		Rva0043D15FUpdate();
+
+	if (m_pendingPlaceType)
+	{
+		Player *player = ThePlayerList->getLocalPlayer();
+		if (player == NULL || player->m_planningModeState != 0)
+		{
+			setGUICommand(NULL);
+			placeBuildAvailable(NULL, NULL);
+		}
+	}
+
+	updateLocalPhantomStructureDisplay();
+	updateOrderDisplayMode();
+	m_notificationBox->rva004E7277();
+
+	// drop the selected units that have gone into the fog
+	if (TheGameClient->getFrame() % BfmeClientFramesPerSecond == 0)
+	{
+		const _STL::list<Drawable *> *selected = TheInGameUI->getAllSelectedDrawables();
+		for (_STL::list<Drawable *>::const_iterator it = selected->begin(); it != selected->end(); )
+		{
+			Drawable *draw = *it++;
+			if (draw && draw->getObject())
+			{
+				CellShroudStatus ss = draw->getObject()->getShroudStatusForPlayer(ThePlayerList ? ThePlayerList->getLocalPlayer()->getPlayerIndex() : 0);
+				if (ss == 3 || ss == 4)
+					TheInGameUI->deselectDrawable(draw);
+			}
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x002A1B1D size=54 name=?rva002A1B1D@Rva002A1B1D@@QAEXPBURva002A1B1DChunk@@000@Z evidence=?:placeholder tier=A
 

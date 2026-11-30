@@ -26,7 +26,7 @@ class DisplayString; struct RGBColor;
 class Drawable; class Object; class Player; class CommandButton;
 class ThingTemplate; class SpecialPowerTemplate; class GameMessage;
 class GameWindow; class VideoBuffer; class VideoStreamInterface;
-class InGameNotificationBoxMovieClip; class WindowLayout;
+class InGameNotificationBoxMovieClip; class WindowLayout; class IngameNoticeDisplay;
 class FloatingTextData; class WorldAnimationData; class MaterialPassClass;
 class Overridable; class Anim2DTemplate; class SuperweaponInfo; class INI;
 enum LegalBuildCode; enum KindOfType; enum CanAttackResult;
@@ -361,7 +361,7 @@ public:
     HelpBoxFontDesc m_helpBoxDescriptionFont;   // +0x7DC
     unsigned int field7EC;
     MilitarySubtitleData *m_militarySubtitle;   // +0x7F0 the typed military subtitle being shown, or null (removeMilitarySubtitle 0x002A0C87)
-    char opaque7F4[0x7F8 - 0x7F4];
+    IngameNoticeDisplay *m_noticeDisplay;     // +0x7F4 created by the constructor; update calls its update every frame
     bool m_isScrolling;
     bool m_isSelecting;
     int m_mouseMode;          // 0 default, 2 GUI-command targeting (setGUICommand 0x0029A889)
@@ -401,14 +401,14 @@ public:
     bool m_inForceAttackMode;
     bool m_inForceMoveMode;
     bool m_8BA;
-    bool m_8BB;
-    bool m_8BC;
-    bool m_8BD;
-    bool m_8BE;
-    bool m_8BF;
-    bool m_8C0;
-    bool m_8C1;
-    bool m_8C2;
+    bool m_cameraRotatingLeft;   // +0x8BB keyboard camera rotation and zoom (Zero Hour's names); InGameUI::update applies them
+    bool m_cameraRotatingRight;
+    bool m_cameraZoomingIn;
+    bool m_cameraZoomingOut;
+    bool m_keyboardScrollLeft;   // +0x8BF keyboard scrolling; InGameUI::update scrolls the tactical view by them
+    bool m_keyboardScrollRight;
+    bool m_keyboardScrollUp;
+    bool m_keyboardScrollDown;
     bool m_drawRMBScrollAnchor;
     bool m_moveRMBScrollAnchor;
     unsigned char m_8C5;
