@@ -422,6 +422,25 @@
       "after": "0x003F24D6 MISSING again (overlay-effect: the only changed row); 0x003F20B0, 0x003F2739 MATCH"
     },
     {
+      "id": "headertemplate-registrylanguage-asciistring",
+      "rva": "0x002604BA",
+      "op": "add_name",
+      "name": "?bfmeHeaderTemplateRegistryLanguage@@YA?AVAsciiString@@XZ",
+      "change": "add accepted name: the subtitle header template's language callback returns the AsciiString it gets from GetRegistryLanguage; the ledger spells the return type as an invented HeaderTemplateString class that no header defines",
+      "pin": {
+        "size": 22,
+        "role": "owned",
+        "name": "?bfmeHeaderTemplateRegistryLanguage@@YA?AVHeaderTemplateString@@XZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x002604BA pushes its own hidden return slot [ebp+8] and calls 0x00235029 (ledger ?GetRegistryLanguage@@YA?AVAsciiString@@XZ), then returns that slot in eax: the returned object is the callee's AsciiString, constructed in place. Its only reference is 0x0004C5B0, which passes it with 0x00260557 and 0x002604D0 as callbacks to the constructor 0x00490781. Compiled bytes equal retail; the judge reports MISNAMED.",
+        "verified": "verify_tu laptop/ov2 src/Code/GameEngine/Source/GameClient/GameSubTitles.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --why"
+      },
+      "before": "0x002604BA MISNAMED",
+      "after": "0x002604BA MATCH"
+    },
+    {
       "id": "aiupdateinterface-setemotionstate-nonvirtual",
       "rva": "0x0026320D",
       "op": "add_name",
