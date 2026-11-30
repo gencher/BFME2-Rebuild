@@ -2,6 +2,8 @@
 // DRAFT: X:vptr-store and retail slot targets
 #pragma once
 #include <stddef.h>
+#include "Common/AsciiString.h"
+#include "Common/UnicodeString.h"
 class VertexMaterialClass;
 namespace StrategicHUD {
 #pragma pack(push,1) // DRAFT layout policy; all known offsets asserted below
@@ -15,6 +17,12 @@ public:
   virtual void vfunc_0x14(); // slot=0x14 target=0x00579D96 mangled=?rva00579D96@StatsDisplayImpl@StrategicHUD@@UAEXM@Z
   virtual unsigned int winGetStyle(void); // slot=0x18 target=0x005C4AF1 mangled=?winGetStyle@GameWindow@@QAEIXZ
   virtual void vfunc_0x1C(); // slot=0x1C target=0x00579DF8 mangled=?rva00579DF8@StatsDisplayImpl@StrategicHUD@@UAEXH@Z
+
+  void SetRowText(int index, const UnicodeString &text);
+
+private:
+  unsigned int m_level;
+  AsciiString m_name;
 };
 #pragma pack(pop)
 }
