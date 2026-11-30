@@ -8,9 +8,11 @@
 
 #include "Common/AsciiString.h"
 #include "Common/AudioEventRef.h"
+#include "Common/BitFlags.h"
 #include "Common/INI/FieldParse.h"
 #include "Common/Snapshot.h"
 #include "Common/SubsystemInterface.h"
+#include "GameLogic/ObjectFilter.h"
 
 struct WeatherData
 {
@@ -43,8 +45,16 @@ protected:
 	virtual void xfer(Xfer *xfer);
 
 private:
-	UnsignedByte m_unk0x10[0x20];
+	Int m_unk0x10;
+	Int m_unk0x14;
+	Int m_unk0x18;
+	ObjectFilter m_filter;							// 0x1C
+	AsciiString m_unk0x20;
+	Int m_unk0x24;
+	Int m_unk0x28;
+	Int m_unk0x2C;
 	WeatherData m_weather[5];						// 0x30
+	BitFlags<11> m_unk0x58;
 };
 
 extern GlobalWeatherSystem *TheGlobalWeatherSystem;
