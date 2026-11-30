@@ -126,11 +126,36 @@ public:
 
 	int getTotalCampaignScore();
 	Int getStartingCashRTS();
+	Bool EndTurn();
+	void endArmyTurns();
+
+	// Turn phase work (CheckTurnPhaseTransitions runs these when the phase changes).
+	void focusOnPlayerHomeRegion(LivingWorldPlayer *player);
+	void startArmyMovement();
+	void mergeArmiesInRegions();
+	void moveArmies();
+	void processDelayedRegionVictories();
+	void checkVictoryConditions();
+	void AutoMarkUnitsForUpgrades();
+	void AdjustArmyTargetLocations();
+	void CheckHeadToHeadBattles();
+	void PrepareRetreats();
 	int getStartingMoney();
 	Bool hasNoPlayers();
 	void addArmy(LivingWorldArmy *army);
 	void queueArmyForDestruction(LivingWorldArmy *army);
 	void addDelayedEvent(DelayedEventModule *event);
+	void destroyArmyByID(Int id);
+	Bool hasUnresolvedDisputes() const;
+	void addActResult(CampaignActResult result);
+	void getCampaignSideText(AsciiString *text);
+
+	// Campaign movie beacons: a campaign act places one; playing it removes it and may queue the next act.
+	LivingWorldMovieBeacon *findMovieBeacon(Int id) const;
+	LivingWorldMovieBeacon *findMovieBeacon(const AsciiString &eventName);
+	void removeMovieBeacon(LivingWorldMovieBeacon *beacon);
+	void removeMovieBeacon(const AsciiString &eventName);
+	void playMovieBeacon(LivingWorldMovieBeacon *beacon);
 
 	// Fresh ids for the objects the campaign creates; each counter is saved with the logic.
 	Int allocateBuildingID();
@@ -209,3 +234,7 @@ typedef char LivingWorldLogicTurnOffset[offsetof(LivingWorldLogic, m_turn) == 0x
 typedef char LivingWorldLogicAutoResolveOffset[offsetof(LivingWorldLogic, m_autoResolveSession) == 0x178 ? 1 : -1];
 
 extern LivingWorldLogic *TheLivingWorldLogic;
+
+// Advances the campaign to its next act once the movie that requested it has played.
+void continueCampaignAfterMovie();
+Bool startNextCampaignAct();

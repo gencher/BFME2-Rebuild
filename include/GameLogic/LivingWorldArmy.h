@@ -29,6 +29,7 @@ public:
 	bool isOwnedBy(const LivingWorldPlayer *player);				// 0x00318CEB
 	bool isOwnedBy(Int playerID);						// 0x00318D05
 	void rva00318C05(bool flag);
+	void endTurn();								// end-of-turn refresh of the army and its icon
 
 	unsigned char m_unk0x08[0x20 - 0x08];					// +0x08 begins with the 0x330757 listener member
 	Int m_id;								// +0x20, LivingWorldLogic::findCityArmy 0x002B3187
