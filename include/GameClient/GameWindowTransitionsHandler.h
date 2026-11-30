@@ -7,6 +7,8 @@
 #include "Common/ICoord2D.h"
 #include "Common/AsciiString.h"
 #include "Common/NameKeyGenerator.h"
+class INI;
+struct FieldParse;
 class Transition;
 class TransitionGroup;
 class GameWindow;
@@ -49,6 +51,7 @@ public:
     void draw();                    // 0x001DBE51
     bool isReversed() const;        // 0x001DBB54
     void addWindow(TransitionWindow *window);
+    void setName(AsciiString name);    // 0x001DBC2D
     bool isFireOnce() const { return m_fireOnce; }
     const AsciiString &getName() const { return m_name; }
     TransitionWindowList m_transitionWindowList;    // +0
@@ -86,8 +89,12 @@ public:
     void releaseGroups();               // 0x001DBB87
     int bfmeGetGroupTotalFrames(AsciiString groupName);   // The named group's length, 0 when there is none
     void setCoords(const ICoord2D *,const ICoord2D *);
+    TransitionGroup *getNewGroup(AsciiString name);    // 0x001DC4D2
+    static void parseWindow(INI *ini,void *instance,void *store,const void *userData);  // 0x001DCB2F
+    static const FieldParse *getFieldParse() { return m_gameWindowTransitionsFieldParseTable; }
     friend class TransitionGroup;
 private:
+    static const FieldParse m_gameWindowTransitionsFieldParseTable[];
     TransitionGroup *findGroup(AsciiString groupName);
     WindowTransitionMap m_transitionMap; //C,14 bytes
     _STL::list<TransitionGroup *> m_transitionGroupList; //20

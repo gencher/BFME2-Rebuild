@@ -21,10 +21,19 @@
 #include "GameClient/GameWindow.h"
 #include "GameClient/GameWindowManager.h"
 #include "Common/NameKeyGenerator.h"
+#include "Common/INI.h"
 void setFPMode();	// 0x00040EA9: resets the floating point control word
 
 // The window transitions handler singleton (retail VA 0x00DFDC14).
 GameWindowTransitionsHandler *TheTransitionHandler = NULL;
+
+// The INI fields of a transition group.
+const FieldParse GameWindowTransitionsHandler::m_gameWindowTransitionsFieldParseTable[] =
+{
+	{ "Window", GameWindowTransitionsHandler::parseWindow, 0, 0 },
+	{ "FireOnce", INI::parseBool, 0, offsetof(TransitionGroup, m_fireOnce) },
+	{ 0, 0, 0, 0 }
+};
 
 void TransitionWindow::update(int frame)
 {
@@ -147,6 +156,10 @@ void GameWindowTransitionsHandler::lock()
 // FUNCTION: BFME2 0x001DBBC8 size=67 name=?unlock@Rva001DBAA4@@QAEXXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x001DBC2D size=52 name=?setTemplateName@BuildListInfo@@QAEXVAsciiString@@@Z evidence=N:ledger tier=A
+void TransitionGroup::setName(AsciiString name)
+{
+	m_name = name;
+}
 
 // FUNCTION: BFME2 0x001DBD24 size=57 name=?rva001DBD24@Rva00489360@@QAE_NXZ evidence=?:placeholder tier=A
 bool TransitionWindow::init()
@@ -536,6 +549,18 @@ void GameWindowTransitionsHandler::finishTransitions()
 
 
 // FUNCTION: BFME2 0x001DC66F size=112 name=?parseWindowTransitions@INI@@SAXPAV1@@Z evidence=N:ledger tier=A
+void INI::parseWindowTransitions(INI *ini)
+{
+	AsciiString name;
+	const char *token = ini->getNextToken();
+	name.set(token);
+
+	if (!TheTransitionHandler)
+		return;
+
+	TransitionGroup *group = TheTransitionHandler->getNewGroup(name);
+	ini->initFromINI(group, TheTransitionHandler->getFieldParse());
+}
 
 // FUNCTION: BFME2 0x001DC6E4 size=225 name=??1GameWindowTransitionsHandler@@UAE@XZ evidence=N:ledger tier=A
 
@@ -546,4 +571,18 @@ void GameWindowTransitionsHandler::finishTransitions()
 // FUNCTION: BFME2 0x001DCB2F size=53 name=?parseWindow@GameWindowTransitionsHandler@@SAXPAVINI@@PAX1PBX@Z evidence=N:ledger tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x001DCBC3 size=124 name=??0GameWindowTransitionsHandler@@QAE@XZ evidence=N:ledger tier=B hypothesis:Z
+GameWindowTransitionsHandler::GameWindowTransitionsHandler()
+{
+	m_currentGroup = NULL;
+	m_pendingGroup = NULL;
+	m_drawGroup = NULL;
+	m_secondaryDrawGroup = NULL;
+	m_unknown64 = 0x21;
+	m_groupsHeld = false;
+	m_waiting = false;
+	m_lockInitialized = false;
+	m_unknown51 = false;
+	m_lockCount = 0;
+	m_transitionGroupList.clear();
+}
 
