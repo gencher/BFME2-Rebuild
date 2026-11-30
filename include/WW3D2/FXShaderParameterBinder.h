@@ -11,6 +11,8 @@
 
 struct ID3DXEffect;
 
+class FXShaderParameterSourceNamespace_Struct;
+
 class FXShaderBindingFunction : public AptRefTarget
 {
 public:
@@ -26,7 +28,10 @@ public:
 	void Init(ID3DXEffect *effect);
 	void ResolveBindings(const char *name, const char *parameter);
 	void PushDynamicSetStack(int set);
+	void PushDynamicSetStack(const char *parameter);
 	void PopDynamicSetStack();
+
+	friend class FXShaderParameterSourceNamespace_Struct;
 
 private:
 	struct Binding

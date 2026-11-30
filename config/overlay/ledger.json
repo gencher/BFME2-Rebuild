@@ -213,6 +213,26 @@
       "after": "0x000999CE MATCH; 0x00099DCC MATCH"
     },
     {
+      "id": "w3dshadowmanager-settimeofday",
+      "rva": "0x0009A64D",
+      "op": "set_name",
+      "replace": true,
+      "name": "?setTimeOfDay@W3DShadowManager@@QAEXW4TimeOfDay@@@Z",
+      "change": "the owner is W3DShadowManager (Zero Hour's W3DShadow.cpp class); the ledger's W3DGameClientShadowShim is an invented owner, the unit's other rows (0x0009A383 ReAcquireResources, 0x0009A478, 0x0009A497 getLightPosWorld, ctor 0x0009A710) are W3DShadowManager members",
+      "pin": {
+        "size": 195,
+        "role": "owned",
+        "name": "?setTimeOfDay@W3DGameClientShadowShim@@QAEXW4TimeOfDay@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "195 bytes: reads the object-lighting light position of the time of day from the global data (+0x3C8 + tod*0x6C), negates and normalizes it, scales by the sun distance and calls the light position setter on the same object; Zero Hour W3DShadowManager::setTimeOfDay is the same text",
+        "verified": "verify_tu laptop/t3 W3DShadow.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "0x0009A64D MISNAMED",
+      "after": "0x0009A64D MATCH"
+    },
+    {
       "id": "scriptedmodeldraw-applysubobjectvisibility",
       "rva": "0x000B3885",
       "op": "add_name",
@@ -443,6 +463,26 @@
       },
       "before": "0x001703D0 WRONG_REFERENCE",
       "after": "0x001703D0 MATCH (with the 0x000D206A entry)"
+    },
+    {
+      "id": "fxshaderparameterbinder-ctor-effect",
+      "rva": "0x00154058",
+      "op": "set_name",
+      "replace": true,
+      "name": "??0FXShaderParameterBinder@@QAE@PAUID3DXEffect@@@Z",
+      "change": "the constructor argument is the ID3DXEffect it forwards to Init; the ledger's void-pointer spelling is a placeholder",
+      "pin": {
+        "size": 73,
+        "role": "owned",
+        "name": "??0FXShaderParameterBinder@@QAE@PAX@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "73 bytes: Effect=0, Techniques vector construct, CurrentContext=0, then if the argument is non-null calls Init (0x00153F08, ledger FXShaderParameterBinder::Init(ID3DXEffect*)) with it",
+        "verified": "verify_tu laptop/t3 fxshaderparameterbinder.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "0x00154058 MISNAMED",
+      "after": "0x00154058 MATCH"
     },
     {
       "id": "meshmatdescclass-get-single-texture-textureasset",

@@ -8,6 +8,7 @@
 #pragma once
 #ifndef BFME2_PROJECTED_SHADOW_MANAGER_H
 #define BFME2_PROJECTED_SHADOW_MANAGER_H
+#include "Common/GameType.h"
 #include "WW3D2/Shadow.h"
 class RenderObjClass;
 class ProjectedShadowManager
@@ -31,6 +32,8 @@ class W3DShadowManager
 public:
 	void removeShadow(Shadow *shadow);	// 0x000518E0 (map: the stdcall placeholder Rva000518E0Thunk; ecx is the manager)
 	Vector3 &getLightPosWorld(int lightIndex);	// &m_lightPosWorld[lightIndex]
+	void setLightPosition(Int lightIndex, Real x, Real y, Real z);
+	void setTimeOfDay(TimeOfDay tod);	// points the sun light along the time of day's object lighting
 
 protected:
 	unsigned char m_unk00[0x0C];		// +0x00 (a flag byte at +0 is tested by 0x0009A348 / 0x0009A361)
