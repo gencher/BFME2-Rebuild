@@ -19,6 +19,7 @@
 #include "WW3D2/WW3D.h"
 #include "WW3D2/DX8DeviceLock.h"
 #include "WW3D2/Render2DClass.h"
+#include "GameClient/Image.h"
 #include "GameClient/SubTitleManager.h"
 #include "WW3D2/RenderObjClass.h"
 #include "GameClient/W3DScene.h"
@@ -398,6 +399,30 @@ Object *ObjectIterator::next() throw()
 // FUNCTION: BFME2 0x000456F0 size=24 name=?rva000456F0@Rva000456F0@@QAEXABVRectClass@@0K@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x00045708 size=293 name=?Add_Tri@Render2DClass@@QAEXABVVector2@@00000K@Z evidence=N:ledger tier=A
+void Render2DClass::Add_Tri(const Vector2 &v0, const Vector2 &v1, const Vector2 &v2, const Vector2 &uv0, const Vector2 &uv1, const Vector2 &uv2, unsigned long color)
+{
+	unsigned long baseVertexPair;
+	Render2DIndexPair *indices;
+	BfmeRenderVertex *vertices = allocateGeometry(3, 3, &indices, &baseVertexPair);
+
+	Convert_Vert(vertices[0].Position, v0);
+	Convert_Vert(vertices[1].Position, v1);
+	Convert_Vert(vertices[2].Position, v2);
+
+	vertices[0].UV = uv0;
+	vertices[1].UV = uv1;
+	vertices[2].UV = uv2;
+
+	unsigned long diffuse = ColorConverter(color);
+	vertices[2].Diffuse = diffuse;
+	vertices[1].Diffuse = diffuse;
+	vertices[0].Diffuse = diffuse;
+
+	// one triangle: three 16-bit indices from the first new vertex
+	indices[0].Index[0] = (unsigned short)baseVertexPair;
+	indices[0].Index[1] = (unsigned short)(baseVertexPair + 1);
+	indices[1].Index[0] = (unsigned short)(baseVertexPair + 2);
+}
 
 // FUNCTION: BFME2 0x0004582D size=10 name=?get@Rva0004582DSarAvgField@@QBEHXZ evidence=?:placeholder tier=A
 
@@ -674,10 +699,307 @@ unsigned int SubTitleManager::GetColor(int index)
 // FUNCTION: BFME2 0x00046A50 size=1594 name=?init@W3DDisplay@@UAEXXZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x000470D5 size=216 name=?Rva000470D5GetTexture@@YA?AVBFME2ParticleTextureHandle@@PBURva000470D5Source@@@Z evidence=?:placeholder tier=A
+static TextureAsset getImageTexture(const Image *image)
+{
+	// a raw texture the image owns, otherwise the texture asset named by the image's file
+	if (image->getStatus() & IMAGE_STATUS_RAW_TEXTURE)
+	{
+		TextureAsset texture(*image->m_texture);
+		texture.Get_Filter().Set_V_Addr_Mode(TextureFilterClass::TEXTURE_ADDRESS_CLAMP);
+		texture.Get_Filter().Set_U_Addr_Mode(TextureFilterClass::TEXTURE_ADDRESS_CLAMP);
+		return texture;
+	}
+	else
+	{
+		TextureAsset texture = TextureAsset::Get(image->getFilename().str(), 1, 0);
+		texture.Get_Filter().Set_V_Addr_Mode(TextureFilterClass::TEXTURE_ADDRESS_CLAMP);
+		texture.Get_Filter().Set_U_Addr_Mode(TextureFilterClass::TEXTURE_ADDRESS_CLAMP);
+		texture.SetQualityEnabled(true);
+		return texture;
+	}
+}
 
 // FUNCTION: BFME2 0x000471AD size=1474 name=?Rva000471AD@W3DDisplay@@UAEXPBVImage@@MMMMMK@Z evidence=?:placeholder tier=A
+void W3DDisplay::drawImageClock(const Image *image, float left, float top, float right, float bottom, float percent, unsigned int color)
+{
+	// sanity
+	if (image == NULL)
+		return;
+
+	const Region2D *uv = image->getUV();
+	if (uv == NULL)
+		return;
+
+	const float pi = WWMATH_PI;
+	static float halfPi = pi / 2.0f;
+	static float threeHalfPi = pi * 1.5f;
+	static float twoPi = pi * 2.0f;
+
+	// the sweep still to draw, clockwise from twelve o'clock
+	float angle = twoPi - (twoPi * percent) * 0.01f;
+	if (angle <= 0.0f)
+		return;
+	if (angle > twoPi)
+		angle = twoPi;
+
+	m_2DRender->Set_Blend_Mode(2);
+	m_2DRender->Enable_Texturing(TRUE);
+	m_2DRender->Set_Texture(getImageTexture(image));
+
+	float height = bottom - top;
+	float halfHeight = height * 0.5f;
+	float width = right - left;
+	float halfWidth = width * 0.5f;
+	Vector2 center(left + halfWidth, top + halfHeight);
+	float widthOverHeight = width / height;
+	float heightOverWidth = height / width;
+	float halfU = (uv->hi.x - uv->lo.x) * 0.5f;
+	float halfV = (uv->hi.y - uv->lo.y) * 0.5f;
+	Vector2 centerUV(uv->lo.x + halfU, uv->lo.y + halfV);
+	float corner = atan2(width, height);
+
+	Vector2 end(left, top);
+	Vector2 endUV(uv->lo.x, uv->lo.y);
+	Vector2 start(center.X, top);
+	Vector2 startUV(centerUV.X, uv->lo.y);
+	bool done = false;
+
+	// top edge, right of the centre
+	if (angle <= corner)
+	{
+		float t = tanf(angle);
+		end.X = center.X - halfHeight * t;
+		endUV.X = centerUV.X - t * halfU * heightOverWidth;
+		done = true;
+	}
+	m_2DRender->Add_Tri(center, end, start, centerUV, endUV, startUV, color);
+	if (done)
+		return;
+
+	// left edge
+	start = end;
+	startUV = endUV;
+	end.Y = bottom;
+	endUV.Y = uv->hi.y;
+	if (angle <= pi - corner)
+	{
+		if (angle > halfPi)
+		{
+			float t = tan(angle - halfPi);
+			end.Y = center.Y + halfWidth * t;
+			endUV.Y = centerUV.Y + t * halfV * widthOverHeight;
+		}
+		else
+		{
+			float t = tan(halfPi - angle);
+			end.Y = center.Y - halfWidth * t;
+			endUV.Y = centerUV.Y - t * halfV * widthOverHeight;
+		}
+		done = true;
+	}
+	m_2DRender->Add_Tri(center, end, start, centerUV, endUV, startUV, color);
+	if (done)
+		return;
+
+	// bottom edge
+	start = end;
+	startUV = endUV;
+	end.X = right;
+	endUV.X = uv->hi.x;
+	if (angle <= corner + pi)
+	{
+		if (angle > pi)
+		{
+			float t = tan(angle - pi);
+			end.X = center.X + halfHeight * t;
+			endUV.X = centerUV.X + t * halfU * heightOverWidth;
+		}
+		else
+		{
+			float t = tan(pi - angle);
+			end.X = center.X - halfHeight * t;
+			endUV.X = centerUV.X - t * halfU * heightOverWidth;
+		}
+		done = true;
+	}
+	m_2DRender->Add_Tri(center, end, start, centerUV, endUV, startUV, color);
+	if (done)
+		return;
+
+	// right edge
+	start = end;
+	startUV = endUV;
+	end.Y = top;
+	endUV.Y = uv->lo.y;
+	if (angle <= twoPi - corner)
+	{
+		if (angle > threeHalfPi)
+		{
+			float t = tan(angle - threeHalfPi);
+			end.Y = center.Y - halfWidth * t;
+			endUV.Y = centerUV.Y - t * halfV * widthOverHeight;
+		}
+		else
+		{
+			float t = tan(threeHalfPi - angle);
+			end.Y = center.Y + halfWidth * t;
+			endUV.Y = centerUV.Y + t * halfV * widthOverHeight;
+		}
+		done = true;
+	}
+	m_2DRender->Add_Tri(center, end, start, centerUV, endUV, startUV, color);
+	if (done)
+		return;
+
+	// top edge, left of the centre
+	start = end;
+	startUV = endUV;
+	end.X = center.X;
+	endUV.X = centerUV.X;
+	float remaining = twoPi - angle;
+	if (remaining > 0.0001f)
+	{
+		float t = tan(remaining);
+		end.X = center.X + halfHeight * t;
+		endUV.X = centerUV.X + t * halfU * heightOverWidth;
+	}
+	m_2DRender->Add_Tri(center, end, start, centerUV, endUV, startUV, color);
+}
 
 // FUNCTION: BFME2 0x0004776F size=1105 name=?Rva0004776F@W3DDisplay@@UAEXPBVImage@@MMMMKH@Z evidence=?:placeholder tier=A
+void W3DDisplay::drawImage(const Image *image, float startX, float startY, float endX, float endY, unsigned int color, int mode)
+{
+	// sanity
+	if (image == NULL)
+		return;
+
+	m_2DRender->Enable_Texturing(TRUE);
+
+	switch (mode)
+	{
+		case 0:
+			m_2DRender->Set_Blend_Mode(0);
+			break;
+		case 1:
+			m_2DRender->Set_Blend_Mode(3);
+			break;
+		case 3:
+			m_2DRender->Set_Blend_Mode(1);
+			break;
+		case 4:
+			m_2DRender->Set_Blend_Mode(4);
+			break;
+		case 5:
+			m_2DRender->Set_Blend_Mode(6);
+			break;
+		default:
+			break;
+	}
+
+	m_2DRender->Set_Texture(getImageTexture(image));
+
+	const Region2D *uv = image->getUV();
+	RectClass screen_rect(startX, startY, endX, endY);
+	RectClass uv_rect(uv->lo.x, uv->lo.y, uv->hi.x, uv->hi.y);
+
+	if (m_isClippedEnabled)
+	{
+		// need to clip this quad to the clip rectangle
+
+		// check for completely clipped
+		if (endX <= m_clipRegion.lo.x || endY <= m_clipRegion.lo.y)
+		{
+			return;	// nothing to render
+		}
+		else
+		{
+			RectClass clipped_rect;
+			RectClass clipped_uv_rect;
+
+			if (image->getStatus() & IMAGE_STATUS_ROTATED_90_CLOCKWISE)
+			{
+				// clip the polygons to the specified area
+				clipped_rect.Left = __max(screen_rect.Left, m_clipRegion.lo.x);
+				clipped_rect.Right = __min(screen_rect.Right, m_clipRegion.hi.x);
+				clipped_rect.Top = __max(screen_rect.Top, m_clipRegion.lo.y);
+				clipped_rect.Bottom = __min(screen_rect.Bottom, m_clipRegion.hi.y);
+
+				// clip the texture to the specified area
+				float percent = ((clipped_rect.Left - screen_rect.Left) / screen_rect.Width());
+				clipped_uv_rect.Top = uv_rect.Top + (uv_rect.Height() * percent);
+
+				percent = ((clipped_rect.Right - screen_rect.Left) / screen_rect.Width());
+				clipped_uv_rect.Bottom = uv_rect.Top + (uv_rect.Height() * percent);
+
+				percent = ((clipped_rect.Top - screen_rect.Top) / screen_rect.Height());
+				clipped_uv_rect.Right = uv_rect.Right - (uv_rect.Width() * percent);
+
+				percent = ((clipped_rect.Bottom - screen_rect.Top) / screen_rect.Height());
+				clipped_uv_rect.Left = uv_rect.Right - (uv_rect.Width() * percent);
+			}
+			else
+			{
+				// clip the polygons to the specified area
+				clipped_rect.Left = __max(screen_rect.Left, m_clipRegion.lo.x);
+				clipped_rect.Right = __min(screen_rect.Right, m_clipRegion.hi.x);
+				clipped_rect.Top = __max(screen_rect.Top, m_clipRegion.lo.y);
+				clipped_rect.Bottom = __min(screen_rect.Bottom, m_clipRegion.hi.y);
+
+				// clip the texture to the specified area
+				float percent = ((clipped_rect.Left - screen_rect.Left) / screen_rect.Width());
+				clipped_uv_rect.Left = uv_rect.Left + (uv_rect.Width() * percent);
+
+				percent = ((clipped_rect.Right - screen_rect.Left) / screen_rect.Width());
+				clipped_uv_rect.Right = uv_rect.Left + (uv_rect.Width() * percent);
+
+				percent = ((clipped_rect.Top - screen_rect.Top) / screen_rect.Height());
+				clipped_uv_rect.Top = uv_rect.Top + (uv_rect.Height() * percent);
+
+				percent = ((clipped_rect.Bottom - screen_rect.Top) / screen_rect.Height());
+				clipped_uv_rect.Bottom = uv_rect.Top + (uv_rect.Height() * percent);
+			}
+
+			// use the clipped rectangles to render
+			screen_rect.Left = clipped_rect.Left;
+			screen_rect.Top = clipped_rect.Top;
+			screen_rect.Right = clipped_rect.Right;
+			screen_rect.Bottom = clipped_rect.Bottom;
+			uv_rect.Left = clipped_uv_rect.Left;
+			uv_rect.Top = clipped_uv_rect.Top;
+			uv_rect.Right = clipped_uv_rect.Right;
+			uv_rect.Bottom = clipped_uv_rect.Bottom;
+		}
+	}
+
+	// if rotated 90 degrees clockwise we have to adjust the uv coords
+	if (image->getStatus() & IMAGE_STATUS_ROTATED_90_CLOCKWISE)
+	{
+		m_2DRender->Add_Tri(Vector2(screen_rect.Left, screen_rect.Top),
+							Vector2(screen_rect.Left, screen_rect.Bottom),
+							Vector2(screen_rect.Right, screen_rect.Top),
+							Vector2(uv_rect.Right, uv_rect.Top),
+							Vector2(uv_rect.Left, uv_rect.Top),
+							Vector2(uv_rect.Right, uv_rect.Bottom),
+							color);
+
+		m_2DRender->Add_Tri(Vector2(screen_rect.Right, screen_rect.Bottom),
+							Vector2(screen_rect.Right, screen_rect.Top),
+							Vector2(screen_rect.Left, screen_rect.Bottom),
+							Vector2(uv_rect.Left, uv_rect.Bottom),
+							Vector2(uv_rect.Right, uv_rect.Bottom),
+							Vector2(uv_rect.Left, uv_rect.Top),
+							color);
+	}
+	else
+	{
+		// just draw as normal
+		m_2DRender->Add_Quad(screen_rect, uv_rect, color, color, color, color);
+	}
+
+	// reset to the default state for the next draw
+	if (mode != 2)
+		m_2DRender->Set_Blend_Mode(2);
+}
 
 // FUNCTION: BFME2 0x00047BC0 size=324 name=?rva00047BC0@W3DDisplay@@AAEXPADIIPBD@Z evidence=?:placeholder tier=A
 

@@ -65,7 +65,7 @@ public:
 	virtual void slot58();
 	virtual void drawRectClock(float, float, float, float, float, unsigned int);
 	virtual void drawRemainingRectClock(float, float, float, float, float, unsigned int);	// 0x000463B5
-	virtual void slot61();
+	virtual void drawImageClock(const Image *, float, float, float, float, float, unsigned int);
 	virtual void drawImage(const Image *, float, float, float, float, unsigned int, int);
 	virtual void slot63();
 	virtual void slot64();

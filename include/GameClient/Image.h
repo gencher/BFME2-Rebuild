@@ -7,6 +7,14 @@
 #include "Common/Region2D.h"
 #include "Common/SubsystemInterface.h"
 
+// Image status bits (Zero Hour's names; W3DDisplay's image draws test both).
+enum ImageStatus
+{
+	IMAGE_STATUS_NONE = 0x00000000,
+	IMAGE_STATUS_ROTATED_90_CLOCKWISE = 0x00000001,
+	IMAGE_STATUS_RAW_TEXTURE = 0x00000002
+};
+
 // The Status bit names (retail VA 0x00DBCEDC, in Image's object). Zero Hour's name and guard.
 #ifdef DEFINE_IMAGE_STATUS_NAMES
 static const char *imageStatusNames[] =
@@ -17,6 +25,7 @@ static const char *imageStatusNames[] =
 #endif
 class INI;
 class TextureClass;
+class TextureAsset;
 struct FieldParse;
 extern const FieldParse m_imageFieldParseTable[];
 // Target ctor2D8FE4, allocations4E8C3/57CE45: size34, no observed base.
@@ -50,10 +59,10 @@ public:
     Region2D m_UVCoords; // 14
     ICoord2D m_imageSize; // 24
     // 2C: the ctor stores 0; the destructor (0x002D91CC) takes the pointer, and if it is
-    // set, releases the TextureClass pointer held in the first word of the 4-byte block
+    // set, releases the texture handle (one asset factory pointer) in the 4-byte block
     // (call 0x0061ED10, the ICF-folded TextureBaseClass/TextureClass::Release_Ref) and frees
-    // the block. So the Image owns a 4-byte holder of one TextureClass pointer.
-    TextureClass **m_texture;
+    // the block. So the Image owns one heap-allocated texture handle.
+    TextureAsset *m_texture;
     unsigned int m_status; // 30
 };
 typedef char ImageSizeCheck[sizeof(Image)==0x34 ? 1 : -1];

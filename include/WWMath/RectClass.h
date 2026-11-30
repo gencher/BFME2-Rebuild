@@ -17,7 +17,9 @@ public:
 
 	RectClass() {}
 	RectClass(float left, float top, float right, float bottom) { Left = left; Top = top; Right = right; Bottom = bottom; }
-	RectClass &operator=(const RectClass &rhs);	// 0x0004254E, out of line in retail (copies the four floats and returns this)
+	RectClass &operator=(const RectClass &rhs);
+	float Width(void) const { return Right - Left; }
+	float Height(void) const { return Bottom - Top; }	// 0x0004254E, out of line in retail (copies the four floats and returns this)
 };
 // SIZE 0x10
 

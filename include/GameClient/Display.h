@@ -82,7 +82,7 @@ public:
     virtual void slot58() = 0;
     virtual void drawRectClock(float, float, float, float, float, unsigned int) = 0;	// slot 59 (+0xEC)
     virtual void drawRemainingRectClock(float, float, float, float, float, unsigned int) = 0;	// slot 60 (+0xF0)
-    virtual void slot61() = 0;
+    virtual void drawImageClock(const Image *, float, float, float, float, float, unsigned int) = 0;	// slot 61: the image revealed clockwise from twelve o'clock by the percentage
     virtual void drawImage(const Image *, float, float, float, float, unsigned int = 0xFFFFFFFF, int = 2) = 0;
     virtual void slot63() = 0;
     virtual void slot64() = 0;
