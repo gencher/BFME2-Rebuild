@@ -446,6 +446,7 @@ public:
 	Bool isUsingAirborneLocomotor() const;
 	void initObject();									// 0x002934E7 (ThingFactory::newObject runs it last)
 	Real getMajorRadius() const { return m_geometryInfo.getMajorRadius(); }	// 0xB8
+	Real rva0028B6A2();	// the construction progress one logic frame adds (one over the build time in frames, 0 without a build time)
 	Real getConstructionPercent() const { return m_constructionPercent; }	// +0x280; ControlBar::updateConstructionTextDisplay 0x0053E3E6 reads it through the accessor (a float return is moved in xmm0)
 	GeometryInfo *getGeometryInfo() { return &m_geometryInfo; }		// 0x0A8
 	const GeometryInfo *getGeometryInfo() const { return &m_geometryInfo; }

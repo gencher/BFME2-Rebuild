@@ -20,11 +20,15 @@
 #include "GameClient/DrawModule.h"
 #include "WW3D2/Shadow.h"
 #include "GameClient/ParticleBoneInfo.h"
+#include "WWMath/Matrix3D.h"
+#include "Common/ModelConditionFlags.h"
+#include <vector>
 
 class INI;
 class ModelConditionFlags;
 class RenderObjClass;
 class TerrainTracksRenderObjClass;
+struct BfmePod248;
 
 // One model condition state of the draw module data. Only the fields the recovered code touches are named.
 struct ModelConditionInfo
@@ -36,13 +40,31 @@ struct ModelConditionInfo
 	Real m_animMaxSpeedFactor;		// 0x28
 	Byte m_unk0x2C[0xB4 - 0x2C];
 	ParticleBoneList m_particleBones;	// 0xB4
+
+	// Zero Hour's TurretInfo (0x18 bytes, the stride handleClientTurretPositioning indexes).
+	struct TurretInfo
+	{
+		NameKeyType m_turretAngleNameKey;	// 0x00
+		NameKeyType m_turretPitchNameKey;	// 0x04
+		Real m_turretArtAngle;				// 0x08
+		Real m_turretArtPitch;				// 0x0C
+		Int m_turretAngleBone;				// 0x10
+		Int m_turretPitchBone;				// 0x14
+	};
+
+	Byte m_unk0xB8[0xD0 - 0xB8];
+	std::vector<TurretInfo> m_turrets;	// 0xD0
+	Byte m_unk0xDC[0xF5 - 0xDC];
+	Bool m_turretsValid;				// 0xF5: Zero Hour's TURRETS_VALID bit
 };
 
-// What the sub object show/hide pass reads of one entry: the hide flag at +0x04.
+// One entry of the sub object show/hide and fade lists (updateSubObjects walks them 0x18 bytes apart): the sub
+// object name, which may end in a wildcard, and the hide flag.
 struct SubObjectVisibility
 {
-	Byte m_unk0x00[4];
+	AsciiString m_name;		// 0x00
 	Bool m_hide;			// 0x04
+	Byte m_unk0x05[0x13];	// 0x05
 };
 
 // The one-slot interface at +0x10 of the model draw module.
@@ -179,12 +201,21 @@ protected:
 	virtual Int slot66();													// 66: 0x000C124C returns 100000
 	virtual Int slot67(Int count);											// 67: 0x000B3E96, a client random value in [0, count - 1]
 
+	void handleClientTurretPositioning();
 	void doStartOrStopParticleSys();										// 0x000B6EDE
 public:
 	void applySubObjectVisibility(SubObjectVisibility *info, RenderObjClass *subObject, Int subObjectIndex);	// 0x000B3885
+	void rva000B710D(Matrix3D &mtx);
+	PolygonTrigger *getPolygon(RenderObjClass *robj, Real *height);
+	Bool getRamp(BridgeInfo *info, AsciiString boneName, PolygonTrigger **polygon, RenderObjClass **mesh, Bool useObjectTransform);
+	Bool rva000B4CE2(Real *angle);
+	AsciiString rva000C2E3A(const AsciiString &modelName);
+	void rva000B38F9(SubObjectVisibility *info, RenderObjClass *subObject, Int subObjectIndex);	// the fade list's counterpart of applySubObjectVisibility
 protected:
 
-	Byte m_unk0x14[0x35];			// 0x14
+	const ModelConditionInfo *m_curState;	// 0x14
+	const BfmePod248 *m_curAnimState;	// 0x18: the animation state (adjustAnimation reads its animations at +0x50 and its script at +0x6C)
+	Byte m_unk0x1C[0x49 - 0x1C];		// 0x1C
 	Bool m_fullyObscuredByShroud;	// 0x49 (setFullyObscuredByShroud 0x000B6FFE stores it; W3DTruckDraw's override 0x000CDF0A compares against it)
 	Bool m_shadowEnabled;			// 0x4A
 	Bool m_unk0x4B;					// 0x4B
@@ -196,15 +227,41 @@ protected:
 	Shadow *m_shadow;				// 0x58
 	Shadow *m_terrainDecal;			// 0x5C
 	TerrainTracksRenderObjClass *m_trackRenderObject;	// 0x60
-	Byte m_unk0x64[0x1D];			// 0x64
+	Byte m_unk0x64[4];				// 0x64
+	std::vector<SubObjectVisibility> m_subObjectVec;		// 0x68: the sub objects to show or hide
+	std::vector<SubObjectVisibility> m_fadeSubObjectVec;	// 0x74: the sub objects to fade
+	Bool m_unk0x80;					// 0x80
 	Bool m_pauseAnimation;			// 0x81
 	Byte m_unk0x82[2];				// 0x82
 	Int m_animationMode;			// 0x84
-	Byte m_unk0x88[0x1DC];			// 0x88
+	Byte m_unk0x88[4];				// 0x88
+	Real m_parentTurnAngle;			// 0x8C: the turn toward the parent bone's heading (the constructor clears it)
+	Byte m_unk0x90[0x14];			// 0x90
+	DrawableID m_parentDrawableID;	// 0xA4: the drawable whose bone this one rides on
+	Byte m_unk0xA8[0xC];			// 0xA8
+	AsciiString m_parentBoneName;	// 0xB4
+	Byte m_unk0xB8[4];				// 0xB8
+	Int m_lodLevel;					// 0xBC: the model level of detail (Rva000B2BA3Get at construction)
+	Byte m_unk0xC0[4];				// 0xC0
+	Int m_missingSubObjectReports;	// 0xC4: asset errors left to report for a missing sub object (the constructor allows five)
+	Byte m_unk0xC8[0xB4];			// 0xC8
+	ModelConditionFlags m_conditionFlags;	// 0x17C
+	Bool m_subObjectsChanged;		// 0x1C8: the show/hide list needs applying
+	Bool m_fadeSubObjectsChanged;	// 0x1C9: the fade list needs applying
+	Byte m_unk0x1CA[0x9A];			// 0x1CA
 	AsciiString m_rampNames[2];		// 0x264
-	Byte m_unk0x26C[0x22];			// 0x26C
+	Real m_constructionPercent;		// 0x26C: the object's construction percent, copied at the start of a logic frame
+	Byte m_unk0x270[0x1E];			// 0x270
 	Bool m_unk0x28E;				// 0x28E
-	Byte m_unk0x28F[0x59];			// 0x28F
+	Byte m_unk0x28F;				// 0x28F
+	Matrix3D m_blendMatrix;			// 0x290: the transform the draw blends away from (the drawable's at construction)
+	Real m_blendFraction;			// 0x2C0: 1 once the blend is done (the constructor's value)
+	UnsignedInt m_blendFrame;		// 0x2C4: the client frame of the last blend step
+	Real m_prevTurretAngle;			// 0x2C8: the turret angles the client draw interpolates between (the constructor's -9999 means unset)
+	Real m_prevTurretPitch;			// 0x2CC
+	Real m_newTurretAngle;			// 0x2D0
+	Real m_newTurretPitch;			// 0x2D4
+	Byte m_unk0x2D8[0x10];			// 0x2D8
 };
 
 typedef char W3DScriptedModelDrawSize[(sizeof(W3DScriptedModelDraw) == 0x2E8) ? 1 : -1];

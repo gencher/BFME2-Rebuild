@@ -1,5 +1,6 @@
 // cl: /O1
 // stlport46
+// platformsdk
 // Portions derived from Command & Conquer Generals and Command & Conquer Generals Zero Hour, (c) Electronic Arts Inc., GPL-3.0-or-later; see LICENSE and NOTICE.
 #include "Common/INI/FieldParse.h"
 #include "GameLogic/Module/W3DModelDrawModuleData.h"
@@ -41,6 +42,17 @@ void rva000C48DB(void*,void*,void*,void*);
 #include <string.h>
 #include <stdlib.h>
 #include "Common/INIException.h"
+#include "WWMath/wwmath.h"
+#include "GameClient/GameClient.h"
+#include "Common/GameEngine.h"
+#include "GameLogic/Module/ContainModule.h"
+#include "GameLogic/Module/AIUpdate.h"
+#include "GameLogic/Weapon.h"
+#include "Common/StateMachine.h"
+#include "Common/GameLOD.h"
+#include <set>
+#include "debug/Debug.h"
+#include "Common/ThingTemplate.h"
 static const char *ParticleBoneTriggerNames[] = { "NONE", "CATAPULT_ROCK", "TREBUCHET_ROCK", 0 };
 static const char *ParticleBonePersistNames[] = { "NONE", "HOLD", "KILL", "SPAWN", 0 };
 
@@ -62,8 +74,69 @@ float millisecondsToSeconds(float value)
 // FUNCTION: BFME2 0x000B2B87 size=14 name=?Rva000B2B87FloatMin@@YAMMM@Z evidence=?:placeholder tier=B hypothesis:mm1-contiguity-callers
 // FUNCTION: BFME2 0x000B2B95 size=14 name=?Rva000B2B95FloatMax@@YAMMM@Z evidence=?:placeholder tier=B hypothesis:mm1-contiguity-callers
 // FUNCTION: BFME2 0x000B2BA3 size=66 name=?Rva000B2BA3Get@@YAHPBURva000B2BE5Src@@PA_N@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
+// The model level for a drawable from the detail setting (0 gives 2, 1 gives 1, others 0); a drawable with status bit
+// 0x20 counts as setting 0 and sets *forcedLow, unless the setting is 3.
+Int Rva000B2BA3Get(const Drawable *draw, Bool *forcedLow)
+{
+	Int level = TheGameLODManager->m_modelDetailLevel;
+	if (level != 3 && draw && (draw->getStatusBits() & 0x20))
+	{
+		if (forcedLow)
+			*forcedLow = true;
+		level = 0;
+	}
+	switch (level)
+	{
+	case 0:
+		return 2;
+	case 1:
+		return 1;
+	case 2:
+	case 3:
+		return 0;
+	}
+	return 0;
+}
+
 // FUNCTION: BFME2 0x000B2BE5 size=26 name=?Rva000B2BE5Get@@YAHPBURva000B2BE5Src@@H@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
+// Level 2 for a drawable with status bit 0x20, else the given level.
+Int Rva000B2BE5Get(const Drawable *draw, Int level)
+{
+	if (draw && (draw->getStatusBits() & 0x20))
+		return 2;
+	return level;
+}
+
 // FUNCTION: BFME2 0x000B2BFF size=190 name=?Rva000B2BFFClamp@@YAXPAMM@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
+// Turns the angle one tenth of a radian toward the target (the long way round when they are more than
+// half a turn apart), then wraps it back into [-pi, pi].
+void Rva000B2BFFClamp(Real *angle, Real target)
+{
+	if (*angle > target)
+	{
+		Real diff = *angle - target;
+		if (diff > WWMATH_PI)
+			*angle += 0.1f;
+		else if (diff > 0.1f)
+			*angle -= 0.1f;
+		else
+			*angle = target;
+	}
+	else if (target > *angle)
+	{
+		Real diff = target - *angle;
+		if (diff > WWMATH_PI)
+			*angle -= 0.1f;
+		else if (diff > 0.1f)
+			*angle += 0.1f;
+		else
+			*angle = target;
+	}
+	if (*angle > WWMATH_PI)
+		*angle -= 2.0f * WWMATH_PI;
+	if (*angle < -WWMATH_PI)
+		*angle += 2.0f * WWMATH_PI;
+}
 // FUNCTION: BFME2 0x000B2CBD size=40 name=?Rva000B2CBDGet@@YAHXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000B2D3A size=19 name=?rva000B2D3A@@YAXPAUGapWord15C@@H@Z evidence=?:placeholder tier=A
@@ -425,6 +498,39 @@ Int AnimConditionInfo::pickRandomAnimation(Int avoid, Int maximum)
 // FUNCTION: BFME2 0x000B4CBE size=36 name=?rva000B4CBE@Rva000B4BED@@QAEPAXPBX@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000B4CE2 size=321 name=?rva000B4CE2@W3DScriptedModelDraw@@QAE_NPAM@Z evidence=?:placeholder tier=A
+Bool W3DScriptedModelDraw::rva000B4CE2(Real *angle)
+{
+	Vector3 target;
+	Vector3 pos;
+	Drawable *draw = getDrawable();
+	if (!draw)
+		return false;
+	Object *obj = draw->getObject();
+	if (!obj)
+		return false;
+	AIUpdateInterface *ai = obj->getAI();
+	if (ai)
+	{
+		const Object *victim = ai->getCurrentVictim();
+		if (victim)
+		{
+			const Weapon *weapon = obj->getCurrentWeapon();
+			if (weapon && weapon->isWithinAttackRange(obj, victim, 0.0f, 1))
+			{
+				Coord3D goal = *ai->getStateMachine()->getGoalPosition();
+				target.Set(goal.x, goal.y, 0.0f);
+				pos.Set(obj->getTransformMatrix()->Get_X_Translation(), obj->getTransformMatrix()->Get_Y_Translation(), 0.0f);
+				Matrix3D look(true);
+				look.Obj_Look_At(pos, target, 0.0f);
+				Real lookAngle = look.Get_Z_Rotation();
+				Rva000B2BFFClamp(&m_parentTurnAngle, lookAngle);
+				*angle = m_parentTurnAngle - *angle;
+				return true;
+			}
+		}
+	}
+	return false;
+}
 
 // FUNCTION: BFME2 0x000B4E23 size=32 name=?rva000B4E23@Rva000B4E23@@QAEMXZ evidence=?:placeholder tier=A
 
@@ -574,6 +680,8 @@ AsciiString ModuleData::getBestModelNameForWB(const ModelConditionFlags &) const
 // FUNCTION: BFME2 0x000B69D8 size=18 name=?rva000B69D8@Rva000B69D8@@QAEXH@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000B69EA size=125 name=?Rva000B69EAGet@@YA?AVAsciiString@@ABV1@H@Z evidence=?:placeholder tier=A
+// The model name for a level of detail (defined here; the name is the map's).
+AsciiString Rva000B69EAGet(const AsciiString &modelName, Int level);
 
 // FUNCTION: BFME2 0x000B6AA9 size=76 name=?Rva000B6AA9Build@@YAPAURva000B6AA9Rec@@PAU1@PAPAXH@Z evidence=?:placeholder tier=A
 
@@ -656,10 +764,177 @@ void W3DScriptedModelDraw::setHidden(Bool hidden)
 // FUNCTION: BFME2 0x000B7074 size=153 name=?rva000B7074@Rva000B7074@@QAEXXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000B710D size=1068 name=?rva000B710D@W3DScriptedModelDraw@@QAEXAAVMatrix3D@@@Z evidence=?:placeholder tier=A
+void W3DScriptedModelDraw::rva000B710D(Matrix3D &mtx)
+{
+	if (m_parentDrawableID)
+	{
+		Drawable *parent = TheGameClient->findDrawableByID(m_parentDrawableID);
+		if (parent)
+		{
+			Object *parentObj = parent->getObject();
+			Matrix3D boneMtx;
+			if (parent->getCurrentWorldspaceClientBonePositions(m_parentBoneName.str(), boneMtx))
+			{
+				mtx = boneMtx;
+				ContainModuleInterface *contain = parentObj->getContain();
+				if (contain && contain->isPassengerAllowedToFire())
+				{
+					Real angle = mtx.Get_Z_Rotation();
+					if (!rva000B4CE2(&angle))
+					{
+						Rva000B2BFFClamp(&m_parentTurnAngle, angle);
+						angle = m_parentTurnAngle - angle;
+					}
+					mtx.Rotate_Z(angle);
+				}
+				return;
+			}
+			static Int missingBoneCount = 0;
+			if (missingBoneCount < 100)
+				++missingBoneCount;
+		}
+	}
+
+	const W3DModelDrawModuleData *moduleData = static_cast<const W3DModelDrawModuleData *>(m_moduleData);
+	if (!moduleData->m_attachToBoneInAnotherModule.isEmpty())
+	{
+		Matrix3D boneMtx;
+		if (getDrawable()->getCurrentWorldspaceClientBonePositions(moduleData->m_attachToBoneInAnotherModule.str(), boneMtx))
+		{
+			mtx = boneMtx;
+			adjustTransformMtx(mtx);
+		}
+	}
+
+	if (m_blendFraction < 1.0f)
+	{
+		if (m_blendFrame < TheGameClient->getFrame())
+		{
+			m_blendFrame = TheGameClient->getFrame();
+			m_blendFraction += 1.0f / 30.0f;
+			if (m_blendFraction > 1.0f)
+				m_blendFraction = 1.0f;
+		}
+		Matrix3D::Lerp(m_blendMatrix, mtx, m_blendFraction, mtx);
+	}
+	else
+	{
+		m_blendFrame = 0xFFFFFFFF;
+		m_blendFraction = 1.0f;
+	}
+
+	if (m_curAnimState && (m_curAnimState->m_unk0x5C & 8))
+	{
+		Object *obj = getDrawable()->getObject();
+		if (obj)
+		{
+			if (TheGameEngine->rva00225D38())
+				m_constructionPercent = obj->getConstructionPercent();
+			if (m_constructionPercent >= 0.0f)
+			{
+				Real rate = obj->rva0028B6A2();
+				Real percent = TheGameEngine->m_clientFrameRatio * rate + m_constructionPercent;
+				Real height = obj->getGeometryInfo()->getMaxHeightAbovePosition();
+				mtx.Translate_Z(height * percent * 0.01f - height);
+			}
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x000B75FF size=435 name=?rva000B75FF@Rva000B75FF@@QAE_N_N@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000B77B2 size=1126 name=?handleClientTurretPositioning@W3DModelDraw@@IAEXXZ evidence=N:ledger tier=A
+void W3DScriptedModelDraw::handleClientTurretPositioning()
+{
+	if (!m_curState || !m_curState->m_turretsValid)
+		return;
+
+	// BFME 2 objects have one turret (Zero Hour loops to MAX_TURRETS).
+	for (Int tslot = 0; tslot < 1; ++tslot)
+	{
+		if ((UnsignedInt)tslot >= m_curState->m_turrets.size())
+			return;
+		const ModelConditionInfo::TurretInfo &tur = m_curState->m_turrets[tslot];
+		Real turretAngle = 0;
+		Real turretPitch = 0;
+		if (tur.m_turretAngleBone || tur.m_turretPitchBone)
+		{
+			Real fraction = TheGameEngine->m_clientFrameRatio;
+			const Object *obj = getDrawable()->getObject();
+			if (obj)
+			{
+				AIUpdateInterface *ai = obj->getAI();
+				if (ai && !ai->getTurretRotAndPitch((WhichTurretType)tslot, &turretAngle, &turretPitch))
+				{
+					Coord3D goal = *ai->getStateMachine()->getGoalPosition();
+					turretAngle = obj->GetRelativeAngle(&goal);
+				}
+			}
+
+			if (tur.m_turretAngleBone != 0)
+			{
+				Real drawAngle = 0;
+				if (m_curAnimState)
+				{
+					turretAngle += tur.m_turretArtAngle;
+					if (m_prevTurretAngle < -1000.0f)
+					{
+						m_newTurretAngle = turretAngle;
+						m_prevTurretAngle = turretAngle;
+						drawAngle = turretAngle;
+					}
+					else if (fraction == 1.0f)
+					{
+						m_prevTurretAngle = m_newTurretAngle;
+						m_newTurretAngle = turretAngle;
+						drawAngle = m_prevTurretAngle;
+					}
+					else
+					{
+						Real delta = m_newTurretAngle - m_prevTurretAngle;
+						if (delta > WWMATH_PI)
+							delta -= 2.0f * WWMATH_PI;
+						else if (delta < -WWMATH_PI)
+							delta += 2.0f * WWMATH_PI;
+						drawAngle = delta * fraction + m_prevTurretAngle;
+					}
+				}
+				Matrix3D turretXfrm(true);
+				turretXfrm.Rotate_Z(drawAngle);
+				if (m_renderObject)
+				{
+					m_renderObject->Capture_Bone(tur.m_turretAngleBone);
+					m_renderObject->Control_Bone(tur.m_turretAngleBone, turretXfrm);
+				}
+			}
+
+			if (tur.m_turretPitchBone != 0)
+			{
+				if (m_curAnimState)
+				{
+					turretPitch += tur.m_turretArtPitch;
+					if (m_prevTurretPitch < -1000.0f)
+					{
+						m_newTurretPitch = turretPitch;
+						m_prevTurretPitch = turretPitch;
+					}
+					else if (fraction == 1.0f)
+					{
+						m_prevTurretPitch = m_newTurretPitch;
+						m_newTurretPitch = turretPitch;
+					}
+				}
+				Matrix3D turretPitchXfrm(true);
+				turretPitchXfrm.Rotate_Y(-turretPitch);
+				if (m_renderObject)
+				{
+					m_renderObject->Capture_Bone(tur.m_turretPitchBone);
+					m_renderObject->Control_Bone(tur.m_turretPitchBone, turretPitchXfrm);
+				}
+			}
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x000B7C18 size=12 name=?rva000B7C18@W3DScriptedModelDraw@@QAEXXZ evidence=?:placeholder tier=A
 
@@ -736,6 +1011,131 @@ template void BitFlags<591>::parseFromINI(INI *ini, void *instance, void *store,
 // FUNCTION: BFME2 0x000BAEBF size=188 name=?rva000BAEBF@Rva000BAC53DrawInterface@@QAEHPAM@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000BAF7B size=1116 name=?updateSubObjects@W3DModelDraw@@UAEXXZ evidence=N:ledger tier=A
+void W3DScriptedModelDraw::updateSubObjects()
+{
+	m_subObjectsChanged = false;
+	m_fadeSubObjectsChanged = false;
+	if (!m_renderObject)
+		return;
+
+	if (!m_subObjectVec.empty())
+	{
+		for (std::vector<SubObjectVisibility>::iterator it = m_subObjectVec.begin(); it != m_subObjectVec.end(); ++it)
+		{
+			Int objIndex;
+			const char *wildcard = it->m_name.find('*');
+			if (wildcard)
+			{
+				Int len = wildcard - it->m_name.str();
+				if (len < 1)
+				{
+					if (bfmeRva000387C0())
+					{
+						_bfme_debugRecordCallsite(1);
+						theDebug->SkipNext();
+						const char *templateName = getDrawable()->getTemplate()->getName().str();
+						const char *name = it->m_name.str();
+						Debug &report = theDebug->CrashBegin(0, 0, 0);
+						report << Debug::Format("*** ASSET ERROR: SubObject wildcard string %s must not have wildcard at beginning (%s)!\n", name, templateName);
+						report.CrashDone(2);
+					}
+				}
+				Int count = m_renderObject->Get_Num_Sub_Objects();
+				for (objIndex = 0; objIndex < count; ++objIndex)
+				{
+					RenderObjClass *subObj = m_renderObject->Get_Sub_Object(objIndex);
+					const char *subName = subObj->Get_Name();
+					if (_strnicmp(it->m_name.str(), subName, len) == 0)
+					{
+						applySubObjectVisibility(&*it, subObj, objIndex);
+					}
+					else
+					{
+						const char *dot = strchr(subName, '.');
+						if (dot && _strnicmp(it->m_name.str(), dot + 1, len) == 0)
+							applySubObjectVisibility(&*it, subObj, objIndex);
+					}
+					subObj->Release_Ref();
+				}
+			}
+			else
+			{
+				RenderObjClass *subObj = m_renderObject->Get_Sub_Object_By_Name(it->m_name.str(), &objIndex);
+				if (subObj)
+				{
+					applySubObjectVisibility(&*it, subObj, objIndex);
+					subObj->Release_Ref();
+				}
+				else if (m_missingSubObjectReports > 0)
+				{
+					--m_missingSubObjectReports;
+					if (bfmeRva000387C0())
+					{
+						_bfme_debugRecordCallsite(1);
+						theDebug->SkipNext();
+						const char *templateName = getDrawable()->getTemplate()->getName().str();
+						const char *name = it->m_name.str();
+						Debug &report = theDebug->CrashBegin(0, 0, 0);
+						report << Debug::Format("*** ASSET ERROR: SubObject %s not found (%s)!\n", name, templateName);
+						report.CrashDone(2);
+					}
+				}
+			}
+		}
+	}
+
+	if (!m_fadeSubObjectVec.empty())
+	{
+		for (std::vector<SubObjectVisibility>::iterator it = m_fadeSubObjectVec.begin(); it != m_fadeSubObjectVec.end(); ++it)
+		{
+			Int objIndex;
+			const char *wildcard = it->m_name.find('*');
+			if (wildcard)
+			{
+				Int len = wildcard - it->m_name.str();
+				if (len < 1)
+				{
+					if (bfmeRva000387C0())
+					{
+						_bfme_debugRecordCallsite(1);
+						theDebug->SkipNext();
+						const char *templateName = getDrawable()->getTemplate()->getName().str();
+						const char *name = it->m_name.str();
+						Debug &report = theDebug->CrashBegin(0, 0, 0);
+						report << Debug::Format("*** ASSET ERROR: SubObject wildcard string %s must not have wildcard at beginning (%s)!\n", name, templateName);
+						report.CrashDone(2);
+					}
+				}
+				Int count = m_renderObject->Get_Num_Sub_Objects();
+				for (objIndex = 0; objIndex < count; ++objIndex)
+				{
+					RenderObjClass *subObj = m_renderObject->Get_Sub_Object(objIndex);
+					const char *subName = subObj->Get_Name();
+					if (_strnicmp(it->m_name.str(), subName, len) == 0)
+					{
+						rva000B38F9(&*it, subObj, objIndex);
+					}
+					else
+					{
+						const char *dot = strchr(subName, '.');
+						if (dot && _strnicmp(it->m_name.str(), dot + 1, len) == 0)
+							rva000B38F9(&*it, subObj, objIndex);
+					}
+					subObj->Release_Ref();
+				}
+			}
+			else
+			{
+				RenderObjClass *subObj = m_renderObject->Get_Sub_Object_By_Name(it->m_name.str(), &objIndex);
+				if (subObj)
+				{
+					rva000B38F9(&*it, subObj, objIndex);
+					subObj->Release_Ref();
+				}
+			}
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x000BB3D7 size=15 name=?Reset@Rva000BB3D7Obj@@QAEPAV1@XZ evidence=?:placeholder tier=A
 
@@ -957,6 +1357,126 @@ Int W3DScriptedModelDraw::slot66()
 // FUNCTION: BFME2 0x000C2CA4 size=27 name=?Rva000C2CA4ParseTurretPitch@INI@@SAXPAV1@PAX1PBX@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000C2E3A size=1165 name=?rva000C2E3A@W3DScriptedModelDraw@@QAE?AVAsciiString@@ABV2@@Z evidence=?:placeholder tier=A
+// The model to draw for a model name: the level-of-detail variant when the module asks for one (or the drawable is
+// forced to low detail), falling back to the name itself when no such model exists, then the damaged, night and
+// snow variants (_[n][d|e|r][s]) the module's standard model names allow.
+AsciiString W3DScriptedModelDraw::rva000C2E3A(const AsciiString &modelName)
+{
+	AsciiString name = modelName;
+	if (name.isEmpty())
+		return name;
+
+	const W3DModelDrawModuleData *d = static_cast<const W3DModelDrawModuleData *>(m_moduleData);
+	{
+		Bool forcedLow = false;
+		Int level = Rva000B2BA3Get(getDrawable(), &forcedLow);
+		if (d->m_staticModelLODMode || forcedLow)
+			name = Rva000B69EAGet(modelName, level);
+		else if (d->m_switchModelLODMode)
+			name = Rva000B69EAGet(modelName, Rva000B2BE5Get(getDrawable(), m_lodLevel));
+
+		if (!d->m_staticModelLODMode && forcedLow)
+		{
+			static std::set<AsciiString> s_reportedStaticLOD;
+			std::set<AsciiString>::iterator found = s_reportedStaticLOD.find(name);
+			if (found == s_reportedStaticLOD.end())
+			{
+				s_reportedStaticLOD.insert(name);
+				if (bfmeRva000387C0())
+				{
+					_bfme_debugRecordCallsite(1);
+					theDebug->SkipNext();
+					(theDebug->CrashBegin(0, 0, 0) << name << " INI setting required: Model " << getDrawable()->getTemplate()->getName()
+						<< " does not have StaticModelLODMode = Yes entry... Please correct this. Still attempting low detail use.").CrashDone(2);
+				}
+			}
+		}
+
+		if (!Render_Obj_Exists(name.str()))
+		{
+			if (forcedLow)
+			{
+				static std::set<AsciiString> s_reportedMissing;
+				std::set<AsciiString>::iterator found = s_reportedMissing.find(name);
+				if (found == s_reportedMissing.end())
+				{
+					s_reportedMissing.insert(name);
+					if (bfmeRva000387C0())
+					{
+						_bfme_debugRecordCallsite(1);
+						theDebug->SkipNext();
+						(theDebug->CrashBegin(0, 0, 0) << name << " MISSING: Model " << getDrawable()->getTemplate()->getName()
+							<< " requires low detail model " << name << " but doesn't exist, so using regular model " << modelName
+							<< ". Please add this model for horde performance reasons.").CrashDone(2);
+					}
+				}
+			}
+			name = modelName;
+		}
+	}
+
+	if (d->m_useStandardModelNames)
+	{
+		Bool snow = m_conditionFlags.testBool(MODELCONDITION_SNOW);
+		Bool night = m_conditionFlags.testBool(MODELCONDITION_NIGHT);
+		if (!m_conditionFlags.testBool(MODELCONDITION_RUBBLE) && !m_conditionFlags.testBool(MODELCONDITION_REALLYDAMAGED)
+			&& !m_conditionFlags.testBool(MODELCONDITION_DAMAGED) && !night && !snow)
+			return name;
+
+		for (Int damage = 3; damage >= 0; --damage)
+		{
+			switch (damage)
+			{
+			case 3:
+				if (!m_conditionFlags.testBool(MODELCONDITION_RUBBLE))
+					continue;
+				break;
+			case 2:
+				if (!m_conditionFlags.testBool(MODELCONDITION_REALLYDAMAGED) && !m_conditionFlags.testBool(MODELCONDITION_RUBBLE))
+					continue;
+				break;
+			case 1:
+				if (!m_conditionFlags.testBool(MODELCONDITION_REALLYDAMAGED) && !m_conditionFlags.testBool(MODELCONDITION_DAMAGED)
+					&& !m_conditionFlags.testBool(MODELCONDITION_RUBBLE))
+					continue;
+				break;
+			}
+
+			for (Int n = 1; n >= 0; --n)
+			{
+				if (n && !night)
+					continue;
+				for (Int s = 1; s >= 0; --s)
+				{
+					if (s && !snow)
+						continue;
+
+					AsciiString candidate = name;
+					candidate.concat('_');
+					if (n)
+						candidate.concat('n');
+					switch (damage)
+					{
+					case 1:
+						candidate.concat('d');
+						break;
+					case 2:
+						candidate.concat('e');
+						break;
+					case 3:
+						candidate.concat('r');
+						break;
+					}
+					if (s)
+						candidate.concat('s');
+					if (Render_Obj_Exists(candidate.str()))
+						return candidate;
+				}
+			}
+		}
+	}
+	return name;
+}
 
 // FUNCTION: BFME2 0x000C32C7 size=18 name=?Rva000C32C7@@YAXPAVRva000C19C3@@PAXPB_N@Z evidence=?:placeholder tier=A
 

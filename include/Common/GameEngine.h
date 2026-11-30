@@ -64,6 +64,7 @@ public:
 	enum { MAX_HEADLESS_CLIENTS = 7 };
 
 	void startHeadlessClients(Int count);					// 0x00225F81, called by AptLanLobby.
+	Bool rva00225D38();										// whether this client frame starts a logic frame (+0x34 against the frames-per-logic-frame ratio); W3DScriptedModelDraw, Drawable and GameClient call it
 
 private:
 	Int m_frameRateLimit;									// +0x0C, used for frame pacing in execute.
