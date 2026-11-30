@@ -190,6 +190,22 @@ void W3DTruckDraw::onRenderObjRecreated()
 // FUNCTION: BFME2 0x000CC80E size=5689 name=?doDrawModule@W3DTruckDraw@@UAEXPBVMatrix3D@@@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x000CDE47 size=16 name=?loadPostProcess@W3DTankTruckDraw@@MAEXXZ evidence=N:ledger tier=A
+void W3DTruckDraw::loadPostProcess()
+{
+	W3DScriptedModelDraw::loadPostProcess();
+	tossEmitters();
+}
 
 // FUNCTION: BFME2 0x000CDF0A size=42 name=?setFullyObscuredByShroud@W3DTankTruckDraw@@UAEX_N@Z evidence=N:ledger tier=B hypothesis:cohesion
+void W3DTruckDraw::setFullyObscuredByShroud(Bool fullyObscured)
+{
+	if (fullyObscured != m_fullyObscuredByShroud)
+	{
+		if (fullyObscured)
+			tossEmitters();
+		else
+			createEmitters();
+	}
+	W3DScriptedModelDraw::setFullyObscuredByShroud(fullyObscured);
+}
 

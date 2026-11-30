@@ -1461,6 +1461,44 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
+    },
+    {
+      "id": "w3dtruckdraw-loadpostprocess-slot1",
+      "rva": "0x000CDE47",
+      "op": "add_name",
+      "name": "?loadPostProcess@W3DTruckDraw@@MAEXXZ",
+      "change": "add accepted name: the ledger spells the body with Zero Hour's separate W3DTankTruckDraw class, but retail has it only as slot 1 of W3DTruckDraw's table",
+      "pin": {
+        "size": 16,
+        "role": "owned",
+        "name": "?loadPostProcess@W3DTankTruckDraw@@MAEXXZ"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "W3DTruckDraw's primary table 0x007CC650 slot 1 -> 0x000CDE47; no W3DTankTruckDraw table exists in retail (the only table holding it is W3DTruckDraw's, whose constructor 0x000CB3FB stores it)",
+        "verified": "verify_tu laptop/t3 W3DTruckDraw.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "W3DTruckDraw.cpp 0x000CDE47 MISNAMED",
+      "after": "W3DTruckDraw.cpp 0x000CDE47 MATCH"
+    },
+    {
+      "id": "w3dtruckdraw-setfullyobscured-slot35",
+      "rva": "0x000CDF0A",
+      "op": "add_name",
+      "name": "?setFullyObscuredByShroud@W3DTruckDraw@@UAEX_N@Z",
+      "change": "add accepted name: the ledger spells the body with Zero Hour's separate W3DTankTruckDraw class, but retail has it only as slot 35 of W3DTruckDraw's table",
+      "pin": {
+        "size": 42,
+        "role": "owned",
+        "name": "?setFullyObscuredByShroud@W3DTankTruckDraw@@UAEX_N@Z"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "W3DTruckDraw's primary table 0x007CC650 slot 35 -> 0x000CDF0A; no W3DTankTruckDraw table exists in retail (the only table holding it is W3DTruckDraw's, whose constructor 0x000CB3FB stores it)",
+        "verified": "verify_tu laptop/t3 W3DTruckDraw.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "W3DTruckDraw.cpp 0x000CDF0A MISNAMED",
+      "after": "W3DTruckDraw.cpp 0x000CDF0A MATCH"
     }
   ]
 }

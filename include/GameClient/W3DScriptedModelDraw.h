@@ -184,7 +184,8 @@ public:
 	void applySubObjectVisibility(SubObjectVisibility *info, RenderObjClass *subObject, Int subObjectIndex);	// 0x000B3885
 protected:
 
-	Byte m_unk0x14[0x36];			// 0x14
+	Byte m_unk0x14[0x35];			// 0x14
+	Bool m_fullyObscuredByShroud;	// 0x49 (setFullyObscuredByShroud 0x000B6FFE stores it; W3DTruckDraw's override 0x000CDF0A compares against it)
 	Bool m_shadowEnabled;			// 0x4A
 	Bool m_unk0x4B;					// 0x4B
 	Bool m_hidden;					// 0x4C
