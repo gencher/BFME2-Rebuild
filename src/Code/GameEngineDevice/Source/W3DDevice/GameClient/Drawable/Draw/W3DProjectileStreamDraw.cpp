@@ -13,6 +13,15 @@
 #include "GameClient/W3DDisplay.h"
 #include "GameClient/W3DScene.h"
 #include "WW3D2/RenderObjClass.h"
+#include "Common/MinMax.h"
+#include "GameClient/Drawable.h"
+#include "GameLogic/Object.h"
+#include "GameLogic/Module/ProjectileStreamUpdate.h"
+#include "WW3D2/SegmentedLineClass.h"
+#include "WW3D2/ShaderClass.h"
+#include "WW3D2/TextureAsset.h"
+#include "WWMath/Vector2.h"
+#include "WWMath/Vector3.h"
 
 // The table retail passes to MultiIniFieldParse::add (VA 0x00BCDFB0), read back
 // entry by entry from the image.
@@ -68,8 +77,42 @@ void W3DProjectileStreamDrawModuleData::buildFieldParse(MultiIniFieldParse &pars
 }
 
 // FUNCTION: BFME2 0x000D126D size=231 name=?makeOrUpdateLine@W3DProjectileStreamDraw@@IAEXPAVVector3@@IH@Z evidence=N:ledger tier=B hypothesis:cohesion
+void W3DProjectileStreamDraw::makeOrUpdateLine(Vector3 *points, UnsignedInt pointCount, Int lineIndex)
+{
+	Bool newLine = false;
+
+	if (m_lines[lineIndex] == 0)
+	{
+		m_lines[lineIndex] = new SegmentedLineClass;
+		m_lineCount++;
+		newLine = true;
+	}
+
+	SegmentedLineClass *line = m_lines[lineIndex];
+
+	line->Set_Points(pointCount, points);
+
+	if (newLine)
+	{
+		const W3DProjectileStreamDrawModuleData *data = (const W3DProjectileStreamDrawModuleData *)getModuleData();
+		line->Set_Texture((TextureClass *)&m_texture);
+		line->Set_Shader(ShaderClass::_PresetAdditiveSpriteShader);
+		line->Set_Width(data->m_width);
+		line->Set_Texture_Mapping_Mode(SegLineRendererClass::TILED_TEXTURE_MAP);
+		line->Set_Texture_Tile_Factor(data->m_tileFactor);
+		line->Set_UV_Offset_Rate(Vector2(0.0f, data->m_scrollRate));
+		W3DDisplay::m_3DScene->Add_Render_Object(line);
+	}
+}
 
 // FUNCTION: BFME2 0x000D1370 size=145 name=??0W3DProjectileStreamDraw@@QAE@PAVThing@@PBVModuleData@@@Z evidence=N:ledger tier=B hypothesis:cohesion
+W3DProjectileStreamDraw::W3DProjectileStreamDraw(Thing *thing, const ModuleData *moduleData) : DrawModule(thing, moduleData)
+{
+	m_texture = TextureAsset::Get(((const W3DProjectileStreamDrawModuleData *)getModuleData())->m_texture.str(), 0, 0);
+	for (Int i = 0; i < 20; i++)
+		m_lines[i] = 0;
+	m_lineCount = 0;
+}
 
 // FUNCTION: BFME2 0x000D1401 size=6 name=?name@W3DProjectileStreamDraw@@QBEPBDXZ evidence=N:ledger tier=B hypothesis:cohesion
 const char *W3DProjectileStreamDraw::GetSnapshotName() const
@@ -87,4 +130,62 @@ NameKeyType W3DProjectileStreamDraw::getModuleNameKey() const
 // FUNCTION: BFME2 0x000D146B size=142 name=??1W3DProjectileStreamDraw@@UAE@XZ evidence=N:ledger tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x000D14F9 size=385 name=?doDrawModule@W3DProjectileStreamDraw@@UAEXPBVMatrix3D@@@Z evidence=N:ledger tier=B hypothesis:cohesion
+void W3DProjectileStreamDraw::doDrawModule(const Matrix3D *)
+{
+	Object *me = getDrawable()->getObject();
+	if (me == 0)
+		return;
+
+	static NameKeyType key_ProjectileStreamUpdate = TheNameKeyGenerator->nameToKey("ProjectileStreamUpdate");
+	ProjectileStreamUpdate *update = (ProjectileStreamUpdate *)me->findUpdateModule(key_ProjectileStreamUpdate);
+
+	const W3DProjectileStreamDrawModuleData *data = (const W3DProjectileStreamDrawModuleData *)getModuleData();
+
+	Vector3 allPoints[ProjectileStreamUpdate::MAX_PROJECTILE_STREAM];
+	Int pointsUsed;
+
+	update->getAllPoints(allPoints, &pointsUsed);
+
+	Vector3 stagingPoints[ProjectileStreamUpdate::MAX_PROJECTILE_STREAM];
+	const Vector3 zeroVector(0, 0, 0);
+
+	Int linesMade = 0;
+	Int currentMasterPoint = 0;
+	UnsignedInt currentStagingPoint = 0;
+
+	if (data->m_maxSegments)
+	{
+		currentMasterPoint = pointsUsed - data->m_maxSegments;
+		currentMasterPoint = maxOf(currentMasterPoint, 0);
+	}
+
+	while (currentMasterPoint < pointsUsed)
+	{
+		while (currentMasterPoint < pointsUsed && allPoints[currentMasterPoint] != zeroVector)
+		{
+			stagingPoints[currentStagingPoint] = allPoints[currentMasterPoint];
+			currentStagingPoint++;
+			currentMasterPoint++;
+		}
+		if (currentStagingPoint > 1)
+		{
+			makeOrUpdateLine(stagingPoints, currentStagingPoint, linesMade);
+			linesMade++;
+		}
+		currentMasterPoint++;
+		currentStagingPoint = 0;
+	}
+
+	Int oldLinesValid = m_lineCount;
+	for (Int lineIndex = linesMade; lineIndex < oldLinesValid; lineIndex++)
+	{
+		SegmentedLineClass *deadLine = m_lines[lineIndex];
+		if (deadLine->Peek_Scene())
+			W3DDisplay::m_3DScene->Remove_Render_Object(deadLine);
+		deadLine->Release_Ref();
+
+		m_lines[lineIndex] = 0;
+		m_lineCount--;
+	}
+}
 

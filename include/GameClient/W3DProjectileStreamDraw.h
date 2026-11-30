@@ -21,9 +21,12 @@
 #include "Common/AsciiString.h"
 #include "GameClient/DrawModule.h"
 #include "GameLogic/Module/W3DProjectileStreamDrawModuleData.h"
+#include "WW3D2/TextureAsset.h"
+#include "WW3D2/SegmentedLineClass.h"
 
 class Matrix3D;
 class RenderObjClass;
+class Vector3;
 class Xfer;
 class Coord3D;
 
@@ -42,15 +45,17 @@ public:
 	virtual void reactToTransformChange(const Matrix3D *oldMtx, const Coord3D *oldPos, Real oldAngle) {}	// slot 38, folded `ret 0xC`
 	virtual void reactToGeometryChange() {}										// slot 39, folded `ret`
 
-protected:
 	virtual ~W3DProjectileStreamDraw();
+
+protected:
 	virtual void loadPostProcess() { DrawModule::loadPostProcess(); }	// slot 1: retail table 0x007CE010 holds 0x0058B03E (`jmp 0x000B3FD0`, DrawModule's empty body), ICF-folded with the module bases'
 	virtual const char *GetSnapshotName() const;								// 0x000D1401 (the map names it W3DProjectileStreamDraw::name)
 	virtual void xfer(Xfer *xfer);
+	void makeOrUpdateLine(Vector3 *points, UnsignedInt pointCount, Int lineIndex);
 
 public:
-	UnsignedByte m_texture[0x4];												// 0x0C a texture handle (the constructor loads it from the data's Texture)
-	RenderObjClass *m_lines[20];												// 0x10
+	TextureAsset m_texture;													// 0x0C a texture handle (the constructor loads it from the data's Texture)
+	SegmentedLineClass *m_lines[20];												// 0x10
 	Int m_lineCount;															// 0x60
 };
 // SIZE 0x64
