@@ -17,6 +17,7 @@
 #include "GameLogic/CreateAHeroData.h"
 
 class CommandButton;
+class Drawable;
 class Object;
 class UnicodeString;
 
@@ -44,6 +45,7 @@ public:
 	const CommandButton *GetButtonForLevel(Int idx);								// 0x00406ED7
 	Bool SetButtonForLevel(const AsciiString &button, UnsignedInt experienceLevel,
 		UnsignedInt value);															// 0x0040737F
+	Bool GetAnimationFameCount(const Drawable *drawable, const AsciiString &animation, Int *frameCount);	// 0x00406F51
 	Bool ClearSpecialPower(Int index);												// 0x004072D2
 	void rva00407C6B();																// 0x00407C6B: clears both bling maps
 	Int rva00407E28(Int key);														// 0x00407E28: the bling value, or -1 when absent

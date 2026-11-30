@@ -2522,6 +2522,26 @@
       },
       "before": "W3DFXParticleSystem.cpp 0x0004CB32 MISNAMED (bytes identical)",
       "after": "W3DFXParticleSystem.cpp 0x0004CB32 MATCH"
+    },
+    {
+      "id": "createaherohero-getanimationfamecount",
+      "rva": "0x00406F51",
+      "op": "set_name",
+      "replace": true,
+      "name": "?GetAnimationFameCount@CreateAHeroHero@@QAE_NPBVDrawable@@ABVAsciiString@@PAH@Z",
+      "change": "replace the primary name: the ledger spells the animation name and frame count arguments as void pointers; they are the animation name (an AsciiString reference) and the Int out parameter of ObjectDrawInterface slot 14 getAnimationFrameCount",
+      "pin": {
+        "size": 75,
+        "role": "owned",
+        "name": "?GetAnimationFameCount@CreateAHeroHero@@QAE_NPBVDrawable@@PAX1@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "retail returns false for a null count pointer, calls the drawable's getDrawModules (0x002B224B) and walks the module list: each module's slot 42 (getObjectDrawInterface) result, when non-null, is asked slot 14 (getAnimationFrameCount) with the name and count; the first true wins. this is unused. The compiled body with Drawable, AsciiString reference and Int pointer is byte-identical",
+        "verified": "verify_tu laptop/t1 CreateAHeroHero.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "CreateAHeroHero.cpp 0x00406F51 MISNAMED (bytes identical)",
+      "after": "CreateAHeroHero.cpp 0x00406F51 MATCH"
     }
   ]
 }

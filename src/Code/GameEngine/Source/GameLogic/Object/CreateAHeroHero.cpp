@@ -9,6 +9,8 @@
 #include "GameLogic/CreateAHeroHero.h"
 #include "GameLogic/CreateAHeroManager.h"
 #include "GameClient/ControlBar.h"
+#include "GameClient/Drawable.h"
+#include "GameClient/DrawModule.h"
 #include "GameClient/CommandSet.h"
 #include "GameLogic/GameLogic.h"
 #include "GameLogic/Object.h"
@@ -117,6 +119,20 @@ bool CreateAHeroHero::rva00406F3C(int value)
 }
 
 // FUNCTION: BFME2 0x00406F51 size=75 name=?GetAnimationFameCount@CreateAHeroHero@@QAE_NPBVRva002B224BDwordField@@PAX1@Z evidence=N:ledger
+Bool CreateAHeroHero::GetAnimationFameCount(const Drawable *drawable, const AsciiString &animation, Int *frameCount)
+{
+	if (frameCount == 0)
+		return false;
+	for (DrawModule **dm = drawable->getDrawModules(); *dm; ++dm)
+	{
+		ObjectDrawInterface *odi = (*dm)->getObjectDrawInterface();
+		if (odi == 0)
+			continue;
+		if (odi->getAnimationFrameCount(animation, frameCount))
+			return true;
+	}
+	return false;
+}
 
 // FUNCTION: BFME2 0x00406F9C size=35 name=?rva00406F9C@Rva00406F9C@@QAE_NPBX@Z evidence=?:placeholder
 Bool UpgradeMaskType::rva00406F9C(const UpgradeMaskType *other) const
