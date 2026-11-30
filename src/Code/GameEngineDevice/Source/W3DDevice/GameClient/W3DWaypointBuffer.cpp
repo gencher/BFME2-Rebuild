@@ -5,9 +5,23 @@
 // Extents and edges are hypotheses; byte verification alone does not establish original TU boundaries.
 // Edges: left=no-edge-evidence right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:Z, hypothesis:name:Z
+#include "GameClient/W3DWaypointBuffer.h"
+#include "WW3D2/SegmentedLineClass.h"
+
 // FUNCTION: BFME2 0x000DFCD5 size=260 name=??0W3DWaypointBuffer@@QAE@XZ evidence=N:ledger tier=B hypothesis:name:Z
 
 // FUNCTION: BFME2 0x000DFDD9 size=88 name=??1W3DWaypointBuffer@@QAE@XZ evidence=N:ledger tier=B hypothesis:Z
+W3DWaypointBuffer::~W3DWaypointBuffer()
+{
+	if (m_waypointNodeRobj) {
+		m_waypointNodeRobj->Release_Ref();
+		m_waypointNodeRobj = NULL;
+	}
+	if (m_line) {
+		m_line->Release_Ref();
+		m_line = NULL;
+	}
+}
 
 // FUNCTION: BFME2 0x000DFE31 size=588 name=?drawWaypoints@W3DWaypointBuffer@@QAEXAAVRenderInfoClass@@@Z evidence=N:ledger tier=B hypothesis:Z
 
