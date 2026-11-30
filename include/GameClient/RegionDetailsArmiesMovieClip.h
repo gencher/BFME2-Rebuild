@@ -5,7 +5,19 @@
 
 namespace StrategicHUD
 {
-class RegionArmyIconSlot;
+// One army icon slot (0x40 bytes; SetIconSlotCount allocates and constructs it).
+// Retail's reference count sits at +0x08, so its AptRefTarget is not the primary base; that layout is
+// still open and only the reference-counting interface is described here.
+class RegionArmyIconSlot : public AptRefTarget
+{
+public:
+	virtual ~RegionArmyIconSlot() {}
+};
+
+// Write the army name and the command point counts of one movie level into the HUD's text fields; the
+// name is the clip's AsciiString, whose text selects the field.
+void SetArmyNameString(int level, AsciiString *name, const UnicodeString &text);
+void SetCommandPointsString(int level, AsciiString *name, int currentPoints, int maximumPoints);
 
 // Constructor 0x5EFD8F installs the single deleting-destructor table at
 // RVA 0x878964 and allocates the distinct 0x40-byte Impl.

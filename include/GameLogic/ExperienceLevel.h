@@ -1,6 +1,4 @@
-// DRAFT: ExperienceLevel, one entry of an experience-level list. SIZE 0x108.
-// No seeded row compiles against it yet (ExperienceLevelSystem.cpp holds only the parser
-// 0x0028A294); compile-checked only.
+// ExperienceLevel: one entry of an experience-level list. SIZE 0x108.
 //
 // Target facts:
 // - Size: AddExperienceLevel 0x0028A1AA and CreateNewExpLevel 0x0028A473 copy levels by value
@@ -36,7 +34,8 @@ public:
 	virtual ~ExperienceLevel();											// 0x002894A2
 	Bool operator<(const ExperienceLevel &that) const;					// 0x00288621
 
-	UnsignedByte m_unk0x10[0x8];										// 0x10 not placed by the table
+	UnsignedByte m_unk0x10[0x4];										// 0x10 not placed by the table
+	NameKeyType m_levelKey;												// 0x14 FindCurrentLevel compares the tracker's current level key (+0x0C) with it
 	Int m_requiredExperience;											// 0x18
 	Int m_experienceAward;												// 0x1C
 	Int m_experienceAwardOwnGuysDie;									// 0x20
