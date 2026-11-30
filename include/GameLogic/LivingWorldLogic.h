@@ -24,6 +24,7 @@
 
 class DelayedEventModule;
 class LivingWorldArmy;
+class LivingWorldBattle;
 class LivingWorldAutoResolveSession;
 class LivingWorldBuilding;
 class LivingWorldMessage;
@@ -32,6 +33,7 @@ class LivingWorldPlayer;
 class LivingWorldRegion;
 class LivingWorldRegionManager;
 class RegionAwardDispute;
+class SpawnArmy;
 
 // A spawn army's id (SpawnArmy +0x4C), saved through XferLivingWorldSpawnArmyID.
 enum LivingWorldSpawnArmyID
@@ -92,6 +94,9 @@ public:
 	void collectTeams(_STL::set<int> *teams);
 	unsigned int getNumActiveTeams();
 	unsigned int getNumTeams();
+	SpawnArmy *UseGenericSpawnArmyForPlayer(const AsciiString &armyName, LivingWorldPlayer *player);	// records the player as the army's user
+	void StartAutoResolveBattle(LivingWorldBattle *battle);	// the session then runs from update
+	void AutoResolveBattle(LivingWorldBattle *battle);		// resolves the battle at once
 	void ValidatePlayers();
 	bool isSelectionLocked() const;
 	bool rva0051AEEF() const;
@@ -157,6 +162,10 @@ public:
 	Bool isArmyRetreating(LivingWorldArmy *army);
 	Bool isAnyArmyInTransit();
 	Bool isMessageModal();				// the message on screen holds the turn
+	AptRef<LivingWorldMessage> peekMessage();		// the first queued message, null when none waits
+	void showNextMessage();				// shows the first queued message and makes it current
+	void updateMessages();				// drops a finished current message and shows the next
+	Bool WillPlayerBeEliminatedIfHeOrSheLosesThisRegion(Int playerID, Int regionID);	// the region is the player's home
 	Bool isMovementPhaseIdle();			// a movement phase with no message showing or queued
 	Bool allRetreatsResolved();
 	Bool IsLocalPlayerAllowedToEndPhase();

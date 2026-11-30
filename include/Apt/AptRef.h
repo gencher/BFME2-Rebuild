@@ -43,6 +43,7 @@ public:
 	AptRef(const AptRef &other) : m_ptr(other.m_ptr) { if (m_ptr) ++m_ptr->m_refCount; }	// inline: 0x00358B43
 	~AptRef() { if (m_ptr) m_ptr->Release(); }
 	AptRef &operator=(const AptRef &other);				// 0x002174A4, out of line
+	void clear();										// releases a non-null pointee and nulls the handle; out of line
 
 	T *get() const { return m_ptr; }
 

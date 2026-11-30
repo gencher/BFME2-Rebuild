@@ -9,7 +9,10 @@
 #include "Common/SubsystemInterface.h"
 #include "Common/Vector.h"
 
+class AsciiString;
 class LivingWorldCampaign;
+class LivingWorldPlayer;
+class SpawnArmy;
 class LivingWorldTutorial;
 
 class LivingWorldCampaignManager : public SubsystemInterface, public Snapshot
@@ -18,6 +21,7 @@ public:
 	Bool hasTutorial();					// the current campaign has a tutorial and a War of the Ring game runs
 	LivingWorldTutorial *getTutorial();			// the current campaign's tutorial, or 0
 	Bool advanceCampaignAct();				// enters the current campaign's next act; false past the last one
+	SpawnArmy *UseGenericSpawnArmyForPlayer(const AsciiString &armyName, const LivingWorldPlayer *player);	// asks the current campaign
 
 	Int m_currentCampaign;					// +0x10, index into m_campaigns
 	_STL::vector<LivingWorldCampaign *> m_campaigns;	// +0x14

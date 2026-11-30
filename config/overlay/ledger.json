@@ -2996,6 +2996,44 @@
       },
       "before": "LivingWorldLogic.cpp 0x002B388D MISNAMED",
       "after": "LivingWorldLogic.cpp 0x002B388D MATCH"
+    },
+    {
+      "id": "livingworldlogic-startautoresolvebattle-battle-arg",
+      "rva": "0x002BD603",
+      "op": "add_name",
+      "name": "?StartAutoResolveBattle@LivingWorldLogic@@QAEXPAVLivingWorldBattle@@@Z",
+      "change": "add accepted name: the argument is a LivingWorldBattle pointer, not an int; the ledger kept the name and guessed the parameter type",
+      "pin": {
+        "size": 76,
+        "role": "owned",
+        "name": "?StartAutoResolveBattle@LivingWorldLogic@@QAEXH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x002BD603 passes its argument with this to the auto-resolve session constructor 0x002BD40D, which stores it at +4, reads its +0x34 battle id for LivingWorldRegionManager::SetActiveBattleID and calls LivingWorldBattle 0x003F459A with it as this",
+        "verified": "verify_tu mac/cr1 LivingWorldLogic.cpp --base ec74f775b --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "LivingWorldLogic.cpp 0x002BD603 MISNAMED",
+      "after": "LivingWorldLogic.cpp 0x002BD603 MATCH"
+    },
+    {
+      "id": "livingworldlogic-autoresolvebattle-battle-arg",
+      "rva": "0x002BD64F",
+      "op": "add_name",
+      "name": "?AutoResolveBattle@LivingWorldLogic@@QAEXPAVLivingWorldBattle@@@Z",
+      "change": "add accepted name: the argument is a LivingWorldBattle pointer, not an int; the ledger kept the name and guessed the parameter type",
+      "pin": {
+        "size": 97,
+        "role": "owned",
+        "name": "?AutoResolveBattle@LivingWorldLogic@@QAEXH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "LivingWorldRegionManager 0x0020E4C8 walks its battle vector (+0x14), calls LivingWorldBattle 0x003F4831 on each element and passes that same element to 0x002BD64F, which hands it to the session constructor 0x002BD40D (a LivingWorldBattle this for 0x003F459A)",
+        "verified": "verify_tu mac/cr1 LivingWorldLogic.cpp --base ec74f775b --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "LivingWorldLogic.cpp 0x002BD64F MISNAMED",
+      "after": "LivingWorldLogic.cpp 0x002BD64F MATCH"
     }
   ]
 }
