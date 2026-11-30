@@ -4,9 +4,22 @@
 #define BFME2_WATCHDOG_H
 
 #include <stddef.h>
+#include <windows.h>
 #include "Common/GameType.h"
 #include "WWLib/thread.h"
 #include "WWLib/mutex.h"
+
+template <class T>
+class OwnedLockPtr
+{
+public:
+	OwnedLockPtr() : m_ptr(0) {}
+	~OwnedLockPtr();
+	void set(T *ptr);
+	void clear();
+private:
+	T *m_ptr;
+};
 
 class Watchdog : public ThreadClass
 {
@@ -26,15 +39,15 @@ public:
 
 	UnsignedInt m_mainThreadID;
 	Int m_lastHeartbeatTime;
-	Int m_intervalSec;
-	Int m_unk0x5C;
-	Int m_warnSec;
-	Int m_hangSec;
-	Int m_unk0x68;
+	Int m_timeoutSec;			// +0x58 how long the main thread may go without a heartbeat (at least 1)
+	Int m_previousWarning;		// +0x5C
+	Int m_warningInterval;		// +0x60
+	Int m_warningDelay;			// +0x64
+	Int m_nextWarning;			// +0x68
 	Int m_pauseCount;
-	UnsignedInt m_criticalSection[6];
+	CRITICAL_SECTION m_criticalSection;
 	MutexClass m_mutex;
-	Int m_unk0x90;
+	OwnedLockPtr<MutexClass::LockClass> m_ownedLock;	// +0x90
 };
 
 Watchdog *createWatchdog(Int intervalSec, Int warnSec, Int hangSec);
