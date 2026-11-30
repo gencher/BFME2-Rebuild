@@ -17,6 +17,7 @@
 #define BFME2_VIDEOSTREAM_H
 
 class VideoBuffer;
+struct Video;
 
 class VideoStreamInterface
 {
@@ -44,6 +45,7 @@ public:
 	virtual void streamSlot20() = 0;
 
 	VideoStreamInterface *m_next;											// +4, the link of the player's open stream list
+	const Video *m_video;													// +8, the video record the stream plays (W3DDisplay draws its subtitles)
 };
 
 #endif

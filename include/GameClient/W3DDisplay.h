@@ -38,9 +38,12 @@ public:
 	void drawAnimStats();																			// 0x00043BF9
 	void drawSkirmishAIStats();																		// 0x0004A1B8
 	void gatherSkirmishAIStats();																	// 0x0004AA4A
-	bool drawFrame(unsigned int now);																// 0x0004A462: renders one frame of every view and the interface; false while the game logic is held
+	bool drawFrame(unsigned int now);
+	void renderLetterBox(unsigned int time);														// 0x00044018
+	void drawMovieOverlay();																		// an empty body in retail (the shared return at 0x000B3FD0)																// 0x0004A462: renders one frame of every view and the interface; false while the game logic is held
 
 protected:
+	void drawCurrentDebugDisplay();																	// 0x0004A3C4
 	void calculateTerrainLOD();																		// 0x00043DC3
 	void updateLOD();																				// 0x00043FB9: the dynamic level from the frame rate, then the automatic terrain level
 	void gatherDebugStats();																		// 0x0004826C
@@ -83,7 +86,7 @@ public:
 	virtual void drawImage(const Image *, float, float, float, float, unsigned int, int);
 	virtual void slot63();
 	virtual void slot64();
-	virtual void slot65(Image *, float, float, float, float, int);
+	virtual void drawVideoBuffer(VideoBuffer *buffer, float startX, float startY, float endX, float endY, int mode);
 	virtual void slot76(int, int, int);
 	virtual void slot77();
 	virtual void setBorderShroudLevel(UnsignedByte alpha);
@@ -101,6 +104,7 @@ public:
 	virtual Render2DClass *slot95();
 	virtual void slot96();
 	virtual void slot99(int);
+	virtual void releaseFinishedSubTitle();						// slot 100, 0x000466B9: deletes the subtitle window once it has finished
 
 	// The members W3DDisplay adds after Display's 0x144 bytes (retail constructor 0x00049DEA, destructor 0x00049FCB, drawAnimStats
 	// 0x00043BF9, drawLine 0x00044928; names are Zero Hour's where its W3DDisplay has the member):

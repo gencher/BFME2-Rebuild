@@ -12,6 +12,7 @@
 #define BFME2_WW3D_H
 
 class FrameGrabClass;
+class Vector3;
 class StaticSortListClass;
 class RenderObjClass;
 class RenderInfoClass;
@@ -39,6 +40,8 @@ public:
 	static bool Set_Device_Resolution(int w = -1, int h = -1, int bits = -1, int windowed = -1, bool resize_window = false);	// 0x00116FC0
 
 	static void Sync(unsigned int sync_time);					// 0x00117490
+	static bool Prepare_Render_New_Frame(void);					// 0x001172B0: false when the device cannot render this frame
+	static bool Begin_Render(bool clear, bool clearz, const Vector3 &color, float dest_alpha);	// 0x00118170
 	static void Normalize_Coordinates(int x, int y, float &fx, float &fy);	// 0x001184D0: pixel coordinates to 0..1 screen coordinates
 	// 0 = bilinear, 1 = trilinear, 2 = anisotropic
 	static void Set_Texture_Filter(int filter);					// 0x00117280

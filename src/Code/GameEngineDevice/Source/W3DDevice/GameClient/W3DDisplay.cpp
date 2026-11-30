@@ -29,6 +29,22 @@
 #include "GameClient/W3DTerrainTracks.h"
 #include "GameClient/W3DHordeModelDraw.h"
 #include "GameClient/W3DView.h"
+#include "GameClient/BfmeItemKA.h"
+#include "GameClient/VideoSubtitleManager.h"
+#include "GameClient/Video.h"
+#include "GameClient/VideoStream.h"
+#include "GameClient/ParticleSys.h"
+#include "GameClient/AptPlayer.h"
+#include "GameClient/GameWindowTransitionsHandler.h"
+#include "GameClient/GameWindowManager.h"
+#include "GameClient/Mouse.h"
+#include "GameClient/InGameUI.h"
+#include "GameLogic/LivingWorldLogic.h"
+#include "GameClient/LivingWorld.h"
+#include "GameClient/W3DWater.h"
+#include "GameClient/W3DShroud.h"
+#include "GameClient/W3DShadowMapManager.h"
+#include "WW3D2/BFME2ScopedRenderEvent.h"
 #include "GameClient/SubTitleManager.h"
 #include "WW3D2/RenderObjClass.h"
 #include "GameClient/W3DScene.h"
@@ -1120,6 +1136,167 @@ bool Display::testMinSpecRequirements(bool *videoPassed, bool *cpuPassed, bool *
 // FUNCTION: BFME2 0x0004A3C4 size=158 name=?drawCurrentDebugDisplay@W3DDisplay@@IAEXXZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x0004A462 size=1425 name=?rva0004A462@W3DDisplay@@QAE_NI@Z evidence=?:placeholder tier=A
+bool W3DDisplay::drawFrame(unsigned int now)
+{
+	DX8DeviceLock lock;
+	static bool couldRender = true;
+
+	if (WW3D::Prepare_Render_New_Frame())
+	{
+		if (!TheGameLogic->m_unk0x125)
+		{
+			rva0025C238();
+			ProcessW3DHordeModelDraws();
+		}
+
+		TheParticleSystemManager->update();
+
+		if (TheTerrainRenderObject)
+		{
+			TheTerrainRenderObject->updateTreeBuffer();
+			if (TheTerrainRenderObject && TheTerrainRenderObject->getMap())
+			{
+				View *firstView = getFirstView();
+				W3DView *view = static_cast<W3DView *>(firstView);
+				if (TheTerrainRenderObject->m_shroud)
+					TheTerrainRenderObject->m_shroud->render(view->m_3DCamera);
+				if (TheTerrainRenderObject->m_taint)
+					TheTerrainRenderObject->m_taint->render(view->m_3DCamera);
+			}
+		}
+
+		if (TheGameLogic == NULL || !TheGameLogic->m_unk0x6D)
+		{
+			if (TheW3DShadowMapManager && TheWritableGlobalData->m_useShadowMapping)
+			{
+				BFME2ScopedRenderEvent event("UpdateShadowMap", "Frame", 0);
+				TheW3DShadowMapManager->UpdateShadowMap(m_3DScene);
+			}
+
+			View *firstView = getFirstView();
+			W3DView *view = static_cast<W3DView *>(firstView);
+			if (TheWaterRenderObj && view && TheWaterRenderObj->IsReflectionVisible(view->m_3DCamera))
+			{
+				BFME2ScopedRenderEvent event("UpdateWaterReflection", "Frame", 0);
+				TheWaterRenderObj->renderMirror(m_3DScene, view->m_3DCamera);
+			}
+		}
+
+		if (!TheWritableGlobalData->m_unk0xD36 && !TheWritableGlobalData->m_unk0xB6F
+			&& WW3D::Begin_Render(true, true, m_clearColor, TheTerrainRenderObject->getMinWaterOpacity()))
+		{
+			if (TheWritableGlobalData->m_unk0xAF5 == TRUE)
+			{
+				// only the interface
+				TheWindowManager->setInputMode(1);
+				TheInGameUI->draw();
+				g_bfmeAptWindowManager->draw();
+				TheWindowManager->setInputMode(-1);
+				if (TheMouse)
+					TheMouse->draw();
+				WW3D::End_Render(true);
+				return true;
+			}
+
+			m_3DScene->setCustomPassMode(0);
+			couldRender = true;
+			Bool fading = fieldD4 > 0.0f;
+
+			if (TheLivingWorld && TheLivingWorld->isActive() && !TheLivingWorld->getUnk0x19())
+			{
+				TheLivingWorld->unknownSlot8();
+				if (TheLivingWorld->getMode() != 2)
+				{
+					TheWindowManager->setInputMode(1);
+					TheInGameUI->draw();
+					if (!fading)
+						TheInGameUI->drawMilitarySubtitle();
+					g_bfmeAptWindowManager->draw();
+					TheWindowManager->setInputMode(0);
+					TheInGameUI->draw();
+					TheWindowManager->setInputMode(-1);
+				}
+			}
+			else
+			{
+				{
+					BFME2ScopedRenderEvent event("RenderViews", "Frame", 0);
+					if (TheW3DShadowMapManager && TheWritableGlobalData->m_useShadowMapping)
+						TheW3DShadowMapManager->beginShadowedRender();
+					rva0025C14D();
+					if (TheW3DShadowMapManager && TheWritableGlobalData->m_useShadowMapping)
+						TheW3DShadowMapManager->endShadowedRender();
+				}
+
+				DrawStaticImage(0, 2);
+				DrawStaticImage(1, 2);
+				DrawStaticImage(2, 2);
+				if (field38 == NULL)
+					drawFade();
+
+				{
+					BFME2ScopedRenderEvent event("RenderUI", "Frame", 0);
+					TheWindowManager->setInputMode(1);
+					TheInGameUI->draw();
+					if (!fading)
+						TheInGameUI->drawMilitarySubtitle();
+					g_bfmeAptWindowManager->draw();
+					TheWindowManager->setInputMode(0);
+					TheInGameUI->draw();
+					TheWindowManager->setInputMode(-1);
+				}
+			}
+
+			TheInGameUI->rva002A4A68();
+			if (TheMouse)
+				TheMouse->draw();
+
+			if (field38)
+			{
+				// the movie over everything
+				DrawStaticImage(0, 1);
+				DrawStaticImage(1, 1);
+				drawVideoBuffer(field38->videoBuffer(), fieldFC, field100, field104, field108, -1);
+				DrawStaticImage(2, 1);
+				drawFade();
+				drawMovieOverlay();
+				SubtitleManager *subtitles = field38->m_video->m_subtitleManager;
+				if (subtitles)
+					subtitles->draw(field38->frameIndex(), 0.0f, 0.0f, (float)getWidth(), (float)getHeight());
+			}
+
+			renderLetterBox(now);
+
+			if (fading)
+				TheInGameUI->drawMilitarySubtitle();
+
+			if (!TheInGameUI->isQuitMenuVisible()
+				&& (TheLivingWorldLogic->isSelectionLocked() || TheGameLogic->rva0042219())
+				&& m_bitDepth0)
+			{
+				releaseFinishedSubTitle();
+				bfmeGoKA();
+			}
+
+			if (!m_bitDepth1)
+				TheTransitionHandler->draw();
+
+			if (m_debugDisplayCallback)
+				drawCurrentDebugDisplay();
+
+			WW3D::End_Render(true);
+		}
+		else
+		{
+			if (couldRender)
+				couldRender = false;
+		}
+	}
+
+	if (TheScriptEngine->rva0020424FF() || TheScriptEngine->isTimeFrozenScript() || TheGameLogic->isGamePaused())
+		return false;
+	return true;
+}
 
 // FUNCTION: BFME2 0x0004AA4A size=1846 name=?gatherSkirmishAIStats@W3DDisplay@@QAEXXZ evidence=N:ledger tier=A
 

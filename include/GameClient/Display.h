@@ -2,6 +2,7 @@
 #include "Common/SubsystemInterface.h"
 #include "Common/AsciiString.h"
 #include "Common/UnicodeString.h"
+#include "WWMath/Vector3.h"
 #include <stdio.h>
 class View;
 class VideoBuffer;
@@ -86,7 +87,7 @@ public:
     virtual void drawImage(const Image *, float, float, float, float, unsigned int = 0xFFFFFFFF, int = 2) = 0;
     virtual void slot63() = 0;
     virtual void slot64() = 0;
-    virtual void slot65(Image *, float, float, float, float, int) = 0;
+    virtual void drawVideoBuffer(VideoBuffer *buffer, float startX, float startY, float endX, float endY, int mode) = 0;	// slot 65
     virtual bool rva0025C97E(AsciiString, int, int, int);
     virtual bool slot67(AsciiString, bool, int);
     virtual void stopMovie();
@@ -138,6 +139,7 @@ public:
     int rva0025C4A4(int);
     void rva0025C776(int, float, float, float, float, int, int);
     void DrawStaticImage(int, int);
+    void drawFade();	// 0x0025D205: advances and draws the screen fade
     bool rva0025CC7A(bool);
     DisplayString *rva0025D3C8();
     void releaseTextString(DisplayString *string);   // 0x0025C7F9 (role name: frees a display string through the manager and zeroes fieldC8/fieldCC)
@@ -149,9 +151,7 @@ protected:
     bool m_windowed;
     unsigned char pad19[3];
     View * m_viewList;
-    float field20;
-    float field24;
-    float field28;
+    Vector3 m_clearColor;	// +0x20: the colour W3DDisplay's frame clears the back buffer to
     unsigned int field2C;
     DebugDisplayCallback * m_debugDisplayCallback;
     void * m_debugDisplayUserData;

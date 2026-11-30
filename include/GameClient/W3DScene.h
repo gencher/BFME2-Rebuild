@@ -32,6 +32,7 @@ public:
 	void doRender(CameraClass *camera);
 	void Flush(RenderInfoClass &rinfo);
 	W3DDynamicLight *getADynamicLight();
+	void setCustomPassMode(Int mode) { m_customPassMode = mode; }	// Zero Hour's name
 
 protected:
 	void renderOneObject(RenderInfoClass &rinfo, RenderObjClass *robj, Int localPlayerIndex, Int flags);

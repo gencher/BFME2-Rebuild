@@ -34,5 +34,7 @@ private:
 // Releases the horde models the draw manager queued for the frame (nothing without TheW3DHordeModelDrawManager); W3DDisplay::draw
 // calls it once the frame is drawn.
 void ClearW3DHordeModelDraws();										// 0x00079985
+// Builds the frame's horde model draw groups (nothing without the manager); W3DDisplay's frame calls it after the views update.
+void ProcessW3DHordeModelDraws();									// 0x0007A75E
 
 #endif

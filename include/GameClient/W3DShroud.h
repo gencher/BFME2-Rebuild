@@ -23,16 +23,25 @@ protected:
 	bool m_isTransparentObjectPass;
 };
 
+class CameraClass;
+
 class W3DShroud
 {
 public:
 	UnsignedByte getShroudLevel(Int x, Int y);
+	void render(CameraClass *camera);			// 0x00073628
 
 protected:
 	Int m_numCellsX;							// +0x00
 	Int m_numCellsY;							// +0x04
 	Byte m_unk08[0x10];							// +0x08
 	UnsignedShort *m_finalFogData;				// +0x18
+};
+
+class W3DTaint
+{
+public:
+	void render(CameraClass *camera);			// 0x000743C2
 };
 
 #endif
