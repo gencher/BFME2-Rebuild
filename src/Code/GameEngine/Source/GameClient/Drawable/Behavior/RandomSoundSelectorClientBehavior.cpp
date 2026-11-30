@@ -5,6 +5,10 @@
 // Extents and edges are hypotheses; byte verification alone does not establish original TU boundaries.
 // Edges: left=unknown-rows right=no-edge-evidence; proof_first=false
 // Hypothesis rules: hypothesis:cohesion
+#include "GameLogic/Module/RandomSoundSelectorClientBehavior.h"
+#include "Common/NameKeyGenerator.h"
+#include "Common/Xfer.h"
+
 // FUNCTION: BFME2 0x004CBC2B size=124 name=??0RandomSoundSelectorClientBehavior@@QAE@PAVThing@@PBVModuleData@@@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x004CBCA7 size=6 name=?Rva004CBCA7Get@@YAHXZ evidence=?:placeholder tier=A
@@ -15,12 +19,24 @@ int Rva004CBCA7Get()
 }
 
 // FUNCTION: BFME2 0x004CBCAD size=69 name=?getModuleNameKey@RandomSoundSelectorClientBehavior@@UBE?AW4NameKeyType@@XZ evidence=N:ledger tier=A
+NameKeyType RandomSoundSelectorClientBehavior::getModuleNameKey() const
+{
+	static NameKeyType TheRandomSoundSelectorClientBehaviorNameKey = TheNameKeyGenerator->nameToKey("RandomSoundSelectorClientBehavior");
+	return TheRandomSoundSelectorClientBehaviorNameKey;
+}
 
 // FUNCTION: BFME2 0x004CBCF2 size=82 name=?reroll@RandomSoundSelectorClientBehavior@@AAEXXZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x004CBD44 size=56 name=?getSelectedValue@RandomSoundSelectorClientBehavior@@UAE_NPAI@Z evidence=N:ledger tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x004CBD7C size=48 name=?xfer@RandomSoundSelectorClientBehavior@@MAEXPAVXfer@@@Z evidence=N:ledger tier=B hypothesis:cohesion
+void RandomSoundSelectorClientBehavior::xfer(Xfer *xfer)
+{
+	ClientBehaviorModule::xfer(xfer);
+	xfer->Version1();
+	*xfer == m_randomSelection;
+	*xfer == m_lastFrame;
+}
 
 // FUNCTION: BFME2 0x004CBDAC size=35 name=?rva004CBDAC@Rva004CBDAC@@QAE_NHPAURva002C99FB@@@Z evidence=?:placeholder tier=B hypothesis:cohesion
 
