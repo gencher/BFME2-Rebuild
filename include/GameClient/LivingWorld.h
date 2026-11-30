@@ -4,6 +4,7 @@
 #include "Common/GameType.h"
 #include "Common/Snapshot.h"
 #include "Common/Vector.h"
+#include "GameClient/FCurve.h"
 
 struct ICoord2D;
 class LivingWorldListener;
@@ -64,6 +65,13 @@ public:
 
 	void rva002BED10();	// LivingWorldLogic::reset calls it
 
+	struct Pair
+	{
+		Real first;
+		Real second;
+	};
+	void interpolate(Pair *from, Pair *to, Pair *current, Real progress);	// eases both fields of current between from and to
+
 protected:
 	virtual void loadPostProcess() {}	// Snapshot slot 1, 0x000B3FD0
 	virtual const char *GetSnapshotName() const;	// Snapshot slot 2, 0x002BE8CE
@@ -82,7 +90,7 @@ private:
 	Bool m_unk0x24;
 	Bool m_unk0x25;
 	UnsignedByte m_unk0x26[2];
-	UnsignedByte m_unk0x28[0x54 - 0x28];	// 0x002BF807 builds the embedded record and its vector
+	FCurve m_curve;	// +0x28, 0x002BF807 builds the embedded record and its vector; 0x002BEB6F evaluates it
 	Coord3D m_transitionOrigin;	// +0x54, captured by slot 29 at 0x002BF01B
 	Coord3D m_transitionDestination;	// +0x60, copied from the caller's Coord3D at 0x002BF05A
 	Real m_transitionOriginFraction;	// +0x6C, slot 25 at 0x002BF06F

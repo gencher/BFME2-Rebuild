@@ -40,6 +40,15 @@ int Rva002BE8CEGet()
 // FUNCTION: BFME2 0x002BEACD size=162 name=?rva002BEACD@BfmeStateDF@@QAEXPAUBfmeStateDFVector3@@00M@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002BEB6F size=116 name=?interpolate@BfmeStateDF@@QAEXPAUGen0060CBB0Pair@@00M@Z evidence=N:ledger tier=A
+void LivingWorld::interpolate(Pair *from, Pair *to, Pair *current, Real progress)
+{
+	Real factor = m_curve(progress);
+	Real start = from->first;
+	current->first = (to->first - start) * factor + start;
+	progress = m_curve(progress);
+	start = from->second;
+	current->second = (to->second - start) * progress + start;
+}
 
 // FUNCTION: BFME2 0x002BEBE3 size=234 name=?rva002BEBE3@Rva002C021A@@QAEXXZ evidence=?:placeholder tier=A
 
