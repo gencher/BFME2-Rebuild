@@ -113,6 +113,7 @@ public:
 	StateMachine *getMachine() const { return m_machine; }
 	Object *getMachineOwner() const;
 	Object *getMachineGoalObject();							// 0x0033F263
+	const Coord3D *getMachineGoalPosition() const;			// inline (Zero Hour's)
 
 	void rva004D7127(const StateConditionInfo *conditions);	// 0x004D7127
 	StateReturnType friend_checkForTransitions(StateReturnType status);		// 0x004D7148
@@ -255,5 +256,6 @@ protected:
 
 inline Object *State::getMachineOwner() const { return m_machine->getOwner(); }
 inline Object *State::getMachineGoalObject() { return m_machine->getGoalObject(); }	// 0x0033F263: the COMDAT copy
+inline const Coord3D *State::getMachineGoalPosition() const { return m_machine->getGoalPosition(); }
 
 #endif

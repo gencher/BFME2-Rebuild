@@ -58,6 +58,7 @@ extern bool BfmeAIExitDoorFlag;		// 0x00A03624: set around ExitInterface::exitOb
 #include "GameLogic/PartitionFilterSamePlayer.h"
 #include "GameLogic/PartitionManager.h"
 #include "Lib/trig.h"
+#include "Common/DisabledTypes.h"
 // cl: /O1
 NameKeyType Rva0045EE2CGet();	// 0x0045EE2C: the StancesBehavior module name key
 Real normalizeAngle(Real angle);	// 0x00238954 (GameCommon.cpp)
@@ -1272,7 +1273,7 @@ void AIAttackAimAtTargetState::xfer(Xfer *xfer)
 	xfer->Version1();
 	*xfer == m_canTurnInPlace;
 	*xfer == m_setLocomotor;
-	*xfer == m_unk0x23;
+	*xfer == m_isForceAttacking;
 }
 
 // FUNCTION: BFME2 0x00341275 size=48 name=?xfer@AIAttackPositionAimAtTargetState@@MAEXPAVXfer@@@Z evidence=N:ledger tier=A
@@ -4932,6 +4933,134 @@ void AIStateMachine::setGoalAIGroup(const AIGroup *group)
 // FUNCTION: BFME2 0x0035066B size=597 name=?updateInternal@AIAttackFireDuringApproachState@@AAE?AW4StateReturnType@@XZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x003508C5 size=1104 name=?updateInternal@AIAttackAimAtTargetState@@QAE?AW4StateReturnType@@_N@Z evidence=N:ledger tier=A
+StateReturnType AIAttackAimAtTargetState::updateInternal(Bool stopBeforeAim)
+{
+	Object *source = getMachineOwner();
+	AIUpdateInterface *sourceAI = source->getAI();
+	if (sourceAI == NULL)
+		return STATE_FAILURE;
+	if (!source->hasAnyWeapon())
+		return STATE_FAILURE;
+
+	Object *victim = getMachineGoalObject();
+	const Weapon *weapon = source->getCurrentWeapon();
+	if (m_isAttackingObject)
+	{
+		if (victim == NULL || victim->isEffectivelyDead() || victim->testStatus(OBJECT_STATUS_FLEE_OFF_MAP))
+			return STATE_FAILURE;
+		if (victim->rva002943B2(source->getControllingPlayer()))
+			return STATE_FAILURE;
+		if (source->getTemplate()->m_firingArc < 360.0f && sourceAI->vslot143() != CMD_FROM_AI
+			&& !source->rva0028F326((UnsignedInt)victim, source->getVisionRange() * 10.0f))
+			return STATE_FAILURE;
+	}
+
+	WhichTurretType tur = sourceAI->getWhichTurretForCurWeapon();
+	if (tur != TURRET_INVALID)
+	{
+		if (m_isAttackingObject)
+			sourceAI->setTurretTargetObject(tur, victim, m_isForceAttacking);
+		else
+			sourceAI->setTurretTargetPosition(tur, getMachineGoalPosition());
+		if (sourceAI->getTurretTurnRate(tur) != 0.0f)
+			return STATE_CONTINUE;
+	}
+
+	const Real REL_THRESH = 0.035f;
+	const Real DISABLED_THRESH = 0.3f;
+	Real aimDelta = weapon ? weapon->getTemplate()->m_aimDelta : 0.0f;
+	if (aimDelta < REL_THRESH)
+		aimDelta = REL_THRESH;
+	Real turnRate = 0.0f;
+	if (source->getCurLocomotor())
+		turnRate = source->getCurLocomotor()->getMaxTurnRate(source);
+	if (source->isDisabledByType(DISABLED_HELD) && aimDelta < DISABLED_THRESH)
+		aimDelta = DISABLED_THRESH;
+
+	if (source->testStatus(OBJECT_STATUS_RUNNING_DOWN_FROM_BEHIND))
+		return STATE_SUCCESS;
+
+	Coord3D goalPos = *getMachineGoalPosition();
+	if (m_isAttackingObject)
+	{
+		Bool gotContact = weapon && (victim->isKindOf(KINDOF_WALK_ON_TOP_OF_WALL) || victim->isKindOf(KINDOF_BLOCKING_GATE))
+			&& (weapon->getTemplate()->isContactWeapon() || weapon->getTemplate()->isMeleeWeapon());
+		if (gotContact)
+			gotContact = victim->getWorldspaceBestContactPoint(&goalPos, source->getPosition(), "Ram", 0, 42, false);
+		if (!victim->isKindOf(KINDOF_WALL_UPGRADE) && !gotContact)
+			goalPos = *victim->getPosition();
+	}
+
+	Real relAngle = source->GetRelativeAngle(&goalPos);
+	if (source->getTemplate()->m_firingArc < 360.0f)
+	{
+		Bool turned = false;
+		Real firingArc = source->getTemplate()->m_firingArc;
+		if (fabs(relAngle) > firingArc * (3.141f / 360.0f))
+			turned = true;
+		sourceAI->chooseLocomotorSet(turned ? 15 : 0);
+		if (turned)
+			source->m_firingArcOrientation = source->getOrientation();
+	}
+
+	if (weapon)
+	{
+		Real aimDirection = weapon->getTemplate()->m_aimDirection;
+		if (aimDirection > 0.0f)
+			relAngle = normalizeAngle(relAngle - aimDirection);
+	}
+
+	if (m_canTurnInPlace)
+	{
+		if (aimDelta < 3.14159265f && (fabs(relAngle) > aimDelta || stopBeforeAim))
+		{
+			sourceAI->setLocomotorGoalOrientation(source->getOrientation() + relAngle);
+			m_setLocomotor = true;
+		}
+	}
+	else
+	{
+		sourceAI->setLocomotorGoalPositionExplicit(goalPos);
+	}
+
+	if (source->testStatus(OBJECT_STATUS_INSIDE_GARRISON))
+	{
+		Object *shooter = source;
+		if (shooter->isProducedByHorde())
+		{
+			shooter = TheGameLogic->findObjectByID(source->getProducerID());
+			if (shooter == NULL)
+				shooter = source;
+		}
+		const Weapon *shooterWeapon = shooter->getCurrentWeapon();
+		if (shooterWeapon == NULL)
+			return STATE_FAILURE;
+		if (victim)
+		{
+			if (!shooterWeapon->isWithinAttackRange(shooter, victim, 0.0f, 1))
+				return STATE_FAILURE;
+		}
+		else if (!shooterWeapon->isWithinAttackRange(shooter, getMachineGoalPosition(), 0.0f, 1))
+			return STATE_FAILURE;
+	}
+
+	if (victim && isObjectOrProducerContained(victim))
+		return STATE_FAILURE;
+
+	if (stopBeforeAim)
+		return STATE_CONTINUE;
+
+	if (fabs(relAngle) < aimDelta || fabs(relAngle) < turnRate * 0.5f)
+	{
+		AIUpdateInterface *victimAI = victim ? victim->getAI() : NULL;
+		if (victimAI)
+			victimAI->vslot129(source->getID(), true);
+		if (victimAI && victimAI->vslot130())
+			return STATE_CONTINUE;
+		return STATE_SUCCESS;
+	}
+	return STATE_CONTINUE;
+}
 
 // FUNCTION: BFME2 0x00350D15 size=912 name=?chooseVictim@AIAttackSquadState@@QAEPAVObject@@XZ evidence=N:ledger tier=A
 
