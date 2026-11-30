@@ -1269,6 +1269,63 @@
       },
       "before": "debug_except.cpp 0x0003CBC0 MISSING",
       "after": "debug_except.cpp 0x0003CBC0 MATCH"
+    },
+    {
+      "id": "pathfindcellinfo-ctor",
+      "rva": "0x0052DB99",
+      "op": "add_name",
+      "name": "??0PathfindCellInfo@@QAE@XZ",
+      "change": "add accepted name: the ledger files this row under the invented owner MixFileInfoBuffer, but the body works on the per-cell search block (PathfindCellInfo) whose +0x34 is the next node and +0x38 the link that points at it",
+      "pin": {
+        "size": 11,
+        "role": "owned",
+        "name": "??0MixFileInfoBuffer@@QAE@XZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "bytes equal; clears the list links at +0x34/+0x38 of the info block that PathfindCell::m_info points at",
+        "verified": "verify_tu --overlay-effect pathfinder_cell.cpp"
+      },
+      "before": "MISNAMED",
+      "after": "MATCH"
+    },
+    {
+      "id": "pathfindcellinfo-linkinto",
+      "rva": "0x0052DBA4",
+      "op": "add_name",
+      "name": "?linkInto@PathfindCellInfo@@QAEXPAPAV1@@Z",
+      "change": "add accepted name: the ledger files this row under the invented owner MixFileInfoBuffer, but the body works on the per-cell search block (PathfindCellInfo) whose +0x34 is the next node and +0x38 the link that points at it",
+      "pin": {
+        "size": 41,
+        "role": "owned",
+        "name": "?bfmeLinkInto@MixFileInfoBuffer@@AAEXPAPAV1@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "bytes equal; unlinks via 0x002E6BE2 (PathfindCellInfo::unlink) then pushes the node on the list head; callers PutOnClosedList and releaseInto pass a PathfindCellInfo",
+        "verified": "verify_tu --overlay-effect pathfinder_cell.cpp"
+      },
+      "before": "MISNAMED",
+      "after": "MATCH"
+    },
+    {
+      "id": "pathfindcell-releaseclosedlist-info-arg",
+      "rva": "0x0052DE9B",
+      "op": "add_name",
+      "name": "?ReleaseClosedList@PathfindCell@@SAHPAVPathfindCellInfo@@@Z",
+      "change": "add accepted name: the ledger files this row under the invented owner MixFileInfoBuffer, but the body works on the per-cell search block (PathfindCellInfo) whose +0x34 is the next node and +0x38 the link that points at it",
+      "pin": {
+        "size": 56,
+        "role": "owned",
+        "name": "?ReleaseClosedList@PathfindCell@@SAHPAVMixFileInfoBuffer@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "bytes equal; walks the +0x34 list, unlinks each node, clears its closed bit (+0x2C bit 4) and calls PathfindCell::ReleaseInfo on the node's cell at +0x30",
+        "verified": "verify_tu --overlay-effect pathfinder_cell.cpp"
+      },
+      "before": "MISNAMED",
+      "after": "MATCH"
     }
   ]
 }
