@@ -6,7 +6,58 @@
 // Edges: left=unknown-rows right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:Z
 #include "GameLogic/PathfindCell.h"
+#include "Common/Xfer.h"
+#include "GameLogic/Object.h"
 // FUNCTION: BFME2 0x0052D84C size=464 name=?DoXfer@PathfindCell@@QAEXPAVXfer@@@Z evidence=N:ledger tier=B hypothesis:Z
+void PathfindCell::DoXfer(Xfer *xfer)
+{
+	if (!xfer->IsCRC())
+		return;
+
+	if (m_info)
+	{
+		*xfer == m_info->m_pos;
+		*xfer == m_info->m_totalCost;
+		*xfer == m_info->m_costSoFar;
+		for (Int i = 0; i < 5; ++i)
+		{
+			for (PathfindCellObjectLink *link = m_info->m_objectLists[i]; link; link = link->m_next)
+			{
+				ObjectID id = link->m_object->getID();
+				XferObjectID(xfer, &id);
+			}
+		}
+		XferObjectID(xfer, &m_info->m_obstacleID);
+		Int flag0 = m_info->m_flag0;
+		*xfer == flag0;
+		Int flag1 = m_info->m_flag1;
+		*xfer == flag1;
+		Int flag2 = m_info->m_flag2;
+		*xfer == flag2;
+		Int open = m_info->m_open;
+		*xfer == open;
+		Int closed = m_info->m_closed;
+		*xfer == closed;
+	}
+
+	*xfer == m_unk0x08;
+	Int cellType = m_type;
+	*xfer == cellType;
+	Int cellLayer = m_layer;
+	*xfer == cellLayer;
+	Int field10 = m_unkBits10;
+	*xfer == field10;
+	Int pinched = m_pinched;
+	*xfer == pinched;
+	Int bit17 = m_unkBits17 & 1;
+	*xfer == bit17;
+	Int bit22 = (m_unkBits17 >> 5) & 1;
+	*xfer == bit22;
+	Int bit23 = m_flag23;
+	*xfer == bit23;
+	Int field19 = (m_unkBits17 >> 2) & 3;
+	*xfer == field19;
+}
 
 // FUNCTION: BFME2 0x0052DA1C size=71 name=?SetType_Dirty@PathfindCell@@QAE_NH@Z evidence=N:ledger tier=A
 Bool PathfindCell::SetType_Dirty(Int type)
@@ -84,8 +135,20 @@ void PathfindCellInfo::linkInto(PathfindCellInfo **head)
 // FUNCTION: BFME2 0x0052DC97 size=170 name=?CalcCostSoFar@PathfindCell@@QAEHPBVRva002E6C79@@@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x0052DD41 size=35 name=?releaseInto@MixFileInfoBuffer@@QAEXPAX@Z evidence=N:ledger tier=A
+void PathfindCellInfo::releaseInto(PathfindCellInfo **head)
+{
+	if (m_prevLink)
+		unlink();
+	linkInto(head);
+	--s_infosInUse;
+}
 
 // FUNCTION: BFME2 0x0052DD64 size=17 name=??1PathfindCell@@QAE@XZ evidence=N:ledger tier=A
+PathfindCell::~PathfindCell()
+{
+	if (m_info)
+		m_info->releaseInto(&PathfindCellInfo::s_freeList);
+}
 
 // FUNCTION: BFME2 0x0052DD75 size=230 name=?rva0052DD75@PathfindCell@@QAEMMHM@Z evidence=?:placeholder tier=A
 
