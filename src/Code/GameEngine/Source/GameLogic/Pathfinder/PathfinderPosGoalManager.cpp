@@ -6,6 +6,11 @@
 // Edges: left=unknown-rows right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:K
 #include "Common/Xfer.h"
+#include "Common/KindOf.h"
+#include "GameLogic/Object.h"
+#include "Common/ThingTemplate.h"
+#include "GameLogic/Module/AIUpdate.h"
+#include "GameLogic/PathfinderPosGoalManager.h"
 // FUNCTION: BFME2 0x004DD619 size=30 name=?Rva004DD619Footprint@@YAPAVXfer@@PAV1@PAH@Z evidence=?:placeholder tier=A
 Xfer *XferPathfinderFootprintAngle(Xfer *xfer, Int *value)
 {
@@ -59,6 +64,20 @@ Xfer *XferPathfinderFootprintAngle(Xfer *xfer, Int *value)
 // FUNCTION: BFME2 0x004DE2ED size=401 name=?rva004DE2ED@PathfinderPosGoalManager@@QAE_NXZ evidence=?:placeholder tier=B hypothesis:mm1-neighbour-class
 
 // FUNCTION: BFME2 0x004DE47E size=100 name=?LoadPostProcess@PathfinderPosGoalManager@@QAEXXZ evidence=N:ledger tier=B hypothesis:mm1-neighbour-class
+void PathfinderPosGoalManager::LoadPostProcess()
+{
+	const Int unusedSlot = -666666;
+	if (m_slot04.m_value != unusedSlot)
+	{
+		m_slot04.m_state = (m_object->getTemplate()->m_kindof.m_bits[3] & (1u << (KINDOF_HORDE - 96))) != 0 ? 4 : 3;
+		AddObjPtr(&m_slot04);
+	}
+	if (m_slot1C.m_value != unusedSlot)
+	{
+		m_slot1C.m_state = m_object->m_ai->isDoingGroundMovement() ? 0 : 2;
+		AddObjPtr(&m_slot1C);
+	}
+}
 
 // FUNCTION: BFME2 0x004DE4E2 size=47 name=?rva004DE4E2@PathfinderPosGoalManager@@QAEXH@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-class
 
