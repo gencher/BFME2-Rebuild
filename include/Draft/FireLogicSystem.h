@@ -24,6 +24,7 @@ public:
   virtual void vfunc_0x34(); // slot=0x34 target=0x0047A69C mangled=?DoXfer@EmissionVelocityInfo@FXParticleSystem@@UAEXAAVXfer@@@Z
 
   void ResetCellToOriginalFlammability(Int x, Int y); // 0x00285778
+  void NewMap(); // sizes the grid for the new map
 
   // One grid cell (an array of these per column; 0x14 bytes).
   struct Cell {
@@ -72,3 +73,6 @@ typedef char FireLogicSystemCellsOffset[(offsetof(FireLogicSystem, m_cells) == 0
 // - slot 0x30 target 0x000B3FD0: folded/non-deleting destructor target requires slot identity evidence
 // - slot 0x34 target 0x0047A69C: duplicate declaration aliases multiple retail slots
 // - slot 0xC target 0x000B3FD0: folded/non-deleting destructor target requires slot identity evidence
+
+// The fire logic subsystem (the map names its global TheTriggerManager).
+extern FireLogicSystem *TheTriggerManager;

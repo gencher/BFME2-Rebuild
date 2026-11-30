@@ -3,6 +3,8 @@
 #include "Common/AsciiString.h"
 #include "Common/UnicodeString.h"
 #include <stdio.h>
+
+struct Region3D;
 class View;
 class VideoBuffer;
 class VideoStreamInterface;
@@ -117,7 +119,7 @@ public:
     virtual void slot93() = 0;
     virtual void slot94() = 0;
     virtual Render2DClass *slot95() = 0;
-    virtual void slot96() = 0;
+    virtual void slot96(const Region3D *extent) = 0;	// the new map's extent (GameLogic's map load)
     virtual void slot97();
     virtual void slot98();
     virtual void slot99(int) = 0;

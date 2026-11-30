@@ -85,7 +85,7 @@ public:
 	virtual void slot93();
 	virtual void slot94();
 	virtual Render2DClass *slot95();
-	virtual void slot96();
+	virtual void slot96(const Region3D *extent);
 	virtual void slot99(int);
 
 	// The members W3DDisplay adds after Display's 0x144 bytes (retail constructor 0x00049DEA, destructor 0x00049FCB, drawAnimStats
