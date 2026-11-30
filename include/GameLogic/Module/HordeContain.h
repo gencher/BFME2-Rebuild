@@ -61,6 +61,7 @@ struct HordeExperienceGrant
 // (0x0046A521) hands both back. xfer 0x00468FB4 (Version1, the template, the index) reads them from old saves.
 struct HordeBannerCarrier
 {
+	HordeBannerCarrier() : m_template(NULL), m_index(-1) {}
 	void xfer(Xfer *xfer);				// 0x00468FB4
 
 	const ThingTemplate *m_template;	// +0x0
@@ -138,6 +139,10 @@ public:
 	UpdateModule *findBannerCarrierUpdate(Object *unit);	// 0x00468E26 (non-virtual; `this` unused): the unit's BannerCarrierUpdate
 	void checkSpecialUnitDeath(Object *unit);	// 0x0046936B
 	Object *rva0046D946(Object *unit);	// 0x0046D946 (non-virtual): the rider or member nearest the unit (2D)
+	void rva00473125(Object *unit, ObjectID *unitID, Int slotIndex);	// 0x00473125 (non-virtual): records the unit in a formation slot, contains it and applies the horde's formation state to it
+	Coord2D rotate(Coord2D point);	// 0x00468E98 (non-virtual): the point turned by the horde's orientation
+	Int rva00474431(const Coord2D &pos, Int rank);	// 0x00474431 (non-virtual): appends a formation slot at pos for the rank; returns its index
+	void rva00474483(const HordeContainModuleData *data);	// 0x00474483 (non-virtual): one banner carrier and slot per BannerCarrierPosition
 	void rva004693D9();	// 0x004693D9 (non-virtual): centres the formation slots on their mean (or on the first machine rank's first slot)
 	void rva0046A024();	// 0x0046A024 (non-virtual): after five calls with no rider in conditions 0x1BB, 0x67 or 0x69, clears the wall-scaling state (slot 143 with 0)
 	HordeContainComboHorde *findComboHorde(AsciiString target);	// 0x0046D158 (non-virtual): the module data's ComboHorde line for the target
@@ -227,7 +232,7 @@ public:
 	virtual Bool rva0046C71E();	// 40 0x0046C71E
 	virtual Bool rva0046C6E7();	// 41 0x0046C6E7
 	virtual void slot42(const Object *obj);	// 42 0x0046B925
-	virtual Bool rva0046B9DC(Int arg);	// 43 0x0046B9DC
+	virtual Bool rva0046B9DC(const UpgradeTemplate *upgrade);	// 43 0x0046B9DC
 	virtual Bool rva0046B95E(Int arg);	// 44 0x0046B95E
 	virtual Bool hordeSlot45(const UpgradeTemplate *upgrade);	// 45 0x00468CA3
 	virtual void rva0046E7E3(const UpgradeTemplate *upgrade, Bool flag);	// 46 0x0046E7E3
@@ -321,7 +326,7 @@ public:
 	virtual void *hordeSlot134();	// 134 0x0046F83E
 	virtual void hordeSlot135();	// 135 0x0046FF81
 	virtual Bool rva0046F8CD();	// 136 0x0046F8CD
-	virtual void hordeSlot137();	// 137 0x0046EC7C
+	virtual Rva002390CB hordeSlot137(Object *unit);	// 137 0x0046EC7C
 	virtual ObjectID hordeSlot138(ObjectID preferred);	// 138 0x0046DEA1
 	virtual Bool rva0046DF9A(Coord3D *);	// 139 0x0046DF9A
 	virtual Bool rva0046E113(Coord3D *);	// 140 0x0046E113

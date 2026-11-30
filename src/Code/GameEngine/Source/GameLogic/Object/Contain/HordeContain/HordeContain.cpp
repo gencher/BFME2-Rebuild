@@ -806,6 +806,25 @@ void HordeContain::rva0046A712(const Coord3D *)
 }
 
 // FUNCTION: BFME2 0x0046A78F size=260 name=?rva0046A78F@HordeContain@@UAEXPBVMatrix3D@@@Z evidence=?:placeholder tier=A
+// Interface slot 109: re-forms the horde, then places every rider at its formation position with the matrix's
+// rotation.
+void HordeContain::rva0046A78F(const Matrix3D *transform)
+{
+	performReform();
+	ContainmentListView riders = getContainList();
+	Matrix3D placement = *transform;
+	for (ContainedItemsList::const_iterator it = riders.objects().begin(); it != riders.objects().end(); ++it)
+	{
+		Object *rider = *it;
+		Real angle;
+		Coord3D pos;
+		pos = getUnitsIntendedPosition(rider, &angle);
+		placement.Row[0][3] = pos.x;
+		placement.Row[1][3] = pos.y;
+		placement.Row[2][3] = pos.z;
+		rider->rva0028D412(&placement);
+	}
+}
 
 // FUNCTION: BFME2 0x0046A893 size=130 name=?rva0046A893@HordeContain@@QAEXPAVObject@@@Z evidence=?:placeholder tier=A
 void HordeContain::rva0046A893(Object *unit)
@@ -971,6 +990,23 @@ Bool HordeContain::rva0046B95E(Int arg)
 }
 
 // FUNCTION: BFME2 0x0046B9DC size=122 name=?rva0046B9DC@HordeContain@@UAE_NH@Z evidence=?:placeholder tier=A
+// Interface slot 43: whether the upgrade affects any rider or member.
+Bool HordeContain::rva0046B9DC(const UpgradeTemplate *upgrade)
+{
+	ContainmentListView riders = getContainList();
+	for (ContainedItemsList::const_iterator it = riders.objects().begin(); it != riders.objects().end(); ++it)
+	{
+		if ((*it)->affectedByUpgrade(upgrade))
+			return true;
+	}
+	for (_STL::set<Int>::const_iterator it2 = m_memberIDs.begin(); it2 != m_memberIDs.end(); ++it2)
+	{
+		Object *member = TheGameLogic->findObjectByID((ObjectID)*it2);
+		if (member->affectedByUpgrade(upgrade))
+			return true;
+	}
+	return false;
+}
 
 // FUNCTION: BFME2 0x0046BA56 size=119 name=?rva0046BA56@HordeContain@@UAEXPAVObject@@H@Z evidence=?:placeholder tier=A
 
@@ -1721,6 +1757,17 @@ void HordeContain::refreshWhenObjectHasAI()
 // FUNCTION: BFME2 0x0046EA94 size=488 name=?rva0046EA94@HordeContain@@UAE_NPAVObject@@@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0046EC7C size=98 name=?rva0046EC7C@HordeContain@@UAE?AVRva002390CB@@PAVObject@@@Z evidence=?:placeholder tier=A
+Rva002390CB HordeContain::hordeSlot137(Object *unit)
+{
+	if (unit == NULL)
+		return Rva002390CB();
+	Object *owner = unit->rva002931F5(false);
+	Object *named = owner ? owner : unit;
+	HordeContainComboHorde *combo = findComboHorde(named->getTemplate()->getName());
+	if (combo == NULL)
+		return Rva002390CB();
+	return combo->m_initiateVoice;
+}
 
 // FUNCTION: BFME2 0x0046ECDE size=273 name=?rva0046ECDE@HordeContain@@UAEXPBVCoord3D@@0HW4PathfindLayerEnum@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
@@ -2035,6 +2082,15 @@ void HordeContain::rva00472329(const Coord3D *pos, Int)
 }
 
 // FUNCTION: BFME2 0x004723F2 size=82 name=?rva004723F2@HordeContain@@QAE_NPAVObject@@ABVAsciiString@@@Z evidence=?:placeholder tier=A
+// Whether the unit's formation slot belongs to the rank whose unit type is unitType.
+Bool HordeContain::rankUnitTypeMatches(Object *unit, const AsciiString &unitType)
+{
+	Int memberID = unit->getID();
+	const HordeContainRankInfo *info = getHordeContainModuleData()->findRankInfo(m_formationSlots[m_slotIndexByMemberID[memberID]].m_rank);
+	if (info && info->m_unitType.compare(unitType) == 0)
+		return true;
+	return false;
+}
 
 // FUNCTION: BFME2 0x00472444 size=401 name=?rva00472444@Rva00472444@@UAEXABURva00472444Mask@@PBVAsciiString@@@Z evidence=?:placeholder tier=A
 
@@ -2060,6 +2116,23 @@ void HordeContain::rva00472C8E(Object *obj, CommandSourceType cmdSource)
 }
 
 // FUNCTION: BFME2 0x00472CA9 size=154 name=?rva00472CA9@HordeContain@@UAEXPAVObject@@@Z evidence=?:placeholder tier=A
+// Primary slot 32: applies the unit's rank's granted and revoked weapon conditions to it.
+void HordeContain::rva00472CA9(Object *unit)
+{
+	Int memberID = unit->getID();
+	const HordeContainRankInfo *info = getHordeContainModuleData()->findRankInfo(m_formationSlots[m_slotIndexByMemberID[memberID]].m_rank);
+	if (info == NULL || !info->m_hasWeaponConditions)
+		return;
+	WeaponSetFlags granted(info->m_grantedWeaponCondition);
+	WeaponSetFlags revoked(info->m_revokedWeaponCondition);
+	for (Int i = 0; i < 104; ++i)
+	{
+		if (granted.test(i))
+			unit->setWeaponSetFlag((WeaponSetType)i);
+		else if (revoked.test(i))
+			unit->clearWeaponSetFlag((WeaponSetType)i);
+	}
+}
 
 // FUNCTION: BFME2 0x00472D43 size=811 name=?changeToFormation@HordeContain@@UAEXPBVThingTemplate@@@Z evidence=N:ledger tier=A
 
@@ -2095,6 +2168,18 @@ void HordeContain::rva004730B0(Object *target)
 }
 
 // FUNCTION: BFME2 0x00473125 size=114 name=?rva00473125@HordeContain@@QAEXPAVObject@@PAHH@Z evidence=?:placeholder tier=A
+void HordeContain::rva00473125(Object *unit, ObjectID *unitID, Int slotIndex)
+{
+	ObjectID id = unit->getID();
+	*unitID = id;
+	setMemberSlotIndex(id, slotIndex);
+	unit->getDrawable()->setSelectable(false);
+	addToContain(unit);
+	unit->getDrawable()->setSelectable(true);
+	m_meleeBehavior->meleeSlot02(slotIndex + 1);
+	rva00469F2F(unit);
+	rva0046A893(unit);
+}
 
 // FUNCTION: BFME2 0x00473197 size=123 name=?rva00473197@HordeContain@@QAEXPAVObject@@PBV2@_N2@Z evidence=?:placeholder tier=A
 
@@ -2191,6 +2276,36 @@ Coord3D HordeContain::getUnitsIntendedPosition(Object *unit, Real *angle)
 // FUNCTION: BFME2 0x00475942 size=667 name=??1HordeContainModuleData@@UAE@XZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x00475C9A size=492 name=??0HordeContainModuleData@@QAE@XZ evidence=N:ledger tier=A
+HordeContainModuleData::HordeContainModuleData() :
+	RandomOffset(0.0f, 0.0f),
+	ThisFormationIsTheMainFormation(true),
+	BackUpMinDelayTime(BfmeLogicFramesPerSecond / 2),
+	BackUpMaxDelayTime(BfmeLogicFramesPerSecond * 3),
+	BackUpMinDistance(3.0f),
+	BackUpMaxDistance(5.0f),
+	BackupPercentage(0.5f),
+	CowerRadius(0.0f),
+	LeaderPosition(0.0f, 0.0f),
+	LeaderRank(0),
+	IsPorcupineFormation(false),
+	ForcedLocomotorSet(-1),
+	MachineAllowed(false),
+	UseSlowHordeMovement(true),
+	MeleeAttackLeashDistance(60.0f),
+	EvaEventLastMemberDeath(-1),
+	RankSplit(false),
+	SplitHordeNumber(0),
+	NotComboFormation(false),
+	UseMarchingAnims(false),
+	MeleeBehavior(NULL),
+	FrontAngle(360.0f),
+	FlankedDelay(0),
+	FlankedDuration(BfmeLogicFramesPerSecond * 5),
+	MinimumHordeSize(0),
+	VisionRearOverride(0.0f),
+	VisionSideOverride(0.0f)
+{
+}
 
 // FUNCTION: BFME2 0x00475EA2 size=136 name=?rva00475EA2@Rva00475EA2@@QAEXXZ evidence=?:placeholder tier=A
 
