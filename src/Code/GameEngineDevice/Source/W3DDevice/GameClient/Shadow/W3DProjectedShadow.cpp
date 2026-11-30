@@ -64,6 +64,28 @@ UnsignedInt W3DProjectedShadowManager::forwardIf(UnsignedInt first, void *second
 // FUNCTION: BFME2 0x001087FD size=69 name=?rva001087FD@Rva00108660ResourceManager@@QAEXXZ evidence=?:placeholder tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x00108842 size=83 name=?bfmeTwo928F@BfmeThing928F@@QAEXXZ evidence=N:ledger tier=B hypothesis:cohesion
+void W3DProjectedShadowManager::deleteAllShadows()
+{
+	W3DProjectedShadow *shadow = m_shadowList;
+	while (shadow)
+	{
+		W3DProjectedShadow *next = shadow->m_next;
+		shadow->m_next = 0;
+		::delete shadow;
+		shadow = next;
+	}
+	m_shadowList = 0;
+
+	W3DDualProjectedShadow *decal = m_decalList;
+	while (decal)
+	{
+		W3DDualProjectedShadow *next = decal->m_next;
+		decal->m_next = 0;
+		::delete decal;
+		decal = next;
+	}
+	m_decalList = 0;
+}
 
 // FUNCTION: BFME2 0x00108895 size=97 name=?rva00108895@Rva007AFF00Owner@@QAEXXZ evidence=?:placeholder tier=B hypothesis:cohesion
 
@@ -178,6 +200,12 @@ void W3DProjectedShadow::update()
 // FUNCTION: BFME2 0x0010C6C4 size=193 name=?bfmeOne928F@BfmeThing928F@@QAEXXZ evidence=N:ledger tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x0010C80A size=27 name=?bfmeGo928F@BfmeThing928F@@QAEXXZ evidence=N:ledger tier=B hypothesis:cohesion
+void W3DProjectedShadowManager::reset()
+{
+	resetShadowEntries();
+	deleteAllShadows();
+	m_shadowTextureManager->freeAllTextures();
+}
 
 // FUNCTION: BFME2 0x0010C841 size=4656 name=?rva0010C841@W3DProjectedShadowManager@@QAEXPAUShadowRenderEntry10DF33@@HH@Z evidence=?:placeholder tier=B hypothesis:cohesion
 

@@ -11,6 +11,8 @@
 #include "GameClient/ProjectedShadowManager.h"
 
 class W3DProjectedShadow;
+class W3DDualProjectedShadow;
+class W3DShadowTextureManager;
 class DX8VertexBufferClass;
 class DX8IndexBufferClass;
 
@@ -28,7 +30,17 @@ public:
 	Bool ReAcquireResources();
 	void ReleaseResources();
 
-	unsigned char m_unk0x04[0x250];
+	void reset();
+	void resetShadowEntries();
+	void deleteAllShadows();
+
+	unsigned char m_unk0x04[0x0C];
+	W3DProjectedShadow *m_shadowList;					// +0x10
+	unsigned char m_unk0x14[0x04];
+	W3DDualProjectedShadow *m_decalList;				// +0x18
+	unsigned char m_unk0x1C[0x230];
+	W3DShadowTextureManager *m_shadowTextureManager;	// +0x24C
+	unsigned char m_unk0x250[0x04];
 	DX8VertexBufferClass *m_shadowVertexBuffer;
 	DX8IndexBufferClass *m_shadowIndexBuffer;
 	Int m_shadowVertexBufferOffset;
