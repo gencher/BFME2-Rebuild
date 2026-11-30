@@ -33,6 +33,12 @@ class LivingWorldRegion;
 class LivingWorldRegionManager;
 class RegionAwardDispute;
 
+// A spawn army's id (SpawnArmy +0x4C), saved through XferLivingWorldSpawnArmyID.
+enum LivingWorldSpawnArmyID
+{
+	INVALID_LIVING_WORLD_SPAWN_ARMY_ID = 0
+};
+
 // A region victory held back until the turn resolves: who won it, which region and the award flags.
 struct DelayedRegionVictory
 {
@@ -148,6 +154,7 @@ public:
 	void addDelayedEvent(DelayedEventModule *event);
 	void destroyArmyByID(Int id);
 	Bool canLocalPlayerControl(Int playerID);
+	Bool isArmyRetreating(LivingWorldArmy *army);
 
 	// The planning phase's time limit (the game rule at index 6, in seconds), outside battles and tutorials.
 	Bool isPhaseTimed();
@@ -221,7 +228,7 @@ public:
 	_STL::vector<LivingWorldArmy *> m_armyDestroyList;				// +0x118
 	_STL::vector<LivingWorldArmy *> m_cityArmies;					// +0x124
 	_STL::map<int, RegionAwardDispute *> m_regionAwardDisputes;			// +0x130
-	_STL::multimap<NameKeyType, Int> m_genericSpawnArmyUsers;			// +0x13C: generic spawn army to player id
+	_STL::multimap<LivingWorldSpawnArmyID, Int> m_genericSpawnArmyUsers;		// +0x13C: generic spawn army to player id
 	_STL::vector<DelayedRegionVictory> m_delayedRegionVictories;			// +0x148
 	_STL::vector<AptRef<LivingWorldMessage> > m_messages;				// +0x154
 	AptRef<LivingWorldMessage> m_currentMessage;					// +0x160

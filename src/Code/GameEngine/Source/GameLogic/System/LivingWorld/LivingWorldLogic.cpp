@@ -437,6 +437,7 @@ void LivingWorldLogic::startAlertTimer()
 
 // FUNCTION: BFME2 0x002B3621 size=23 name=?rva002B3621@Rva002B4C09@@QAE_NXZ evidence=?:placeholder tier=A
 
+
 // FUNCTION: BFME2 0x002B3638 size=49 name=?rva002B3638@Rva002B5BBA@@QAE?AUTreeHintRef00217D4C@@XZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002B3669 size=19 name=?rva002B3669@Rva002BA8F1Logic@@QAE_NXZ evidence=?:placeholder tier=A
@@ -704,8 +705,16 @@ bool LivingWorldLogic::rva002B4B83()
 }
 
 // FUNCTION: BFME2 0x002B4BC9 size=64 name=?rva002B4BC9@Rva002B4BC9@@QAE_NPAURva002B4BC9Arg@@@Z evidence=?:placeholder tier=A
+Bool LivingWorldLogic::isArmyRetreating(LivingWorldArmy *army)
+{
+	if (army->m_heroTemplateName.isEmpty())
+		return false;
+	_STL::vector<LivingWorldArmy *>::iterator end = m_armies.end();
+	return _STL::find(m_armies.begin(), end, army) != end;
+}
 
 // FUNCTION: BFME2 0x002B4C09 size=44 name=?rva002B4C09@Rva002B4C09@@QAE_NXZ evidence=?:placeholder tier=A
+
 
 // FUNCTION: BFME2 0x002B4C35 size=184 name=?EnforceArmyRegionOwnership@LivingWorldLogic@@QAEXXZ evidence=N:ledger tier=A
 

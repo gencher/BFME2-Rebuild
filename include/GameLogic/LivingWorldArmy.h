@@ -3,6 +3,7 @@
 // constructor call in 0x0031A953.
 #pragma once
 
+#include "Common/AsciiString.h"
 #include "Common/GameAudio.h"
 #include "Common/Snapshot.h"
 #include "GameLogic/LivingWorldTurnObserver.h"
@@ -35,7 +36,9 @@ public:
 	void startMoveToTarget();						// starts moving when the target position differs from the position
 	void registerInRegion();						// adds the army to its region's list of present armies								// end-of-turn refresh of the army and its icon
 
-	unsigned char m_unk0x08[0x20 - 0x08];					// +0x08 begins with the 0x330757 listener member
+	unsigned char m_unk0x08[0x18 - 0x08];					// +0x08 begins with the 0x330757 listener member
+	AsciiString m_heroTemplateName;						// +0x18, SpawnArmy's HeroTemplateName
+	AsciiString m_scriptingName;						// +0x1C, SpawnArmy's ScriptingName
 	Int m_id;								// +0x20, LivingWorldLogic::findCityArmy 0x002B3187
 	unsigned char m_unk0x24[0x44 - 0x24];
 	Real m_posX;								// +0x44, getRegion 0x00318C32
