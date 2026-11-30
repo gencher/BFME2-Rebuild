@@ -840,6 +840,25 @@
       "after": "0x00218398 MATCH"
     },
     {
+      "id": "createaheromanager-getcrc",
+      "rva": "0x0021F5E3",
+      "op": "add_name",
+      "name": "?getCRC@CreateAHeroManager@@QAEIXZ",
+      "change": "add accepted name: the ledger owner CreateAHeroCRC is an invented class (source had to derive it from CreateAHeroManager only to keep the spelling); the body reads the manager's own m_crc at +0x1F0 and calls CreateAHeroManager::LoadMyHeroList on the same this, and its one caller calls it on TheCreateAHeroManager",
+      "pin": {
+        "size": 21,
+        "role": "owned",
+        "name": "?getCRC@CreateAHeroCRC@@QAEIXZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x0021F5E3: lea esi,[ecx+0x1F0]; if [esi]==0 call 0x0021F47E (?LoadMyHeroList@CreateAHeroManager@@QAEXXZ) with ecx unchanged; return [esi]. Its only caller, GameEngine::init at 0x0022FD70, loads ecx from 0x00DFE344 (?TheCreateAHeroManager@@3PAVCreateAHeroManager@@A) with no adjustment and adds the result to TheWritableGlobalData +0xB04",
+        "verified": "verify_tu mac/ov4 CreateAHero.cpp --base 58614e8c7 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "CreateAHero.cpp 0x0021F5E3 MISNAMED once the source defines CreateAHeroManager::getCRC (compiled ?getCRC@CreateAHeroManager@@QAEIXZ, all 21 bytes equal)",
+      "after": "CreateAHero.cpp 0x0021F5E3 MATCH"
+    },
+    {
       "id": "globaldata-attemptreload-virtual",
       "rva": "0x0023624A",
       "op": "add_name",
