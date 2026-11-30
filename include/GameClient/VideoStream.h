@@ -35,7 +35,7 @@ public:
 	virtual void streamSlot10() = 0;
 	virtual void streamSlot11() = 0;
 	virtual void streamSlot12() = 0;
-	virtual void streamSlot13() = 0;
+	virtual bool isLastFrame() = 0;										// slot 13, +0x34: whether the frame index (+0x48) has reached the frame count (+0x3C) less one; InGameUI::update stops a finished movie with it ("name: inferred")
 	virtual bool setVideoBuffer(VideoBuffer *buffer) = 0;					// slot 14, +0x38: 0x00090F88 sizes the buffer for the stream, stores it at +0x2C and returns true (WindowVideoManager::playMovie 0x0053F63D closes the stream when it returns false) ("name: inferred")
 	virtual VideoBuffer *videoBuffer() = 0;								// slot 15, +0x3C
 	virtual void streamSlot16() = 0;

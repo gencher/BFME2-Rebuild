@@ -18,4 +18,8 @@ private:
 	bool m_unk0x04;
 };
 
+// The purchase-science store's free functions (SpellStore.cpp; the map spells them as placeholders).
+bool Rva0043C99AGet();		// whether the store exists and is open (its byte at +0x2A1); callers test the low byte
+void Rva0043D15FUpdate();	// updates the store when it exists
+
 #endif
