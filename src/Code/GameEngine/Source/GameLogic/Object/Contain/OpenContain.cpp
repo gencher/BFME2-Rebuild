@@ -931,6 +931,28 @@ void OpenContain::containSlot33(CommandSourceType cmdSource)
 // FUNCTION: BFME2 0x004650A0 size=132 name=?rva004650A0@Rva004650A0@@QAEAAVAsciiString@@ABH@Z evidence=?:placeholder tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x00465124 size=253 name=??0OpenContainModuleData@@QAE@XZ evidence=N:ledger tier=B hypothesis:cohesion
+OpenContainModuleData::OpenContainModuleData()
+{
+	m_containMax = -1;
+	m_passengersTestCollisionHeight = -1000.0f;
+	m_passengersInTurret = false;
+	m_numberOfExitPaths = 1;
+	m_damagePercentToUnits = 0.0f;
+	m_doorOpenTime = 1;
+	m_allowOwnPlayerInsideOverride = false;
+	m_allowAlliesInside = true;
+	m_allowEnemiesInside = true;
+	m_allowNeutralInside = true;
+	m_showPips = true;
+	m_collidePickup = true;
+	m_ejectPassengersOnDeath = true;
+	m_killPassengersOnDeath = false;
+	m_enabled = true;
+	m_hasObjectStatusOfContained = false;
+	m_modifierToGiveOnExit.clear();
+	m_modifierRequiredTime = 100;
+}
+
 
 // FUNCTION: BFME2 0x0046523D size=34 name=?buildFieldParse@OpenContainModuleData@@SAXAAVMultiIniFieldParse@@@Z evidence=N:ledger tier=B hypothesis:cohesion
 void OpenContainModuleData::buildFieldParse(MultiIniFieldParse &parse)

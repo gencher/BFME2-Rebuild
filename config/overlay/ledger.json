@@ -679,6 +679,63 @@
       "after": "0x002376C6 MATCH; 0x002376CC MATCH"
     },
     {
+      "id": "opencontain-moduledata-condmap-tree-erase",
+      "rva": "0x00254D0B",
+      "op": "add_name",
+      "name": "?_M_erase@?$_Rb_tree@IU?$pair@$$CBIVModelConditionFlags@@@_STL@@U?$_Select1st@U?$pair@$$CBIVModelConditionFlags@@@_STL@@@2@U?$less@I@2@V?$allocator@U?$pair@$$CBIVModelConditionFlags@@@_STL@@@2@@_STL@@AAEXPAU?$_Rb_tree_node@U?$pair@$$CBIVModelConditionFlags@@@_STL@@@2@@Z",
+      "change": "add accepted name: the ledger stand-in is _M_erase of the tree of OpenContainModuleData's map<UnsignedInt, ModelConditionFlags> at +0x4C (BoneSpecificConditionState)",
+      "pin": {
+        "size": 45,
+        "role": "owned",
+        "name": "?freeTree@Rva00254D0B@@QAEXPAURva00254D0BNode@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the recursive subtree erase, no value destructor",
+        "verified": "verify_tu laptop/t5 OpenContain.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "OpenContain.cpp 0x00465124 WRONG_REFERENCE (inconsistent relocation binding on the tree destructor)",
+      "after": "OpenContain.cpp 0x00465124 MATCH"
+    },
+    {
+      "id": "opencontain-moduledata-condmap-tree-clear",
+      "rva": "0x00255CD1",
+      "op": "add_name",
+      "name": "?clear@?$_Rb_tree@IU?$pair@$$CBIVModelConditionFlags@@@_STL@@U?$_Select1st@U?$pair@$$CBIVModelConditionFlags@@@_STL@@@2@U?$less@I@2@V?$allocator@U?$pair@$$CBIVModelConditionFlags@@@_STL@@@2@@_STL@@QAEXXZ",
+      "change": "add accepted name: the ledger stand-in is clear of the tree of OpenContainModuleData's map<UnsignedInt, ModelConditionFlags> at +0x4C (BoneSpecificConditionState)",
+      "pin": {
+        "size": 41,
+        "role": "owned",
+        "name": "?rva00255CD1@Rva00255CD1@@QAEXXZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x00255CD1 (41 bytes) calls _M_erase 0x00254D0B with the root and resets the header",
+        "verified": "verify_tu laptop/t5 OpenContain.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "OpenContain.cpp 0x00465124 WRONG_REFERENCE (inconsistent relocation binding on the tree destructor)",
+      "after": "OpenContain.cpp 0x00465124 MATCH"
+    },
+    {
+      "id": "opencontain-moduledata-condmap-tree-dtor",
+      "rva": "0x00256461",
+      "op": "add_name",
+      "name": "??1?$_Rb_tree@IU?$pair@$$CBIVModelConditionFlags@@@_STL@@U?$_Select1st@U?$pair@$$CBIVModelConditionFlags@@@_STL@@@2@U?$less@I@2@V?$allocator@U?$pair@$$CBIVModelConditionFlags@@@_STL@@@2@@_STL@@QAE@XZ",
+      "change": "add accepted name: the ledger stand-in is the destructor of the tree of OpenContainModuleData's map<UnsignedInt, ModelConditionFlags> at +0x4C (BoneSpecificConditionState)",
+      "pin": {
+        "size": 56,
+        "role": "comdat",
+        "name": "??1Rva00255CD1@@QAE@XZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x00256461 (56 bytes) calls clear 0x00255CD1 and frees the header node through 0x00430830; OpenContainModuleData's constructor unwind entry for the map at +0x4C jumps to the thunk 0x00256641, which jumps here",
+        "verified": "verify_tu laptop/t5 OpenContain.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "OpenContain.cpp 0x00465124 WRONG_REFERENCE (inconsistent relocation binding on the tree destructor)",
+      "after": "OpenContain.cpp 0x00465124 MATCH"
+    },
+    {
       "id": "sciencetype-copy-ptrs-fold",
       "rva": "0x0025BF40",
       "op": "add_name",
@@ -1464,6 +1521,63 @@
       },
       "before": "MISNAMED",
       "after": "MATCH"
+    },
+    {
+      "id": "opencontain-enterexitmap-tree-erase",
+      "rva": "0x00462D08",
+      "op": "add_name",
+      "name": "?_M_erase@?$_Rb_tree@W4ObjectID@@U?$pair@$$CBW4ObjectID@@W4ObjectEnterExitType@@@_STL@@U?$_Select1st@U?$pair@$$CBW4ObjectID@@W4ObjectEnterExitType@@@_STL@@@3@U?$less@W4ObjectID@@@3@V?$allocator@U?$pair@$$CBW4ObjectID@@W4ObjectEnterExitType@@@_STL@@@3@@_STL@@AAEXPAU?$_Rb_tree_node@U?$pair@$$CBW4ObjectID@@W4ObjectEnterExitType@@@_STL@@@2@@Z",
+      "change": "add accepted name: the ledger stand-in (a tree of int to Rva00462D08Mapped) is _M_erase of the tree of OpenContain's map<ObjectID, ObjectEnterExitType> at +0x5C",
+      "pin": {
+        "size": 45,
+        "role": "comdat",
+        "name": "?_M_erase@?$_Rb_tree@HU?$pair@$$CBHURva00462D08Mapped@@@_STL@@U?$_Select1st@U?$pair@$$CBHURva00462D08Mapped@@@_STL@@@2@U?$less@H@2@V?$allocator@U?$pair@$$CBHURva00462D08Mapped@@@_STL@@@2@@_STL@@AAEXPAU?$_Rb_tree_node@U?$pair@$$CBHURva00462D08Mapped@@@_STL@@@2@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x00462D08 (45 bytes) recurses on the right child, saves the left, frees the node through 0x00430830 and loops; the value needs no destructor; the map destructor chain 0x004636C6 -> clear 0x004633D3 -> erase 0x00462D08 is reached from OpenContain's constructor unwind state 4 through the thunk 0x004638E7",
+        "verified": "verify_tu laptop/t5 OpenContain.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "OpenContain.cpp 0x004649F8 WRONG_REFERENCE once OpenContainModuleData's constructor is compiled in the same unit",
+      "after": "OpenContain.cpp 0x004649F8 MATCH"
+    },
+    {
+      "id": "opencontain-enterexitmap-tree-clear",
+      "rva": "0x004633D3",
+      "op": "add_name",
+      "name": "?clear@?$_Rb_tree@W4ObjectID@@U?$pair@$$CBW4ObjectID@@W4ObjectEnterExitType@@@_STL@@U?$_Select1st@U?$pair@$$CBW4ObjectID@@W4ObjectEnterExitType@@@_STL@@@3@U?$less@W4ObjectID@@@3@V?$allocator@U?$pair@$$CBW4ObjectID@@W4ObjectEnterExitType@@@_STL@@@3@@_STL@@QAEXXZ",
+      "change": "add accepted name: the ledger stand-in (a tree of int to Rva00462D08Mapped) is clear of the tree of OpenContain's map<ObjectID, ObjectEnterExitType> at +0x5C",
+      "pin": {
+        "size": 41,
+        "role": "comdat",
+        "name": "?clear@?$_Rb_tree@HU?$pair@$$CBHURva00462D08Mapped@@@_STL@@U?$_Select1st@U?$pair@$$CBHURva00462D08Mapped@@@_STL@@@2@U?$less@H@2@V?$allocator@U?$pair@$$CBHURva00462D08Mapped@@@_STL@@@2@@_STL@@QAEXXZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x004633D3 (41 bytes) calls _M_erase 0x00462D08 with the root and resets the header; the map destructor chain 0x004636C6 -> clear 0x004633D3 -> erase 0x00462D08 is reached from OpenContain's constructor unwind state 4 through the thunk 0x004638E7",
+        "verified": "verify_tu laptop/t5 OpenContain.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "OpenContain.cpp 0x004649F8 WRONG_REFERENCE once OpenContainModuleData's constructor is compiled in the same unit",
+      "after": "OpenContain.cpp 0x004649F8 MATCH"
+    },
+    {
+      "id": "opencontain-enterexitmap-tree-dtor",
+      "rva": "0x004636C6",
+      "op": "add_name",
+      "name": "??1?$_Rb_tree@W4ObjectID@@U?$pair@$$CBW4ObjectID@@W4ObjectEnterExitType@@@_STL@@U?$_Select1st@U?$pair@$$CBW4ObjectID@@W4ObjectEnterExitType@@@_STL@@@3@U?$less@W4ObjectID@@@3@V?$allocator@U?$pair@$$CBW4ObjectID@@W4ObjectEnterExitType@@@_STL@@@3@@_STL@@QAE@XZ",
+      "change": "add accepted name: the ledger stand-in is a tree of int to Rva00462D08Mapped; the body is the destructor of the tree of OpenContain's map<ObjectID, ObjectEnterExitType> at +0x5C (the key and mapped value are four-byte values), reached from OpenContain's constructor unwind state 4 through the thunk 0x004638E7",
+      "pin": {
+        "size": 56,
+        "role": "comdat",
+        "name": "??1?$_Rb_tree@HU?$pair@$$CBHURva00462D08Mapped@@@_STL@@U?$_Select1st@U?$pair@$$CBHURva00462D08Mapped@@@_STL@@@2@U?$less@H@2@V?$allocator@U?$pair@$$CBHURva00462D08Mapped@@@_STL@@@2@@_STL@@QAE@XZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the constructor 0x004649F8 builds the map at +0x5C as its fourth member (unwind state 4) and the unwind entry for that state jumps to the thunk 0x004638E7, which jumps here; the 56-byte body clears the tree through 0x008633D3 and frees the header. The ledger's own parent evidence ties 0x004638E7 to this row, and OpenContain's pruneDeadWanters and onObjectWantsToEnterOrExit are the users of the map",
+        "verified": "verify_tu laptop/t5 OpenContain.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "OpenContain.cpp 0x004649F8 WRONG_REFERENCE once OpenContainModuleData's constructor is compiled in the same unit",
+      "after": "OpenContain.cpp 0x004649F8 MATCH"
     },
     {
       "id": "openclose-asciimap-tree-erase",

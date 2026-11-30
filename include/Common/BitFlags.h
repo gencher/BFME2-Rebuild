@@ -53,7 +53,8 @@ public:
 	// class constructors and DieMuxData's (0x004CE534) call 0x0024CA24 (memset 0x10, returns
 	// this) for a 97..128-bit member, 0x0024C7B3 (memset 0x1C) for a 218-bit one. Compile
 	// check found the member constructor out of line and the local and temporary constructors inline.
-	BitFlags() { memset(m_bits, 0, sizeof(m_bits)); }
+	// Nothrow: OpenContainModuleData's constructor keeps no exception state across its BitFlags member.
+	BitFlags() throw() { memset(m_bits, 0, sizeof(m_bits)); }
 	// Retail passes a BitFlags<218> by value through one out-of-line copy constructor
 	// (COMDAT 0x0004543D, `memcpy(this, src, 0x1C)`), e.g. Player::countObjects' callers.
 	BitFlags(const BitFlags &that) { memcpy(m_bits, that.m_bits, sizeof(m_bits)); }
