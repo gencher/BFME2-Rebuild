@@ -26,9 +26,11 @@ typedef char ProjectedShadowManagerSize[(sizeof(ProjectedShadowManager) == 4) ? 
 extern ProjectedShadowManager *TheProjectedShadowManager; // VA 0x00DEC2D4
 #include "WWMath/Vector3.h"
 class Shadow;
+class Drawable;
 class W3DShadowManager
 {
 public:
+	Shadow *addShadow(RenderObjClass *robj, Shadow::ShadowTypeInfo *shadowInfo, Drawable *draw);	// 0x0009A8D3
 	void removeShadow(Shadow *shadow);	// 0x000518E0 (map: the stdcall placeholder Rva000518E0Thunk; ecx is the manager)
 	Vector3 &getLightPosWorld(int lightIndex);	// &m_lightPosWorld[lightIndex]
 
