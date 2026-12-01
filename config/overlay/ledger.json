@@ -3359,6 +3359,139 @@
       "after": "0x0034EBE8 MATCH"
     },
     {
+      "id": "aigroup-computeindividualdestination-mangling",
+      "rva": "0x0036CC94",
+      "op": "add_name",
+      "name": "?computeIndividualDestination@AIGroup@@SAXPAVCoord3D@@PBV2@PAVObject@@1PBMH@Z",
+      "change": "add accepted name: both ledger spellings mix class and struct keys for Coord3D (PAVCoord3D@@PBU2@ and PAUCoord3D@@PBU2@); with Coord3D a class (retail exports ??0Matrix4D@@QAE@ABVCoord3D@@@Z) the const Coord3D * back-reference is PBV2@",
+      "pin": {
+        "size": 499,
+        "role": "owned",
+        "name": "?computeIndividualDestination@AIGroup@@SAXPAVCoord3D@@PBU2@PAVObject@@1PBMH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the static takes (Coord3D *dest, const Coord3D *groupDest, Object *obj, const Coord3D *center, const Real *facing, Int mode): it writes [arg0], reads [arg1] and [arg3], and groupMoveToPosition 0x00372571 pushes &dest, &goal, the unit, &center, parms->facing and the move type; the compiled body is byte-identical and the judge reports MISNAMED only on the key letter",
+        "verified": "verify_tu mac/cr11 AIGroup.cpp --base 50399494a --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "AIGroup.cpp 0x0036CC94 MISNAMED",
+      "after": "AIGroup.cpp 0x0036CC94 MATCH"
+    },
+    {
+      "id": "aigroup-groupdospecialpower-cmdsource",
+      "rva": "0x0036D869",
+      "op": "add_name",
+      "name": "?groupDoSpecialPower@AIGroup@@QAE_NIIW4CommandSourceType@@@Z",
+      "change": "add accepted name: the third argument the ledger spells as an int is the command source",
+      "pin": {
+        "size": 409,
+        "role": "owned",
+        "name": "?groupDoSpecialPower@AIGroup@@QAE_NIIH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "argument 3 is compared with 0 (CMD_FROM_PLAYER) before the AI's +0x3C5 test and stored into AIUpdateInterface::m_lastCommandSource (+0x48, read back by the folded getter slot 143 as a CommandSourceType); arguments 1 and 2 are Zero Hour's special power ID and command options (findSpecialPowerTemplateByID, ActionManager::canDoSpecialPower 0x0041CCD5, Object::doSpecialPower 0x0028DF48)",
+        "verified": "verify_tu mac/cr11 AIGroup.cpp --base 50399494a --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "AIGroup.cpp 0x0036D869 MISNAMED",
+      "after": "AIGroup.cpp 0x0036D869 MATCH"
+    },
+    {
+      "id": "aigroup-groupdospecialpoweratlocation-cmdsource",
+      "rva": "0x0036DA02",
+      "op": "add_name",
+      "name": "?groupDoSpecialPowerAtLocation@AIGroup@@QAE_NIPBVCoord3D@@PBVObject@@IW4CommandSourceType@@@Z",
+      "change": "add accepted name: the fifth argument the ledger spells as an int is the command source",
+      "pin": {
+        "size": 440,
+        "role": "owned",
+        "name": "?groupDoSpecialPowerAtLocation@AIGroup@@QAE_NIPBVCoord3D@@PBVObject@@IH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "argument 5 is compared with 0 (CMD_FROM_PLAYER) before the AI's +0x3C5 test and before Object 0x00293105, and stored into AIUpdateInterface::m_lastCommandSource (+0x48); arguments 1..4 go to findSpecialPowerTemplateByID, ActionManager::canDoSpecialPowerAtLocation 0x0041D60B and Object::doSpecialPowerAtLocation 0x0028E0F9 as in Zero Hour (without the angle)",
+        "verified": "verify_tu mac/cr11 AIGroup.cpp --base 50399494a --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "AIGroup.cpp 0x0036DA02 MISNAMED",
+      "after": "AIGroup.cpp 0x0036DA02 MATCH"
+    },
+    {
+      "id": "aigroup-groupoverridespecialpowerdestination-types",
+      "rva": "0x0036E1F7",
+      "op": "add_name",
+      "name": "?groupOverrideSpecialPowerDestination@AIGroup@@QAEXW4SpecialPowerType@@PBVCoord3D@@W4CommandSourceType@@@Z",
+      "change": "add accepted name: the ledger spells Zero Hour's groupOverrideSpecialPowerDestination(SpecialPowerType, const Coord3D *, CommandSourceType) with three ints",
+      "pin": {
+        "size": 56,
+        "role": "owned",
+        "name": "?groupOverrideSpecialPowerDestination@AIGroup@@QAEXHHH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the body is Zero Hour's: for each member, Object 0x0028BD5D (findSpecialPowerWithOverridableDestination) with the first argument, then the result's SpecialPowerUpdateInterface slot 5 (setSpecialPowerOverridableDestination(const Coord3D *)) with the second; the third (the command source) is not read (ret 0xC)",
+        "verified": "verify_tu mac/cr11 AIGroup.cpp --base 50399494a --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "AIGroup.cpp 0x0036E1F7 MISNAMED",
+      "after": "AIGroup.cpp 0x0036E1F7 MATCH"
+    },
+    {
+      "id": "aigroup-privategatherandmoveinformationtoposition-types",
+      "rva": "0x003724B8",
+      "op": "add_name",
+      "name": "?privateGatherAndMoveInFormationToPosition@AIGroup@@QAE_NPBVCoord3D@@W4CommandSourceType@@HPAVObject@@_N@Z",
+      "change": "add accepted name: the ledger spells the five arguments and the Bool result as ints and a char",
+      "pin": {
+        "size": 137,
+        "role": "owned",
+        "name": "?privateGatherAndMoveInFormationToPosition@AIGroup@@QAEDHHHHH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "argument 1 goes to computeGroundPath 0x0036D3A3 and moveFormationToPos 0x00371166 as the const Coord3D * position, argument 2 to both as the CommandSourceType, argument 3 to createFormation 0x005494A0 and moveFormationToPos as the Int mode, argument 5 to moveFormationToPos's Bool; argument 4 is groupMoveToPosition's ignore-obstacle Object (parms +0x08, also passed by groupGatherAndMoveInFormationToPosition 0x00372C22); callers test al",
+        "verified": "verify_tu mac/cr11 AIGroup.cpp --base 50399494a --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "AIGroup.cpp 0x003724B8 MISNAMED and its caller 0x00372B09 WRONG_REFERENCE",
+      "after": "AIGroup.cpp 0x003724B8 and 0x00372B09 MATCH"
+    },
+    {
+      "id": "aigroup-groupgatherandmoveinformationtoposition-types",
+      "rva": "0x00372C22",
+      "op": "add_name",
+      "name": "?groupGatherAndMoveInFormationToPosition@AIGroup@@QAEXPBVCoord3D@@W4CommandSourceType@@PAVObject@@_N@Z",
+      "change": "add accepted name: the ledger spells the four arguments as ints",
+      "pin": {
+        "size": 82,
+        "role": "owned",
+        "name": "?groupGatherAndMoveInFormationToPosition@AIGroup@@QAEXHHHH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the arguments go unchanged to privateGatherAndMoveInFormationToPosition 0x003724B8 (position, command source, mode 0, ignore-obstacle object, Bool) and the position and command source to groupMoveToPosition 0x00372571's move parms",
+        "verified": "verify_tu mac/cr11 AIGroup.cpp --base 50399494a --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "AIGroup.cpp 0x00372C22 MISNAMED",
+      "after": "AIGroup.cpp 0x00372C22 MATCH"
+    },
+    {
+      "id": "aigroup-groupgatherandattackinformationtoposition-types",
+      "rva": "0x00372C74",
+      "op": "add_name",
+      "name": "?groupGatherAndAttackInFormationToPosition@AIGroup@@QAEXPBVCoord3D@@W4CommandSourceType@@PAVObject@@_N@Z",
+      "change": "add accepted name: the ledger spells the four arguments as ints",
+      "pin": {
+        "size": 52,
+        "role": "owned",
+        "name": "?groupGatherAndAttackInFormationToPosition@AIGroup@@QAEXHHHH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the arguments go to privateGatherAndMoveInFormationToPosition 0x003724B8 with mode 1, and the position and command source to groupAttackMoveToPosition 0x00372B09 (const Coord3D *, Int, CommandSourceType)",
+        "verified": "verify_tu mac/cr11 AIGroup.cpp --base 50399494a --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "AIGroup.cpp 0x00372C74 MISNAMED",
+      "after": "AIGroup.cpp 0x00372C74 MATCH"
+    },
+    {
       "id": "mineshaftportalnetworkmanager-hasusablenetwork-typed",
       "rva": "0x00373278",
       "op": "add_name",

@@ -36,6 +36,8 @@ public:
 	bool canMakeObjectDefector(const Object *obj, const Object *objectToMakeDefector, CommandSourceType commandSource);
 	bool canGetRepairedAt(const Object *obj, const Object *repairDock, CommandSourceType commandSource); // 0x0041BBE4 (AIUpdateInterface::privateGetRepaired 0x0026DDBB)
 	bool canGetHealedAt(const Object *obj, const Object *healDest, CommandSourceType commandSource); // 0x0041BE93 (AIUpdateInterface::privateGetHealed 0x0026DD89)
+	bool canDoSpecialPower(const Object *obj, const SpecialPowerTemplate *power, CommandSourceType commandSource, unsigned int commandOptions, bool flag); // 0x0041CCD5 (AIGroup::groupDoSpecialPower 0x0036D869)
+	bool canDoSpecialPowerAtLocation(const Object *obj, const Coord3D *loc, CommandSourceType commandSource, const SpecialPowerTemplate *power, const Object *objectInWay, unsigned int commandOptions, bool flag); // 0x0041D60B (AIGroup::groupDoSpecialPowerAtLocation 0x0036DA02)
 	bool canDoSpecialPowerAtObject(const Object *source, const Object *target, CommandSourceType commandSource, const SpecialPowerTemplate *power, unsigned int commandOptions, bool flag); // 0x0041CFCC (GrabPassengerSpecialPower::doSpecialPowerAtObject 0x004C504E)
 	bool canEnterObject(const Object *obj, const Object *target, CommandSourceType commandSource, CanEnterType modifier, bool flag, bool *outFlag); // 0x0041C2D0 (the map files it under class BFMEActionManager; every other ActionManager row and the function-local statics of canDoSpecialPowerAtObject/canTransferSuppliesAt say ActionManager)
 	bool Rva0041B94AGet(Object *obj, Object *target, int commandSource); // 0x0041B94A (AIUpdateInterface::privateMoveToObject 0x0026472F)

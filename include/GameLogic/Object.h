@@ -111,6 +111,7 @@ public:
 class ObjectSMCHelper;
 class FoundationAIUpdateInterface;
 class BloodthirstyUpdateInterface;
+class SpecialPowerUpdateInterface;
 class Player;
 class CommandButton;
 class PolygonTrigger;
@@ -204,7 +205,7 @@ public:
 	void getInterpolationTranslation(Coord3D *pos) const;		// 0x0028E8D4: the translation of getInterpolationTransform
 	const Coord3D *getNextPosition() const;						// 0x001E434A: m_nextPosition while set
     Bool rva0028B35B(const Object *other) const;	// 0x0028B35B (CollisionShouldCollide 0x0028C0E3 forwards to it)
-    void *rva0028BD5D(int) const;
+    SpecialPowerUpdateInterface *rva0028BD5D(int) const;	// 0x0028BD5D: the first special-power update whose overridable destination is active (Zero Hour's findSpecialPowerWithOverridableDestination; the argument is not read)
     void setLayer(PathfindLayerEnum);
     void setDestinationLayer(PathfindLayerEnum layer);	// 0x0028B525 (Zero Hour's name: a plain store to +0x40C; AIUpdateInterface::loadPostProcess 0x002686A4 restores it after re-registering the goal)
     bool rva0028F518();
@@ -653,6 +654,9 @@ public:
 	Bool rva0028B3A6() const;								// 0x0028B3A6 (49 B; bool, used by canSelectionSalvage)
 	CanAttackResult getAbleToAttackSpecificObject(AbleToAttackType t, const Object *target, CommandSourceType cmdSource) const;	// 0x0028D051
 	BloodthirstyUpdateInterface *rva0028C1A9() const;					// 0x0028C1A9
+	Bool rva0028B38D() const;	// 0x0028B38D: the AI's slot 90 answer, false without an AI (AIGroup::groupAttackObjectPrivate tests al)
+	void rva0028C20F(Int value);	// 0x0028C20F: every behavior's slot 27 interface whose slot 0 answers the value runs its slot 2
+	void doReviveCommandButton(Int index, CommandSourceType cmdSource);	// 0x0029725B (the map's placeholder BfmeK1094::bfmeApplyABG): does the index-th REVIVE (command 0x2E) button of the object's command set
 
 protected:
 	// Thing (table 0x00BFC300 at +0); slot 7 is the deleting destructor 0x0029A10F.
