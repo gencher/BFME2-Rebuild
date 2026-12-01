@@ -63,9 +63,6 @@ void MineshaftPortalBehaviourModuleData::buildFieldParse(MultiIniFieldParse &par
 MineshaftPortalBehaviour::MineshaftPortalBehaviour(Thing *thing, const ModuleData *moduleData)
 	: UpdateModule(thing, moduleData)
 {
-	m_unk0x34 = 0;
-	m_unk0x38 = false;
-	m_unk0x39 = true;
 }
 
 // FUNCTION: BFME2 0x003730F6 size=6 name=?Rva003730F6Get@@YAHXZ evidence=?:placeholder tier=B hypothesis:cohesion

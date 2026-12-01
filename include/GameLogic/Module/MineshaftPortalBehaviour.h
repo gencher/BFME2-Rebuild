@@ -31,6 +31,7 @@ public:
 class MineshaftPortalState : public CreateModuleInterface
 {
 public:
+	MineshaftPortalState() : m_unk0x34(0), m_unk0x38(false), m_unk0x39(true) {}
 	virtual void onCreate() {}
 	virtual void onBuildComplete();
 	virtual void vslot02() {}
