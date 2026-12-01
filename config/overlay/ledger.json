@@ -4648,6 +4648,26 @@
       },
       "before": "WRONG_REFERENCE (compiled ??1FontDesc@@QAE@XZ not accepted)",
       "after": "MATCH"
+    },
+    {
+      "id": "accumulateonlinemiscprefs-psplayerstats",
+      "rva": "0x00384A62",
+      "op": "set_name",
+      "replace": true,
+      "name": "?accumulateOnlineMiscPrefs@@YAXPAVPSPlayerStats@@@Z",
+      "change": "the parameter is GameSpy's persistent-storage PSPlayerStats record, not an invented OnlineMiscProfileStats struct: the only caller 0x0038725F passes the PSPlayerStats it builds from the profile reply; the function reads the profile id at +0x150 and adds the MiscPref digits to the desync (+0x140) and disconnect (+0x13C) counters, as Zero Hour's updateAdditionalGameSpyDisconnections does on stats->desyncs/stats->discons",
+      "pin": {
+        "size": 887,
+        "role": "owned",
+        "name": "?accumulateOnlineMiscPrefs@@YAXPAUOnlineMiscProfileStats@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the caller at 0x0078736D pushes the address of a local built with the PSPlayerStats-sized stats helpers; body mirrors the donor function: id test, then six MiscPref keys '0'..'5' through abs(atoi) into two counters",
+        "verified": "verify_tu --overlay-effect PeerDefs.cpp"
+      },
+      "before": "MISSING",
+      "after": "MATCH"
     }
   ]
 }

@@ -16,7 +16,12 @@ public:
 	~PSPlayerStats();							// out of line (GameSpyInfo's constructor registers it for unwinding, so it releases strings)
 	void reset();								// 0x00552CB8 (the map spells it on a placeholder class)
 
-	unsigned char m_unk0x00[0x548];				// +0x00
+	unsigned char m_unk0x00[0x13C];				// +0x00
+	Int discons;								// +0x13C
+	Int desyncs;								// +0x140
+	unsigned char m_unk0x144[0xC];				// +0x144
+	Int id;										// +0x150
+	unsigned char m_unk0x154[0x3F4];			// +0x154
 };
 typedef char PSPlayerStatsSize[(sizeof(PSPlayerStats) == 0x548) ? 1 : -1];
 
