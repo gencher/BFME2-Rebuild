@@ -13,9 +13,9 @@
 #include "Common/BitFlags.h"
 #include "Common/BfmeFixedObject60.h"
 #include "Common/NameKeyGenerator.h"
+#include "GameClient/AnimConditionInfo.h"
 
 // Record types the vectors hold; only their sizes are recovered.
-struct BfmeVectorRecord64 { Byte m_unk0x00[64]; };
 struct BfmePod32 { Byte m_unk0x00[32]; };
 struct BfmeAnimRecord24
 {
@@ -45,7 +45,7 @@ struct BfmePod248
 
 	AsciiString m_name;												// 0x00
 	BitFlags<591> m_conditions;										// 0x04
-	std::vector<BfmeVectorRecord64> m_records;						// 0x50
+	std::vector<AnimConditionAnimation> m_records;					// 0x50: the animations
 	UnsignedInt m_unk0x5C;											// 0x5C
 	UnsignedInt m_unk0x60;											// 0x60
 	Bool m_unk0x64;													// 0x64
@@ -60,7 +60,7 @@ struct BfmePod248
 	Bool m_unk0x9D;													// 0x9D
 	std::map<NameKeyType, PristineBoneInfo> m_bones;				// 0xA0
 	std::vector<BfmeFixedObject60> m_fixedObjects[6];				// 0xAC
-	Bool m_unk0xF4;													// 0xF4
+	UnsignedByte m_validStuff;										// 0xF4: cached-state bits (8: the weapon barrels are found)
 };
 typedef char BfmePod248Size[(sizeof(BfmePod248) == 0xF8) ? 1 : -1];
 

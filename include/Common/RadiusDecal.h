@@ -27,6 +27,7 @@ public:
 	void clear();
 	void update();					// 0x00330F98
 	void setPosition(const Coord3D &pos);
+	void Rva00330E15(const Coord3D &dir);	// copies dir into the decal's direction (+0x14)
 	void setOpacity(Real opacity);
 	void xferRadiusDecal(Xfer *xfer);	// 0x00330F7D (Zero Hour's name: RadiusDecalTemplate::xferRadiusDecalTemplate 0x00330EE0 sits just before it)
 
