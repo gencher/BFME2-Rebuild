@@ -19,6 +19,14 @@
 #include "GameLogic/AIPathfind.h"
 #include "GameLogic/Module/AIUpdate.h"
 #include "GameLogic/Object.h"
+#include "GameLogic/BuildListInfo.h"
+#include "Common/Region3D.h"
+#include "Common/ThingFactory.h"
+#include "Common/ThingTemplate.h"
+#include "Common/KindOf.h"
+#include <math.h>
+
+static const Real PI = 3.14159265359f;
 
 // Edges: left=no-edge-evidence right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:Z, hypothesis:cohesion, hypothesis:name:invented
@@ -214,6 +222,113 @@ Bool AISkirmishPlayer::checkBridges(Object *unit, Waypoint *way)
 // FUNCTION: BFME2 0x004EF73A size=323 name=?isAGoodIdeaToBuildTeam@AISkirmishPlayer@@MAE_NPAVTeamPrototype@@@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x004EF87D size=668 name=?adjustBuildList@AISkirmishPlayer@@IAEXPAVBuildListInfo@@@Z evidence=N:ledger tier=A
+void AISkirmishPlayer::adjustBuildList(BuildListInfo *list)
+{
+	Bool foundStart = false;
+	Coord3D startPos;
+
+	// Find our command center location.
+	Object *obj;
+	for (obj = TheGameLogic->getFirstObject(); obj; obj = obj->getNextObject())
+	{
+		Player *owner = obj->getControllingPlayer();
+		if (owner == m_player)
+		{
+			// See if it's a command center.
+			if (obj->isKindOf(KINDOF_COMMANDCENTER))
+			{
+				foundStart = true;
+				startPos = *obj->getPosition();
+				m_player->onStructureUndone(obj);
+				TheAI->pathfinder()->RemoveObjectFromPathfindMap(obj);
+				TheGameLogic->destroyObject(obj);
+				break;
+			}
+		}
+	}
+	if (!foundStart)
+		return;
+
+	// Find the location of the command center in the build list.
+	Bool foundInBuildList = false;
+	Coord3D buildPos;
+	BuildListInfo *cur = list;
+	while (cur)
+	{
+		const ThingTemplate *tTemplate = TheThingFactory->findTemplate(cur->getTemplateName());
+		if (tTemplate && tTemplate->isKindOf(KINDOF_COMMANDCENTER))
+		{
+			foundInBuildList = true;
+			buildPos = *cur->getLocation();
+			cur->setInitiallyBuilt(true);
+		}
+		cur = cur->m_next;
+	}
+	Region3D bounds;
+	TheTerrainLogic->getMaximumPathfindExtent(&bounds);
+	/* calculate section of 3x3 grid:
+		6 7 8
+		3 4 5
+		0 1 2 */
+
+	Int gridIndex = 0;
+	if (startPos.x > bounds.lo.x + bounds.width() / 3)
+		gridIndex++;
+	if (startPos.x > bounds.lo.x + 2 * bounds.width() / 3)
+		gridIndex++;
+
+	if (startPos.y > bounds.lo.y + bounds.height() / 3)
+		gridIndex += 3;
+	if (startPos.y > bounds.lo.y + 2 * bounds.height() / 3)
+		gridIndex += 3;
+
+	Real angle = 0;
+	if (TheAI->getAiData()->m_rotateSkirmishBases)
+	{
+		switch (gridIndex)
+		{
+			case 0: angle = 0; break;
+			case 1: angle = PI / 4; break; // 45 degrees.
+			case 2: angle = PI / 2; break; // 90 degrees.
+			case 3: angle = -PI / 4; break; // -45 degrees.
+			case 4: angle = 0; break;
+			case 5: angle = 3 * PI / 4; break; // 135 degrees.
+			case 6: angle = -PI / 2; break; // -90 degrees.
+			case 7: angle = -3 * PI / 4; break; // -135 degrees.
+			case 8: angle = PI; break; // 180 degrees.
+		}
+	}
+
+	angle += 3 * PI / 4;
+
+	Real s = sin(angle);
+	Real c = cos(angle);
+
+	cur = list;
+	while (cur)
+	{
+		const ThingTemplate *tTemplate = TheThingFactory->findTemplate(list->getTemplateName());
+		if (tTemplate && tTemplate->isKindOf(KINDOF_COMMANDCENTER))
+		{
+			foundInBuildList = true;
+			const Coord3D *loc = cur->getLocation();
+			Coord3D curPos;
+			curPos.x = loc->x;
+			curPos.y = loc->y;
+			curPos.z = loc->z;
+			// Transform to new coords.
+			curPos.x -= buildPos.x;
+			curPos.y -= buildPos.y;
+			Real newX = curPos.x * c - curPos.y * s;
+			Real newY = curPos.y * c + curPos.x * s;
+			curPos.x = newX + startPos.x;
+			curPos.y = newY + startPos.y;
+			cur->setLocation(curPos);
+			cur->setAngle(cur->getAngle());
+		}
+		cur = cur->m_next;
+	}
+}
 
 // FUNCTION: BFME2 0x004EFB3D size=622 name=?acquireEnemy@AISkirmishPlayer@@IAEXXZ evidence=N:ledger tier=A
 
