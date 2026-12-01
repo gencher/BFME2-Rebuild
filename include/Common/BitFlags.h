@@ -67,6 +67,22 @@ public:
 	// Zero Hour's two-bit form; emitted out of line for BitFlags<218> at 0x0006EE7A (28 bytes: memset 0x1C, two ors;
 	// Drawable::setIndicatorColor 0x002741DE calls it).
 	BitFlags(BogusInitType k, Int idx1, Int idx2) { memset(m_bits, 0, sizeof(m_bits)); set(idx1); set(idx2); }
+	// Zero Hour's three- and four-bit forms (retail keeps an out-of-line BitFlags<218> copy of the three-bit one).
+	BitFlags(BogusInitType k, Int idx1, Int idx2, Int idx3) { memset(m_bits, 0, sizeof(m_bits)); set(idx1); set(idx2); set(idx3); }
+	BitFlags(BogusInitType k, Int idx1, Int idx2, Int idx3, Int idx4) { memset(m_bits, 0, sizeof(m_bits)); set(idx1); set(idx2); set(idx3); set(idx4); }
+	// Zero Hour's five-bit form; retail emits the BitFlags<218> copy out of line at 0x002618FA (129 bytes: memset 0x1C, then five ors). Nothrow:
+	// CastleBehaviorModuleData's constructor 0x0039A027 builds a temporary with the five-bit form and keeps
+	// no exception state across the call.
+	BitFlags(BogusInitType k, Int idx1, Int idx2, Int idx3, Int idx4, Int idx5) throw()
+	{
+		memset(m_bits, 0, sizeof(m_bits)); set(idx1); set(idx2); set(idx3); set(idx4); set(idx5);
+	}
+	// Zero Hour's twelve-bit form, the last of its constructor set.
+	BitFlags(BogusInitType k, Int idx1, Int idx2, Int idx3, Int idx4, Int idx5, Int idx6, Int idx7, Int idx8, Int idx9, Int idx10, Int idx11, Int idx12)
+	{
+		memset(m_bits, 0, sizeof(m_bits)); set(idx1); set(idx2); set(idx3); set(idx4); set(idx5); set(idx6);
+		set(idx7); set(idx8); set(idx9); set(idx10); set(idx11); set(idx12);
+	}
 
 	// One form for every instantiation (BitFlags11.h's too): Zero Hour's test is STLport's
 	// bitset<N>::test(size_t), so the index is unsigned at the call. Judged on all 272

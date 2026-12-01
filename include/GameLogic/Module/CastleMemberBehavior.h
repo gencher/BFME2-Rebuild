@@ -18,6 +18,9 @@
 class Thing;
 class ModuleData;
 class Xfer;
+class ModelConditionFlags;
+
+class CastleMemberBehaviorModuleData;
 
 class CastleMemberBehavior : public BehaviorModule, public DamageModuleInterface
 {
@@ -33,12 +36,22 @@ public:
 
 	virtual NameKeyType getModuleNameKey() const;
 	Bool checkValid();
+	// 0x00395C80, a CastleBehavior::apply callback: 0 when the object's CastleMemberBehavior has reached
+	// rubble and counts for the castle-breached EVA event, else 1.
+	static Int notBreached(Object *object, Int);
+	// 0x00395BCB: starts the BeingBuiltSound when BASE_BUILD is set and stops it when it is cleared
+	// (CastleBehavior::clearAndSetModelConditionFlags 0x003979FB calls it).
+	void onModelConditionsChanged(const ModelConditionFlags &clearFlags, const ModelConditionFlags &setFlags);
+	// The member's module data: CastleBehavior::playEvaEventsForCastlePacking reads the three
+	// CampDestroyed EVA events of the keep's member through [member+4].
+	const CastleMemberBehaviorModuleData *getCastleMemberModuleData() const { return (const CastleMemberBehaviorModuleData *)getModuleData(); }
 
 protected:
 	virtual const char *GetSnapshotName() const;
 	virtual void xfer(Xfer *xfer);
 	virtual ~CastleMemberBehavior();
 
+public:
 	ObjectID m_14;					// 0x14
 	ObjectID m_castleID;			// Identifies the castle whose damage record this member updates.
 	UnsignedInt m_1C;				// 0x1C
