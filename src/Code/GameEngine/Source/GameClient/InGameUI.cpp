@@ -2689,4 +2689,216 @@ void InGameUI::reset()
 }
 
 // FUNCTION: BFME2 0x002A61A9 size=2152 name=??0InGameUI@@QAE@XZ evidence=N:ledger tier=A
+InGameUI::InGameUI() :
+	m_formationPreviewFadeFrame(0),
+	m_formationPreviewShown(false),
+	m_formationPreviewActive(false),
+	m_formationDirectionValid(false),
+	m_formationType(-1),
+	m_firingArcTargetValid(false),
+	m_buildPlacementMode(0),
+	m_notificationBox(new InGameNotificationBoxMovieClip),
+	m_heroInitialSpawnNotificationTimeout(0.0f),
+	m_heroRespawnNotificationTimeout(0.0f),
+	m_heroDeathNotificationTimeout(0.0f),
+	m_heroEarnedAwardNotificationTimeout(0.0f)
+{
+	Int i;
+
+	m_inputEnabled = true;
+	m_engineInputEnabled = true;
+	m_dragSelecting = false;
+	m_moveHintIndex = 0;
+	m_selectCount = 0;
+	m_frameSelectionChanged = 0;
+	m_maxSelectCount = -1;
+	m_isScrolling = FALSE;
+	m_isSelecting = FALSE;
+	m_mouseMode = 0;
+	m_mouseModeCursor = Mouse::ARROW;
+	m_mousedOverDrawableID = INVALID_DRAWABLE_ID;
+
+	m_currentlyPlayingMovie.clear();
+	m_militarySubtitle = NULL;
+	m_noticeDisplay = new IngameNoticeDisplay;
+	m_noticeDisplay->init();
+	m_inWaypointMode = FALSE;
+	m_8C5 = FALSE;
+	m_clientQuiet = FALSE;
+
+	m_messageColor1 = GameMakeColor(255, 255, 255, 255);
+	m_messageColor2 = GameMakeColor(180, 180, 180, 255);
+	m_messagePosition.x = 10;
+	m_messagePosition.y = 10;
+	m_messagePositionLW.x = 10;
+	m_messagePositionLW.y = 10;
+	m_messageFont.set("Arial");
+	m_messagePointSize = 10;
+	m_messageBold = FALSE;
+	m_messageDelayMS = 5000;
+
+	m_militaryCaptionColor.red = 200;
+	m_militaryCaptionColor.green = 200;
+	m_militaryCaptionColor.blue = 30;
+	m_militaryCaptionColor.alpha = 255;
+	m_militaryCaptionPosition.x = 0.5f;
+	m_militaryCaptionPosition.y = 0.01f;
+	m_militaryCaptionCentered = TRUE;
+
+	m_militaryCaptionTitleFont.set("Courier");
+	m_militaryCaptionTitlePointSize = 12;
+	m_militaryCaptionTitleBold = TRUE;
+
+	m_militaryCaptionFont.set("Courier");
+	m_militaryCaptionPointSize = 12;
+	m_militaryCaptionBold = FALSE;
+
+	m_militaryCaptionDelayMS = 750;
+
+	m_tooltipsDisabledUntil = 0;
+
+	memset(m_formationArrows, 0, sizeof(m_formationArrows));
+
+	// init hint lists
+	for (i = 0; i < 25; i++)
+	{
+		m_moveHint[i].pos.zero();
+		m_moveHint[i].frame = 0;
+		m_moveHint[i].expired = false;
+	}
+
+	for (i = 0; i < MAX_BUILD_PROGRESS; i++)
+	{
+		m_buildProgress[i].m_thingTemplate = NULL;
+		m_buildProgress[i].m_percentComplete = 0.0f;
+		m_buildProgress[i].m_control = NULL;
+	}
+
+	m_currentCommand = NULL;
+
+	// allocate an array for the placement icons
+	m_placeIcon = new PlacementIcon[TheWritableGlobalData->m_maxLineBuildObjects];
+	for (i = 0; i < TheWritableGlobalData->m_maxLineBuildObjects; i++)
+		m_placeIcon[i].m_drawable = NULL;
+	m_pendingPlaceType = NULL;
+	m_pendingPlaceSourceObjectID = INVALID_ID;
+	m_placeAnchorStart.x = m_placeAnchorStart.y = 0;
+	m_placeAnchorEnd.x = m_placeAnchorEnd.y = 0;
+	m_placeAnchorInProgress = FALSE;
+
+	m_videoStream = NULL;
+	m_cameoVideoStream = NULL;
+
+	// message info
+	for (i = 0; i < 6; i++)
+	{
+		m_uiMessages[i].fullText.clear();
+		m_uiMessages[i].displayString = NULL;
+		m_uiMessages[i].timestamp = 0;
+		m_uiMessages[i].color = 0;
+	}
+
+	m_replayWindow = NULL;
+	m_messagesOn = TRUE;
+
+	m_superweaponPosition.x = 0.7f;
+	m_superweaponPosition.y = 0.7f;
+	m_superweaponFlashDuration = 1.0f;
+	m_superweaponNormalFont.set("Arial");
+	m_superweaponNormalPointSize = 10;
+	m_superweaponNormalBold = FALSE;
+	m_superweaponReadyFont.set("Arial");
+	m_superweaponReadyPointSize = 10;
+	m_superweaponReadyBold = FALSE;
+
+	m_superweaponFlashColor = GameMakeColor(255, 255, 255, 255);
+	m_superweaponLastFlashFrame = 0;
+	m_superweaponUsedFlashColor = TRUE;	// so next one is false
+	m_superweaponHiddenByScript = FALSE;
+
+	m_namedTimerPosition.x = 0.5f;
+	m_namedTimerPosition.y = 0.01f;
+	m_namedTimerOffsetY = 0.0f;
+	m_namedTimerCentered = FALSE;
+	m_namedTimerFlashDuration = 1.0f;
+	m_namedTimerNormalFont.set("Arial");
+	m_namedTimerNormalPointSize = 10;
+	m_namedTimerNormalBold = FALSE;
+	m_namedTimerReadyFont.set("Arial");
+	m_namedTimerReadyPointSize = 10;
+	m_namedTimerReadyBold = FALSE;
+
+	m_namedTimerNormalColor = GameMakeColor(255, 255, 0, 255);
+	m_namedTimerReadyColor = GameMakeColor(255, 0, 255, 255);
+	m_namedTimerFlashColor = GameMakeColor(0, 255, 255, 255);
+	m_namedTimerLastFlashFrame = 0;
+	m_namedTimerUsedFlashColor = TRUE;	// so next one is false
+	m_showNamedTimers = TRUE;
+
+	m_floatingTextTimeOut = BfmeClientFramesPerSecond / 3;
+	m_floatingTextMoveUpSpeed = 1.0f;
+	m_floatingTextMoveVanishRate = 0.1f;
+
+	m_drawableCaptionFont.set("Arial");
+	m_drawableCaptionPointSize = 10;
+	m_drawableCaptionBold = FALSE;
+	m_drawableCaptionColor = GameMakeColor(255, 255, 255, 255);
+
+	m_helpBoxNameFont.name.set("Albertus MT");
+	m_helpBoxNameFont.size = 16;
+	m_helpBoxNameFont.bold = FALSE;
+	m_helpBoxNameFont.color = GameMakeColor(255, 255, 255, 255);
+	m_helpBoxCostFont.name.set("Albertus MT");
+	m_helpBoxCostFont.size = 14;
+	m_helpBoxCostFont.bold = FALSE;
+	m_helpBoxCostFont.color = GameMakeColor(255, 204, 0, 255);
+	m_helpBoxShortcutFont.name.set("Albertus MT");
+	m_helpBoxShortcutFont.size = 14;
+	m_helpBoxShortcutFont.bold = FALSE;
+	m_helpBoxShortcutFont.color = GameMakeColor(255, 204, 0, 255);
+	m_helpBoxDescriptionFont.name.set("Albertus MT");
+	m_helpBoxDescriptionFont.size = 14;
+	m_helpBoxDescriptionFont.bold = FALSE;
+	m_helpBoxDescriptionFont.color = GameMakeColor(255, 204, 0, 255);
+
+	m_drawRMBScrollAnchor = FALSE;
+	m_moveRMBScrollAnchor = FALSE;
+	m_displayedMaxWarning = FALSE;
+
+	m_idleWorkerWin = NULL;
+	m_currentIdleWorkerDisplay = -1;
+
+	m_inWaypointMode = false;
+	m_inForceAttackMode = false;
+	m_inForceMoveMode = false;
+	m_8BA = false;
+
+	m_radiusCursorType = 0;
+	m_radiusCursorUseWeaponScatterRadius = NAMEKEY_INVALID;
+
+	m_soloNexusSelectedDrawableID = INVALID_DRAWABLE_ID;
+
+	clearSelectionPolygon();
+	m_selectionPolygonActive = false;
+	m_selectionPolygonBounds.lo.x = 0;
+	m_selectionPolygonBounds.lo.y = 0;
+	m_selectionPolygonBounds.hi.x = 0;
+	m_selectionPolygonBounds.hi.y = 0;
+
+	m_keyboardScrollLeft = false;
+	m_keyboardScrollRight = false;
+	m_keyboardScrollUp = false;
+	m_keyboardScrollDown = false;
+	m_cameraRotatingLeft = false;
+	m_cameraRotatingRight = false;
+	m_cameraZoomingIn = false;
+	m_cameraZoomingOut = false;
+	m_8C8 = 0;
+	m_unitHelpTextDelay = 0;
+
+	if (TheMouse)
+		TheMouse->setMouseText(UnicodeString::TheEmptyString, NULL, NULL);
+
+	TheResourceEntryCollector.clear();
+}
 
