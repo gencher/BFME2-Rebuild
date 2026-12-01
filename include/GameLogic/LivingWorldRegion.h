@@ -68,6 +68,8 @@ private:
 	AsciiString m_fortressDisplayName;			// +0x124: the text key of the fortress name
 	AsciiString m_fortressDisplayDescription;		// +0x128: the text key of the fortress description
 public:
+	int getOwnerPlayerID() const { return m_ownerPlayerID; }
+
 	int m_regionID;					// +0x12C (LivingWorldRegionManager::findPendingBattleByRegionID 0x0020E53D compares it)
 	unsigned char m_unk0x130[0x13C - 0x130];		// +0x130 not recovered
 	int m_ownerPlayerID;					// +0x13C (GetNumRegionsOwned 0x002E1001 compares it to the player ID)

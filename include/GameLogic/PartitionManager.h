@@ -144,6 +144,7 @@ public:
 
  // 0x007397D0 (map: ?rva007397D0@Rva007397D0@@QAEXXZ): PlayerList::refreshObservedPlayerView 0x002A7E42 calls it on the shroud manager (when set) before it refreshes the control bar.
  void rva007397D0();
+ void initFromRegion(const Region3D *extent);	// forwards the map extent to the implementation (GameLogic's map load)
 
  // 0x10: the implementation object. The same slot holds the shroud manager's objects when the instance is TheShroudManager.
  union

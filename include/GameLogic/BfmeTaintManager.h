@@ -4,6 +4,7 @@
 #include "Common/SubsystemInterface.h"
 
 struct BfmePointFC;
+struct Region3D;
 class TaintManagerImpl;
 
 // Construction initializes the subsystem, the snapshot base, and the grid implementation.
@@ -19,6 +20,8 @@ public:
 	virtual void update();
 
 	void rva006C0800(void (*callback)(int, int, int));
+	void setExtents(const Region3D *extent, Real cellSize);	// forwards to TaintManagerImpl::SetExtents
+	void resetTaint();	// forwards to the implementation's reset
 	void bfmeApplyCircleWorld(const BfmePointFC *center, float radius, int strength,
 		bool flag, int objectID);
 

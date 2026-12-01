@@ -37,6 +37,9 @@ public:
 	Bool validateAllyEnemyList(const AsciiString &teamName, AsciiString &allies);
 	void clear();
 	void discardOverriddenScriptsAndTeams();
+	void prepareForMP_or_Skirmish();	// Zero Hour's
+	void addMusicScriptReference();
+	Bool usesMusicScripts() const { return m_unk0xF7C; }	// the map load adds the music script reference while set
 	void removeSide(Int index);
 	void removeSideAndTeams(Int index);
 	Int addSide(const Dict *d);					// 0x0032D076

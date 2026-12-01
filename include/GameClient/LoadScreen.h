@@ -14,6 +14,17 @@ public:
     ProgressIndicator *m_next;
 };
 extern ProgressIndicator *TheProgressIndicator;
+// A nested progress range (GameLogic's map load opens one around TerrainLogic::loadMap): the constructor
+// reports the start to the next indicator, the destructor the end.
+class LoadProgressRange : public ProgressIndicator
+{
+public:
+    LoadProgressRange(int start, int end);
+    virtual ~LoadProgressRange();
+    virtual void update(int percent);
+    int m_start;                           // 08
+    int m_end;                             // 0C
+};
 // Rva00355D66 is LoadScreen: its ctor355D4E calls ProgressIndicator and
 // table814E5C slot1 is the named LoadScreen::update355FF9. Six slots.
 class LoadScreen : public ProgressIndicator

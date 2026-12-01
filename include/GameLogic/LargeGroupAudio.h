@@ -19,6 +19,7 @@ class LargeGroupAudio : public SubsystemInterface, public Snapshot
 {
 public:
 	virtual Bool vslot05();										// SubsystemInterface slot 5 (the ledger spelling), 0x0020D7AC
+	void resetGroups();											// updates every group element and clears the +0x38 flag (GameLogic's map load)
 
 protected:
 	virtual const char *GetSnapshotName() const;				// Snapshot slot 2, 0x0020DDF5
@@ -28,5 +29,7 @@ public:
 	Bool m_reloadLatch;											// +0x39
 };
 typedef char LargeGroupAudio_off_m_reloadLatch[(offsetof(LargeGroupAudio, m_reloadLatch) == 0x39) ? 1 : -1];
+
+extern LargeGroupAudio *TheLargeGroupAudio;
 
 #endif

@@ -111,6 +111,7 @@ public:
 	virtual void DoXfer(Xfer *xfer);							// slot 16, 0x00306A9B
 
 	void InitializeInternalEvents();							// 0x00332B7A
+	void loadMapScripts(const AsciiString &mapName);			// the map's Lua scripts (GameLogic's map load)
 	void ProcessEventsElement(XmlNameSlotList *xml);			// 0x003371F4
 	void ProcessEventList(XmlNameSlotList *xml);				// 0x00337EAA
 	void LoadXML(const char *filename, bool keepOpen);			// 0x00338241

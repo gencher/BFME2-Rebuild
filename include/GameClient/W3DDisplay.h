@@ -105,7 +105,7 @@ public:
 	virtual void slot93();
 	virtual void slot94();
 	virtual Render2DClass *slot95();
-	virtual void slot96();
+	virtual void slot96(const Region3D *extent);
 	virtual void slot99(int);
 	virtual void releaseFinishedSubTitle();						// slot 100, 0x000466B9: deletes the subtitle window once it has finished
 
