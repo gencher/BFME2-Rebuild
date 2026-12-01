@@ -49,9 +49,13 @@ enum PathfindLayerEnum
 
 class Object;
 class Coord3D;
+struct RGBColor;
 // Free pathfinding helpers (the ledger's placeholder names).
 Bool Rva001E3679(Int layer);					// the layer is one of the bridge layers (2 to 15)
 Int Rva002EDE5B(Object *obj, Coord3D *pos);	// snaps pos for obj (Zero Hour's Pathfinder::snapPosition, without the pathfinder)
+// Tints an object (red without a colour) and, in magenta, everything it contains: ProcessPathfindQueue marks a unit
+// whose search took longer than GlobalData's TintUnitIfPathingForMoreThan.
+void Rva002EBD99(Object *obj, const RGBColor *color);
 
 // PathfindServicesInterface: Pathfinder's primary base. The table at VA
 // 0x00C05408 (ctor 0x002F6E22 stores it at +0) has seven slots, in order
@@ -108,6 +112,9 @@ public:
 		}
 		return false;
 	}
+	Bool isEmpty() const { return m_head == m_tail; }	// inline: ProcessPathfindQueue compares the indices itself
+	// Takes the oldest request off the ring (out of line: ProcessPathfindQueue calls it).
+	ObjectID pop();
 	void rva002EAC9F(Xfer *xfer);					// 0x002EAC9F (map placeholder name: the ring's xfer)
 
 	static UnsignedInt next(UnsignedInt index) { return Rva002E7FC7(index); }
@@ -132,6 +139,8 @@ void parsePathfinderDefinition(INI *ini);
 // A cell's world position (0x002E79A8): the cell's centre (or near corner when
 // centerInCell is false) at the terrain or layer height.
 Coord3D cellToWorld(Bool centerInCell, Int cellX, Int cellY, PathfindLayerEnum layer);
+Coord3D cellToWorld(Bool centerInCell, const ICoord2D &cell, PathfindLayerEnum layer);
+Coord3D cellToWorld(Bool centerInCell, const PathfindCell *cell);	// the cell's own coordinates (its info block) and layer
 
 // Line-walk callback objects. Zero Hour's iterateCellsAlongLine calls a
 // CellAlongLineProc with a void* user block; BFME 2 makes the walk a member
@@ -324,6 +333,48 @@ struct TargetDestinationTest
 	Weapon *m_weapon;				// +0x1C
 };
 
+// AdjustDestination's per-cell test (the map's Pathfinder_IsCheckForAdjust, which its log lines name with
+// allyCount and m_foundWithAllies; 0x3C bytes): a cell CheckForAdjust accepts passes; one accepted only with
+// allies in the way fails, and the one with the fewest allies is remembered (objects that path through
+// infantry ignore the allies).
+struct Pathfinder_IsCheckForAdjust
+{
+	Pathfinder_IsCheckForAdjust(Pathfinder *pathfinder, Object *obj, const LocomotorSet &locomotorSet, const Coord3D &dest, const Coord3D *groupDest, Real originalZ, Int onlyIfLayer);	// inline
+	Bool test(Int x, Int y);
+	Pathfinder *m_pathfinder;			// +0x00
+	Object *m_obj;					// +0x04
+	const LocomotorSet *m_locomotorSet;		// +0x08
+	Bool m_isHuman;					// +0x0C the controlling player is not the computer
+	Bool m_center;					// +0x0D
+	Int m_radius;					// +0x10
+	const Coord3D *m_groupDest;			// +0x14
+	PathfindLayerEnum m_layer;			// +0x18 the destination's layer (the group destination's when there is one)
+	Real m_originalZ;				// +0x1C
+	ICoord2D m_cellWithAllies;			// +0x20
+	Int m_foundWithAllies;				// +0x28 the fewest allies in the way so far (0: no such cell)
+	Int m_onlyIfLayer;				// +0x2C (CheckForAdjust's onlyIfLayer)
+	Coord3D m_dest;					// +0x30
+};
+
+// AdjustHordeMeleeDestination's per-cell test (the map's Pathfinder_IsCheckForMeleeHordeAdjust; 0x34 bytes): the
+// same bookkeeping as Pathfinder_IsCheckForAdjust around the melee horde check, without a group destination.
+struct Pathfinder_IsCheckForMeleeHordeAdjust
+{
+	Pathfinder_IsCheckForMeleeHordeAdjust(Pathfinder *pathfinder, Object *obj, const LocomotorSet &locomotorSet, const Coord3D &dest, Real originalZ);	// inline
+	Bool test(Int x, Int y);
+	Pathfinder *m_pathfinder;			// +0x00
+	Object *m_obj;					// +0x04
+	const LocomotorSet *m_locomotorSet;		// +0x08
+	Bool m_isHuman;					// +0x0C
+	Bool m_center;					// +0x0D
+	Int m_radius;					// +0x10
+	PathfindLayerEnum m_layer;			// +0x14
+	Real m_originalZ;				// +0x18
+	ICoord2D m_cellWithAllies;			// +0x1C
+	Int m_foundWithAllies;				// +0x24
+	Coord3D m_dest;					// +0x28
+};
+
 // The save helper for a set of object IDs (a COMDAT in retail: an inline
 // header function): the version, the count labelled "std::set", then each ID;
 // a load refuses a set that is not empty.
@@ -473,13 +524,18 @@ public:
 	Bool QuickDoesPathExistToStructure(Object *, const Coord3D *, Object *, Int);	// 0x002f4b33 N:ledger
 	void CheckChangeLayers(PathfindCell *, Object *);	// 0x002f4e54 N:ledger
 	Bool CheckForAdjust(Object *, const LocomotorSet &, Bool, Int, Int, PathfindLayerEnum, Int, Bool, Coord3D *, const Coord3D *, Real, Int *, Int);	// 0x002f52a7 N:ledger
+	// The melee horde variant of CheckForAdjust (the ledger's placeholder name): the cell must not be a cliff,
+	// must lie in the logical extent for a human player and pass the destination test rva002E9EA7, and unless
+	// the object flies, may not be more than 50 above or below originalZ and must be reachable.
+	Bool rva002F57E6(Object *obj, const LocomotorSet &locomotorSet, Bool isHuman, Int cellX, Int cellY, PathfindLayerEnum layer, Int radius, Bool center, Coord3D *dest, Real originalZ, Int *allyCount);
+	Bool rva002E9EA7(Object *obj, Int cellX, Int cellY, PathfindLayerEnum layer, Int radius, Bool center, Int *allyCount);	// (map placeholder name) a destination test with the allies in the way counted
 	Int CheckPathCost(Object *, const LocomotorSet &, const Coord3D *, const Coord3D *);	// 0x002f5c7a N:ledger
 	Path * GetHordeUnitPath(Object *, const Coord3D *);	// 0x002f6075 N:ledger
 	Int MoveAlliesAwayFromDestination(Object *, const Coord3D *, const Coord3D *);	// 0x002f714b N:ledger
 	Int ExamineNeighboringCellsForSidewaysAttack(PathfindCell *, const ICoord2D *, Int, const LocomotorSet &, Bool, Bool, Int, ICoord2D *, Object *, Int);	// 0x002f8b00 N:ledger
 	Path * FindGroundPath(Object *, const Coord3D *, const Coord3D *, Int);	// 0x002f95f6 N:ledger
 	Path * GetMoveAwayFromPath(Object *, Object *, Path *, Object *, Path *);	// 0x002f9dba N:ledger
-	Bool AdjustHordeMeleeDestination(Object *, void *, Coord3D *);	// 0x002fa202 N:ledger
+	Bool AdjustHordeMeleeDestination(Object *obj, const LocomotorSet &locomotorSet, Coord3D *dest);	// 0x002fa202 (the map spells the locomotor set void *)
 	Path * FindClosestPath(Object *, const LocomotorSet &, const Coord3D *, Coord3D *, Bool, Real, Bool);	// 0x002fa3f1 N:ledger
 	Path * PatchPath(Object *, const LocomotorSet &, Path *, Bool);	// 0x002fb558 N:ledger
 	Path * FindSafePath(Object *, const LocomotorSet &, const Coord3D *, const Coord3D *, const Coord3D *, Real);	// 0x002fb997 N:ledger

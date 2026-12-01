@@ -1937,6 +1937,44 @@
       "after": "MATCH"
     },
     {
+      "id": "pathfinder-ischeckforadjust-ctor-typed",
+      "rva": "0x002ED484",
+      "op": "add_name",
+      "name": "??0Pathfinder_IsCheckForAdjust@@QAE@PAVPathfinder@@PAVObject@@ABVLocomotorSet@@ABVCoord3D@@PBV4@MH@Z",
+      "change": "add accepted name for the inline constructor of AdjustDestination's block with the locomotor set typed and Coord3D's class key: the ledger spells the third parameter void * and the group destination PBU3 (struct) although Coord3D is a class",
+      "pin": {
+        "size": 177,
+        "role": "comdat",
+        "name": "??0Pathfinder_IsCheckForAdjust@@QAE@PAVPathfinder@@PAVObject@@PAXABVCoord3D@@PBU3@MH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "AdjustDestination 0x002FCFCF passes its const LocomotorSet & argument straight to this constructor, which stores it at +0x08; the block's test 0x002F6F90 hands +0x08 to CheckForAdjust 0x002F52A7 as its const LocomotorSet & (ledger name ...ABVLocomotorSet@@...). Coord3D's class key is V (retail exports ??0Matrix4D@@QAE@ABVCoord3D@@@Z). The 177-byte body (stores, the human-player test, getRadiusAndCenter and the destination layer) compiles byte-identically",
+        "verified": "verify_tu mac/cr6b pathfinder.cpp --base 7decfbf32 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "pathfinder.cpp emitted 0x002ED484 MISNAMED (compiled with the reference type)",
+      "after": "pathfinder.cpp emitted 0x002ED484 MATCH"
+    },
+    {
+      "id": "pathfinder-ischeckformeleehordeadjust-ctor-typed",
+      "rva": "0x002ED72B",
+      "op": "add_name",
+      "name": "??0Pathfinder_IsCheckForMeleeHordeAdjust@@QAE@PAVPathfinder@@PAVObject@@ABVLocomotorSet@@ABVCoord3D@@M@Z",
+      "change": "add accepted name for the inline constructor of AdjustHordeMeleeDestination's block with the locomotor set typed (the ledger spells it void *)",
+      "pin": {
+        "size": 139,
+        "role": "comdat",
+        "name": "??0Pathfinder_IsCheckForMeleeHordeAdjust@@QAE@PAVPathfinder@@PAVObject@@PAXABVCoord3D@@M@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "AdjustHordeMeleeDestination 0x002FA202 passes its locomotor set argument straight to this constructor, which stores it at +0x08 for the test 0x002F70E5 to hand on as the melee horde check's second argument, the position of CheckForAdjust's const LocomotorSet &. The 139-byte body compiles byte-identically",
+        "verified": "verify_tu mac/cr6b pathfinder.cpp --base 7decfbf32 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "pathfinder.cpp emitted 0x002ED72B MISNAMED (compiled with the reference type)",
+      "after": "pathfinder.cpp emitted 0x002ED72B MATCH"
+    },
+    {
       "id": "pathfinder-adjustgroundpathposition-class-coord3d",
       "rva": "0x002EDFBD",
       "op": "add_name",
@@ -2183,6 +2221,25 @@
       },
       "before": "pathfinder.cpp 0x002F83CE MISNAMED (compiled ...PBVCoord3D@@30PAV5@@Z)",
       "after": "pathfinder.cpp 0x002F83CE MATCH"
+    },
+    {
+      "id": "pathfinder-adjusthordemeleedestination-typed",
+      "rva": "0x002FA202",
+      "op": "add_name",
+      "name": "?AdjustHordeMeleeDestination@Pathfinder@@QAE_NPAVObject@@ABVLocomotorSet@@PAVCoord3D@@@Z",
+      "change": "add accepted name with the locomotor set typed: the ledger spells the second parameter void *; it is the caller's locomotor set, which the function hands on (as a reference) to the Pathfinder_IsCheckForMeleeHordeAdjust block, as AdjustDestination hands its const LocomotorSet & to Pathfinder_IsCheckForAdjust",
+      "pin": {
+        "size": 218,
+        "role": "owned",
+        "name": "?AdjustHordeMeleeDestination@Pathfinder@@QAE_NPAVObject@@PAXPAVCoord3D@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x002FA202 pushes its second argument unchanged as the third argument of the block constructor 0x002ED72B, which stores it at +0x08; the block's test 0x002F70E5 passes +0x08 as the second argument of the melee horde check 0x002F57E6, the same position CheckForAdjust 0x002F52A7 (ledger name ...ABVLocomotorSet@@...) takes its const LocomotorSet & in AdjustDestination's twin block (0x002ED484 / 0x002F6F90). The 218-byte body compiles byte-identically with the reference type",
+        "verified": "verify_tu mac/cr6b pathfinder.cpp --base 7decfbf32 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "pathfinder.cpp 0x002FA202 MISNAMED (compiled ...ABVLocomotorSet@@...)",
+      "after": "pathfinder.cpp 0x002FA202 MATCH"
     },
     {
       "id": "pathfinder-tightenpath-class-coord3d",
