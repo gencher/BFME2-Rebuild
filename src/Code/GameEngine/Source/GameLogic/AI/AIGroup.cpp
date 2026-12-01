@@ -639,8 +639,158 @@ void AIGroup::rva0036D837(CommandSourceType cmdSource)
 }
 
 // FUNCTION: BFME2 0x0036D869 size=409 name=?groupDoSpecialPower@AIGroup@@QAE_NIIH@Z evidence=N:ledger tier=A
+// Zero Hour's groupDoSpecialPower with BFME 2's hero rule: unless every member is asked (command option 0x100000),
+// the highest-ranked hero (the lower ID on a tie) uses the power alone. A player's order skips members whose AI
+// refuses a state change.
+Bool AIGroup::groupDoSpecialPower(UnsignedInt specialPowerID, UnsignedInt commandOptions, CommandSourceType cmdSource)
+{
+	const SpecialPowerTemplate *spTemplate = TheSpecialPowerStore->findSpecialPowerTemplateByID(specialPowerID);
+	Object *best = NULL;
+	Int bestRank = 0;
+	UnsignedInt allMembers = commandOptions & 0x100000;
+	_STL::list<Object *>::iterator i;
+	if (!allMembers)
+	{
+		for (i = m_memberList.begin(); i != m_memberList.end(); ++i)
+		{
+			Object *obj = *i;
+			if (!obj->getTemplate()->isKindOf(KINDOF_HERO))
+				continue;
+			ExperienceLevelHandle level = obj->getExperienceTracker()->getCurrentLevelHandle();
+			if (!TheExperienceLevelSystem->IsValid(level))
+				continue;
+			Int rank = TheExperienceLevelSystem->GetLevelRank(level);
+			if (best == NULL || rank > bestRank)
+			{
+				best = obj;
+				bestRank = rank;
+			}
+			else if (rank == bestRank && obj->getID() < best->getID())
+			{
+				best = obj;
+				bestRank = rank;
+			}
+		}
+	}
+
+	if (best == NULL)
+	{
+		Bool done = false;
+		for (i = m_memberList.begin(); i != m_memberList.end(); ++i)
+		{
+			Object *obj = *i;
+			AIUpdateInterface *ai = obj->getAI();
+			if (ai)
+			{
+				if (cmdSource == CMD_FROM_PLAYER && ai->m_allowStateChange)
+					continue;
+				ai->m_lastCommandSource = cmdSource;
+			}
+			if (spTemplate == NULL)
+				continue;
+			if (!TheActionManager->canDoSpecialPower(obj, spTemplate, CMD_FROM_PLAYER, commandOptions, true))
+				continue;
+			obj->doSpecialPower(spTemplate, commandOptions, false);
+			obj->friend_setUndetectedDefector(false);
+			done = true;
+			if (!allMembers)
+				return true;
+		}
+		return done;
+	}
+
+	AIUpdateInterface *ai = best->getAI();
+	if (ai)
+	{
+		if (cmdSource == CMD_FROM_PLAYER && ai->m_allowStateChange)
+			return false;
+		ai->m_lastCommandSource = cmdSource;
+	}
+	if (spTemplate != NULL)
+	{
+		if (TheActionManager->canDoSpecialPower(best, spTemplate, CMD_FROM_PLAYER, commandOptions, true))
+		{
+			best->doSpecialPower(spTemplate, commandOptions, false);
+			best->friend_setUndetectedDefector(false);
+			return true;
+		}
+	}
+	return false;
+}
 
 // FUNCTION: BFME2 0x0036DA02 size=440 name=?groupDoSpecialPowerAtLocation@AIGroup@@QAE_NIPBVCoord3D@@PBVObject@@IH@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+// As groupDoSpecialPower, always with the hero rule; a player's order first runs each user's Object 0x00293105.
+Bool AIGroup::groupDoSpecialPowerAtLocation(UnsignedInt specialPowerID, const Coord3D *location, const Object *objectInWay, UnsignedInt commandOptions, CommandSourceType cmdSource)
+{
+	const SpecialPowerTemplate *spTemplate = TheSpecialPowerStore->findSpecialPowerTemplateByID(specialPowerID);
+	Object *best = NULL;
+	Bool done = false;
+	Int bestRank = 0;
+	_STL::list<Object *>::iterator i;
+	for (i = m_memberList.begin(); i != m_memberList.end(); ++i)
+	{
+		Object *obj = *i;
+		if (!obj->getTemplate()->isKindOf(KINDOF_HERO))
+			continue;
+		ExperienceLevelHandle level = obj->getExperienceTracker()->getCurrentLevelHandle();
+		if (!TheExperienceLevelSystem->IsValid(level))
+			continue;
+		Int rank = TheExperienceLevelSystem->GetLevelRank(level);
+		if (best == NULL || rank > bestRank)
+		{
+			best = obj;
+			bestRank = rank;
+		}
+		else if (rank == bestRank && obj->getID() < best->getID())
+		{
+			best = obj;
+			bestRank = rank;
+		}
+	}
+
+	if (best == NULL)
+	{
+		for (i = m_memberList.begin(); i != m_memberList.end(); ++i)
+		{
+			Object *obj = *i;
+			AIUpdateInterface *ai = obj->getAI();
+			if (ai)
+			{
+				if (cmdSource == CMD_FROM_PLAYER && ai->m_allowStateChange)
+					continue;
+				ai->m_lastCommandSource = cmdSource;
+			}
+			if (cmdSource == CMD_FROM_PLAYER)
+				obj->rva00293105();
+			if (spTemplate == NULL)
+				continue;
+			if (!TheActionManager->canDoSpecialPowerAtLocation(obj, location, CMD_FROM_PLAYER, spTemplate, objectInWay, commandOptions, true))
+				continue;
+			obj->doSpecialPowerAtLocation(spTemplate, location, commandOptions, false);
+			obj->friend_setUndetectedDefector(false);
+			done = true;
+		}
+	}
+	else
+	{
+		AIUpdateInterface *ai = best->getAI();
+		if (ai)
+		{
+			if (cmdSource == CMD_FROM_PLAYER && ai->m_allowStateChange)
+				return false;
+			ai->m_lastCommandSource = cmdSource;
+		}
+		if (cmdSource == CMD_FROM_PLAYER)
+			best->rva00293105();
+		if (spTemplate && TheActionManager->canDoSpecialPowerAtLocation(best, location, CMD_FROM_PLAYER, spTemplate, objectInWay, commandOptions, true))
+		{
+			best->doSpecialPowerAtLocation(spTemplate, location, commandOptions, false);
+			best->friend_setUndetectedDefector(false);
+			done = true;
+		}
+	}
+	return done;
+}
 
 // FUNCTION: BFME2 0x0036DBBA size=99 name=?rva0036DBBA@AIGroup@@QAEXHHI@Z evidence=?:placeholder tier=A
 void AIGroup::rva0036DBBA(Int unused, Int command, UnsignedInt frames)
@@ -1124,6 +1274,104 @@ void AIGroup::add(Object *obj)
 }
 
 // FUNCTION: BFME2 0x0036E658 size=658 name=?groupDoSpecialPowerAtObject@AIGroup@@QAEXIPAVObject@@IW4CommandSourceType@@@Z evidence=N:ledger tier=A
+// Zero Hour's groupDoSpecialPowerAtObject with the hero rule of groupDoSpecialPower; without a hero the members try
+// it nearest to the target first.
+void AIGroup::groupDoSpecialPowerAtObject(UnsignedInt specialPowerID, Object *target, UnsignedInt commandOptions, CommandSourceType cmdSource)
+{
+	_STL::list<GroupMemberDistance> sorted;
+	_STL::list<Object *>::iterator i;
+	Object *best = NULL;
+	Int bestRank = 0;
+	for (i = m_memberList.begin(); i != m_memberList.end(); ++i)
+	{
+		Object *obj = *i;
+		if (!(commandOptions & 0x100000) && obj->getTemplate()->isKindOf(KINDOF_HERO))
+		{
+			ExperienceLevelHandle level = obj->getExperienceTracker()->getCurrentLevelHandle();
+			if (!TheExperienceLevelSystem->IsValid(level))
+				continue;
+			Int rank = TheExperienceLevelSystem->GetLevelRank(level);
+			if (best == NULL || rank > bestRank)
+			{
+				best = obj;
+				bestRank = rank;
+			}
+			else if (rank == bestRank && obj->getID() < best->getID())
+			{
+				best = obj;
+				bestRank = rank;
+			}
+		}
+		if (best)
+			continue;
+
+		Real distance = 0.0f;
+		if (target)
+		{
+			Coord3D delta;
+			delta = *target->getPosition();
+			delta.x -= obj->getPosition()->x;
+			delta.y -= obj->getPosition()->y;
+			delta.z -= obj->getPosition()->z;
+			distance = delta.GetLengthEstimate2D();
+		}
+		GroupMemberDistance entry;
+		entry.m_object = obj;
+		entry.m_distance = distance;
+		Bool inserted = false;
+		for (_STL::list<GroupMemberDistance>::iterator at = sorted.begin(); at != sorted.end(); ++at)
+		{
+			if (at->m_distance > entry.m_distance)
+			{
+				sorted.insert(at, entry);
+				inserted = true;
+				break;
+			}
+		}
+		if (!inserted)
+			sorted.push_back(entry);
+	}
+
+	Bool checkSourceRequirements = cmdSource == CMD_FROM_PLAYER;
+	if (best == NULL)
+	{
+		for (_STL::list<GroupMemberDistance>::iterator j = sorted.begin(); j != sorted.end(); ++j)
+		{
+			Object *obj = j->m_object;
+			AIUpdateInterface *ai = obj->getAI();
+			if (ai)
+			{
+				if (cmdSource == CMD_FROM_PLAYER && ai->m_allowStateChange)
+					continue;
+				ai->m_lastCommandSource = cmdSource;
+			}
+			const SpecialPowerTemplate *spTemplate = TheSpecialPowerStore->findSpecialPowerTemplateByID(specialPowerID);
+			if (spTemplate == NULL)
+				continue;
+			if (TheActionManager->canDoSpecialPowerAtObject(obj, target, CMD_FROM_PLAYER, spTemplate, commandOptions, checkSourceRequirements))
+			{
+				obj->doSpecialPowerAtObject(spTemplate, target, commandOptions, false);
+				obj->friend_setUndetectedDefector(false);
+			}
+		}
+	}
+	else
+	{
+		AIUpdateInterface *ai = best->getAI();
+		if (ai)
+		{
+			if (cmdSource == CMD_FROM_PLAYER && ai->m_allowStateChange)
+				return;
+			ai->m_lastCommandSource = cmdSource;
+		}
+		const SpecialPowerTemplate *spTemplate = TheSpecialPowerStore->findSpecialPowerTemplateByID(specialPowerID);
+		if (spTemplate && TheActionManager->canDoSpecialPowerAtObject(best, target, CMD_FROM_PLAYER, spTemplate, commandOptions, checkSourceRequirements))
+		{
+			best->doSpecialPowerAtObject(spTemplate, target, commandOptions, false);
+			best->friend_setUndetectedDefector(false);
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x0036E906 size=121 name=?aiMoveToPositionAndFaceDirection@AICommandInterface@@QAEXPBVCoord3D@@W4CommandSourceType@@M@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 void AICommandInterface::aiMoveToPositionAndFaceDirection(Coord3D const *pos, CommandSourceType cmdSource, Real facing)
