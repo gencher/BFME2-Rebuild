@@ -37,6 +37,10 @@ static const FieldParse s_mineshaftPortalBehaviourModuleDataFieldParse[] =
 // FUNCTION: BFME2 0x00372D3A size=108 name=?Rva00372D3AFind@@YAPAXPAX@Z evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x00372DA6 size=5 name=?rva00372DA6@Rva00372DA6@@QAEXXZ evidence=?:placeholder tier=B hypothesis:K
+void MineshaftPortalState::onBuildComplete()
+{
+	m_unk0x39 = false;
+}
 
 // FUNCTION: BFME2 0x00372DAB size=13 name=?rva00372DAB@Rva00372DAB@@QAEXPAX@Z evidence=?:placeholder tier=B hypothesis:K
 
