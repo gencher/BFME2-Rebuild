@@ -2719,6 +2719,26 @@
       },
       "before": "HotKey.cpp 0x003597A8 MISNAMED (bytes identical)",
       "after": "HotKey.cpp 0x003597A8 MATCH"
+    },
+    {
+      "id": "experiencecurve-update",
+      "rva": "0x0039B1E2",
+      "op": "set_name",
+      "replace": true,
+      "name": "?update@ExperienceCurve@@QAEXH@Z",
+      "change": "replace the primary name: the ledger puts the 23-byte updater on ExperienceTracker, but it writes +8 (a scale) and +0xC (a level) and reads the table at +0x10 of the 0x14-byte per-level scale object the tracker holds at +0x2C (built by 0x0039AE30), not of the tracker itself; ExperienceTracker has no such fields at those offsets",
+      "pin": {
+        "size": 23,
+        "role": "owned",
+        "name": "?bfmeUpdate@ExperienceTracker@@QAEXH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "retail 0x0039B1E2 stores its argument at this+0xC, calls the lookup 0x0039B145 on the same this (which reads the vector pointer at this+0x10) and stores the float result at this+8; the constructor 0x0039AE30 initialises +8 to 1.0 and +0xC to 1 and sets +4 to the owning tracker, and the tracker multiplies by [m_helper+8] in 0x0039AF9B",
+        "verified": "verify_tu laptop/t2 ExperienceTracker.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "ExperienceTracker.cpp 0x0039B1E2 MISNAMED (bytes identical)",
+      "after": "ExperienceTracker.cpp 0x0039B1E2 MATCH"
     }
   ]
 }
