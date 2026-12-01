@@ -4453,6 +4453,120 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
+    },
+    {
+      "id": "livingworldlogic-canarmyenterregion",
+      "rva": "0x002B27B5",
+      "op": "add_name",
+      "name": "?canArmyEnterRegion@LivingWorldLogic@@QAE_NPAVLivingWorldArmy@@PAVLivingWorldRegion@@@Z",
+      "change": "add accepted name: the move check armyMoveRequest 0x002B28B1 calls before halting an army inside a region",
+      "pin": {
+        "size": 87,
+        "role": "owned",
+        "name": "?rva002B27B5@LivingWorldLogic@@QAE_NPAVLivingWorldArmy@@PAVRva00318C32Ret@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "LivingWorldRegionManager::ValidateArmyRegionEntry 0x0020EC99(army, army->getRegion(), region, 0, 0) must return 0 or 1; while a tutorial runs (0x002B254F) it tail-calls the tutorial's slot 4 (getTutorial 0x003B8BAA, table 0x0086D160 slot 4 0x0056ABD6 takes (LivingWorldArmy *, region)); the second argument is the region armyMoveRequest receives",
+        "verified": "verify_tu mac/cr1c LivingWorldLogic.cpp --base c79a5dd76 --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B27B5 MATCH by bytes only (placeholder spelling with Rva00318C32Ret)",
+      "after": "LivingWorldLogic.cpp 0x002B27B5 MATCH"
+    },
+    {
+      "id": "livingworldlogic-canorderarmy",
+      "rva": "0x002B280C",
+      "op": "add_name",
+      "name": "?canOrderArmy@LivingWorldLogic@@QAE_NPAVLivingWorldArmy@@@Z",
+      "change": "add accepted name: the order check haltArmy 0x002B2834 makes for a non-null army",
+      "pin": {
+        "size": 40,
+        "role": "owned",
+        "name": "?rva002B280C@LivingWorldLogic@@QAE_NPAUArg54@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "true unless a tutorial runs (0x002B254F) and the tutorial's slot 5 (table 0x0086D160) refuses the army; haltArmy passes the LivingWorldArmy it then halts through LivingWorldArmy 0x00319831",
+        "verified": "verify_tu mac/cr1c LivingWorldLogic.cpp --base c79a5dd76 --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B280C MATCH by bytes only (placeholder spelling with Arg54)",
+      "after": "LivingWorldLogic.cpp 0x002B280C MATCH"
+    },
+    {
+      "id": "livingworldlogic-resolvebattle",
+      "rva": "0x002BD90D",
+      "op": "add_name",
+      "name": "?resolveBattle@LivingWorldLogic@@QAEXIPAVLivingWorldBattle@@@Z",
+      "change": "add accepted name: the second parameter is the LivingWorldBattle (the ledger spells int) that StartAutoResolveBattle 0x002BD603 or 0x002B89E1 receives",
+      "pin": {
+        "size": 167,
+        "role": "owned",
+        "name": "?rva002BD90D@LivingWorldLogic@@QAEXIH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "method bit 2: clears every human player's conflict choice (+0x2B4) and calls StartAutoResolveBattle(battle); bit 8: the same, then 0x002B89E1(battle); logicMessageDispatcher 0x002BDB4C passes the pending battle found by id",
+        "verified": "verify_tu mac/cr1c LivingWorldLogic.cpp --base c79a5dd76 --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "LivingWorldLogic.cpp 0x002BD90D MATCH by bytes only (placeholder name)",
+      "after": "LivingWorldLogic.cpp 0x002BD90D MATCH"
+    },
+    {
+      "id": "livingworldplayer-setconflictresolvetype-copy",
+      "rva": "0x002B23AF",
+      "op": "add_name",
+      "name": "?setConflictResolveType@LivingWorldPlayer@@QAEXH@Z",
+      "change": "add accepted name: the uncalled copy of LivingWorldPlayer's inline setConflictResolveType, which LivingWorldLogic::resolveBattle 0x002BD90D (and the message dispatcher) expand; retail kept it among the unit's inline copies (0x002B22F3..0x002B245F)",
+      "pin": {
+        "size": 13,
+        "role": "owned",
+        "name": "?set@Rva002B23AFDwordSlot@@QAEXH@Z"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "stores +0x2B4, the human player's conflict choice that GetConflictResolveType 0x002E0699 returns for kind 0; resolveBattle's loops clear it ('and [eax+0x2b4],0'); the compiled header inline's select-any copy is byte-identical",
+        "verified": "verify_tu mac/cr1c LivingWorldLogic.cpp --base c79a5dd76 --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B23AF MISSING (placeholder name)",
+      "after": "LivingWorldLogic.cpp 0x002B23AF MATCH"
+    },
+    {
+      "id": "livingworldplayer-setorderssubmitted-copy",
+      "rva": "0x002B23F8",
+      "op": "add_name",
+      "name": "?setOrdersSubmitted@LivingWorldPlayer@@QAEXH@Z",
+      "change": "add accepted name: the uncalled copy of LivingWorldPlayer's inline setOrdersSubmitted, which LivingWorldLogic::UpdateTurnPhase 0x002BD6B0 expands",
+      "pin": {
+        "size": 13,
+        "role": "owned",
+        "name": "?set@Rva002B23F8DwordSlot@@QAEXH@Z"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "stores +0x2C4, the orders-submitted flag hasSubmittedOrders 0x002B2405 reads; UpdateTurnPhase clears it for every live player before AdvanceTurnPhase; byte-identical compiled copy",
+        "verified": "verify_tu mac/cr1c LivingWorldLogic.cpp --base c79a5dd76 --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B23F8 MISSING (placeholder name)",
+      "after": "LivingWorldLogic.cpp 0x002B23F8 MATCH"
+    },
+    {
+      "id": "livingworldplayer-iseliminated-copy",
+      "rva": "0x002B2419",
+      "op": "add_name",
+      "name": "?isEliminated@LivingWorldPlayer@@QBE_NXZ",
+      "change": "add accepted name: the uncalled copy of LivingWorldPlayer's inline isEliminated, which LivingWorldLogic::UpdateTurnPhase 0x002BD6B0 expands",
+      "pin": {
+        "size": 7,
+        "role": "owned",
+        "name": "?get@Rva002B2419ByteField@@QBEEXZ"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "reads the +0x3C4 eliminated flag (getNumHumanPlayers 0x002B5256 and UpdateTurnPhase test it); byte-identical compiled copy",
+        "verified": "verify_tu mac/cr1c LivingWorldLogic.cpp --base c79a5dd76 --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B2419 MISSING (placeholder name)",
+      "after": "LivingWorldLogic.cpp 0x002B2419 MATCH"
     }
   ]
 }

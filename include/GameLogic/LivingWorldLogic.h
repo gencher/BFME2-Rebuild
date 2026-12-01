@@ -138,6 +138,10 @@ public:
 	bool AdvanceTurnPhase();
 	void MarkTroopForUpgrades(int entryID, LivingWorldArmy *army, const LivingWorldBuilding *armory);	// 0x002B3FD3
 	void CancelTroopUpgrades(int entryID, LivingWorldArmy *army);	// 0x002B4026
+	// Starts a battle the way its players chose: method bit 2 auto-resolves it, bit 8 loads the real-time
+	// battle; either way the human players' choices are cleared first.
+	void resolveBattle(UnsignedInt method, LivingWorldBattle *battle);
+	Bool rva002B89E1(LivingWorldBattle *battle);	// (loads the battle as a real-time battle)
 
 	int getTotalCampaignScore();
 	Int getStartingCashRTS();

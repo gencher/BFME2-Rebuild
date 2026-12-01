@@ -2193,17 +2193,17 @@ void LivingWorldLogic::UpdateTurnPhase()
 	for (i = 0; i < m_players.size(); ++i)
 	{
 		LivingWorldPlayer *player = m_players[i];
-		if (!player->m_isEliminated && !player->hasSubmittedOrders())
+		if (!player->isEliminated() && !player->hasSubmittedOrders())
 			return;
 	}
 	for (i = 0; i < m_players.size(); ++i)
 	{
 		LivingWorldPlayer *player = m_players[i];
-		if (player && !player->m_isEliminated)
+		if (player && !player->isEliminated())
 		{
 			if (player->m_kind == 1)
 				player->m_ai.rva004FB7B2();
-			player->m_ordersSubmitted = 0;
+			player->setOrdersSubmitted(0);
 		}
 	}
 	m_endPhaseRequested = false;
@@ -2211,6 +2211,30 @@ void LivingWorldLogic::UpdateTurnPhase()
 }
 
 // FUNCTION: BFME2 0x002BD90D size=167 name=?rva002BD90D@LivingWorldLogic@@QAEXIH@Z evidence=?:placeholder tier=A
+void LivingWorldLogic::resolveBattle(UnsignedInt method, LivingWorldBattle *battle)
+{
+	UnsignedInt i;
+	if (method & 2)
+	{
+		for (i = 0; i < m_players.size(); ++i)
+		{
+			LivingWorldPlayer *player = m_players[i];
+			if (player != NULL && player->m_kind == 0)
+				player->setConflictResolveType(0);
+		}
+		StartAutoResolveBattle(battle);
+	}
+	else if (method & 8)
+	{
+		for (i = 0; i < m_players.size(); ++i)
+		{
+			LivingWorldPlayer *player = m_players[i];
+			if (player != NULL && player->m_kind == 0)
+				player->setConflictResolveType(0);
+		}
+		rva002B89E1(battle);
+	}
+}
 
 // FUNCTION: BFME2 0x002BD9B4 size=408 name=?update@LivingWorldLogic@@UAEXXZ evidence=N:ledger tier=A
 

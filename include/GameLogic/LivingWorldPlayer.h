@@ -50,6 +50,11 @@ public:
 	// The player has sent its orders for the turn phase (always true for kind 2). Called, not expanded
 	// (UpdateTurnPhase 0x002BD6B0); its copy is 0x002B2405.
 	Int hasSubmittedOrders() const { return m_ordersSubmitted != 0 || m_kind == 2; }
+	void setOrdersSubmitted(Int submitted) { m_ordersSubmitted = submitted; }
+	// How the player wants a battle decided: the human player's own choice (+0x2B4), the AI's for kind 1, else 3.
+	Int GetConflictResolveType();
+	void setConflictResolveType(Int type) { m_conflictResolveType = type; }
+	Bool isEliminated() const { return m_isEliminated; }
 
 protected:
 	virtual const char *GetSnapshotName() const;
@@ -81,7 +86,9 @@ private:
 	unsigned char m_unk0x1C4[0x1D8 - 0x1C4];		// +0x1C4 not yet recovered
 	// The constructor clears all 0x80 bytes, and AddUpgrade indexes by UpgradeTemplate::getMaskIndex.
 	UpgradeMaskType m_upgradeMask;
-	unsigned char m_unk0x258[0x2C4 - 0x258];
+	unsigned char m_unk0x258[0x2B4 - 0x258];
+	Int m_conflictResolveType;				// +0x2B4: the constructor clears it with the three ints after it; xfer saves it
+	unsigned char m_unk0x2B8[0x2C4 - 0x2B8];
 	Int m_ordersSubmitted;					// +0x2C4: the AI sets it once its orders are in; UpdateTurnPhase clears it when the phase advances
 	unsigned char m_unk0x2C8[0x3C4 - 0x2C8];
 	// getNumHumanPlayers includes eliminated players only when requested.
