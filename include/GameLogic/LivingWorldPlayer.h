@@ -55,6 +55,7 @@ public:
 	Int GetConflictResolveType();
 	void setConflictResolveType(Int type) { m_conflictResolveType = type; }
 	Bool isEliminated() const { return m_isEliminated; }
+	Bool isAIPlayer() const { return m_kind == 1; }		// kind 1 plays through its LivingWorldAI (+0x4C)
 	_STL::vector<LivingWorldArmy *> &getArmies() { return m_armies; }
 
 protected:

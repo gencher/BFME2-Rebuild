@@ -4795,6 +4795,63 @@
       },
       "before": "LivingWorldLogic.cpp 0x002B596C MATCH by bytes only (placeholder name)",
       "after": "LivingWorldLogic.cpp 0x002B596C MATCH"
+    },
+    {
+      "id": "livingworldlogic-canbuildonplot",
+      "rva": "0x002B3416",
+      "op": "add_name",
+      "name": "?canBuildOnPlot@LivingWorldLogic@@QAE_NPAVLivingWorldBuildPlot@@@Z",
+      "change": "add accepted name: the argument is a LivingWorldBuildPlot (region at +0x1C, building at +0x20); the strategic UI's planning phase and LivingWorldLogic 0x002B676D ask it for each plot of the local player's regions",
+      "pin": {
+        "size": 110,
+        "role": "owned",
+        "name": "?rva002B3416@LivingWorldLogic@@QAE_NPAUParent00575EEA@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "false without a local player or outside phase 0; the tutorial's slot 6 (table 0x0086D160) while a tutorial runs; the plot must be empty (+0x20), its region (+0x1C) owned by the local player (0x002B2B66, the local player's id) and LivingWorldRegion::CanBuildBuilding 0x003F07E5(plot, NULL) must allow it; 0x002B676D passes each entry of a region's plot vector (+0x170)",
+        "verified": "verify_tu mac/cr1c LivingWorldLogic.cpp --base c79a5dd76 --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B3416 MISSING (placeholder spelling with Parent00575EEA)",
+      "after": "LivingWorldLogic.cpp 0x002B3416 MATCH"
+    },
+    {
+      "id": "livingworldlogic-canorderbuilding",
+      "rva": "0x002B3484",
+      "op": "add_name",
+      "name": "?canOrderBuilding@LivingWorldLogic@@QAE_NPAVLivingWorldBuilding@@@Z",
+      "change": "add accepted name: the argument is a LivingWorldBuilding (its region at +0x24)",
+      "pin": {
+        "size": 97,
+        "role": "owned",
+        "name": "?rva002B3484@LivingWorldLogic@@QAE_NPAUParent0057605D@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "false without a local player or outside phase 0; the tutorial's slot 7 while a tutorial runs; true when the building's region (+0x24, LivingWorldBuilding's constructor stores its first argument there) is owned by the local player (0x002B2B66)",
+        "verified": "verify_tu mac/cr1c LivingWorldLogic.cpp --base c79a5dd76 --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B3484 MISSING (placeholder spelling with Parent0057605D)",
+      "after": "LivingWorldLogic.cpp 0x002B3484 MATCH"
+    },
+    {
+      "id": "livingworldplayer-isaiplayer-copy",
+      "rva": "0x002B239B",
+      "op": "add_name",
+      "name": "?isAIPlayer@LivingWorldPlayer@@QBE_NXZ",
+      "change": "add accepted name: the uncalled copy of LivingWorldPlayer's inline isAIPlayer (kind +0x44 == 1), which LivingWorldLogic::UpdateTurnPhase 0x002BD6B0 expands twice; retail kept it among the unit's inline copies (0x002B22F3..0x002B245F)",
+      "pin": {
+        "size": 10,
+        "role": "owned",
+        "name": "?get@Rva002B239BCmpBoolField@@QBE_NXZ"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "'xor eax,eax; cmp [ecx+0x44],1; sete al; ret'; kind 1 players are the computer players whose LivingWorldAI (+0x4C) UpdateTurnPhase drives; byte-identical compiled copy",
+        "verified": "verify_tu mac/cr1c LivingWorldLogic.cpp --base c79a5dd76 --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B239B MISSING (placeholder name)",
+      "after": "LivingWorldLogic.cpp 0x002B239B MATCH"
     }
   ]
 }

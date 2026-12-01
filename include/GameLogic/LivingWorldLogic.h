@@ -27,6 +27,7 @@ class LivingWorldArmy;
 class LivingWorldBattle;
 class LivingWorldAutoResolveSession;
 class LivingWorldBuilding;
+class LivingWorldBuildPlot;
 class LivingWorldMessage;
 struct LivingWorldMovieBeacon;
 class LivingWorldPlayer;
@@ -130,6 +131,9 @@ public:
 	void cycleLocalPlayer();
 	bool isArmySelectable(LivingWorldArmy *army);	// the local player may select and order the army now
 	Bool canExchangeArmyMembers(LivingWorldArmy *army, LivingWorldArmy *other);	// two of a player's armies in the first phase, as the tutorial allows
+	// The local player may build on the plot, or give orders to the building, in the first phase.
+	Bool canBuildOnPlot(LivingWorldBuildPlot *plot);
+	Bool canOrderBuilding(LivingWorldBuilding *building);
 	Bool getAlliesShareControl() const { return m_alliesShareControl; }
 	Bool isCampaignAdvancePending() const { return m_campaignAdvancePending; }
 	void setCampaignAdvancePending(Bool pending) { m_campaignAdvancePending = pending; }

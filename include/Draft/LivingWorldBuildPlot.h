@@ -20,6 +20,8 @@ public:
 	virtual ~LivingWorldBuildPlot();
 	virtual void BeginTurn(Int turn, Int phase);
 	void CreateIcon(const AsciiString &name);
+	LivingWorldRegion *getRegion() const { return m_region; }
+	LivingWorldBuilding *getBuilding() const { return m_building; }
 
 protected:
 	virtual void loadPostProcess() {}

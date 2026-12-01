@@ -15,6 +15,8 @@ class LivingWorldPlayer;
 class SpawnArmy;
 class Xfer;
 class ArmySummaryEntry;
+class LivingWorldBuilding;
+class LivingWorldBuildPlot;
 class LivingWorldArmy;
 class LivingWorldRegion;
 class LivingWorldTutorial;
@@ -47,6 +49,8 @@ public:
 	virtual Bool canExchangeArmyMembers(LivingWorldArmy *army, LivingWorldArmy *other);
 	virtual Bool canArmyEnterRegion(LivingWorldArmy *army, LivingWorldRegion *region);
 	virtual Bool canOrderArmy(LivingWorldArmy *army);
+	virtual Bool canBuildOnPlot(LivingWorldBuildPlot *plot);
+	virtual Bool canOrderBuilding(LivingWorldBuilding *building);
 
 	void resetTasks();
 	Bool canEndPhase();

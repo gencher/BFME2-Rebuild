@@ -35,6 +35,7 @@
 #include "Draft/LivingWorldRegionEffectsManager.h"
 #include "GameLogic/LivingWorldRegionDistances.h"
 #include "GameLogic/LivingWorldXfer.h"
+#include "GameLogic/LivingWorldBuilding.h"
 #include "Common/ThingFactory.h"
 #include "Common/ThingTemplate.h"
 
@@ -529,8 +530,37 @@ Bool LivingWorldLogic::localRetreatsResolved()
 // FUNCTION: BFME2 0x002B3325 size=241 name=?canBuildUnit@LivingWorldLogic@@QAE_NPAULivingWorldBuildingNuggetSpawnArmy@@H@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x002B3416 size=110 name=?rva002B3416@LivingWorldLogic@@QAE_NPAUParent00575EEA@@@Z evidence=?:placeholder tier=A
+Bool LivingWorldLogic::canBuildOnPlot(LivingWorldBuildPlot *plot)
+{
+	if (m_localPlayer == NULL)
+		return false;
+	if (m_turnPhase)
+		return false;
+	if (isTutorialRunning() && !TheCampaignManager->getTutorial()->canBuildOnPlot(plot))
+		return false;
+	if (plot->getBuilding() != NULL)
+		return false;
+	if (plot->getRegion()->m_ownerPlayerID != TheLivingWorldLogic->rva002B2B66())
+		return false;
+	if (plot->getRegion()->CanBuildBuilding(plot, NULL))
+		return true;
+	return false;
+}
 
 // FUNCTION: BFME2 0x002B3484 size=97 name=?rva002B3484@LivingWorldLogic@@QAE_NPAUParent0057605D@@@Z evidence=?:placeholder tier=A
+Bool LivingWorldLogic::canOrderBuilding(LivingWorldBuilding *building)
+{
+	if (m_localPlayer == NULL)
+		return false;
+	if (m_turnPhase != 0)
+		return false;
+	if (isTutorialRunning() && !TheCampaignManager->getTutorial()->canOrderBuilding(building))
+		return false;
+	LivingWorldRegion *region = building->getRegion();
+	if (region != NULL && region->m_ownerPlayerID == rva002B2B66())
+		return true;
+	return false;
+}
 
 // FUNCTION: BFME2 0x002B34E5 size=184 name=?rva002B34E5@Rva002B34E5@@QAEX_N@Z evidence=?:placeholder tier=A
 
@@ -2222,7 +2252,7 @@ void LivingWorldLogic::UpdateTurnPhase()
 		for (Int i = 0; i < count; ++i)
 		{
 			LivingWorldPlayer *player = GetPlayerAtIndex(i);
-			if (player->m_kind == 1 && !player->hasSubmittedOrders() && !player->m_isEliminated)
+			if (player->isAIPlayer() && !player->hasSubmittedOrders() && !player->m_isEliminated)
 			{
 				player->m_ai.rva004FBB25(m_turnPhase);
 				break;
@@ -2289,7 +2319,7 @@ void LivingWorldLogic::UpdateTurnPhase()
 		LivingWorldPlayer *player = m_players[i];
 		if (player && !player->isEliminated())
 		{
-			if (player->m_kind == 1)
+			if (player->isAIPlayer())
 				player->m_ai.rva004FB7B2();
 			player->setOrdersSubmitted(0);
 		}
