@@ -14,6 +14,7 @@ void XferLivingWorldBuildPlotID(Xfer *xfer, Int *id);			// "LivingWorldBuildPlot
 void XferLivingWorldSpawnArmyID(Xfer *xfer, Int *id);			// "LivingWorldSpawnArmyID"
 void XferLivingWorldPlayerID(Xfer *xfer, Int *id);			// "LivingWorldPlayerID"
 void XferLivingWorldRegionID(Xfer *xfer, Int *id);			// "LivingWorldRegionID", LivingWorldRegion.cpp
+void XferGameDifficulty(Xfer *xfer, Int *difficulty);			// "GameDifficulty" (0x00305BEA)
 
 // LivingWorldLogic.cpp's own: delayed event types, turn phases and delayed region victory flags.
 void XferDelayedEventType(Xfer *xfer, Int *type);

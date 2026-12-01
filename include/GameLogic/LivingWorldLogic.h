@@ -223,6 +223,11 @@ public:
 	void deleteQueuedDelayedEvents();
 	// Save games: the campaign state follows the id counters when a War of the Ring game runs.
 	UnsignedInt loadCampaignState(Xfer *xfer);		// returns the version it read
+	void xferCampaignState(Xfer *xfer);			// the turn state, players, armies, delayed victories and disputes (version 7)
+	void XferPlayers(Xfer *xfer);
+	void xferArmyIDs(Xfer *xfer, _STL::vector<LivingWorldArmy *> *armies);	// 0x002B8D06: the armies as ids, found again on load
+	void xferDelayedEvents(Xfer *xfer, _STL::vector<DelayedEventModule *> *events);	// each event's type, then the event
+	void xferActResults(Xfer *xfer);			// the finished acts: name, score, victory level
 	void XferDelayedRegionVictories(Xfer *xfer);		// each held victory as player id, region id and flags
 	void xferRegionAwardDisputes(Xfer *xfer);		// the disputes keyed by region id; loading replaces them
 	void saveCampaignState(Xfer *xfer);

@@ -1760,10 +1760,75 @@ void LivingWorldLogic::processDelayedRegionVictories()
 }
 
 // FUNCTION: BFME2 0x002BB2B7 size=485 name=?rva002BB2B7@LivingWorldLogic@@QAEXPAVXfer@@@Z evidence=?:placeholder tier=A
+void LivingWorldLogic::xferCampaignState(Xfer *xfer)
+{
+	Xfer::Version version(1, 7);
+	*xfer == version;
+	XferLivingWorldRegionID(xfer, &m_battleRegionIndex);
+	if (!xfer->IsCRC())
+	{
+		*xfer == m_campaignAdvancePending;
+		*xfer == m_alertTimerActive;
+		if (version.m_minimum >= 5)
+		{
+			*xfer == m_alertSoundDelay;
+			*xfer == m_endPhaseRequested;
+			if (xfer->IsLoading())
+				m_endPhaseRequested = false;
+			*xfer == m_soloWarningSent;
+			*xfer == m_allyWarningSent;
+		}
+	}
+	*xfer == m_lastConquestScriptless;
+	if (!xfer->IsCRC())
+		XferGameDifficulty(xfer, &m_difficulty);
+	if (version.m_minimum >= 4)
+	{
+		*xfer == m_frame;
+		*xfer == m_phaseStartFrame;
+	}
+	if (version.m_minimum >= 6 && !xfer->IsCRC())
+		*xfer == m_leavingGame;
+	if (version.m_minimum >= 7 && !xfer->IsCRC())
+	{
+		*xfer == m_gameOver;
+		*xfer == m_gameOverExitFrame;
+	}
+	XferPlayers(xfer);
+	XferOwningLivingWorldArmyVec(xfer, &m_cityArmies);
+	xferArmyIDs(xfer, &m_armies);
+	xferArmyIDs(xfer, &m_armyDestroyList);
+	XferLivingWorldTurnPhase(xfer, &m_turnPhase);
+	XferLivingWorldTurnPhase(xfer, &m_previousTurnPhase);
+	if (!xfer->IsCRC())
+	{
+		*xfer == m_localPlayerHasBattles;
+		*xfer == m_localPlayerHasDisputes;
+	}
+	XferDelayedRegionVictories(xfer);
+	xferRegionAwardDisputes(xfer);
+}
 
 // FUNCTION: BFME2 0x002BB49C size=321 name=?rva002BB49C@Rva002BB49C@@QAEXPAVXfer@@PAURecVec@@@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002BB5DD size=169 name=?rva002BB5DD@Rva002BB5DD@@QAEXPAVXfer@@@Z evidence=?:placeholder tier=A
+void LivingWorldLogic::saveCampaignState(Xfer *xfer)
+{
+	Xfer::Version version(1, 3);
+	*xfer == version;
+	xferCampaignState(xfer);
+	if (!xfer->IsCRC())
+	{
+		Int count = m_movieBeacons.size();
+		*xfer == count;
+		for (Int i = 0; i < count; ++i)
+			m_movieBeacons[i]->xfer(xfer);
+	}
+	xferDelayedEvents(xfer, &m_delayedEvents);
+	xferDelayedEvents(xfer, &m_queuedDelayedEvents);
+	if (!xfer->IsCRC() && version.m_minimum >= 2)
+		xferActResults(xfer);
+}
 
 // FUNCTION: BFME2 0x002BB7D6 size=623 name=?Update@Rva002B74DE@@QAEHXZ evidence=?:placeholder tier=A
 

@@ -9,6 +9,7 @@
 #include "GameLogic/LivingWorldTurnObserver.h"
 
 class ArmySummary;
+class Xfer;
 class SpawnArmy;
 class Coord2D;
 class LivingWorldRegion;
@@ -62,3 +63,7 @@ public:
 };
 
 typedef char LivingWorldArmySizeCheck[sizeof(LivingWorldArmy) == 0x98 ? 1 : -1];
+
+// Saves the armies a vector owns, or creates them again on load (0x0031A8DD; LivingWorldLogic saves its city armies so).
+void XferOwningLivingWorldArmyVec(Xfer *xfer, _STL::vector<LivingWorldArmy *> *armies);
+

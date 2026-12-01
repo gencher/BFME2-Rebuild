@@ -7,6 +7,7 @@
 
 #include "Common/AsciiString.h"
 #include "Common/Coord2D.h"
+#include "Common/Xfer.h"
 
 struct LivingWorldMovieBeacon
 {
@@ -15,6 +16,16 @@ struct LivingWorldMovieBeacon
 		: m_position(position), m_id(id), m_movieName(movieName), m_eventName(eventName),
 		  m_playNextActAfterMovie(playNextActAfterMovie)
 	{
+	}
+
+	// Saved with the campaign state (LivingWorldLogic::saveCampaignState); called, not expanded (copy 0x002B22AF).
+	void xfer(Xfer *xfer)
+	{
+		*xfer == m_position;
+		*xfer == m_id;
+		*xfer == m_movieName;
+		*xfer == m_eventName;
+		*xfer == m_playNextActAfterMovie;
 	}
 
 	Coord2D m_position;			// +0x00
