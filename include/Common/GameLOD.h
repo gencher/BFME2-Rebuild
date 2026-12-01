@@ -21,6 +21,8 @@ struct LODPresetInfo {
 };
 class GameLODManager {
 public:
+    GameLODManager();
+    void init(int level);
     void rva00202244(int level, OptionPreferences *out);	// Fills the preferences with the settings of a static detail level (AptOptions 0x0051889D)
     LODPresetInfo *newLODPreset(StaticGameLODLevel);
     const char *getDynamicGameLODLevelName(DynamicGameLODLevel);
@@ -74,6 +76,7 @@ public:
     int m_cpuFreq; // 0x002026A0 compares +0x17D8 with +0x17F0.
     unsigned char m_unk0x17dc[0x14];
     int m_reallyLowMHz;
+    unsigned char m_unk0x17F4[4];	// GameEngine::init allocates the record with these four bytes
 };
 typedef char GameLOD_presets_offset[(offsetof(GameLODManager,m_lodPresets)==0x228)?1:-1];
 typedef char GameLOD_counts_offset[(offsetof(GameLODManager,m_numLevelPresets)==0x17ac)?1:-1];

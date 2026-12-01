@@ -11,14 +11,23 @@
 
 #include "Common/AsciiString.h"
 #include "Common/GameType.h"
+#include "Common/SubsystemInterface.h"
 
 class Xfer;
 
-class ThreatFinderManager
+class ThreatFinderManager : public SubsystemInterface
 {
 public:
+	ThreatFinderManager();
+	virtual ~ThreatFinderManager();
+	virtual void init();
+	virtual void reset();
+	virtual void update();
 	void remove(const AsciiString &name, void *object);
 	void add(const AsciiString &name, void *object);
+
+private:
+	UnsignedByte m_unk0x0C[0x20 - 0x0C];
 };
 
 extern ThreatFinderManager *TheThreatFinderManager;

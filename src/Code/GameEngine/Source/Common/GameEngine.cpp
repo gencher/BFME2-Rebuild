@@ -18,6 +18,7 @@
 #include "GameLogic/Module/UpdateModule.h"
 #include "GameLogic/HouseColorSystem.h"
 #include <stdlib.h>
+#include <time.h>
 #include "Common/CommandLine.h"
 #include "Common/GlobalData.h"
 #include "Common/GlobalLanguage.h"
@@ -30,6 +31,93 @@
 #include "GameNetwork/Network.h"
 #include "debug/Debug.h"
 #include "profile/Profile.h"
+#include "Common/SubsystemInterfaceList.h"
+#include "Common/SubsystemLegend.h"
+#include "Common/NameKeyGenerator.h"
+#include "Common/FileSystem.h"
+#include "Common/INI.h"
+#include "Common/XferSave.h"
+#include "Common/CRCDebug.h"
+#include "Common/GameLOD.h"
+#include "Common/GameAudio.h"
+#include "Common/Errors.h"
+#include "GameClient/GameText.h"
+#include "GameClient/Eva.h"
+#include "Common/ScienceStore.h"
+#include "Common/Upgrade.h"
+#include "Common/MultiplayerSettings.h"
+#include "Common/TerrainTypeCollection.h"
+#include "GameClient/TerrainRoadCollection.h"
+#include "GameLogic/GlobalWeatherSystem.h"
+#include "Common/FunctionLexicon.h"
+#include "Common/ModuleFactory.h"
+#include "GameLogic/SidesList.h"
+#include "GameLogic/CaveSystem.h"
+#include "GameLogic/RankInfoStore.h"
+#include "Common/PlayerTemplate.h"
+#include "GameClient/ParticleSys.h"
+#include "GameClient/FXListStore.h"
+#include "GameLogic/WeaponStore.h"
+#include "GameLogic/ObjectCreationListStore.h"
+#include "GameLogic/Object/LocomotorStore.h"
+#include "Common/SpecialPowerStore.h"
+#include "GameLogic/Armor.h"
+#include "Common/BuildAssistant.h"
+#include "GameLogic/EmotionSystem.h"
+#include "Common/ThingFactory.h"
+#include "GameLogic/FormationAssistant.h"
+#include "GameLogic/AiOrdersManager.h"
+#include "GameLogic/DelayedExperienceLevelGrantSystem.h"
+#include "GameClient/AptPlayer.h"
+#include "GameLogic/LivingWorldLogic.h"
+#include "GameLogic/LinearCampaignManager.h"
+#include "GameLogic/AI.h"
+#include "GameLogic/AttributeModifierStore.h"
+#include "GameLogic/LuaScriptEngine.h"
+#include "Common/TeamFactory.h"
+#include "GameLogic/CrateSystem.h"
+#include "Common/PlayerList.h"
+#include "Common/Radar.h"
+#include "GameLogic/VictoryConditions.h"
+#include "GameClient/MetaMap.h"
+#include "GameLogic/LivingWorldCampaignManager.h"
+#include "Common/VictorySystem.h"
+#include "GameLogic/MineshaftPortalNetworkManager.h"
+#include "GameLogic/SkirmishAI/SkirmishAIManager.h"
+#include "Common/ActionManager.h"
+#include "Common/GameStateMap.h"
+#include "GameNetwork/GameResultsInterface.h"
+#include "GameLogic/LivingWorldBuildingTemplateStore.h"
+#include "GameLogic/AwardSystemManager.h"
+#include "GameLogic/CreateAHeroManager.h"
+#include "GameClient/ControlBar.h"
+#include "GameNetwork/GameInfo.h"
+#include "GameNetwork/GameSlot.h"
+#include "GameClient/MapMetaData.h"
+#include "Win32Device/Win32GameEngine.h"
+#include "Common/Team.h"
+#include "GameLogic/BfmeTaintManager.h"
+#include "Common/Registry.h"
+#include "Common/ScopedHeap.h"
+#include "Common/ProtectedValue.h"
+#include "GameLogic/DamageFX.h"
+#include "GameClient/CrowdResponseStore.h"
+#include "GameLogic/LivingWorldStores.h"
+#include "GameLogic/MissionObjectiveTracker.h"
+#include "GameLogic/StancesStore.h"
+#include "GameLogic/LightPointSystem.h"
+#include "GameLogic/ExperienceLevelStore.h"
+#include "Draft/LivingWorldManager.h"
+#include "GameLogic/AerialPathfinder.h"
+#include "GameLogic/SplineService.h"
+#include "GameClient/MeshInstancingManager.h"
+#include "Draft/FireLogicSystem.h"
+#include "GameLogic/SkirmishAI/ArmyDefinitionManager.h"
+#include "GameLogic/SkirmishAI/BaseTemplateLibrary.h"
+#include "GameLogic/SkirmishAI/AITargetHeuristicLibrary.h"
+#include "GameLogic/Module/Rva003ECDB7Object.h"
+#include "GameClient/ScoredKillEvaAnnouncerController.h"
+#include "GameClient/CameraAnimationList.h"
 
 // The frame pacing figures execute keeps (W3DDisplay's network statistics show them).
 UnsignedInt SavedClientFrame;
@@ -225,7 +313,7 @@ SleepyUpdatePhase UpdateModule::getUpdatePhase() const
 }
 
 // FUNCTION: BFME2 0x0022C4D9 size=6 name=?name@SkirmishGameInfo@@QBEPBDXZ evidence=N:ledger tier=A
-const char *SkirmishGameInfo::name() const
+const char *SkirmishGameInfo::GetSnapshotName() const
 {
 	return "SkirmishGameInfo";
 }
@@ -275,6 +363,10 @@ const char *SaveGameInfo::GetSnapshotName() const
 // FUNCTION: BFME2 0x0022CF9F size=18 name=?rva0022CF9F@Rva0022CF6E@@QAEHH@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0022D189 size=25 name=?rva0022D189@Rva00077710Value@@QAEXH@Z evidence=?:placeholder tier=A
+void Rva00077710Value::rva0022D189(Int value)
+{
+	m_encoded = Rva0022CB5CHook(value, value);
+}
 
 // FUNCTION: BFME2 0x0022D1A2 size=33 name=??YRva00077710Value@@QAEAAV0@ABV0@@Z evidence=N:ledger tier=A
 
@@ -498,7 +590,367 @@ MapCache::MapCache()
 {
 }
 
+// The command-line hook GameEngine::init starts with (an empty body in retail) and the registration of the
+// "game" debug command group and its string buffer I/O class; both live in other units.
+void initDebugLogging(Int argc, char *argv[]);
+void initGameDebugCommands();
+void Rva0002BBC9Update();	// the INI update hook SubsystemInterface.cpp also calls
+void InitRandom();				// seeds the random number generators
+void initDisabledMasks();		// sets every bit of DISABLEDMASK_ALL
+
+// The commands RecorderClass::dumpCommandHistory writes out; created here beside TheCommandList.
+extern CommandList *TheCommandHistory;
+
+extern Bool TheSystemIsUnicode;
+
+// Registers a subsystem: the global points at it, and the list keeps a slot that deletes it again
+// and clears the global.
+template <class SUBSYSTEM>
+void initSubsystem(SUBSYSTEM *&sysref, AsciiString name, SUBSYSTEM *sys, Xfer *pXfer, const char *path1 = NULL, const char *path2 = NULL, const char *dirpath = NULL)
+{
+	sysref = sys;
+	TheSubsystemList->initSubsystem(sys, new SubsystemSlot<SUBSYSTEM>(&sysref), path1, path2, dirpath, pXfer, name);
+}
+
 // FUNCTION: BFME2 0x0022E2E4 size=8808 name=?init@GameEngine@@UAEXHQAPAD@Z evidence=N:ledger tier=A
+void GameEngine::init(Int argc, char *argv[])
+{
+	setName("GameEngine");
+	try
+	{
+		initDebugLogging(argc, argv);
+
+		INI ini;
+
+		m_frameRateLimit = 45;
+
+		TheSubsystemList = new SubsystemInterfaceList;
+		TheSubsystemList->addSubsystem(this);
+
+		InitRandom();
+		setLanguageName(GetRegistryLanguage().str());
+
+		TheFileSystem = createFileSystem();
+		TheFileSystem->init(1);
+
+		TheNameKeyGenerator = new NameKeyGenerator;
+		TheNameKeyGenerator->init();
+
+		TheCommandList = new CommandList;
+		TheCommandList->init();
+		TheCommandHistory = new CommandList;
+		TheCommandHistory->init();
+
+		BFMECRCWriter xferCRC(true);
+		TheSubsystemList->setXfer(&xferCRC);
+
+		initSubsystem(TheSubsystemLegend, "TheSubsystemLegend", new SubsystemLegend, NULL);
+		ini.loadFile("Data\\INI\\Default\\SubsystemLegend.ini", INI_LOAD_OVERWRITE, NULL);
+
+		initSubsystem(TheWritableGlobalData, "TheWritableGlobalData", new GlobalData, NULL);
+
+		parseCommandLine(argc, argv);
+
+		if (TheDeepCRC || TheLiteCRC)
+			theLogicRandomLogFile = new Rva002CEC0A;
+
+		TheGameLODManager = new GameLODManager;
+		TheGameLODManager->init(-1);
+
+		ini.loadFile("Data\\INI\\Default\\Water.ini", INI_LOAD_OVERWRITE, &xferCRC);
+		ini.loadFile("Data\\INI\\Water.ini", INI_LOAD_OVERWRITE, &xferCRC);
+		ini.loadFile("Data\\INI\\Default\\Fire.ini", INI_LOAD_OVERWRITE, &xferCRC);
+		ini.loadFile("Data\\INI\\Fire.ini", INI_LOAD_OVERWRITE, &xferCRC);
+		ini.loadFile("Data\\INI\\Default\\Environment.ini", INI_LOAD_OVERWRITE, &xferCRC);
+		ini.loadFile("Data\\INI\\Environment.ini", INI_LOAD_OVERWRITE, &xferCRC);
+
+		initSubsystem(TheGlobalLanguageData, "TheGlobalLanguageData", new GlobalLanguage, NULL);
+		initSubsystem(TheGameText, "TheGameText", CreateGameTextInterface(), NULL);
+		initSubsystem(TheAudio, "TheAudio", createAudioManager(), NULL);
+		if (!TheAudio->isMusicAlreadyLoaded())
+			setQuitting(true);
+
+		initSubsystem(TheEva, "TheEva", new Eva, NULL);
+		initSubsystem(TheScienceStore, "TheScienceStore", new ScienceStore, &xferCRC);
+		initSubsystem(TheUpgradeCenter, "TheUpgradeCenter", new UpgradeCenter, &xferCRC);
+		initSubsystem(TheMultiplayerSettings, "TheMultiplayerSettings", new MultiplayerSettings, &xferCRC);
+		initSubsystem(TheTerrainTypes, "TheTerrainTypes", new TerrainTypeCollection, &xferCRC);
+		initSubsystem(TheTerrainRoads, "TheTerrainRoads", new TerrainRoadCollection, &xferCRC);
+		initSubsystem(TheGlobalWeatherSystem, "TheGlobalWeatherSystem", new GlobalWeatherSystem, NULL);
+		initSubsystem(TheFunctionLexicon, "TheFunctionLexicon", createFunctionLexicon(), NULL);
+		initSubsystem(TheModuleFactory, "TheModuleFactory", createModuleFactory(), NULL);
+		initSubsystem(TheMessageStream, "TheMessageStream", createMessageStream(), NULL);
+		initSubsystem(TheSidesList, "TheSidesList", new SidesList, NULL);
+		initSubsystem(TheCaveSystem, "TheCaveSystem", new CaveSystem, NULL);
+		initSubsystem(TheRankInfoStore, "TheRankInfoStore", new RankInfoStore, &xferCRC);
+		initSubsystem(ThePlayerAITypeSet, "ThePlayerAITypeSet", new PlayerAITypeSet, NULL);
+		initSubsystem(ThePlayerTemplateStore, "ThePlayerTemplateStore", new PlayerTemplateStore, &xferCRC);
+		TheCameraAnimationList = new CameraAnimationList;
+		initSubsystem(TheParticleSystemManager, "TheFXParticleSystemManager", createParticleSystemManager(), NULL);
+		initSubsystem(TheFXListStore, "TheFXListStore", new FXListStore, &xferCRC);
+		initSubsystem(TheWeaponStore, "TheWeaponStore", new WeaponStore, &xferCRC);
+		initSubsystem(TheObjectCreationListStore, "TheObjectCreationListStore", new ObjectCreationListStore, &xferCRC);
+		initSubsystem(TheLocomotorStore, "TheLocomotorStore", new LocomotorStore, &xferCRC);
+		initSubsystem(TheSpecialPowerStore, "TheSpecialPowerStore", new SpecialPowerStore, &xferCRC);
+		initSubsystem(TheDamageFXStore, "TheDamageFXStore", new DamageFXStore, &xferCRC);
+		initSubsystem(TheArmorStore, "TheArmorStore", new ArmorStore, &xferCRC);
+		initSubsystem(TheBuildAssistant, "TheBuildAssistant", new BuildAssistant, NULL);
+		initSubsystem(TheCrowdResponseStore, "TheCrowdResponseStore", new CrowdResponseStore, NULL);
+		initSubsystem(TheLivingWorldAutoResolveArmorStore, "TheLivingWorldAutoResolveArmorStore", new LivingWorldAutoResolveArmorStore, &xferCRC);
+		initSubsystem(TheLivingWorldAutoResolveWeaponStore, "TheLivingWorldAutoResolveWeaponStore", new LivingWorldAutoResolveWeaponStore, &xferCRC);
+		initSubsystem(TheLivingWorldAutoResolveBodyStore, "TheLivingWorldAutoResolveBodyStore", new LivingWorldAutoResolveBodyStore, &xferCRC);
+		initSubsystem(TheLivingWorldAutoResolveLeadershipStore, "TheLivingWorldAutoResolveLeadershipStore", new LivingWorldAutoResolveLeadershipStore, &xferCRC);
+		initSubsystem(TheLivingWorldAutoResolveCombatChainStore, "TheLivingWorldAutoResolveCombatChainStore", new LivingWorldAutoResolveCombatChainStore, &xferCRC);
+		initSubsystem(TheLivingWorldAutoResolveHandicapStore, "TheLivingWorldAutoResolveHandicapStore", new LivingWorldAutoResolveHandicapStore, &xferCRC);
+		initSubsystem(TheMissionObjectiveTracker, "TheMissionObjectiveTracker", new MissionObjectiveTracker, &xferCRC);
+		initSubsystem(TheEmotionSystem, "TheEmotionSystem", new EmotionSystem, NULL);
+		{
+			ScopedHeap heap('init');
+			initSubsystem(TheThingFactory, "TheThingFactory", createThingFactory(), &xferCRC);
+		}
+		initSubsystem(TheStancesStore, "TheStancesStore", new StancesStore, NULL);
+		initSubsystem(TheFormationAssistant, "TheFormationAssistant", new FormationAssistant, NULL);
+		initSubsystem(TheAiOrdersManager, "TheAiOrdersManager", new AiOrdersManager, NULL);
+		initSubsystem(TheLightPointSystem, "TheLightPointSystem", new LightPointSystem, &xferCRC);
+		initSubsystem(TheExperienceLevelSystem, "TheExperienceLevelSystem", new ExperienceLevelStore, &xferCRC);
+		initSubsystem(TheDelayedExperienceLevelGrantSystem, "TheDelayedExperienceLevelGrantSystem", new DelayedExperienceLevelGrantSystem, NULL);
+		initSubsystem(g_bfmeAptWindowManager, "TheAptPlayer", createAptPlayer(), NULL);
+		initSubsystem(TheLivingWorldPlayerTemplateStore, "TheLivingWorldPlayerTemplateStore", new LivingWorldPlayerTemplateStore, &xferCRC);
+		initSubsystem(TheLivingWorldAITemplateStore, "TheLivingWorldAITemplateStore", new LivingWorldAITemplateStore, &xferCRC);
+		initSubsystem(TheLivingWorldRegionEffectsManagerStore, "TheLivingWorldRegionEffectsManagerStore", new LivingWorldRegionEffectsManagerStore, NULL);
+		initSubsystem(TheLivingWorldManager, "TheLivingWorldManager", new LivingWorldManager, NULL);
+		initSubsystem(TheLivingWorldLogic, "TheLivingWorldLogic", new LivingWorldLogic, &xferCRC);
+		initSubsystem(TheGameClient, "TheGameClient", createGameClient(), NULL);
+		initSubsystem(TheLinearCampaignManager, "TheLinearCampaignManager", new LinearCampaignManager, &xferCRC);
+		initSubsystem(TheAI, "TheAI", new AI, &xferCRC);
+		initSubsystem(TheAerialPathfinder, "TheAerialPathfinder", new AerialPathfinder, &xferCRC);
+		initSubsystem(TheSplineService, "TheSplineService", new SplineService, &xferCRC);
+		initSubsystem(TheAttributeModifierStore, "TheAttributeModifierStore", new AttributeModifierStore, &xferCRC);
+		initSubsystem(TheTaintManager, "TheTaintManager", new BfmeTaintManager, NULL);
+		initSubsystem(TheScriptEngine, "TheScriptEngine", new ScriptEngine, NULL);
+		initSubsystem(TheLuaScriptEngine, "TheLuaScriptEngine", new LuaScriptEngine, NULL);
+		initSubsystem(TheTeamFactory, "TheTeamFactory", new TeamFactory, NULL);
+		initSubsystem(TheCrateSystem, "TheCrateSystem", new CrateSystem, &xferCRC);
+		initSubsystem(ThePlayerList, "ThePlayerList", new PlayerList, NULL);
+		initSubsystem(TheGameLogic, "TheGameLogic", createGameLogic(), NULL);
+		initSubsystem(TheRecorder, "TheRecorder", createRecorder(), NULL);
+		initSubsystem(TheRadar, "TheRadar", createRadar(), NULL);
+		initSubsystem(TheVictoryConditions, "TheVictoryConditions", createVictoryConditions(), NULL);
+		initSubsystem(TheMetaMap, "TheMetaMap", new MetaMap, NULL);
+		initSubsystem(TheHouseColorSystem, "TheHouseColorSystem", new HouseColorSystem, NULL);
+		initSubsystem(TheMeshInstancingManager, "TheMeshInstancingManager", new MeshInstancingManager, NULL);
+		initSubsystem(TheCampaignManager, "TheLivingWorldCampaignManager", new LivingWorldCampaignManager, NULL);
+		initSubsystem(TheVictorySystem, "TheVictorySystem", new VictorySystem, NULL);
+		initSubsystem(TheTriggerManager, "TheFireLogicSystem", new FireLogicSystem, NULL);
+		initSubsystem(TheMineshaftPortalNetworkManager, "TheMineshaftPortalNetworkManager", new MineshaftPortalNetworkManager, NULL);
+		initSubsystem(TheSkirmishAIManager, "TheSkirmishAIManager", new SkirmishAIManager, NULL);
+		initSubsystem(TheArmyDefinitionManager, "TheArmyDefinitionManager", new ArmyDefinitionManager, NULL);
+		initSubsystem(TheBaseTemplateLibrary, "TheBaseTemplateLibrary", new BaseTemplateLibrary, NULL);
+		initSubsystem(TheThreatFinderManager, "TheThreatFinderManager", new ThreatFinderManager, NULL);
+		initSubsystem(TheAITargetHeuristicLibrary, "TheAITargetHeuristicLibrary", new AITargetHeuristicLibrary, NULL);
+
+		ini.loadFile("CommandMap.ini", INI_LOAD_OVERWRITE, NULL);
+
+		initSubsystem(TheActionManager, "TheActionManager", new ActionManager, NULL);
+		initSubsystem(TheGameStateMap, "TheGameStateMap", new GameStateMap, NULL);
+		initSubsystem(TheGameState, "TheGameState", new GameState, NULL);
+		initSubsystem(TheGameResultsQueue, "TheGameResultsQueue", GameResultsInterface::createNewGameResultsInterface(), NULL);
+		initSubsystem(TheLivingWorldBuildingTemplateStore, "TheLivingWorldBuildingTemplateStore", new LivingWorldBuildingTemplateStore, &xferCRC);
+		initSubsystem(TheAwardSystem, "TheAwardSystemManager", new AwardSystemManager, NULL);
+		initSubsystem(TheCreateAHeroManager, "TheCreateAHeroManager", new CreateAHeroManager, &xferCRC);
+		initSubsystem(TheScoredKillEvaAnnouncerController, "TheScoredKillEvaAnnouncerController", new ScoredKillEvaAnnouncerController, &xferCRC);
+		initSubsystem(TheLivingWorldAutoResolveReinforcementScheduleStore, "TheLivingWorldAutoResolveReinforcementScheduleStore", new LivingWorldAutoResolveReinforcementScheduleStore, &xferCRC);
+		initSubsystem(TheLivingWorldAutoResolveResourceBonusScheduleStore, "TheLivingWorldAutoResolveResourceBonusScheduleStore", new LivingWorldAutoResolveResourceBonusScheduleStore, &xferCRC);
+		initSubsystem(TheLivingWorldAutoResolveSciencePurchasePointBonusScheduleStore, "TheLivingWorldAutoResolveSciencePurchasePointBonusScheduleStore", new LivingWorldAutoResolveSciencePurchasePointBonusScheduleStore, &xferCRC);
+
+		xferCRC.Close();
+		TheSubsystemList->setXfer(NULL);
+		TheWritableGlobalData->m_iniCRC = xferCRC.getCRC();
+		TheWritableGlobalData->m_iniCRC += TheCreateAHeroManager->getCRC();
+
+		TheSubsystemList->postProcessLoadAll();
+
+		setFramesPerSecondLimit(TheWritableGlobalData->m_framesPerSecondLimit);
+
+		TheAudio->setOn(TheWritableGlobalData->m_audioOn && TheWritableGlobalData->m_musicOn, 1);
+		TheAudio->setOn(TheWritableGlobalData->m_audioOn && TheWritableGlobalData->m_soundsOn, 2);
+		TheAudio->setOn(TheWritableGlobalData->m_audioOn && TheWritableGlobalData->m_sounds3DOn, 4);
+		TheAudio->setOn(TheWritableGlobalData->m_audioOn && TheWritableGlobalData->m_speechOn, 8);
+		TheAudio->setOn(TheWritableGlobalData->m_audioOn && TheWritableGlobalData->m_ambientStreamsOn, 0x10);
+
+		TheNetwork = NULL;
+
+		TheMapCache = new MapCache;
+		TheMapCache->updateCache();
+
+		if (TheWritableGlobalData->m_unk0xAB5)
+			m_quitting = true;
+
+		if (TheWritableGlobalData->m_initialFile.isEmpty() == false)
+		{
+			AsciiString fname = TheWritableGlobalData->m_initialFile;
+			fname.toLower();
+
+			if (fname.endsWithNoCase(".map"))
+			{
+				TheWritableGlobalData->m_shellMapOn = false;
+				TheWritableGlobalData->m_playIntro = false;
+				TheWritableGlobalData->m_pendingFile = TheWritableGlobalData->m_initialFile;
+
+				if (!TheWritableGlobalData->m_unk0xAC5)
+				{
+					const MapMetaData *md = NULL;
+					if (TheMapCache)
+						md = TheMapCache->findMap(TheWritableGlobalData->m_initialFile);
+
+					GameMessage *msg = TheMessageStream->appendMessage(GameMessage::MSG_NEW_GAME);
+					if (md && md->m_isMultiplayer)
+					{
+						if (!TheSkirmishGameInfo)
+							TheSkirmishGameInfo = new SkirmishGameInfo;
+						TheSkirmishGameInfo->init();
+						GameSlot *localSlot = TheSkirmishGameInfo->getSlot(0);
+						TheSkirmishGameInfo->m_localAddress = localSlot->m_address;
+						TheSkirmishGameInfo->reset();
+						TheSkirmishGameInfo->enterGame();
+						TheSkirmishGameInfo->setSeed(time(NULL));
+						TheSkirmishGameInfo->setMap(TheWritableGlobalData->m_initialFile);
+						TheSkirmishGameInfo->setMapCRC(md->m_fileCRC);
+						TheSkirmishGameInfo->setMapSize(md->m_fileSize);
+
+						GameSlot slot;
+						slot.m_name = UnicodeString(L"Test");
+						GameSlotConnectInfo info;
+						info.m_ip = 0;
+						info.m_port = 0;
+						slot.setState(SLOT_PLAYER, UnicodeString(L"Test"), &info);
+						TheSkirmishGameInfo->setSlot(0, slot);
+
+						msg->appendIntegerArgument(2);
+					}
+					else
+					{
+						msg->appendIntegerArgument(GAME_SINGLE_PLAYER);
+					}
+					msg->appendIntegerArgument(1);
+					msg->appendIntegerArgument(0);
+				}
+			}
+			else if (fname.endsWithNoCase(".rep"))
+			{
+				TheRecorder->playbackFile(fname);
+			}
+		}
+
+		if (getenv("_EA_RTS_HEADLESS"))
+		{
+			TheWritableGlobalData->m_shellMapOn = false;
+			TheWritableGlobalData->m_playIntro = false;
+			TheWritableGlobalData->m_unk0xD36 = false;
+		}
+
+		if (TheMapCache && TheWritableGlobalData->m_shellMapOn)
+		{
+			AsciiString lowerName = TheWritableGlobalData->m_shellMapName;
+			lowerName.toLower();
+
+			MapCache::const_iterator it = TheMapCache->find(lowerName);
+			if (it == TheMapCache->end())
+				TheWritableGlobalData->m_shellMapOn = false;
+		}
+
+		if (!TheWritableGlobalData->m_playIntro)
+			TheWritableGlobalData->m_unk0xAF3 = true;
+
+		initDisabledMasks();
+		initGameDebugCommands();
+	}
+	catch (ErrorCode ec)
+	{
+		if (ec == ERROR_INVALID_D3D)
+		{
+			AsciiString promptLabel("ERROR:D3DFailurePrompt");
+			AsciiString messageLabel("ERROR:D3DFailureMessage");
+			if (TheGameText)
+			{
+				UnicodeString prompt = TheGameText->fetch(promptLabel);
+				UnicodeString mesg = TheGameText->fetch(messageLabel);
+				if (TheSystemIsUnicode)
+				{
+					MessageBoxW(NULL, mesg.str(), prompt.str(), MB_OK | MB_ICONERROR | MB_SYSTEMMODAL);
+				}
+				else
+				{
+					AsciiString promptA;
+					AsciiString mesgA;
+					promptA.translate(prompt);
+					mesgA.translate(mesg);
+					SetWindowPos(static_cast<HWND>(ApplicationHWnd), HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE);
+					MessageBoxA(NULL, mesgA.str(), promptA.str(), MB_OK | MB_TASKMODAL | MB_ICONERROR);
+				}
+				_exit(1);
+			}
+			_bfme_debugRecordCallsite(1);
+			theDebug->SkipNext();
+			(theDebug->CrashBegin(0, 0, 0) << messageLabel.str()).CrashDone(1);
+		}
+	}
+	catch (INIException &e)
+	{
+		const char *failure = e.m_failureMessage;
+		if (failure)
+		{
+			_bfme_debugRecordCallsite(1);
+			theDebug->SkipNext();
+			Debug &report = theDebug->CrashBegin(0, 0, 0) << "\n\n";
+			const char *message = e.m_failureMessage;
+			(report << message).CrashDone(1);
+		}
+		else
+		{
+			_bfme_debugRecordCallsite(1);
+			theDebug->SkipNext();
+			(theDebug->CrashBegin(0, 0, 0) << "\n\nUncaught INI exception during initialization.").CrashDone(1);
+		}
+	}
+	catch (...)
+	{
+		_bfme_debugRecordCallsite(1);
+		theDebug->SkipNext();
+		(theDebug->CrashBegin(0, 0, 0) << "Uncaught Exception during initialization.").CrashDone(1);
+	}
+
+	if (!TheWritableGlobalData->m_playIntro)
+		TheWritableGlobalData->m_unk0xAF3 = true;
+
+	m_clientFrameInLogicFrame = 0;
+	m_maxFPS = BfmeClientFramesPerSecond / BfmeLogicFramesPerSecond;
+	m_unk0x48 = 0.0f;
+	m_unk0x44 = (Real)m_maxFPS;
+
+	initDisabledMasks();
+
+	TheSubsystemList->resetAll();
+	HideControlBar(true);
+
+	if (TheWritableGlobalData->m_unk0x9AC)
+		TheSubsystemList->dumpAllToCSV();
+
+	if (BFME2WatchdogEnabled)
+		theBfmeDfe6e4 = createWatchdog(300, 10, 10);
+	if (theBfmeDfe6e4)
+		theBfmeDfe6e4->Execute();
+
+	Rva00077710Value value;
+	value.rva0022D189(0);
+	m_unk0x4C = value.get();
+	m_instantNetFPS = value.get();
+	m_unk0x50 = value.get();
+	m_unk0x5C = value.get();
+	m_unk0x54 = timeGetTime();
+
+	Rva0002BBC9Update();
+}
 
 // FUNCTION: BFME2 0x0023054C size=364 name=?rva0023054C@GameEngine@@UAEXXZ evidence=?:placeholder tier=B hypothesis:cohesion
 

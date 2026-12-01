@@ -85,5 +85,6 @@ private:
 typedef char VictoryConditionsInterfaceSize[(sizeof(VictoryConditionsInterface) == 0x10) ? 1 : -1];
 typedef char VictoryConditionsSize[(sizeof(VictoryConditions) == 0x94) ? 1 : -1];
 
-extern VictoryConditions *TheVictoryConditions;				// 0x00E03138
+VictoryConditionsInterface *createVictoryConditions();
+extern VictoryConditionsInterface *TheVictoryConditions;				// 0x00E03138
 

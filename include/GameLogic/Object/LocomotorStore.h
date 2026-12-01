@@ -30,6 +30,10 @@ class LocomotorTemplate;
 class LocomotorStore : public SubsystemInterface
 {
 public:
+	LocomotorStore();
+	virtual ~LocomotorStore();
+	virtual void init();
+	virtual void update();
 	virtual void reset();
 
 	LocomotorTemplate *findLocomotorTemplate(Int namekey);					// 0x001E6FEA; the map row takes an int
@@ -42,6 +46,7 @@ public:
 	// argument's address to _M_find, so the key type is the parameter type.
 	typedef _STL::map<Int, LocomotorTemplate *> LocomotorTemplateMap;
 	LocomotorTemplateMap m_locomotorTemplates;								// +0x0C
+	UnsignedByte m_unk0x18[0x24 - 0x18];									// +0x18, a vector the constructor builds
 };
 
 extern LocomotorStore *TheLocomotorStore;

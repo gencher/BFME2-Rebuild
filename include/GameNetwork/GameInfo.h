@@ -113,6 +113,7 @@ public:
 	Bool isStartPositionTaken(Int positionIndex, Int slotToIgnore) const;	// 0x003FF374
 	Bool isPlayerPreorder(Int index);			// 0x003FF1DA
 	void markPlayerAsPreorder(Int index);		// 0x003FF1FE
+	void init();
 	void enterGame();							// 0x003FF268
 	void endGame();								// 0x003FF296
 	void setSeed(Int seed);						// 0x003FF328

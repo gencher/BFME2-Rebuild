@@ -14,6 +14,7 @@ class ScienceQueryInterface;
 class ScienceStore : public SubsystemInterface
 {
 public:
+	ScienceStore() {}														// a COMDAT GameEngine::init calls
 	virtual ~ScienceStore();
 	virtual void init();
 	virtual Bool attemptReload(Bool *needsRestart);
@@ -36,7 +37,8 @@ public:
 
 private:
 	// findScienceInfo resolves each entry's override before testing its science key.
-	_STL::vector<ScienceInfo *> m_sciences;
+	_STL::vector<ScienceInfo *> m_sciences;									// +0x0C
+	_STL::vector<ScienceInfo *> m_retiredSciences;							// +0x18 (retireScienceInfo)
 
 	// Moves a record to the retired list (+0x18) and takes it out of m_sciences; the reload path of the parser uses it.
 	void retireScienceInfo(ScienceInfo *info);								// 0x001FFA5A

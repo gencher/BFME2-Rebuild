@@ -30,6 +30,7 @@ public:
 	virtual void reset();
 	virtual void update();
 	virtual void loadPostProcess();				// Snapshot slot 1
+	virtual const char *GetSnapshotName() const;	// Snapshot slot 2
 	virtual void xfer(Xfer *xfer);				// Snapshot slot 3
 
 	bool rva00210DC9();
@@ -48,6 +49,7 @@ public:
 	_STL::map<int, int> m_keyValues; // +0x2B4, looked up by name key
 	bool m_flag2C0; // +0x2C0 cleared by init and reset, set on entering the map
 	LivingWorldEyeTower *m_eyeTower; // +0x2C4
+	unsigned char m_unk0x2C8[0x2D8 - 0x2C8]; // +0x2C8 not recovered (GameEngine::init allocates 0x2D8 bytes)
 };
 typedef char LivingWorldManager_off_m_mapInfo[(offsetof(LivingWorldManager, m_mapInfo) == 0x14) ? 1 : -1];
 typedef char LivingWorldManager_off_m_regionEffectsManager[(offsetof(LivingWorldManager, m_regionEffectsManager) == 0x268) ? 1 : -1];

@@ -14,9 +14,14 @@
 class AwardSystemManager : public SubsystemInterface
 {
 public:
+	AwardSystemManager();
+	virtual ~AwardSystemManager();
 	virtual void init();										// slot 1, 0x0040AA73
+	virtual void reset();
+	virtual void update();
 
 private:
+	UnsignedByte m_unk0x0C[0x24 - 0x0C];							// two vectors (+0x0C, +0x18), built by the constructor
 	static AwardSystemManager *s_instance;
 };
 

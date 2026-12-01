@@ -15,9 +15,11 @@ public:
     File *rva000783A1(const char *filename, int access, int first, int second);	// 0x000783A1 (the map spells it rva000783A1@FileSystem): openFile with the two ints passed as a pair (GetGameFilePart 0x0007882F)
     File *openFile(const unsigned short *path, int access);	// 0x002DBA07 (map: rva002DBA07@FileSystem): rva00600676 with flags 0
     bool createDirectory(const AsciiString &); // 0x003006C4 (the map spells it rva003006C4@Rva003006C4); ignores this, passes the path to 0x00600695
+    void init(int localArg);	// creates the archive and local file systems and initializes them
     bool doesFileExist(const char *) const;
     bool getFileInfo(const char *, FileInfo *) const;
     bool getFileInfo(const AsciiString &, FileInfo *) const;
 };
 typedef char FileSystemSize[sizeof(FileSystem)==4 ? 1 : -1];
 extern FileSystem *TheFileSystem;
+void setLanguageName(const char *name);	// copies the registry language into the language name the localized paths use

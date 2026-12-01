@@ -16,6 +16,7 @@ class GameResultsInterface : public SubsystemInterface
 public:
 	GameResultsInterface();
 	virtual ~GameResultsInterface();
+	static GameResultsInterface *createNewGameResultsInterface();
 	virtual void vslot38() = 0;									// slot 0x38
 	virtual void vslot3C() = 0;									// slot 0x3C
 	virtual void vslot40() = 0;									// slot 0x40
@@ -25,5 +26,7 @@ public:
 	virtual void vslot50() = 0;									// slot 0x50
 	virtual void vslot54() = 0;									// slot 0x54
 };
+
+extern GameResultsInterface *TheGameResultsQueue;
 
 #endif

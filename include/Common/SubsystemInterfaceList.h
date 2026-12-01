@@ -29,6 +29,7 @@ public:
 	~SubsystemInterfaceList();
 
 	Xfer *getXfer() const { return m_xfer; }
+	void setXfer(Xfer *xfer) { m_xfer = xfer; }	// GameEngine::init points it at the INI CRC writer while the subsystems load
 
 	Bool attemptReload(SubsystemInterface *subsystem, Bool *needsRestart);	// 0x001B4E21 (map ?rva001B4E21@SubsystemInterfaceList@@QAEEPAVSubsystemInterface@@PAE@Z, placeholder): marks the subsystem as reloading around its attemptReload slot
 	void postProcessLoadAll();	// postProcessLoad on every subsystem, in registration order
@@ -36,6 +37,7 @@ public:
 	void resetAll();			// Reset on every subsystem, last registered first
 	void clearReloadStates();	// 0x001B4FE9 (map ?rva001B4FE9@SubsystemInterfaceList@@QAEXXZ, placeholder): clearReloadState on every refreshed subsystem, then empties that list
 	void rva001B51C0();			// (map ?rva001B51C0@SubsystemInterfaceList@@QAEXXZ, placeholder; Zero Hour's shutdownAll): deletes the owned object of every entry, last registered first, then empties the list
+	void addSubsystem(SubsystemInterface *subsystem);	// GameEngine::init registers the engine itself; retail folds the empty body into a shared `ret 4`
 	void initSubsystem(SubsystemInterface *subsystem, void *owned, const char *path1, const char *path2, const char *directory, Xfer *xfer, AsciiString name);
 	unsigned char notifySubsystems();	// Attempts a reload of every registered and pending subsystem and tells the reloaded ones
 	Bool attemptRefreshAll();	// 0x001B5140 (map ?rva001B5140@Rva001B5140@@QAE_NXZ, placeholder): refills the refreshed list with the subsystems whose attemptRefresh slot says so
@@ -47,6 +49,29 @@ private:
 	_STL::vector<SubsystemInterface *> m_pendingReload;		// +0x0C
 	_STL::vector<SubsystemInterface *> m_refreshed;			// +0x18
 	Xfer *m_xfer;											// +0x24 cleared by the constructor, read by loadIniFilesFromLegend 0x001B5384
+};
+
+// The object GameEngine::init registers beside each subsystem: deleting it deletes the subsystem
+// and clears the global that pointed at it (SubsystemInterfaceList::rva001B51C0 deletes it).
+class SubsystemSlotBase
+{
+public:
+	virtual ~SubsystemSlotBase() {}
+};
+
+template <class SUBSYSTEM>
+class SubsystemSlot : public SubsystemSlotBase
+{
+public:
+	SubsystemSlot(SUBSYSTEM **sysref) : m_sysref(sysref) {}
+	virtual ~SubsystemSlot()
+	{
+		::delete *m_sysref;
+		*m_sysref = NULL;
+	}
+
+private:
+	SUBSYSTEM **m_sysref;
 };
 
 extern SubsystemInterfaceList *TheSubsystemList;	// 0x009FD940

@@ -11,13 +11,22 @@
 #define BFME2_AIORDERSMANAGER_H
 
 #include "Common/GameType.h"
+#include "Common/SubsystemInterface.h"
 
-class AiOrdersManager
+class AiOrdersManager : public SubsystemInterface
 {
 public:
+	AiOrdersManager();
+	virtual ~AiOrdersManager();
+	virtual void init();
+	virtual void reset();
+	virtual void update();
 	void clearOrders(Int unk, Int objectID);
 	void rva0035519E(Int objectID);
 	void rva003551EA(Int objectID) const;			// (Player::rva002AABBC 0x002AABBC calls it for every object of the current selection)
+
+private:
+	UnsignedByte m_unk0x0C[0x38 - 0x0C];
 };
 
 extern AiOrdersManager *TheAiOrdersManager;		// VA 0x00E01E18
