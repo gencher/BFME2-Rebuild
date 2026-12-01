@@ -148,8 +148,16 @@ public:
 	Object *buildOnFoundationIndex(const ThingTemplate *tmpl, Int index, Bool force);
 	Object *buildOnClosestFoundation(const ThingTemplate *tmpl, const Coord3D *pos, Int mode);
 
+	// The state machine update 0x0039AA0E runs: 0 packed (instant unpack, capture by the players
+	// nearby: 0x00398E9A), 1 unpack requested, 2 unpacking (FadeTime), 3 building (BuildTime),
+	// 4 unpacked (auto pack, else the crew: 0x00398BC7), 5 packing (then 0x0039A7D6, which logs
+	// "Packed(aka:DIE)").
 	void unpack(Bool instant);
 	Bool checkForInstantUnPack();
+	void initiatePack();
+	void pack();
+	void updateCapture();
+	void updateCrew();
 
 protected:
 	virtual const char *GetSnapshotName() const;
@@ -159,7 +167,7 @@ public:
 	Int m_currentState;							// 0x34 (canUnpack's log: m_currentState)
 	ObjectID m_castleKeepID;					// 0x38 the CASTLE_KEEP object
 	Bool m_needInstantBuild;					// 0x3C (canUnpack's log: m_needInstantBuild)
-	Bool m_3D;									// 0x3D
+	Bool m_keepLost;							// 0x3D the keep is gone, dead or unbuilt (checkForAutoPack 0x003975B7; true at construction)
 	Real m_timer;								// 0x40 (canUnpack's log: m_timer)
 	Bool m_44;									// 0x44 set by a WALK_ON_TOP_OF_WALL structure
 	UnsignedInt m_unpackFrame;					// 0x48 the frame unpack ran

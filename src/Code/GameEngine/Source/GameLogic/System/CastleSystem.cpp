@@ -49,6 +49,7 @@
 #include "GameLogic/Module/EntEnragedUpdate.h"
 #include "GameLogic/Module/LifetimeUpdate.h"
 #include "Common/ThingFactory.h"
+#include "Common/GlobalData.h"
 #include "Common/KindOf.h"
 
 extern KindOfMaskType KINDOFMASK_NONE;
@@ -199,25 +200,8 @@ Real CastleBehavior::getUnpackReadyPercent() const
 }
 
 // FUNCTION: BFME2 0x00395A9F size=51 name=?Rva00395A9FKill@@YAHPAVObject@@H@Z evidence=?:placeholder
-static Int killCastleObject(Object *object, Int)
-{
-	if (object)
-	{
-		if (object->getTemplate()->isKindOf(KINDOF_BASE_FOUNDATION))
-			object = object->rva0028BCF4()->rva00455B33();
-		if (object)
-			object->kill(DAMAGE_UNRESISTABLE, DEATH_NORMAL);
-	}
-	return 1;
-}
 
 // FUNCTION: BFME2 0x00395AD2 size=32 name=?Rva00395AD2Destroy@@YAHPAVObject@@H@Z evidence=?:placeholder
-static Int destroyCastleFoundation(Object *object, Int)
-{
-	if (object->getTemplate()->isKindOf(KINDOF_BASE_FOUNDATION))
-		TheGameLogic->destroyObject(object);
-	return 1;
-}
 
 // FUNCTION: BFME2 0x00395AF2 size=17 name=?buildFieldParse@CastleMemberBehaviorModuleData@@SAXAAVMultiIniFieldParse@@@Z evidence=N:ledger
 void CastleMemberBehaviorModuleData::buildFieldParse(MultiIniFieldParse &parse)
@@ -959,7 +943,7 @@ CastleBehavior::CastleBehavior(Thing *thing, const ModuleData *moduleData)
 	, m_currentState(0)
 	, m_castleKeepID(INVALID_ID)
 	, m_needInstantBuild(false)
-	, m_3D(true)
+	, m_keepLost(true)
 	, m_timer(0.0f)
 	, m_44(false)
 	, m_unpackFrame(0xFFFFFFFF)
@@ -1392,3 +1376,70 @@ void CastleBehaviorModuleData::parseFactionDecal(INI *ini, void *instance, void 
 // FUNCTION: BFME2 0x0039A7D6 size=568 name=?rva0039A7D6@CastleBehavior@@QAEXXZ evidence=?:placeholder tier=B hypothesis:mm1-held-object-same-path
 
 // FUNCTION: BFME2 0x0039AA0E size=439 name=?update@CastleBehavior@@UAE?AW4UpdateSleepTime@@XZ evidence=N:ledger tier=B hypothesis:mm1-held-object-same-path
+UpdateSleepTime CastleBehavior::update()
+{
+	const CastleBehaviorModuleData *data = getCastleModuleData();
+	Bool timerExpired = false;
+	if (m_timer > 0.0f)
+	{
+		m_timer -= 1.0f / BfmeLogicFramesPerSecond;
+		if (m_timer < 0.0f)
+		{
+			m_timer = 0.0f;
+			timerExpired = true;
+		}
+	}
+	switch (m_currentState)
+	{
+		case 0:
+			if (checkForInstantUnPack())
+				m_currentState = 4;
+			updateCapture();
+			return (UpdateSleepTime)BfmeLogicFramesPerSecond;
+		case 1:
+			m_currentState = 2;
+			unpack(false);
+			m_timer = data->m_fadeTime;
+			break;
+		case 2:
+			if (m_timer + 1.0f / BfmeLogicFramesPerSecond == data->m_fadeTime)
+				teleportStragglersFromWallToGround(false);
+			if (timerExpired)
+			{
+				m_currentState = 3;
+				ModelConditionFlags setFlags;
+				ModelConditionFlags clearFlags;
+				clearFlags.set(MODELCONDITION_JUST_BUILT);
+				setFlags.set(MODELCONDITION_BASE_BUILD);
+				clearAndSetModelConditionFlags(clearFlags, setFlags);
+				m_timer = data->m_buildTime;
+			}
+			break;
+		case 3:
+			if (timerExpired)
+			{
+				m_currentState = 4;
+				ModelConditionFlags setFlags;
+				ModelConditionFlags clearFlags;
+				clearFlags.set(MODELCONDITION_BASE_BUILD);
+				clearAndSetModelConditionFlags(clearFlags, setFlags);
+				rva00397B03(OBJECT_STATUS_NO_ATTACK, false);
+			}
+			break;
+		case 4:
+			if (checkForAutoPack())
+				initiatePack();
+			else
+				updateCrew();
+			break;
+		case 5:
+			if (timerExpired)
+			{
+				m_currentState = 0;
+				pack();
+				m_timer = data->m_unpackDelayTime;
+			}
+			break;
+	}
+	return UPDATE_SLEEP_NONE;
+}
