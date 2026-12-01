@@ -2147,6 +2147,25 @@
       "after": "pathfinder.cpp 0x002F3BB3, 0x002F379E, 0x002F336A, 0x002F2FA4 MATCH"
     },
     {
+      "id": "pathfinder-checkforadjust-class-coord3d",
+      "rva": "0x002F52A7",
+      "op": "add_name",
+      "name": "?CheckForAdjust@Pathfinder@@QAE_NPAVObject@@ABVLocomotorSet@@_NHHW4PathfindLayerEnum@@H2PAVCoord3D@@PBV5@MPAHH@Z",
+      "change": "add accepted name: the group destination is a const Coord3D pointer and Coord3D is a class, so its back-reference is PBV5 like the PAVCoord3D before it; the ledger's names spell it PBU5",
+      "pin": {
+        "size": 1343,
+        "role": "owned",
+        "name": "?CheckForAdjust@Pathfinder@@QAE_NPAVObject@@ABVLocomotorSet@@_NHHW4PathfindLayerEnum@@H2PAVCoord3D@@PBU5@MPAHH@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "Coord3D's class key is V (retail exports ??0Matrix4D@@QAE@ABVCoord3D@@@Z, and this row's own ninth parameter is PAVCoord3D); one decorated name cannot spell a class with two keys. The 1343-byte body (Zero Hour's checkForAdjust with BFME 2's onlyIfLayer footprint test, the 50-unit height check and its CritterDesync log lines, whose first line names every parameter) compiles byte-identically",
+        "verified": "verify_tu mac/cr6b pathfinder.cpp --base 7decfbf32 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "pathfinder.cpp 0x002F52A7 MISNAMED (compiled ...PAVCoord3D@@PBV5@...); its callers 0x002F6F90, 0x002F600C, the walks 0x002F6D22 / 0x002F95B7, the searches 0x002F8E2D / 0x002F90E9, TightenPath 0x002FC95E and AdjustDestination 0x002FCFCF WRONG_REFERENCE",
+      "after": "pathfinder.cpp 0x002F52A7 and its callers MATCH"
+    },
+    {
       "id": "pathfinder-iteratecells-examinecells",
       "rva": "0x002F6B22",
       "op": "add_name",

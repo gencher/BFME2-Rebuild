@@ -601,6 +601,17 @@ MADStruct *MADStruct::init(Object *obj, const Coord3D *dest, ObjectID ignoreID)
 }
 
 // FUNCTION: BFME2 0x002E7569 size=20 name=?IS_IMPASSABLE@@YA_NW4CellType@PathfindCell@@@Z evidence=N:ledger tier=A
+// (Zero Hour's IS_IMPASSABLE) the cell types no ground unit enters (a static: retail passes the type in eax).
+static Bool IS_IMPASSABLE(PathfindCell::CellType type)
+{
+	if (type == PathfindCell::CELL_BRIDGE_IMPASSABLE)
+		return true;
+	if (type == PathfindCell::CELL_OBSTACLE)
+		return true;
+	if (type == PathfindCell::CELL_IMPASSABLE)
+		return true;
+	return false;
+}
 
 // FUNCTION: BFME2 0x002E757D size=38 name=?IsPointOnRamp@Pathfinder@@QAE_NPBVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 Bool Pathfinder::IsPointOnRamp(const Coord3D *pos)
@@ -1086,6 +1097,100 @@ Int Pathfinder::getObjectPathDiameter(const Object *obj)
 // FUNCTION: BFME2 0x002E9D09 size=414 name=?rva002E9D09@Rva002E9D09@@QAEHPAVObject@@HH@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002E9EA7 size=531 name=?rva002E9EA7@Pathfinder@@QAE_NPAVObject@@HHW4PathfindLayerEnum@@HEPAH@Z evidence=?:placeholder tier=A
+// (Zero Hour's checkDestination, counting) whether the object's footprint fits on the cell: hordes on the ground
+// (where the terrain asks for it) and heroic infantry off it use a single cell; obstacle cells pass only for the
+// ignored obstacle, and no enemy may stand at its goal there. allyCount counts the allies whose goal is in the
+// footprint and, three each, the allies present (one for each other unit present).
+Bool Pathfinder::rva002E9EA7(Object *obj, Int cellX, Int cellY, PathfindLayerEnum layer, Int iRadius, Bool centerInCell, Int *allyCount)
+{
+	if (obj->isKindOf(KINDOF_HORDE))
+	{
+		if (layer != LAYER_GROUND)
+		{
+			iRadius = 1;
+			centerInCell = true;
+		}
+		else
+		{
+			Coord3D pos = cellToWorld(true, cellX, cellY, LAYER_GROUND);
+			if (TheTerrainLogic->rva00063082(&pos))
+			{
+				iRadius = 1;
+				centerInCell = true;
+			}
+		}
+	}
+	if (obj->isKindOf(KINDOF_HERO) && obj->isKindOf(KINDOF_INFANTRY) && layer != LAYER_GROUND)
+	{
+		iRadius = 1;
+		centerInCell = false;
+	}
+	Int numCellsAbove = iRadius;
+	if (centerInCell)
+		numCellsAbove++;
+
+	ObjectID ignoreId = INVALID_ID;
+	ObjectID objID = INVALID_ID;
+	*allyCount = 0;
+	if (obj->getAI())
+	{
+		ignoreId = obj->getAI()->getIgnoredObstacleID();
+		objID = obj->getID();
+	}
+	for (Int i = cellX - iRadius; i < cellX + numCellsAbove; i++)
+	{
+		for (Int j = cellY - iRadius; j < cellY + numCellsAbove; j++)
+		{
+			PathfindCell *cell = getCell(layer, i, j);
+			if (cell == NULL)
+				return false;
+			if (cell->getType() == PathfindCell::CELL_BRIDGE_IMPASSABLE)
+				return false;
+			if (cell->getUnkBit18() && obj->rva0028AFBB())
+				return false;
+			if (cell->getType() == PathfindCell::CELL_CLIFF)
+				return false;
+			if (cell->getType() == PathfindCell::CELL_OBSTACLE)
+			{
+				if (cell->IsObstaclePresent(ignoreId))
+					continue;
+				return false;
+			}
+			if (IS_IMPASSABLE((PathfindCell::CellType)cell->getType()))
+				return false;
+			if (cell->getUnkBit18() && obj->rva0028AFBB())
+				return false;
+			PathfindCellObjectLink *link;
+			for (link = cell->m_info ? cell->m_info->m_objectLists[0] : NULL; link; link = link->m_next)
+			{
+				Object *unit = link->m_object;
+				if (unit->getID() == objID)
+					continue;
+				if (unit->getID() == ignoreId)
+					continue;
+				if (unit->getContainedBy() == obj)
+					continue;
+				if (obj->getRelationship(unit) == ALLIES)
+					(*allyCount)++;
+				else if (unit->IsAtGoalPosition())
+					return false;
+			}
+			for (link = cell->m_info ? cell->m_info->m_objectLists[3] : NULL; link; link = link->m_next)
+			{
+				Object *unit = link->m_object;
+				if (unit->getID() == objID)
+					continue;
+				if (unit->getContainedBy() == obj)
+					continue;
+				if (obj->getRelationship(unit) == ALLIES)
+					*allyCount += 3;
+				else
+					(*allyCount)++;
+			}
+		}
+	}
+	return true;
+}
 
 // FUNCTION: BFME2 0x002EA0BA size=656 name=?rva002EA0BA@Pathfinder@@QAE_NPAVObject@@PAVPathfindCell@@AAUTCheckMovementInfo@@PAW4ObjectID@@@Z evidence=?:placeholder tier=A
 
@@ -1858,6 +1963,125 @@ void Pathfinder::reset()
 // FUNCTION: BFME2 0x002F5022 size=645 name=?rva002F5022@Pathfinder@@QAEXABUICoord2D@@0PAVPathfindCell@@1GPAGAAHH3@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002F52A7 size=1343 name=?CheckForAdjust@Pathfinder@@QAE_NPAVObject@@ABVLocomotorSet@@_NHHW4PathfindLayerEnum@@H2PAVCoord3D@@PBU5@MPAHH@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+// (Zero Hour's checkForAdjust) whether the object may end on the cell: not a cliff, inside the logical extent for a
+// human player, a valid destination, and unless it flies: (for onlyIfLayer) every cell of its footprint on that
+// layer, no more than 50 above or below originalZ, and reachable. The cell's position then replaces dest.
+Bool Pathfinder::CheckForAdjust(Object *obj, const LocomotorSet &locomotorSet, Bool isHuman, Int cellX, Int cellY, PathfindLayerEnum layer,
+	Int iRadius, Bool center, Coord3D *dest, const Coord3D *groupDest, Real originalZ, Int *allyCount, Int onlyIfLayer)
+{
+	if (g_bfmeCritterDesyncLog && theLogicRandomLogFile)
+		theLogicRandomLogFile->addLine("\t\t  Pathfinder::CheckForAdjust called with: obj=%s(%d), loco=%s, isHuman=%s, cell=%d,%d, layer=%d, iRadius=%d, center=%s, groupDest=%g,%g,%g, originalZ=%g, onlyIfLayer=%d",
+			obj->getTemplate()->getName().str(), obj->getID(), locomotorSet.m_unk0x18.str(), isHuman ? "TRUE" : "FALSE", cellX, cellY, layer, iRadius,
+			center ? "TRUE" : "FALSE", groupDest ? groupDest->x : -1.0f, groupDest ? groupDest->y : -1.0f, groupDest ? groupDest->z : -1.0f, originalZ, onlyIfLayer);
+
+	PathfindCell *cellP = getCell(layer, cellX, cellY);
+	if (cellP == NULL)
+	{
+		if (g_bfmeCritterDesyncLog && theLogicRandomLogFile)
+			theLogicRandomLogFile->addLine("        cellP is NULL, return FALSE.");
+		return false;
+	}
+	if (cellP->getType() == PathfindCell::CELL_CLIFF)
+	{
+		if (g_bfmeCritterDesyncLog && theLogicRandomLogFile)
+			theLogicRandomLogFile->addLine("        cellP is CLIFF, return FALSE.");
+		return false;	// no final destinations on cliffs.
+	}
+	if (isHuman)
+	{
+		if (g_bfmeCritterDesyncLog && theLogicRandomLogFile)
+			theLogicRandomLogFile->addLine("        isHuman is TRUE");
+		// check if new cell is in logical map.	(computer can move off logical map)
+		if (cellX < m_logicalExtent.lo.x || cellY < m_logicalExtent.lo.y || cellX > m_logicalExtent.hi.x || cellY > m_logicalExtent.hi.y)
+		{
+			if (g_bfmeCritterDesyncLog && theLogicRandomLogFile)
+				theLogicRandomLogFile->addLine("        cell %d,%d is outside m_logicalExtent lo:%d,%d hi:%d,%d", cellX, cellY,
+					m_logicalExtent.lo.x, m_logicalExtent.lo.y, m_logicalExtent.hi.x, m_logicalExtent.hi.y);
+			return false;
+		}
+	}
+	if (!CheckDestination(obj, cellX, cellY, layer, iRadius, center, allyCount, false))
+	{
+		if (g_bfmeCritterDesyncLog && theLogicRandomLogFile)
+			theLogicRandomLogFile->addLine("        CheckDestination failed, return false");
+		return false;
+	}
+	if (g_bfmeCritterDesyncLog && theLogicRandomLogFile)
+		theLogicRandomLogFile->addLine("        CheckDestination passed");
+
+	Coord3D adjustDest;
+	adjustDest = cellToWorldForObject(obj, cellX, cellY, (PathfindLayerEnum)cellP->getLayer());
+	if (!obj->isKindOf(KINDOF_AIRCRAFT))
+	{
+		if (g_bfmeCritterDesyncLog && theLogicRandomLogFile)
+			theLogicRandomLogFile->addLine("        object is not kindof aircraft");
+		if (onlyIfLayer)
+		{
+			if (g_bfmeCritterDesyncLog && theLogicRandomLogFile)
+				theLogicRandomLogFile->addLine("        onlyIfLayer=%d", onlyIfLayer);
+			// The whole footprint has to be on that layer.
+			Int numCellsAbove = iRadius;
+			if (center)
+				numCellsAbove++;
+			for (Int i = cellX - iRadius; i < cellX + numCellsAbove; i++)
+			{
+				for (Int j = cellY - iRadius; j < cellY + numCellsAbove; j++)
+				{
+					PathfindCell *cell = getCell((PathfindLayerEnum)onlyIfLayer, i, j);
+					if (cell == NULL || cell->getLayer() != onlyIfLayer)
+					{
+						if (g_bfmeCritterDesyncLog)
+						{
+							if (cell)
+							{
+								if (theLogicRandomLogFile)
+									theLogicRandomLogFile->addLine("        ground unit failed iteration: i=%d, j=%d, cell=VALID, cellLayer=%d, onlyIfLayer", i, j, cell->getLayer(), onlyIfLayer);
+							}
+							else if (theLogicRandomLogFile)
+								theLogicRandomLogFile->addLine("        ground unit failed iteration: i=%d, j=%d, cell=NULL, onlyIfLayer", i, j, onlyIfLayer);
+						}
+						return false;
+					}
+				}
+			}
+		}
+		if (originalZ > 0.0f && fabs(adjustDest.z - originalZ) > 50.0f)
+		{
+			if (g_bfmeCritterDesyncLog && theLogicRandomLogFile)
+				theLogicRandomLogFile->addLine("        MinasTirith check failed, return FALSE: originalZ=%g, adjustDest.z=%g", originalZ, adjustDest.z);
+			return false;
+		}
+		Bool adjustedPathExists = QuickDoesPathExist(obj, obj->getPosition(), &adjustDest, 0);
+		if (g_bfmeCritterDesyncLog && theLogicRandomLogFile)
+			theLogicRandomLogFile->addLine("        adjustedPathExists=%s", adjustedPathExists ? "TRUE" : "FALSE");
+		if (!QuickDoesPathExist(obj, obj->getPosition(), dest, 0))
+		{
+			if (g_bfmeCritterDesyncLog && theLogicRandomLogFile)
+				theLogicRandomLogFile->addLine("        QuickDoesPathExist1 fails. Try adjusted destination");
+			if (QuickDoesPathExist(obj, dest, &adjustDest, 0))
+			{
+				if (g_bfmeCritterDesyncLog && theLogicRandomLogFile)
+					theLogicRandomLogFile->addLine("        QuickDoesPathExist2 succeeds. adjustedPathExists");
+				adjustedPathExists = true;
+			}
+		}
+		else
+		{
+			if (g_bfmeCritterDesyncLog && theLogicRandomLogFile)
+				theLogicRandomLogFile->addLine("        QuickDoesPathExist1 succeeds");
+		}
+		if (!adjustedPathExists)
+		{
+			if (g_bfmeCritterDesyncLog && theLogicRandomLogFile)
+				theLogicRandomLogFile->addLine("        returning false because adjustedPathExists is false");
+			return false;
+		}
+	}
+	if (g_bfmeCritterDesyncLog && theLogicRandomLogFile)
+		theLogicRandomLogFile->addLine("        dest calculated to be %g,%g,%g and returning true", adjustDest.x, adjustDest.y, adjustDest.z);
+	*dest = adjustDest;
+	return true;
+}
 
 // FUNCTION: BFME2 0x002F57E6 size=319 name=?rva002F57E6@Rva002F57E6Query@@QAE_NIIEIHIIEPAURva002F70E5Coord@@MPAH@Z evidence=?:placeholder tier=A
 Bool Pathfinder::rva002F57E6(Object *obj, const LocomotorSet &locomotorSet, Bool isHuman, Int cellX, Int cellY, PathfindLayerEnum layer, Int radius, Bool center, Coord3D *dest, Real originalZ, Int *allyCount)
