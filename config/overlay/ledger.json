@@ -2940,7 +2940,7 @@
         "verified": "verify_tu.py mac/cr8 src/Code/GameEngine/Source/GameLogic/System/CastleSystem.cpp --base f07ee359a --overlay=config/overlay/ledger.json --overlay-effect"
       },
       "before": "CastleSystem.cpp 0x003983D4 WRONG_REFERENCE (inconsistent relocation binding for set<ObjectID>::clear)",
-      "after": "0x0039611E MATCH by name"
+      "after": "0x0039611E MATCH by name; the byte-identical set<ObjectID>::clear is then placed on 0x00396147 (MISSING -> MATCH)"
     },
     {
       "id": "copyptrs-castlefactiondecal",
