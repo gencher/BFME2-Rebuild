@@ -102,6 +102,19 @@ struct ScopedNameLess
 	}
 };
 
+// The script-set breeze that swaying drawables follow (Zero Hour's BreezeInfo).
+struct BreezeInfo
+{
+	Real m_direction;
+	Real m_directionX;
+	Real m_directionY;
+	Real m_intensity;
+	Real m_lean;
+	Real m_randomness;
+	short m_breezePeriod;
+	short m_breezeVersion;
+};
+
 class ScriptEngine : public SubsystemInterface, public Snapshot
 {
 public:
@@ -148,6 +161,7 @@ public:	// the map spells slot 3 ?DoXfer@ScriptEngine@@UAEXPAVXfer@@@Z (public)
 	virtual void xfer(Xfer *xfer);			// Snapshot slot 3, 0x0020A859
 
 public:
+	const BreezeInfo &getBreezeInfo() const { return m_breezeInfo; }
 	Script *findScriptNamed(const AsciiString &name, AsciiString *scopedName);	// 0x00357130 (findScript with the name passed by reference)
 	void runSubroutine(const AsciiString &scope, const AsciiString &name, Team *team);	// 0x0020C140 (callSubroutine for a team: the group or script named in the scope runs as the team's, its controlling player the current player)
 	void initTemplateNameKeys();			// 0x00204D87
@@ -358,14 +372,21 @@ public:
 	_STL::list<ToppleRecord> m_toppleDirections;	// +0x1A498
 	_STL::vector<NamedMapRevealRecord> m_namedMapReveals;	// +0x1A49C doNamedMapReveal 0x003577DA appends, rva00357D52 drops one by name
 	// The breeze (Zero Hour's BreezeInfo, in its member order; setSway 0x0020385F writes all of them).
-	Real m_breezeDirection;		// +0x1A4A8
-	Real m_breezeDirectionX;	// +0x1A4AC Sin of the direction
-	Real m_breezeDirectionY;	// +0x1A4B0 Cos of the direction
-	Real m_breezeIntensity;		// +0x1A4B4
-	Real m_breezeLean;		// +0x1A4B8
-	Real m_breezeRandomness;	// +0x1A4BC
-	short m_breezePeriod;		// +0x1A4C0
-	short m_breezeVersion;		// +0x1A4C2
+	union
+	{
+		BreezeInfo m_breezeInfo;
+		struct
+		{
+			Real m_breezeDirection;		// +0x1A4A8
+			Real m_breezeDirectionX;	// +0x1A4AC Sin of the direction
+			Real m_breezeDirectionY;	// +0x1A4B0 Cos of the direction
+			Real m_breezeIntensity;		// +0x1A4B4
+			Real m_breezeLean;		// +0x1A4B8
+			Real m_breezeRandomness;	// +0x1A4BC
+			short m_breezePeriod;		// +0x1A4C0
+			short m_breezeVersion;		// +0x1A4C2
+		};
+	};
 	// +0x1A4C4: the difficulty OptionPreferences::getCampaignDifficulty 0x002E4573 returns when
 	// the preference is absent (an int read straight off TheScriptEngine).
 	Int m_globalDifficulty;
