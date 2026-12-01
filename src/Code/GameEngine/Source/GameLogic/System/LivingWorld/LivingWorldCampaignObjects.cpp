@@ -6,9 +6,14 @@
 // Edges: left=unknown-rows right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:padding
 #include "GameLogic/SpawnArmy.h"
+#include "Common/INI.h"
 #include "Draft/LivingWorldManager.h"
 
 // FUNCTION: BFME2 0x004E12C4 size=19 name=?parseSpawnArmy@@YAXPAVINI@@PAX1PBX@Z evidence=N:ledger tier=B hypothesis:mm1-neighbour-shared-data
+void parseSpawnArmy(INI *ini, void *instance, void *store, const void *userData)
+{
+	ini->initFromINI(store, SpawnArmy::m_fieldParseTable);
+}
 // FUNCTION: BFME2 0x004E12D7 size=24 name=?Rva004E12D7Parse@@YAXPAX0@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x004E12EF size=19 name=?rva004E12EF@@YAXPAVINI@@PAX1PBX@Z evidence=?:placeholder tier=A

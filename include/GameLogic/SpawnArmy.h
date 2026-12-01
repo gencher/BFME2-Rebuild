@@ -7,6 +7,8 @@
 #include "Common/Vector.h"
 
 class Image;
+class INI;
+struct FieldParse;
 class UnicodeString;
 
 // The constructor at 0x004E30D5 installs the four-slot Snapshot table.
@@ -17,6 +19,8 @@ public:
     explicit SpawnArmy(Int spawnArmyID);
     SpawnArmy(const SpawnArmy &other);
     virtual ~SpawnArmy();
+
+    static const FieldParse m_fieldParseTable[];
 
     const Image *GetButtonImage(Int size);
     const Image *GetPortraitImage(Int size);
