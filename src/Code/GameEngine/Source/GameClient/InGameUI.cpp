@@ -1157,13 +1157,46 @@ void InGameUI::resetIdleWorker()
 // FUNCTION: BFME2 0x0029D7CA size=83 name=?rva0029D7CA@Rva0029D7CA@@QAEXXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0029D844 size=130 name=?rva0029D844@Rva0029D844@@QAE?AVRva0043FC20@@XZ evidence=?:placeholder tier=A
-
+HelpBoxFontDesc InGameUI::getHelpBoxCostFont()
+{
+	HelpBoxFontDesc font = m_helpBoxCostFont;
+	const FontDesc &language = TheGlobalLanguageData->m_helpBoxCostFont;
+	if (!language.name.isEmpty())
+	{
+		font.name = language.name;
+		font.size = language.size;
+		font.bold = language.bold;
+	}
+	return font;
+}
 
 // FUNCTION: BFME2 0x0029D8C6 size=130 name=?rva0029D8C6@Rva0029D844@@QAE?AVRva0043FC20@@XZ evidence=?:placeholder tier=A
-
+HelpBoxFontDesc InGameUI::getHelpBoxShortcutFont()
+{
+	HelpBoxFontDesc font = m_helpBoxShortcutFont;
+	const FontDesc &language = TheGlobalLanguageData->m_helpBoxShortcutFont;
+	if (!language.name.isEmpty())
+	{
+		font.name = language.name;
+		font.size = language.size;
+		font.bold = language.bold;
+	}
+	return font;
+}
 
 // FUNCTION: BFME2 0x0029D948 size=130 name=?rva0029D948@Rva0029D844@@QAE?AVRva0043FC20@@XZ evidence=?:placeholder tier=A
-
+HelpBoxFontDesc InGameUI::getHelpBoxDescriptionFont()
+{
+	HelpBoxFontDesc font = m_helpBoxDescriptionFont;
+	const FontDesc &language = TheGlobalLanguageData->m_helpBoxDescriptionFont;
+	if (!language.name.isEmpty())
+	{
+		font.name = language.name;
+		font.size = language.size;
+		font.bold = language.bold;
+	}
+	return font;
+}
 
 // FUNCTION: BFME2 0x0029D9CA size=47 name=?releaseAssets@FormationPreviewPoolObject@InGameUI@@QAEXXZ evidence=N:ledger tier=A
 
@@ -1419,7 +1452,18 @@ void InGameUI::recreateControlBar()
 }
 
 // FUNCTION: BFME2 0x0029F8B8 size=130 name=?rva0029F8B8@Rva0029F8B8@@QAE?AVRva0043FC20@@XZ evidence=?:placeholder tier=A
-
+HelpBoxFontDesc InGameUI::getHelpBoxNameFont()
+{
+	HelpBoxFontDesc font = m_helpBoxNameFont;
+	const FontDesc &language = TheGlobalLanguageData->m_helpBoxNameFont;
+	if (!language.name.isEmpty())
+	{
+		font.name = language.name;
+		font.size = language.size;
+		font.bold = language.bold;
+	}
+	return font;
+}
 
 // FUNCTION: BFME2 0x0029F93A size=26 name=?rva0029F93A@Rva0029F93A@@QAEXH@Z evidence=?:placeholder tier=A
 void InGameUI::removeLocalPhantomStructureID(int id)
