@@ -70,7 +70,7 @@ ProductionQueueHordeContain::ProductionQueueHordeContain(Thing *thing, const Mod
 void ProductionQueueHordeContain::garrisonSlot30(Object *object)
 {
 	HordeGarrisonContain::garrisonSlot30(object);
-	if (object->getContainedBy()->getContain()->getHordeContainInterface()->hordeSlot61())
+	if (object->getContainedBy()->getContain()->getHordeContainInterface()->getClosestRider())
 		CreateTemplate(object->getContainedBy()->getID(), object);
 }
 
@@ -79,7 +79,7 @@ void ProductionQueueHordeContain::garrisonSlot29(Object *object)
 {
 	HordeGarrisonContain::garrisonSlot29(object);
 	if (!object->getTemplate()->isKindOf0x115()
-		|| object->getContain()->getHordeContainInterface()->hordeSlot61())
+		|| object->getContain()->getHordeContainInterface()->getClosestRider())
 		CreateTemplate(object->getID(), object);
 }
 

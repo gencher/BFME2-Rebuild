@@ -17,6 +17,7 @@
 
 class INI;
 class AsciiString;
+class Xfer;
 
 class ModelConditionFlags
 {
@@ -57,6 +58,9 @@ public:
 	// The 591-name set's parser (0x000B937E): tokens to the end of the line, set by name;
 	// WeaponTemplateSet's OnlyInCondition (0x002C883E) calls it with no name list.
 	void parse(INI *ini, AsciiString *str);
+	// The set's snapshot transfer (the map spells it ?xfer@?$BitFlags@$0CEP@W4ModelConditionFlagType@@@@QAEXPAVXfer@@@Z):
+	// HordeContain::xfer transfers its +0x124 set and the quarrel's two sets through it.
+	void xfer(Xfer *xfer);
 	Bool testMasked(UnsignedInt bit) const { return (m_bits[bit>>5] & (1u<<(bit&31))) != 0; }
 	Bool testBool(UnsignedInt bit) const { return ((m_bits[bit>>5]>>(bit&31))&1)!=0; }
 	UnsignedInt test(UnsignedInt bit) const { return m_bits[bit >> 5] & (1u << (bit & 31)); }

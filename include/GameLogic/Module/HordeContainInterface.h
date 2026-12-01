@@ -58,7 +58,7 @@ enum TerrainDecalType;
 #include <vector>
 typedef _STL::list<Object *> HordeObjectList;
 typedef _STL::list<const Object *> HordeConstObjectList;
-// Slot 27's template names (0x0046970D walks the vector's AsciiStrings and compares each template's TemplateID).
+// Slot 27's template names (the slot walks the vector's AsciiStrings and compares each template's TemplateID).
 typedef _STL::vector<AsciiString> HordeTemplateNameList;
 #else
 struct HordeObjectList;
@@ -130,7 +130,7 @@ public:
 	virtual Bool rva0046C5D7(Int arg) = 0;	// 58 0x0046C5D7
 	virtual Bool rva0046F8A5() = 0;	// 59 0x0046F8A5
 	virtual Bool rva0046F8F4() = 0;	// 60 0x0046F8F4
-	virtual Bool hordeSlot61() = 0;	// 61 0x0046A5E6 (a folded field test)
+	virtual Bool getClosestRider() const = 0;	// 61 0x0046A5E6: true when the horde has no members (the map's name)
 	virtual Bool rva0046AAB8() = 0;	// 62 0x0046AAB8
 	virtual void rva004738B6(Object *obj) = 0;	// 63 0x004738B6
 	virtual void hordeSlot64(Int value) = 0;	// 64 0x0046F7EB (a folded field setter)
@@ -142,7 +142,7 @@ public:
 	virtual Object *rva0046D372() = 0;	// 70 0x0046D372
 	virtual Int hordeSlot71() = 0;	// 71 0x00381D34 (a folded field getter)
 	virtual void hordeSlot72(Int value) = 0;	// 72 0x0046F815 (a folded field setter)
-	virtual void hordeSlot73() = 0;	// 73 0x0046F822 (a folded flag setter)
+	virtual void enable() = 0;	// 73 0x0046F822: sets the +0x2A4 flag slot 74 clears (the map's name)
 	virtual void rva0046F8B2() = 0;	// 74 0x0046F8B2
 	virtual UnsignedByte hordeSlot75() = 0;	// 75 0x0046F82A (a folded byte getter)
 	// 76-154: the rest of retail's table 0x00C44C58 (155 slots), decoded from the map names (neutral hordeSlotNN where the map names a placeholder class or a fold)
@@ -194,7 +194,7 @@ public:
 	virtual void rva0046981C() = 0;	// 121 0x0046981C
 	virtual void rva00469851() = 0;	// 122 0x00469851
 	virtual void rva0046DE2D(const FXList *) = 0;	// 123 0x0046DE2D
-	virtual void hordeSlot124(TerrainDecalType decal, Real a, Real b, ObjectFilter *filter) = 0;	// 124 0x0046DA6B: sets the terrain decal (and 0x00270644 a, b) on the filtered riders' and members' drawables
+	virtual void hordeSlot124(TerrainDecalType decal, Real a, Real b, ObjectFilter *filter) = 0;	// 124 0x0046DA6B: sets the terrain decal (and its two values a, b) on the filtered riders' and members' drawables
 	virtual Bool rva0046992C() = 0;	// 125 0x0046992C
 	virtual void hordeSlot126() = 0;	// 126 0x00475F61
 	virtual Bool rva004698BC() = 0;	// 127 0x004698BC
@@ -203,11 +203,11 @@ public:
 	virtual void rva00469967() = 0;	// 130 0x00469967
 	virtual void hordeSlot131(Real angle) = 0;	// 131 0x00469075
 	virtual void rva004690A9(const Coord3D *) = 0;	// 132 0x004690A9
-	virtual void hordeSlot133() = 0;	// 133 0x004690C8
+	virtual void disable() = 0;	// 133 0x004690C8: clears the +0x2C4 flag (the map's name)
 	virtual void *hordeSlot134() = 0;	// 134 0x0046F83E
 	virtual void hordeSlot135() = 0;	// 135 0x0046FF81
 	virtual Bool rva0046F8CD() = 0;	// 136 0x0046F8CD
-	virtual Rva002390CB hordeSlot137(Object *unit) = 0;	// 137 0x0046EC7C: the InitiateVoice of the ComboHorde line whose Target is the unit's (or its 0x002931F5 object's) template
+	virtual Rva002390CB hordeSlot137(Object *unit) = 0;	// 137 0x0046EC7C: the InitiateVoice of the ComboHorde line whose Target is the unit's (or its owning object's) template
 	virtual ObjectID hordeSlot138(ObjectID preferred) = 0;	// 138 0x0046DEA1: the id of the object attacking a rider or member (preferred when it is one)
 	virtual Bool rva0046DF9A(Coord3D *) = 0;	// 139 0x0046DF9A
 	virtual Bool rva0046E113(Coord3D *) = 0;	// 140 0x0046E113

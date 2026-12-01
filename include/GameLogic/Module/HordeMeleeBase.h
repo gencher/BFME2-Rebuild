@@ -44,10 +44,10 @@ typedef char HordeMeleeBaseSizeCheck[sizeof(HordeMeleeBase) == 0x8 ? 1 : -1];
 
 class MultiIniFieldParse;
 
-// The MeleeBehavior object of HordeContainModuleData (+0x258). parseMeleeBehavior (0x004691B7) builds one per
-// behaviour name (parseIndexList over the melee behaviour names: two vtable-only classes and the ones the map
-// spells Rva00584C42 and Rva005876D5) and hands its slot 2 the field table; slot 1 builds the HordeMeleeBase a
-// HordeContain keeps at +0x2C8 (the HordeContain constructor 0x0046F543 and 0x004692BA call it with the horde),
+// The MeleeBehavior object of HordeContainModuleData (+0x258). parseMeleeBehavior builds one per
+// behaviour name (parseIndexList over the melee behaviour names: two vtable-only classes and two
+// others) and hands its slot 2 the field table; slot 1 builds the HordeMeleeBase a
+// HordeContain keeps at +0x2C8 (the HordeContain constructor and its switch to another factory call it with the horde),
 // and the module data's destructor deletes it through slot 0 (`::delete`: slot 0 with 0, then operator delete).
 class HordeMeleeBehaviorFactory
 {

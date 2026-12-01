@@ -1,6 +1,6 @@
 // The horde's formation and movement configuration extends the transport data.
-// Target facts: the constructor is 0x00475C9A, the destructor 0x00475942 and the field table
-// s_hordeContainFieldTable (buildFieldParse 0x00475927 adds it after TransportContainModuleData's). Offsets and
+// Target facts: the constructor, the destructor and the field table
+// s_hordeContainFieldTable (buildFieldParse adds it after TransportContainModuleData's). Offsets and
 // types below are the table entries' (the parse function stores the type: parseBool -> Bool, parseReal -> Real,
 // parseDurationUnsignedInt -> UnsignedInt, parseAsciiStringVector -> vector<AsciiString>, ...); names are the
 // INI tokens. The constructor's stores give the defaults and the containers (vectors, the list, the two sets).
@@ -27,9 +27,9 @@ struct HordeContainRankPosition
 	Int m_leaderIndex;		// +0xC
 };
 
-// One RankInfo line (parseRankInfo 0x0047414D news 0x38 bytes; the constructor is 0x0046F12A, the map's
-// ??0HordeContainRankInfo, and the destructor 0x004703E0). findRankInfo (0x00469294) finds the entry whose rank
-// matches, 0x0046AF12 hands its unit type to ThingFactory::findTemplate.
+// One RankInfo line (parseRankInfo news 0x38 bytes; the constructor is the map's
+// ??0HordeContainRankInfo). findRankInfo finds the entry whose rank
+// matches, pickRandomRankTemplate hands its unit type to ThingFactory::findTemplate.
 class HordeContainRankInfo
 {
 public:
@@ -38,14 +38,14 @@ public:
 	Int m_rank;										// +0x00 RankNumber
 	AsciiString m_unitType;							// +0x04 UnitType
 	_STL::vector<HordeContainRankPosition> m_positions;	// +0x08 Position (one per token)
-	WeaponSetFlags m_grantedWeaponCondition;		// +0x14 GrantedWeaponCondition (0x002C8C06, BitFlags<104>)
+	WeaponSetFlags m_grantedWeaponCondition;		// +0x14 GrantedWeaponCondition (BitFlags<104>)
 	WeaponSetFlags m_revokedWeaponCondition;		// +0x24 RevokedWeaponCondition
 	Bool m_hasWeaponConditions;						// +0x34 set by either condition token
 };
 typedef char HordeContainRankInfo_size[(sizeof(HordeContainRankInfo) == 0x38) ? 1 : -1];
 
 // One ComboHorde line ("Target:<name> Result:<name> [InitiateVoice:<sound>]"; parseHordeContainComboHorde
-// 0x0046F39E news 0x10 bytes, constructor 0x00469D50, destructor 0x00469D86).
+// news 0x10 bytes).
 class HordeContainComboHorde
 {
 public:
@@ -64,13 +64,13 @@ public:
 	virtual const HordeContainModuleData *getHordeModuleData() const { return this; }
 	static void buildFieldParse(MultiIniFieldParse &parse);
 	static ModuleData *friend_newModuleData(INI *ini);
-	static void parseRankInfo(INI *ini, void *instance, void *store, const void *userData);			// 0x0047414D
-	static void parseMeleeBehavior(INI *ini, void *instance, void *store, const void *userData);	// 0x004691B7
-	HordeContainRankInfo *findRankInfo(Int rank) const;	// 0x00469294
+	static void parseRankInfo(INI *ini, void *instance, void *store, const void *userData);
+	static void parseMeleeBehavior(INI *ini, void *instance, void *store, const void *userData);
+	HordeContainRankInfo *findRankInfo(Int rank) const;
 
 	_STL::vector<HordeContainRankInfo *> RankInfos;				// +0x18C RankInfo
 	_STL::vector<HordeContainComboHorde *> ComboHordes;			// +0x198 ComboHorde
-	_STL::vector<HordeContainSplitEntry *> SplitHordes;			// +0x1A4 SplitHorde (interface slot 127, 0x004698BC, tests it for empty)
+	_STL::vector<HordeContainSplitEntry *> SplitHordes;			// +0x1A4 SplitHorde (interface slot 127 tests it for empty)
 	AsciiString AlternateFormation;								// +0x1B0 AlternateFormation
 	_STL::list<Int> RanksThatStopAdvance;						// +0x1B4 RanksThatStopAdvance
 	_STL::set<Int> RanksToReleaseWhenAttacking;					// +0x1B8 RanksToReleaseWhenAttacking
@@ -88,7 +88,7 @@ public:
 	Int LeaderRank;												// +0x208 LeaderRank
 	_STL::vector<HordeContainUnitSlot *> BannerCarrierPositions;	// +0x20C BannerCarrierPosition
 	_STL::vector<AsciiString> BannerCarriersAllowed;			// +0x218 BannerCarriersAllowed
-	_STL::vector<AsciiString> AttributeModifiers;				// +0x224 AttributeModifiers (HordeContain 0x0046981C/0x00469851/0x00469886 hand them out)
+	_STL::vector<AsciiString> AttributeModifiers;				// +0x224 AttributeModifiers (three HordeContain interface slots hand them out)
 	Bool IsPorcupineFormation;									// +0x230 IsPorcupineFormation
 	Int ForcedLocomotorSet;										// +0x234 ForcedLocomotorSet (parseIndexList over the locomotor set names; default -1)
 	Bool MachineAllowed;										// +0x238 MachineAllowed
