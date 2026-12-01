@@ -306,10 +306,31 @@ void InGameUI::setGUICommand(const CommandButton *command)
 }
 
 // FUNCTION: BFME2 0x0029A94F size=101 name=?rva0029A94F@Rva0029A94F@@QAEXXZ evidence=?:placeholder tier=B hypothesis:Z
+void InGameUI::destroyPlacementIcons()
+{
+	for (Int i = 0; i < TheWritableGlobalData->m_maxLineBuildObjects; i++)
+	{
+		if (m_placeIcon[i].m_drawable)
+		{
+			TheTerrainVisual->removeFactionBibDrawable(m_placeIcon[i].m_drawable);
+			TheGameClient->destroyDrawable(m_placeIcon[i].m_drawable);
+		}
+		m_placeIcon[i].m_drawable = NULL;
+	}
+	TheTerrainVisual->removeAllBibs();
+}
 
 // FUNCTION: BFME2 0x0029A9B4 size=7 name=?rva0029A9B4@Rva0029A9B4@@QAEHXZ evidence=?:placeholder tier=B hypothesis:Z
+const ThingTemplate *InGameUI::getPendingPlaceType()
+{
+	return m_pendingPlaceType;
+}
 
 // FUNCTION: BFME2 0x0029A9BB size=7 name=?get@Rva0029A9BBDwordField@@QBEHXZ evidence=?:placeholder tier=B hypothesis:Z
+ObjectID InGameUI::getPendingPlaceSourceObjectID()
+{
+	return m_pendingPlaceSourceObjectID;
+}
 
 // FUNCTION: BFME2 0x0029A9C2 size=61 name=?setPlacementStart@InGameUI@@UAEXPBUICoord2D@@@Z evidence=N:ledger tier=B hypothesis:Z
 void InGameUI::setPlacementStart( const ICoord2D *start )
@@ -353,6 +374,10 @@ bool InGameUI::isPlacementAnchored( void )
 }
 
 // FUNCTION: BFME2 0x0029AB03 size=8 name=?disable@Rva0029AB03ByteZeroSetter@@QAEXXZ evidence=?:placeholder tier=B hypothesis:Z
+void InGameUI::clearPlacementAnchor()
+{
+	m_placeAnchorInProgress = false;
+}
 
 // FUNCTION: BFME2 0x0029AB0B size=23 name=?getPlacementAngle@InGameUI@@UAEMXZ evidence=N:ledger tier=B hypothesis:Z
 float InGameUI::getPlacementAngle()
@@ -725,6 +750,103 @@ void InGameUI::addMessageText(const UnicodeString &formattedMessage, const RGBCo
 }
 
 // FUNCTION: BFME2 0x0029BB8B size=561 name=?placeBuildAvailable@InGameUI@@UAEXPBVThingTemplate@@PAVDrawable@@@Z evidence=N:ledger tier=A
+void InGameUI::placeBuildAvailable(const ThingTemplate *build, Drawable *buildDrawable)
+{
+	if (m_placeTerrainResourceClaimantFeedback.get())
+	{
+		m_placeTerrainResourceClaimantFeedback.clear();
+		TheResourceEntryCollector.clear();
+	}
+
+	Object *sourceObject = NULL;
+	if (buildDrawable)
+		sourceObject = buildDrawable->getObject();
+
+	if (build != NULL)
+	{
+		// if building something, no radius cursor
+		setRadiusCursorNone();
+	}
+
+	// if we're setting another place available, get out of the old placement first
+	if (m_pendingPlaceType != NULL && build != NULL)
+		placeBuildAvailable(NULL, NULL);
+
+	m_pendingPlaceType = build;
+	m_pendingPlaceSourceObjectID = INVALID_ID;
+	if (sourceObject)
+		m_pendingPlaceSourceObjectID = sourceObject->getID();
+
+	if (TheMouse)
+	{
+		if (build)
+		{
+			m_mouseMode = 1;
+			m_mouseModeCursor = Mouse::CROSS;
+
+			// capture the mouse for our window
+			TheMouse->capture();
+			setMouseCursor(Mouse::CROSS);
+
+			// create a drawable of what we are building to be "attached" at the cursor
+			Drawable *draw = TheThingFactory->newDrawable(build, 8, -1);
+			if (sourceObject)
+			{
+				if (TheWritableGlobalData->m_timeOfDay == TIME_OF_DAY_NIGHT)
+					draw->setIndicatorColor(sourceObject->getControllingPlayer()->getPlayerNightColor());
+				else
+					draw->setIndicatorColor(sourceObject->getControllingPlayer()->getPlayerColor());
+			}
+
+			// the free floating building faces the INI's placement view angle until the player picks one
+			Real angle = build->m_placementViewAngle;
+			draw->setOrientation(angle);
+
+			// see-through while it follows the cursor
+			draw->m_unk0xb0 = placementOpacity;
+			draw->rva002791E7(ModelConditionFlags(ModelConditionFlags::kInit, MODELCONDITION_BUILD_PLACEMENT_CURSOR), 1, 0);
+
+			m_placeIcon[0].m_drawable = draw;
+			m_placeIcon[0].m_angle = angle;
+
+			if (build->isKindOf(KINDOF_WALL_HUB))
+			{
+				m_buildPlacementMode = 1;
+				if (sourceObject && sourceObject->getTemplate()->isKindOf(KINDOF_WALL_HUB))
+				{
+					m_placeAnchorInProgress = true;
+					setClientQuiet(false);
+				}
+			}
+			else
+				m_buildPlacementMode = 2;
+		}
+		else
+		{
+			if (buildDrawable && !buildDrawable->getTemplate()->isKindOf(KINDOF_WALL_HUB))
+			{
+				TheMouse->releaseCapture();
+				setMouseCursor(Mouse::ARROW);
+				setPlacementStart(NULL);
+				destroyPlacementIcons();
+				setClientQuiet(false);
+			}
+			else
+			{
+				if (m_mouseMode == 1)
+				{
+					m_mouseMode = 0;
+					m_mouseModeCursor = Mouse::ARROW;
+				}
+				TheMouse->releaseCapture();
+				setMouseCursor(Mouse::ARROW);
+				setPlacementStart(NULL);
+				destroyPlacementIcons();
+				TheResourceEntryCollector.clear();
+			}
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x0029BDBC size=73 name=?deselectAllDrawables@InGameUI@@UAEXXZ evidence=N:ledger tier=A
 void InGameUI::deselectAllDrawables()
@@ -1224,6 +1346,26 @@ HelpBoxFontDesc InGameUI::getHelpBoxDescriptionFont()
 // FUNCTION: BFME2 0x0029DCA9 size=461 name=?notifyHeroEarnedAward@InGameUI@@QAEXPAVCreateAHeroHero@@H@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x0029DE76 size=164 name=?rva0029DE76@Rva0029DE76@@QAE_NPBVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+bool InGameUI::canSelectedObjectsReach(const Coord3D *pos)
+{
+	if (TheShroudManager->getShroudStatusForPlayer(ThePlayerList->getLocalPlayer()->getPlayerIndex(), pos) != CELLSHROUD_CLEAR)
+		return true;
+	const _STL::list<Drawable *> *selected = getAllSelectedDrawables();
+	for (_STL::list<Drawable *>::const_iterator it = selected->begin(); it != selected->end(); ++it)
+	{
+		Drawable *draw = *it;
+		Object *obj = draw ? draw->getObject() : NULL;
+		AIUpdateInterface *ai = obj ? obj->getAI() : NULL;
+		if (obj && obj->isMobile())
+		{
+			if (obj->isKindOf(KINDOF_ARMY_OF_DEAD))
+				return true;
+			if (ai && ai->isQuickPathAvailable(pos))
+				return true;
+		}
+	}
+	return false;
+}
 
 // FUNCTION: BFME2 0x0029DF1A size=171 name=?ShowStuckAsObserverInStrategicRTSGameMessage@@YAXXZ evidence=N:ledger tier=A
 
