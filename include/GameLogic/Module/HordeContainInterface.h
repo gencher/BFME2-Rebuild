@@ -58,7 +58,7 @@ enum TerrainDecalType;
 #include <vector>
 typedef _STL::list<Object *> HordeObjectList;
 typedef _STL::list<const Object *> HordeConstObjectList;
-// Slot 27's template names (0x0046970D walks the vector's AsciiStrings and compares each template's TemplateID).
+// Slot 27's template names (the slot walks the vector's AsciiStrings and compares each template's TemplateID).
 typedef _STL::vector<AsciiString> HordeTemplateNameList;
 #else
 struct HordeObjectList;
@@ -194,7 +194,7 @@ public:
 	virtual void rva0046981C() = 0;	// 121 0x0046981C
 	virtual void rva00469851() = 0;	// 122 0x00469851
 	virtual void rva0046DE2D(const FXList *) = 0;	// 123 0x0046DE2D
-	virtual void hordeSlot124(TerrainDecalType decal, Real a, Real b, ObjectFilter *filter) = 0;	// 124 0x0046DA6B: sets the terrain decal (and 0x00270644 a, b) on the filtered riders' and members' drawables
+	virtual void hordeSlot124(TerrainDecalType decal, Real a, Real b, ObjectFilter *filter) = 0;	// 124 0x0046DA6B: sets the terrain decal (and its two values a, b) on the filtered riders' and members' drawables
 	virtual Bool rva0046992C() = 0;	// 125 0x0046992C
 	virtual void hordeSlot126() = 0;	// 126 0x00475F61
 	virtual Bool rva004698BC() = 0;	// 127 0x004698BC
@@ -207,7 +207,7 @@ public:
 	virtual void *hordeSlot134() = 0;	// 134 0x0046F83E
 	virtual void hordeSlot135() = 0;	// 135 0x0046FF81
 	virtual Bool rva0046F8CD() = 0;	// 136 0x0046F8CD
-	virtual Rva002390CB hordeSlot137(Object *unit) = 0;	// 137 0x0046EC7C: the InitiateVoice of the ComboHorde line whose Target is the unit's (or its 0x002931F5 object's) template
+	virtual Rva002390CB hordeSlot137(Object *unit) = 0;	// 137 0x0046EC7C: the InitiateVoice of the ComboHorde line whose Target is the unit's (or its owning object's) template
 	virtual ObjectID hordeSlot138(ObjectID preferred) = 0;	// 138 0x0046DEA1: the id of the object attacking a rider or member (preferred when it is one)
 	virtual Bool rva0046DF9A(Coord3D *) = 0;	// 139 0x0046DF9A
 	virtual Bool rva0046E113(Coord3D *) = 0;	// 140 0x0046E113

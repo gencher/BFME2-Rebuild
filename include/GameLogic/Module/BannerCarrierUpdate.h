@@ -33,7 +33,7 @@ public:
 	virtual NameKeyType getModuleNameKey() const;
 	virtual ~BannerCarrierUpdate();
 	virtual UpdateSleepTime update();	// override: update slot 0 at +0x10 (0x00497524)
-	// Zero Hour's module-data accessor; HordeContain::checkSpecialUnitDeath (0x0046936B) reads DiedRespawnTime through it.
+	// Zero Hour's module-data accessor; HordeContain::checkSpecialUnitDeath reads DiedRespawnTime through it.
 	const BannerCarrierUpdateModuleData *getBannerCarrierUpdateModuleData() const { return (const BannerCarrierUpdateModuleData *)getModuleData(); }
 
 protected:

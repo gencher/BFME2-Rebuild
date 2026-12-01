@@ -2640,6 +2640,161 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
+    },
+    {
+      "id": "hordecontain-backawaymap-insert-unique",
+      "rva": "0x0046E4DD",
+      "op": "add_name",
+      "name": "?insert_unique@?$_Rb_tree@HU?$pair@$$CBHVHordeBackAwayGoal@@@_STL@@U?$_Select1st@U?$pair@$$CBHVHordeBackAwayGoal@@@_STL@@@2@U?$less@H@2@V?$allocator@U?$pair@$$CBHVHordeBackAwayGoal@@@_STL@@@2@@_STL@@QAE?AU?$pair@U?$_Rb_tree_iterator@U?$pair@$$CBHVHordeBackAwayGoal@@@_STL@@U?$_Nonconst_traits@U?$pair@$$CBHVHordeBackAwayGoal@@@_STL@@@2@@_STL@@_N@2@ABU?$pair@$$CBHVHordeBackAwayGoal@@@2@@Z",
+      "change": "add accepted name: the row is _Rb_tree<int, pair<const int, HordeBackAwayGoal>>::insert_unique(const value_type &), the tree of HordeContain's map<int, HordeBackAwayGoal> at +0x1A0; the ledger has placeholder classes (Rva0046E455 = that tree, Rva00469BEA = its value pair, Rva00469155 = HordeBackAwayGoal)",
+      "pin": {
+        "size": 134,
+        "role": "owned",
+        "name": "?rva0046E4DD@Rva0046E455@@QAE?AURva0046E455Pair@@ABVRva00469BEA@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x0046E4DD calls _M_insert 0x0046E455, whose node value is built by the pair constructor 0x00469BEA (const int &, const Rva00469155 &); the hint insert 0x0046EEB5 of the same tree calls 0x0046E4DD, and HordeContain::xfer's back-away subscript 0x00473F81 (map<int, HordeBackAwayGoal>::operator[]) reaches 0x0046EEB5. Every int-keyed tree's insert_unique(const value_type &) compiles to the same 134 bytes, so without the name the judge pairs map<ObjectID, int>'s copy here (its retail copy is 0x002D563D, the callee of that tree's hint insert 0x0046E563) and fails the row with 'inconsistent relocation binding' on _M_insert",
+        "verified": "verify_tu mac/cr2 HordeContain.cpp --base ec74f775b --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "0x0046E4DD WRONG_REFERENCE (inconsistent relocation binding for map<ObjectID, int>'s _M_insert) once HordeContain::xfer is written",
+      "after": "0x0046E4DD MATCH"
+    },
+    {
+      "id": "hordecontain-ushortmap-lower-bound",
+      "rva": "0x0046E30B",
+      "op": "add_name",
+      "name": "?lower_bound@?$_Rb_tree@GU?$pair@$$CBGM@_STL@@U?$_Select1st@U?$pair@$$CBGM@_STL@@@2@U?$less@G@2@V?$allocator@U?$pair@$$CBGM@_STL@@@2@@_STL@@QAE?AU?$_Rb_tree_iterator@U?$pair@$$CBGM@_STL@@U?$_Nonconst_traits@U?$pair@$$CBGM@_STL@@@2@@2@ABG@Z",
+      "change": "add accepted name: the row is the out-of-line copy of _Rb_tree<unsigned short, pair<const unsigned short, float>>::lower_bound, the tree of HordeContain's map<unsigned short, float> at +0x258; the ledger has a placeholder class (Rva0046E30B)",
+      "pin": {
+        "size": 20,
+        "role": "comdat",
+        "name": "?rva0046E30B@Rva0046E30B@@QAE?AU?$_Rb_tree_iterator@U?$pair@$$CBGE@_STL@@U?$_Nonconst_traits@U?$pair@$$CBGE@_STL@@@2@@_STL@@ABG@Z",
+        "fold_group": ""
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x0046E30B (in HordeContain's object range, no callers) forwards its unsigned short key to _M_lower_bound 0x0046A9AB, the word-compare search that HordeContain::xfer's subscript of the +0x258 map (0x00470041, map<unsigned short, float>::operator[]) also calls; HordeContain has no other unsigned-short-keyed tree. The 20-byte forwarding body is the same for every tree, so without the name the judge pairs map<ObjectID, int>'s lower_bound copy here, binds its _M_lower_bound to 0x0046A9AB and then fails HordeContain::xfer 0x00474EA8 with 'inconsistent relocation binding' (xfer's subscript 0x0028932C calls that _M_lower_bound at 0x00382A92)",
+        "verified": "verify_tu mac/cr2 HordeContain.cpp --base ec74f775b --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "0x00474EA8 WRONG_REFERENCE (inconsistent relocation binding for map<ObjectID, int>'s _M_lower_bound) once HordeContain::xfer is written",
+      "after": "0x00474EA8 MATCH"
+    },
+    {
+      "id": "hordecontain-boolmap-insert-hint",
+      "rva": "0x0046F0A5",
+      "op": "add_name",
+      "name": "?insert@?$map@H_NU?$less@H@_STL@@V?$allocator@U?$pair@$$CBH_N@_STL@@@2@@_STL@@QAE?AU?$_Rb_tree_iterator@U?$pair@$$CBH_N@_STL@@U?$_Nonconst_traits@U?$pair@$$CBH_N@_STL@@@2@@2@U32@ABU?$pair@$$CBH_N@2@@Z",
+      "change": "add accepted name: the row is map<int, bool>::insert(iterator, const value_type &), the tree of map<int, bool> (HordeContain::xfer's version-9 map transfer 0x00473FD4 fills one through its subscript 0x00470353); the ledger has a placeholder class (Rva0046AC52 = that tree)",
+      "pin": {
+        "size": 29,
+        "role": "owned",
+        "name": "?rva0046F0A5@Rva0046AC52@@QAE?AURva0046AC52Iter@@PAURva0046AC52Node@@ABURva0046AC52Key@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "map<int, bool>::operator[] 0x00470353 (the ledger's own name) calls 0x0046F0A5 at 0x00470388 with the lower_bound hint and a (key, false) pair; 0x0046F0A5 forwards to the tree's hint insert 0x0046E563. Every int-keyed map's insert(iterator, const value_type &) compiles to the same 29 bytes, so without the name the judge pairs map<ObjectID, int>'s copy here and then fails HordeContain::xfer 0x00474EA8 ('inconsistent relocation binding': xfer's subscript 0x0028932C calls that insert at 0x00289147)",
+        "verified": "verify_tu mac/cr2 HordeContain.cpp --base ec74f775b --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "0x0046F0A5 MATCH by bytes with map<ObjectID, int>'s copy; HordeContain::xfer 0x00474EA8 WRONG_REFERENCE (inconsistent relocation binding)",
+      "after": "0x0046F0A5 MATCH with map<int, bool>'s copy; 0x00474EA8 MATCH"
+    },
+    {
+      "id": "hordecontain-boolmap-insert-unique-hint",
+      "rva": "0x0046E563",
+      "op": "add_name",
+      "name": "?insert_unique@?$_Rb_tree@HU?$pair@$$CBH_N@_STL@@U?$_Select1st@U?$pair@$$CBH_N@_STL@@@2@U?$less@H@2@V?$allocator@U?$pair@$$CBH_N@_STL@@@2@@_STL@@QAE?AU?$_Rb_tree_iterator@U?$pair@$$CBH_N@_STL@@U?$_Nonconst_traits@U?$pair@$$CBH_N@_STL@@@2@@2@U32@ABU?$pair@$$CBH_N@2@@Z",
+      "change": "add accepted name: the row is _Rb_tree<int, pair<const int, bool>>::insert_unique(iterator, const value_type &), the tree of map<int, bool> (HordeContain::xfer's version-9 map transfer 0x00473FD4 fills one through its subscript 0x00470353); the ledger has a placeholder class (Rva0046AC52 = that tree)",
+      "pin": {
+        "size": 294,
+        "role": "owned",
+        "name": "?rva0046E563@Rva0046AC52@@QAE?AURva0046AC52Iter@@U2@ABURva0046AC52Key@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "map<int, bool>::insert(iterator, const value_type &) 0x0046F0A5, called by map<int, bool>::operator[] 0x00470353, calls 0x0046E563 at 0x0046F0B6; 0x0046E563 calls the tree's _M_insert 0x0046AC52, whose node comes from _M_create_node 0x002D464E (a pair<const unsigned int, bool> node in the ledger). The int-keyed instances compile to the same 294 bytes, so without the name the judge pairs map<ObjectID, int>'s copy here (its retail copy is reached from 0x00289147)",
+        "verified": "verify_tu mac/cr2 HordeContain.cpp --base ec74f775b --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "0x0046E563 MATCH by bytes with map<ObjectID, int>'s copy; HordeContain::xfer 0x00474EA8 WRONG_REFERENCE (inconsistent relocation binding)",
+      "after": "0x0046E563 MATCH with map<int, bool>'s copy; 0x00474EA8 MATCH"
+    },
+    {
+      "id": "hordecontain-boolmap-m-insert",
+      "rva": "0x0046AC52",
+      "op": "add_name",
+      "name": "?_M_insert@?$_Rb_tree@HU?$pair@$$CBH_N@_STL@@U?$_Select1st@U?$pair@$$CBH_N@_STL@@@2@U?$less@H@2@V?$allocator@U?$pair@$$CBH_N@_STL@@@2@@_STL@@AAE?AU?$_Rb_tree_iterator@U?$pair@$$CBH_N@_STL@@U?$_Nonconst_traits@U?$pair@$$CBH_N@_STL@@@2@@2@PAU_Rb_tree_node_base@2@0ABU?$pair@$$CBH_N@2@0@Z",
+      "change": "add accepted name: the row is _Rb_tree<int, pair<const int, bool>>::_M_insert, the tree of map<int, bool> (HordeContain::xfer's version-9 map transfer 0x00473FD4 fills one through its subscript 0x00470353); the ledger has a placeholder class (Rva0046AC52 = that tree)",
+      "pin": {
+        "size": 136,
+        "role": "owned",
+        "name": "?rva0046AC52@Rva0046AC52@@QAE?AURva0046AC52Iter@@PAURva0046AC52Node@@0ABURva0046AC52Key@@0@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the hint insert 0x0046E563 (map<int, bool>'s, called through 0x0046F0A5 from map<int, bool>::operator[] 0x00470353) calls 0x0046AC52 at 0x0046E5CD; 0x0046AC52 compares int keys (jl) and builds its node through _M_create_node 0x002D464E (pair<const unsigned int, bool> in the ledger). Node creation is out of line, so every int-keyed tree's _M_insert compiles to these 136 bytes; without the name the judge pairs map<ObjectID, int>'s copy here",
+        "verified": "verify_tu mac/cr2 HordeContain.cpp --base ec74f775b --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "0x0046AC52 MATCH by bytes with map<ObjectID, int>'s copy; HordeContain::xfer 0x00474EA8 WRONG_REFERENCE (inconsistent relocation binding)",
+      "after": "0x0046AC52 MATCH with map<int, bool>'s copy; 0x00474EA8 MATCH"
+    },
+    {
+      "id": "hordecontain-backawaymap-insert-hint",
+      "rva": "0x00470205",
+      "op": "add_name",
+      "name": "?insert@?$map@HVHordeBackAwayGoal@@U?$less@H@_STL@@V?$allocator@U?$pair@$$CBHVHordeBackAwayGoal@@@_STL@@@3@@_STL@@QAE?AU?$_Rb_tree_iterator@U?$pair@$$CBHVHordeBackAwayGoal@@@_STL@@U?$_Nonconst_traits@U?$pair@$$CBHVHordeBackAwayGoal@@@_STL@@@2@@2@U32@ABU?$pair@$$CBHVHordeBackAwayGoal@@@2@@Z",
+      "change": "add accepted name: the row is map<int, HordeBackAwayGoal>::insert(iterator, const value_type &), the tree of HordeContain's map<int, HordeBackAwayGoal> at +0x1A0 (HordeContain::xfer subscripts it through 0x00473F81 at 0x0047538E); the ledger has placeholder classes (Rva0046E455 = that tree, Rva00469BEA = its value pair, Rva00469155 / Rva00470205Record = HordeBackAwayGoal)",
+      "pin": {
+        "size": 29,
+        "role": "comdat",
+        "name": "?insert@?$map@HURva00470205Record@@U?$less@H@_STL@@V?$allocator@U?$pair@$$CBHURva00470205Record@@@_STL@@@3@@_STL@@QAE?AU?$_Rb_tree_iterator@U?$pair@$$CBHURva00470205Record@@@_STL@@U?$_Nonconst_traits@U?$pair@$$CBHURva00470205Record@@@_STL@@@2@@2@U32@ABU?$pair@$$CBHURva00470205Record@@@2@@Z",
+        "fold_group": ""
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the subscript 0x00473F81 (HordeContain::xfer's back-away map, called at 0x0047538E) calls 0x00470205 at 0x00473FC3; 0x00470205 forwards to the tree's hint insert 0x0046EEB5. Every map's insert(iterator, const value_type &) compiles to the same 29 bytes, so without the name the judge pairs map<ObjectID, int>'s copy here and then fails HordeContain::xfer 0x00474EA8 ('inconsistent relocation binding': xfer's subscript 0x0028932C reaches that tree's functions at 0x00289147, 0x00422EC0 and 0x0038341E)",
+        "verified": "verify_tu mac/cr2 HordeContain.cpp --base ec74f775b --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "0x00470205 paired by bytes with map<ObjectID, int>'s copy; HordeContain::xfer 0x00474EA8 WRONG_REFERENCE (inconsistent relocation binding)",
+      "after": "0x00470205 MATCH with map<int, HordeBackAwayGoal>'s copy; 0x00474EA8 MATCH"
+    },
+    {
+      "id": "hordecontain-backawaymap-insert-unique-hint",
+      "rva": "0x0046EEB5",
+      "op": "add_name",
+      "name": "?insert_unique@?$_Rb_tree@HU?$pair@$$CBHVHordeBackAwayGoal@@@_STL@@U?$_Select1st@U?$pair@$$CBHVHordeBackAwayGoal@@@_STL@@@2@U?$less@H@2@V?$allocator@U?$pair@$$CBHVHordeBackAwayGoal@@@_STL@@@2@@_STL@@QAE?AU?$_Rb_tree_iterator@U?$pair@$$CBHVHordeBackAwayGoal@@@_STL@@U?$_Nonconst_traits@U?$pair@$$CBHVHordeBackAwayGoal@@@_STL@@@2@@2@U32@ABU?$pair@$$CBHVHordeBackAwayGoal@@@2@@Z",
+      "change": "add accepted name: the row is _Rb_tree<int, pair<const int, HordeBackAwayGoal>>::insert_unique(iterator, const value_type &), the tree of HordeContain's map<int, HordeBackAwayGoal> at +0x1A0 (HordeContain::xfer subscripts it through 0x00473F81 at 0x0047538E); the ledger has placeholder classes (Rva0046E455 = that tree, Rva00469BEA = its value pair, Rva00469155 / Rva00470205Record = HordeBackAwayGoal)",
+      "pin": {
+        "size": 294,
+        "role": "owned",
+        "name": "?rva0046EEB5@Rva0046E455@@QAE?AURva0046E455Iter@@U2@ABVRva00469BEA@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "map<int, HordeBackAwayGoal>::insert(iterator, const value_type &) 0x00470205 calls 0x0046EEB5 at 0x00470216; 0x0046EEB5 calls the tree's _M_insert 0x0046E455 and insert_unique(const value_type &) 0x0046E4DD. The int-keyed instances compile to the same 294 bytes, so without the name the judge pairs map<ObjectID, int>'s copy here (its retail copy is 0x00422EC0)",
+        "verified": "verify_tu mac/cr2 HordeContain.cpp --base ec74f775b --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "0x0046EEB5 paired by bytes with map<ObjectID, int>'s copy; HordeContain::xfer 0x00474EA8 WRONG_REFERENCE (inconsistent relocation binding)",
+      "after": "0x0046EEB5 MATCH with map<int, HordeBackAwayGoal>'s copy; 0x00474EA8 MATCH"
+    },
+    {
+      "id": "objectid-int-tree-m-insert-fold",
+      "rva": "0x0038341E",
+      "op": "add_name",
+      "name": "?_M_insert@?$_Rb_tree@W4ObjectID@@U?$pair@$$CBW4ObjectID@@H@_STL@@U?$_Select1st@U?$pair@$$CBW4ObjectID@@H@_STL@@@3@U?$less@W4ObjectID@@@3@V?$allocator@U?$pair@$$CBW4ObjectID@@H@_STL@@@3@@_STL@@AAE?AU?$_Rb_tree_iterator@U?$pair@$$CBW4ObjectID@@H@_STL@@U?$_Nonconst_traits@U?$pair@$$CBW4ObjectID@@H@_STL@@@2@@2@PAU_Rb_tree_node_base@2@0ABU?$pair@$$CBW4ObjectID@@H@2@0@Z",
+      "change": "add accepted name to ICF fold F0038341E: the shared int-keyed _M_insert body is also map<ObjectID, int>'s, reached from HordeContain::xfer's subscript of its map<ObjectID, int> at +0x24C",
+      "pin": {
+        "size": 136,
+        "role": "icf_fold",
+        "name": "?_M_insert@?$_Rb_tree@HU?$pair@$$CBHH@_STL@@U?$_Select1st@U?$pair@$$CBHH@_STL@@@2@U?$less@H@2@V?$allocator@U?$pair@$$CBHH@_STL@@@2@@_STL@@AAE?AU?$_Rb_tree_iterator@U?$pair@$$CBHH@_STL@@U?$_Nonconst_traits@U?$pair@$$CBHH@_STL@@@2@@2@PAU_Rb_tree_node_base@2@0ABU?$pair@$$CBHH@2@0@Z",
+        "fold_group": "F0038341E"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "HordeContain::xfer 0x00474EA8 subscripts its map<ObjectID, int> at +0x24C through 0x0028932C (the int-keyed operator[] fold), which calls insert 0x00289147, which calls insert_unique 0x00422EC0, which calls 0x0038341E at 0x00422F2A: map<ObjectID, int>'s _M_insert is this folded body. Unlisted, the judge pairs that instance onto HordeContain's own byte-identical _M_insert row 0x0046E455 (map<int, HordeBackAwayGoal>'s) and fails xfer with 'inconsistent relocation binding'",
+        "verified": "verify_tu mac/cr2 HordeContain.cpp PeerDefs.cpp --base ec74f775b --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "HordeContain.cpp 0x00474EA8 WRONG_REFERENCE (inconsistent relocation binding for map<ObjectID, int>'s _M_insert) once xfer is written",
+      "after": "HordeContain.cpp 0x00474EA8 MATCH, 0x0046E455 MATCH with map<int, HordeBackAwayGoal>'s _M_insert"
     }
   ]
 }
