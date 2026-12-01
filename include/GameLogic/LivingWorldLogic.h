@@ -223,6 +223,8 @@ public:
 	void deleteQueuedDelayedEvents();
 	// Save games: the campaign state follows the id counters when a War of the Ring game runs.
 	UnsignedInt loadCampaignState(Xfer *xfer);		// returns the version it read
+	void XferDelayedRegionVictories(Xfer *xfer);		// each held victory as player id, region id and flags
+	void xferRegionAwardDisputes(Xfer *xfer);		// the disputes keyed by region id; loading replaces them
 	void saveCampaignState(Xfer *xfer);
 	void scheduleLoadGameParchmentFade();			// queues the two parchment map fades a loaded campaign game plays
 	void activateQueuedDelayedEvents();		// the queued delayed events replace the running ones, which are deleted

@@ -1632,8 +1632,77 @@ void LivingWorldLogic::AddDelayedRegionVictory(LivingWorldRegion *region, Living
 }
 
 // FUNCTION: BFME2 0x002B9BB7 size=325 name=?XferDelayedRegionVictories@LivingWorldLogic@@QAEXPAVXfer@@@Z evidence=N:ledger tier=A
+void LivingWorldLogic::XferDelayedRegionVictories(Xfer *xfer)
+{
+	Xfer::Version version(1, 2);
+	*xfer == version;
+	if (xfer->IsLoading())
+	{
+		Int count;
+		*xfer == count;
+		for (Int i = 0; i < count; ++i)
+		{
+			Int playerID;
+			XferLivingWorldPlayerID(xfer, &playerID);
+			LivingWorldPlayer *player = findPlayer(playerID, 0);
+			Int regionID;
+			XferLivingWorldRegionID(xfer, &regionID);
+			UnsignedInt flags = 0;
+			if (version.m_minimum >= 2)
+				XferLivingWorldRegionVictoryFlags(xfer, &flags);
+			if (player != NULL && regionID != -1)
+			{
+				DelayedRegionVictory victory;
+				victory.player = player;
+				victory.regionID = regionID;
+				victory.flags = flags;
+				m_delayedRegionVictories.push_back(victory);
+			}
+		}
+	}
+	else
+	{
+		Int count = m_delayedRegionVictories.size();
+		*xfer == count;
+		for (Int i = 0; i < count; ++i)
+		{
+			Int playerID = m_delayedRegionVictories[i].player->m_id;
+			XferLivingWorldPlayerID(xfer, &playerID);
+			Int regionID = m_delayedRegionVictories[i].regionID;
+			XferLivingWorldRegionID(xfer, &regionID);
+			UnsignedInt flags = m_delayedRegionVictories[i].flags;
+			XferLivingWorldRegionVictoryFlags(xfer, &flags);
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x002B9CFC size=203 name=?rva002B9CFC@Rva002B9CFC@@QAEXPAVOther002B9CFC@@@Z evidence=?:placeholder tier=A
+void LivingWorldLogic::xferRegionAwardDisputes(Xfer *xfer)
+{
+	Xfer::Version version(1, 1);
+	*xfer == version;
+	if (xfer->IsLoading())
+	{
+		deleteRegionAwardDisputes();
+		UnsignedInt count = 0;
+		*xfer == count;
+		for (UnsignedInt i = 0; i < count; ++i)
+		{
+			RegionAwardDispute *dispute = new RegionAwardDispute;
+			*xfer == *dispute;
+			Int regionID = dispute->m_regionID;
+			m_regionAwardDisputes[regionID] = dispute;
+		}
+	}
+	else
+	{
+		UnsignedInt count = m_regionAwardDisputes.size();
+		*xfer == count;
+		_STL::map<int, RegionAwardDispute *>::iterator end = m_regionAwardDisputes.end();
+		for (_STL::map<int, RegionAwardDispute *>::iterator it = m_regionAwardDisputes.begin(); it != end; ++it)
+			*xfer == *it->second;
+	}
+}
 
 // FUNCTION: BFME2 0x002B9DC7 size=532 name=?rva002B9DC7@LivingWorldLogic@@QAEXXZ evidence=?:placeholder tier=A
 
