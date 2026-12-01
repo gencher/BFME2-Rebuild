@@ -1825,6 +1825,25 @@
       "after": "pathfinder.cpp 0x002E6C72 MATCH"
     },
     {
+      "id": "pathfindmovecheck-set-copy",
+      "rva": "0x002E6CD8",
+      "op": "add_name",
+      "name": "?set@PathfindMoveCheck@@QAEAAU1@H_NH00@Z",
+      "change": "add accepted name: the uncalled out-of-line copy of the header inline PathfindMoveCheck::set (the map's placeholder owner Rva002E6CD8Owner is the movement check the pathfinder's line walks fill: surfaces +0x00, the bit-17 and bit-18 flags +0x04/+0x05, the limit +0x08 and the obstacle flag +0x0C, the layout validMovementPosition 0x002E6DC4 reads)",
+      "pin": {
+        "size": 38,
+        "role": "owned",
+        "name": "?rva002E6CD8@Rva002E6CD8Owner@@QAEAAV1@HEHEE@Z"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x002E6CD8 stores its five arguments to +0x00, +0x04, +0x05, +0x08 and +0x0C in that order and returns this (ret 0x14), the body the pathfinder unit emits for the inline set(); the walk blocks' constructors 0x002E931F and 0x002ED0CC expand it (stores to +0x40.. / +0x48.. after the template reads and the two Object calls). Retail has no call to the copy",
+        "verified": "verify_tu mac/cr6b pathfinder.cpp --base 7decfbf32 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "pathfinder.cpp 0x002E6CD8 MISSING (uncalled select-any copy, placed only by name)",
+      "after": "pathfinder.cpp 0x002E6CD8 MATCH"
+    },
+    {
       "id": "celltype-surfaces-accessor-copy",
       "rva": "0x002E6DB8",
       "op": "add_name",
@@ -1978,6 +1997,44 @@
       "after": "MATCH"
     },
     {
+      "id": "pathfinder-ischeckforadjust-ctor-typed",
+      "rva": "0x002ED484",
+      "op": "add_name",
+      "name": "??0Pathfinder_IsCheckForAdjust@@QAE@PAVPathfinder@@PAVObject@@ABVLocomotorSet@@ABVCoord3D@@PBV4@MH@Z",
+      "change": "add accepted name for the inline constructor of AdjustDestination's block with the locomotor set typed and Coord3D's class key: the ledger spells the third parameter void * and the group destination PBU3 (struct) although Coord3D is a class",
+      "pin": {
+        "size": 177,
+        "role": "comdat",
+        "name": "??0Pathfinder_IsCheckForAdjust@@QAE@PAVPathfinder@@PAVObject@@PAXABVCoord3D@@PBU3@MH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "AdjustDestination 0x002FCFCF passes its const LocomotorSet & argument straight to this constructor, which stores it at +0x08; the block's test 0x002F6F90 hands +0x08 to CheckForAdjust 0x002F52A7 as its const LocomotorSet & (ledger name ...ABVLocomotorSet@@...). Coord3D's class key is V (retail exports ??0Matrix4D@@QAE@ABVCoord3D@@@Z). The 177-byte body (stores, the human-player test, getRadiusAndCenter and the destination layer) compiles byte-identically",
+        "verified": "verify_tu mac/cr6b pathfinder.cpp --base 7decfbf32 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "pathfinder.cpp emitted 0x002ED484 MISNAMED (compiled with the reference type)",
+      "after": "pathfinder.cpp emitted 0x002ED484 MATCH"
+    },
+    {
+      "id": "pathfinder-ischeckformeleehordeadjust-ctor-typed",
+      "rva": "0x002ED72B",
+      "op": "add_name",
+      "name": "??0Pathfinder_IsCheckForMeleeHordeAdjust@@QAE@PAVPathfinder@@PAVObject@@ABVLocomotorSet@@ABVCoord3D@@M@Z",
+      "change": "add accepted name for the inline constructor of AdjustHordeMeleeDestination's block with the locomotor set typed (the ledger spells it void *)",
+      "pin": {
+        "size": 139,
+        "role": "comdat",
+        "name": "??0Pathfinder_IsCheckForMeleeHordeAdjust@@QAE@PAVPathfinder@@PAVObject@@PAXABVCoord3D@@M@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "AdjustHordeMeleeDestination 0x002FA202 passes its locomotor set argument straight to this constructor, which stores it at +0x08 for the test 0x002F70E5 to hand on as the melee horde check's second argument, the position of CheckForAdjust's const LocomotorSet &. The 139-byte body compiles byte-identically",
+        "verified": "verify_tu mac/cr6b pathfinder.cpp --base 7decfbf32 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "pathfinder.cpp emitted 0x002ED72B MISNAMED (compiled with the reference type)",
+      "after": "pathfinder.cpp emitted 0x002ED72B MATCH"
+    },
+    {
       "id": "pathfinder-adjustgroundpathposition-class-coord3d",
       "rva": "0x002EDFBD",
       "op": "add_name",
@@ -2074,6 +2131,82 @@
       "after": "pathfinder.cpp 0x002F6E22 MATCH; 0x002F1C5F MISSING again (the custom-allocator multiset's tree constructor, which this unit does not write yet)"
     },
     {
+      "id": "pathfinder-islinepassable-typed",
+      "rva": "0x002F1AF4",
+      "op": "add_name",
+      "name": "?IsLinePassable@Pathfinder@@QAE_NPAVObject@@HW4PathfindLayerEnum@@PBVCoord3D@@2_N33@Z",
+      "change": "add accepted name with Zero Hour's isLinePassable types: the object, a LocomotorSurfaceTypeMask (Int), and three Bools (the ledger spells the object and surfaces void * and returns int)",
+      "pin": {
+        "size": 62,
+        "role": "owned",
+        "name": "?IsLinePassable@Pathfinder@@QAEHPAX0W4PathfindLayerEnum@@PBVCoord3D@@20HH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x002F1AF4 passes its first argument to the walk block's inline constructor (copy 0x002ECD63), which stores it at +0x04, hands it to checkForMovement 0x002EA34A (Object *) and reads its template's KindOf, SlopeLimitIndex and CanPathThroughGates; the second becomes the movement check's surfaces (+0x4C); the last three are byte arguments stored as bytes (+0x1D considerTransient, +0x08, and the machine test). The result is (walk == 0). AIUpdate.cpp calls it with (getObject(), the locomotor set's valid surfaces, the layer, the position, the destination, false, true, false). The 62-byte body compiles byte-identically",
+        "verified": "verify_tu mac/cr6b pathfinder.cpp --base 7decfbf32 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "pathfinder.cpp 0x002F1AF4 MISNAMED (compiled ...PAVObject@@HW4PathfindLayerEnum@@PBVCoord3D@@2_N33@Z)",
+      "after": "pathfinder.cpp 0x002F1AF4 MATCH"
+    },
+    {
+      "id": "pathfinder-islineblocked-typed",
+      "rva": "0x002F1B32",
+      "op": "add_name",
+      "name": "?IsLineBlocked@Pathfinder@@QAE_NPAVObject@@HW4PathfindLayerEnum@@PBVCoord3D@@2@Z",
+      "change": "add accepted name with the object and the surfaces typed (the ledger spells both void *): Zero Hour's isLinePassable shape, an Object * and a LocomotorSurfaceTypeMask (Int)",
+      "pin": {
+        "size": 52,
+        "role": "owned",
+        "name": "?IsLineBlocked@Pathfinder@@QAE_NPAX0W4PathfindLayerEnum@@PBVCoord3D@@2@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x002F1B32 passes its first two arguments to the walk block's constructor 0x002E931F, which stores the first at +0x04 and hands it to Pathfinder::checkForMovement 0x002EA34A and rva002EA658 as their Object * (ledger ?checkForMovement@Pathfinder@@QAE_NPAVObject@@...), reads its template's SlopeLimitIndex (+0x56C) and CanPathThroughGates (+0x634), and stores the second as the movement check's surfaces (+0x40), which validMovementPosition 0x002E6DC4 ands with the cell-type surface table. The 52-byte body compiles byte-identically",
+        "verified": "verify_tu mac/cr6b pathfinder.cpp --base 7decfbf32 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "pathfinder.cpp 0x002F1B32 MISNAMED (compiled ...PAVObject@@HW4PathfindLayerEnum@@...)",
+      "after": "pathfinder.cpp 0x002F1B32 MATCH"
+    },
+    {
+      "id": "pathfinder-islinepassableforoptimize-typed",
+      "rva": "0x002F1B66",
+      "op": "add_name",
+      "name": "?IsLinePassableForOptimize@Pathfinder@@QAE_NPAVObject@@HW4PathfindLayerEnum@@PBVCoord3D@@2_N@Z",
+      "change": "add accepted name with the types IsLinePassable has: the object, the surfaces (Int) and considerTransient (Bool) (the ledger spells them void * and returns int)",
+      "pin": {
+        "size": 60,
+        "role": "owned",
+        "name": "?IsLinePassableForOptimize@Pathfinder@@QAEHPAX0W4PathfindLayerEnum@@PBVCoord3D@@20@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x002F1B66 builds the same walk block as IsLinePassable 0x002F1AF4 with the same first two arguments, its sixth as the block's considerTransient byte and the constants false, true, true for the other three, and returns (walk == 0). The 60-byte body compiles byte-identically",
+        "verified": "verify_tu mac/cr6b pathfinder.cpp --base 7decfbf32 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "pathfinder.cpp 0x002F1B66 MISNAMED (compiled ...PAVObject@@HW4PathfindLayerEnum@@PBVCoord3D@@2_N@Z)",
+      "after": "pathfinder.cpp 0x002F1B66 MATCH"
+    },
+    {
+      "id": "pathfinder-ishordemeleelinepassable-typed",
+      "rva": "0x002F1BA2",
+      "op": "add_name",
+      "name": "?IsHordeMeleeLinePassable@Pathfinder@@QAE_NPAVObject@@HW4PathfindLayerEnum@@PBVCoord3D@@2@Z",
+      "change": "add accepted name with the object and the surfaces typed (the ledger spells both void *), as IsLineBlocked",
+      "pin": {
+        "size": 51,
+        "role": "owned",
+        "name": "?IsHordeMeleeLinePassable@Pathfinder@@QAE_NPAX0W4PathfindLayerEnum@@PBVCoord3D@@2@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x002F1BA2 passes its first two arguments to the walk block's constructor 0x002ED0CC, which stores the first at +0x04, hands it to getRadiusAndCenter 0x002EBCA7 (const Object *) and reads its template's SlopeLimitIndex and CanPathThroughGates, and stores the second as the movement check's surfaces (+0x48). The 51-byte body and the constructor compile byte-identically",
+        "verified": "verify_tu mac/cr6b pathfinder.cpp --base 7decfbf32 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "pathfinder.cpp 0x002F1BA2 MISNAMED (compiled ...PAVObject@@HW4PathfindLayerEnum@@...)",
+      "after": "pathfinder.cpp 0x002F1BA2 MATCH"
+    },
+    {
       "id": "pathfinder-checkdestination-wrapper",
       "rva": "0x002F1C25",
       "op": "add_name",
@@ -2150,6 +2283,25 @@
       "after": "pathfinder.cpp 0x002F3BB3, 0x002F379E, 0x002F336A, 0x002F2FA4 MATCH"
     },
     {
+      "id": "pathfinder-checkforadjust-class-coord3d",
+      "rva": "0x002F52A7",
+      "op": "add_name",
+      "name": "?CheckForAdjust@Pathfinder@@QAE_NPAVObject@@ABVLocomotorSet@@_NHHW4PathfindLayerEnum@@H2PAVCoord3D@@PBV5@MPAHH@Z",
+      "change": "add accepted name: the group destination is a const Coord3D pointer and Coord3D is a class, so its back-reference is PBV5 like the PAVCoord3D before it; the ledger's names spell it PBU5",
+      "pin": {
+        "size": 1343,
+        "role": "owned",
+        "name": "?CheckForAdjust@Pathfinder@@QAE_NPAVObject@@ABVLocomotorSet@@_NHHW4PathfindLayerEnum@@H2PAVCoord3D@@PBU5@MPAHH@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "Coord3D's class key is V (retail exports ??0Matrix4D@@QAE@ABVCoord3D@@@Z, and this row's own ninth parameter is PAVCoord3D); one decorated name cannot spell a class with two keys. The 1343-byte body (Zero Hour's checkForAdjust with BFME 2's onlyIfLayer footprint test, the 50-unit height check and its CritterDesync log lines, whose first line names every parameter) compiles byte-identically",
+        "verified": "verify_tu mac/cr6b pathfinder.cpp --base 7decfbf32 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "pathfinder.cpp 0x002F52A7 MISNAMED (compiled ...PAVCoord3D@@PBV5@...); its callers 0x002F6F90, 0x002F600C, the walks 0x002F6D22 / 0x002F95B7, the searches 0x002F8E2D / 0x002F90E9, TightenPath 0x002FC95E and AdjustDestination 0x002FCFCF WRONG_REFERENCE",
+      "after": "pathfinder.cpp 0x002F52A7 and its callers MATCH"
+    },
+    {
       "id": "pathfinder-iteratecells-examinecells",
       "rva": "0x002F6B22",
       "op": "add_name",
@@ -2224,6 +2376,25 @@
       },
       "before": "pathfinder.cpp 0x002F83CE MISNAMED (compiled ...PBVCoord3D@@30PAV5@@Z)",
       "after": "pathfinder.cpp 0x002F83CE MATCH"
+    },
+    {
+      "id": "pathfinder-adjusthordemeleedestination-typed",
+      "rva": "0x002FA202",
+      "op": "add_name",
+      "name": "?AdjustHordeMeleeDestination@Pathfinder@@QAE_NPAVObject@@ABVLocomotorSet@@PAVCoord3D@@@Z",
+      "change": "add accepted name with the locomotor set typed: the ledger spells the second parameter void *; it is the caller's locomotor set, which the function hands on (as a reference) to the Pathfinder_IsCheckForMeleeHordeAdjust block, as AdjustDestination hands its const LocomotorSet & to Pathfinder_IsCheckForAdjust",
+      "pin": {
+        "size": 218,
+        "role": "owned",
+        "name": "?AdjustHordeMeleeDestination@Pathfinder@@QAE_NPAVObject@@PAXPAVCoord3D@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x002FA202 pushes its second argument unchanged as the third argument of the block constructor 0x002ED72B, which stores it at +0x08; the block's test 0x002F70E5 passes +0x08 as the second argument of the melee horde check 0x002F57E6, the same position CheckForAdjust 0x002F52A7 (ledger name ...ABVLocomotorSet@@...) takes its const LocomotorSet & in AdjustDestination's twin block (0x002ED484 / 0x002F6F90). The 218-byte body compiles byte-identically with the reference type",
+        "verified": "verify_tu mac/cr6b pathfinder.cpp --base 7decfbf32 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "pathfinder.cpp 0x002FA202 MISNAMED (compiled ...ABVLocomotorSet@@...)",
+      "after": "pathfinder.cpp 0x002FA202 MATCH"
     },
     {
       "id": "pathfinder-tightenpath-class-coord3d",

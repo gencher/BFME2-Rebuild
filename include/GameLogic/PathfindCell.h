@@ -157,6 +157,11 @@ public:
 	UnsignedInt getUnkBits19() const { return m_unkBits19; }
 	Bool getUnkBit22() const { return m_unkBit22; }
 
+	// Whether units have their goal in the cell (the info block's first object list) or are present in it (the
+	// fourth). Inline: the movement test expands both (as a Bool it tests); retail keeps their copies just before
+	// the pathfinder unit.
+	Bool hasGoalUnits() const { return m_info ? m_info->m_objectLists[0] != NULL : false; }
+	Bool hasPresentUnits() const { return m_info ? m_info->m_objectLists[3] != NULL : false; }
 	// The info block's flag bits 1 and 2 (inline; retail keeps the out-of-line copies).
 	Bool getInfoFlag1() const { return m_info ? m_info->m_flag1 : 0; }
 	Int getInfoFlag2() { return m_info ? m_info->m_flag2 : 0; }
