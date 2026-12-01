@@ -87,6 +87,14 @@
 #include "GameLogic/ScriptEngine.h"
 #include "GameLogic/Module/DieModule.h"
 #include "GameLogic/Module/SpecialAbilityUpdate.h"
+#include "GameLogic/ExperienceTracker.h"
+#include "GameLogic/GlobalWeatherSystem.h"
+#include "GameLogic/AttributeModifierStore.h"
+#include "GameClient/RadarWindowOverrideSource.h"
+#include "GameLogic/LivingWorldRegionManager.h"
+#include "GameLogic/LivingWorldRegion.h"
+#include "GameLogic/LivingWorldPlayer.h"
+#include "GameLogic/WeaponStore.h"
 
 // setDisabled 0x00291C9B disables until this frame.
 enum { FOREVER = 0x3FFFFFFF };
@@ -2962,6 +2970,122 @@ void Object::clearScriptStatus(ObjectScriptStatusBit bit)
 }
 
 // FUNCTION: BFME2 0x002934E7 size=1087 name=?initObject@Object@@QAEXXZ evidence=N:ledger tier=A
+void Object::initObject()
+{
+	for (Int i = 0; i < 3; ++i)
+		m_384[i] = 0xFFFF;
+
+	TheGameLogic->rva0023FABE(this);
+
+	updateUpgradeModules();
+
+	Player *controller = getControllingPlayer();
+	if (controller)
+	{
+		rva0028DA67();
+		if (!m_isReceivingDifficultyBonus && TheScriptEngine->m_objectsShouldReceiveDifficultyBonus)
+			setReceivingDifficultyBonus(true);
+
+		if (controller->getNumBattlePlansActive() > 0)
+			controller->applyBattlePlanBonusesForObject(this);
+	}
+
+	for (BehaviorModule **module = m_behaviors; *module; ++module)
+	{
+		SpecialPowerModuleInterface *sp = (*module)->getSpecialPower();
+		if (!sp)
+			continue;
+		const SpecialPowerTemplate *spTemplate = sp->getSpecialPowerTemplate();
+		if (!spTemplate)
+			continue;
+		UnsignedInt type = spTemplate->getSpecialPowerType();
+		m_specialPowerBits[type >> 5] |= 1 << (type & 0x1F);
+	}
+
+	if (!isKindOf(KINDOF_PROJECTILE) && !isKindOf(KINDOF_INERT))
+	{
+		TheScriptEngine->notifyOfObjectCreationOrDestruction();
+		TheGameLogic->updateObjectsChangedTriggerAreas();
+	}
+
+	m_weaponSet.updateWeaponSet(this);
+
+	const WeaponTemplate *crushWeapon = getTemplate()->m_crushWeapon;
+	if (crushWeapon)
+	{
+		m_crushWeapon = TheWeaponStore->allocateNewWeapon(crushWeapon, PRIMARY_WEAPON);
+		m_crushWeapon->setOwnerID(getID());
+		m_crushWeapon->loadAmmoNow(this);
+	}
+	const WeaponTemplate *crushRevengeWeapon = getTemplate()->m_crushRevengeWeapon;
+	if (crushRevengeWeapon)
+	{
+		m_crushRevengeWeapon = TheWeaponStore->allocateNewWeapon(crushRevengeWeapon, PRIMARY_WEAPON);
+		m_crushRevengeWeapon->setOwnerID(getID());
+		m_crushRevengeWeapon->loadAmmoNow(this);
+	}
+
+	if (isKindOf(KINDOF_SCARY) || isKindOf(KINDOF_HERO))
+		TheEmotionSystem->RegisterScaryObject(this);
+
+	if (isKindOf(KINDOF_ARMY_SUMMARY) && TheGameLogic->rva002034E9())
+	{
+		LivingWorldRegion *region = TheLivingWorldLogic->getRegionManager()->rva0020EAF6(TheLivingWorldLogic->getBattleRegionIndex());
+		m_livingWorldRegionName = region ? region->getName() : AsciiString::TheEmptyString;
+	}
+
+	if (isKindOf(KINDOF_CREATE_A_HERO) && !TheGameLogic->m_unk0x6F)
+		TheCreateAHeroManager->BindHeroToObjectAndUpdate(this);
+
+	if (theRadarWindowOverrideSource)
+		theRadarWindowOverrideSource->rva002D3726(this);
+
+	if (m_experienceTracker)
+	{
+		m_experienceTracker->rva0039B28F(false);
+		m_experienceTracker->rva0039B246();
+	}
+
+	if (TheGameLogic->m_unk0x114 != 3 && !isKindOf(KINDOF_HERO) && !isKindOf(KINDOF_STRUCTURE))
+	{
+		UnsignedInt index = 0;
+		Int playerID = getControllingPlayer()->m_livingWorldPlayerID;
+		LivingWorldPlayer *wotrPlayer = TheLivingWorldLogic->findPlayer(playerID, &index);
+		if (wotrPlayer)
+		{
+			AsciiString modName;
+			modName.format("AttributeMod_WOTR_Player_%d", index);
+			Int modIndex = TheAttributeModifierStore->rva00214713(TheNameKeyGenerator->nameToKey(modName));
+			AttributeModifierEntry *mod = modIndex != -1 ? TheAttributeModifierStore->rva002149A5(modIndex) : NULL;
+			if (mod)
+			{
+				mod->rva004045B4(3, wotrPlayer->m_unk0x284 * 0.01f + 1.0f, NULL);
+				mod->rva004045B4(1, wotrPlayer->m_unk0x288 * 0.01f, NULL);
+				mod->rva004045B4(6, wotrPlayer->m_unk0x28C * 0.01f + 1.0f, NULL);
+				addAttributeModifierToPool(modName, -1);
+			}
+		}
+	}
+
+	TheGlobalWeatherSystem->rva00318333(this, false);
+
+	if (TheGameLogic->rva0023C6FD())
+	{
+		if (isKindOf(KINDOF_STRUCTURE) || isFactionStructure() || isKindOf(KINDOF_INFANTRY) || isKindOf(KINDOF_CAVALRY)
+			|| isKindOf(KINDOF_MONSTER) || isKindOf(KINDOF_MACHINE) || isKindOf(KINDOF_HERO))
+		{
+			Int handicap = -controller->getHandicapPercent();
+			if (handicap > 0 && handicap <= 100 && handicap % 5 == 0)
+			{
+				AsciiString modName;
+				modName.format("HandicapPercent%d", handicap);
+				addAttributeModifierToPool(modName, -1);
+			}
+		}
+	}
+
+	getControllingPlayer()->getScoreKeeper()->addObjectBuilt(this, 1);
+}
 
 // FUNCTION: BFME2 0x00293926 size=47 name=?rva00293926@Object@@QAE_NW4KindOfType@@@Z evidence=?:placeholder tier=A
 Bool Object::rva00293926(KindOfType kind)

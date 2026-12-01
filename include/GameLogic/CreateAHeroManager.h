@@ -77,6 +77,7 @@ public:
 	// Bling count of a hero's bling group (retail 0x00219239; a null hero counts as zero).
 	Int GetBlingCount(Int blingKey, const class CreateAHeroHero *hero) const;
 	void *GetBling(UnsignedInt index);				// 0x00219D85: the bling record at index, or null
+	void BindHeroToObjectAndUpdate(class Object *object);
 	class CreateAHeroData *rva002197A6(Int objectID);		// 0x002197A6: the create-a-hero record of the object with this ID, or null (RespawnUpdate::getDeadImage 0x004AF2DE; a CreateAHeroHero)
 	const AsciiString &GetBlingNameTag(Int blingKey, const class CreateAHeroHero *hero, UnsignedInt index);	// 0x00219DAA
 	const AsciiString &GetBlingDescTag(Int blingKey, const class CreateAHeroHero *hero, UnsignedInt index);	// 0x00219DEA

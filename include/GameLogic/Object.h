@@ -217,6 +217,7 @@ public:
     void rva0028DA28();
     void rva0028D680();	// 0x0028D680: refreshes the drawable against the controlling player's relationships
     void onReducedToRubble();	// 0x00298E6A: what the structure-rubble helper 0x004BDA67 tail-jumps to
+    void rva0028DA67();	// adds the object's command points to its controller once (initObject calls it)
     void rva0028DAB9();	// 0x0028DAB9 (ActiveBody structure-rubble helper 0x004BDA67, template CommandPointBonus > 0)
     const AsciiString *rva00290E67() const;		// 0x00290E67 (?rva00290E67@Object@@QBEPBVAsciiString@@XZ: the object's command-set name; CommandButtonHuntUpdate::xfer 0x004953EE)
     void rva0028CDEB(const Rva00346BC0 &,bool);		// 0x0028CDEB: the mangled name's mask type is Rva00346BC0 (was spelled ObjectStatusMask here, which mangles differently)
@@ -759,11 +760,11 @@ public:
 	WeaponSet m_weaponSet;							// 0x330
 	WeaponSetFlags m_weaponSetFlags;				// 0x370 BitFlags<104> (WeaponSet chooses its template set from it)
 	UnsignedInt m_weaponBonusCondition;				// 0x380 (Weapon::computeBonus)
-	unsigned char m_384[6];							// 0x384
+	UnsignedShort m_384[3];							// 0x384 initObject sets each to all ones
 	Coord3D m_currentTargetPosition;	// 0x38C Lua's drawable target distance and bearing are measured to this position.
 	ObjectID m_currentTargetID;								// 0x398, the target the drawable callbacks read (CurDrawableIsCurrentTargetKindof)
-	void *m_39c;									// 0x39C
-	void *m_3a0;									// 0x3A0
+	Weapon *m_crushWeapon;							// 0x39C initObject allocates the template's crush weapon
+	Weapon *m_crushRevengeWeapon;					// 0x3A0 initObject allocates the template's crush revenge weapon
 	UnsignedInt m_specialPowerBits[5];				// 0x3A4 one bit per SpecialPowerType (hasSpecialPower 0x0028D8EB passes it to the bit test 0x001E4426)
 	ObjectID m_soleHealingBenefactorID;				// 0x3B8
 	UnsignedInt m_soleHealingBenefactorExpirationFrame;	// 0x3BC
@@ -816,7 +817,10 @@ public:
 	int m_armySummaryKey;	// 0x45C. Production and respawn forward this key to the ArmySummarySystem lookup at 0x0040D280.
 	int m_460;										// 0x460
 	int m_464;										// 0x464
-	unsigned char m_468[0x18];						// 0x468
+	// A record the constructor builds in place and the destructor tears down; its name string is the only part read here.
+	unsigned char m_468[0x10];						// 0x468
+	AsciiString m_livingWorldRegionName;			// 0x478 initObject copies the War of the Ring battle region's name into it
+	unsigned char m_47c[4];							// 0x47C
 	Bool m_480;										// 0x480
 	ObjectID m_specialAbilityTargetID;	// 0x484 SpecialAbilityUpdate records the target or its containing horde here.
 	ObjectID m_playerOrderedRangedTargetID;	// 0x488 AIUpdate records the designated victim of a player-ordered ranged attack here.

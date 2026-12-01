@@ -117,6 +117,8 @@ public:
 	void RemovePlayer(LivingWorldPlayer *player);
 	void removePlayerByID(int id);
 	LivingWorldRegion *getBattleRegion();
+	LivingWorldRegionManager *getRegionManager() const { return m_regionManager; }
+	int getBattleRegionIndex() const { return m_battleRegionIndex; }
 	void updateBattleMarkers();
 	void requestEndGame(int arg);
 	void hideEndGame();
