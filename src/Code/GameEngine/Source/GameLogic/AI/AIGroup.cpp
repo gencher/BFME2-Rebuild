@@ -1858,6 +1858,72 @@ void AIGroup::groupIdle(CommandSourceType cmdSource)
 }
 
 // FUNCTION: BFME2 0x0036FD64 size=463 name=?groupAttackObjectPrivate@AIGroup@@AAEX_NPAVObject@@HW4CommandSourceType@@@Z evidence=N:ledger tier=A
+// Zero Hour's groupAttackObjectPrivate without the slaves' order; a member whose AI answers slot 90 is sent
+// command 0x39 when the action manager lets it attack the victim.
+void AIGroup::groupAttackObjectPrivate(Bool forced, Object *victim, Int maxShotsToFire, CommandSourceType cmdSource)
+{
+	if (!victim)
+		return;
+	Coord3D victimPos = *victim->getPosition();
+	SimpleObjectIterator *iter = new SimpleObjectIterator;
+
+	_STL::list<Object *>::iterator i;
+	for (i = m_memberList.begin(); i != m_memberList.end(); ++i)
+	{
+		Real dx, dy;
+		Coord3D unitPos = *((*i)->getPosition());
+		if ((*i)->isDisabledByType(DISABLED_HELD))
+			continue;
+		dx = unitPos.x - victimPos.x;
+		dy = unitPos.y - victimPos.y;
+		iter->insert((Int)(*i), dx * dx + dy * dy);
+	}
+
+	iter->sort(ITER_SORTED_NEAR_TO_FAR);
+	Object *theUnit;
+	for (theUnit = (Object *)iter->first(); theUnit; theUnit = (Object *)iter->next())
+	{
+		ContainModuleInterface *contain = theUnit->getContain();
+		if (contain && contain->isPassengerAllowedToFire())
+		{
+			ContainmentListView view = contain->getList();
+			for (_STL::list<Object *>::const_iterator it = view.objects().begin(); it != view.objects().end(); ++it)
+			{
+				Object *garrisonedMember = *it;
+				CanAttackResult result = garrisonedMember->getAbleToAttackSpecificObject(forced ? (AbleToAttackType)1 : (AbleToAttackType)0, victim, cmdSource);
+				if (result == ATTACKRESULT_POSSIBLE || result == ATTACKRESULT_POSSIBLE_AFTER_MOVING)
+				{
+					AIUpdateInterface *memberAI = garrisonedMember->getAI();
+					if (memberAI)
+					{
+						if (forced)
+							memberAI->aiForceAttackObject(victim, maxShotsToFire, cmdSource);
+						else
+							memberAI->rva0026C2D9(victim, maxShotsToFire, cmdSource);
+					}
+				}
+			}
+		}
+
+		AIUpdateInterface *ai = theUnit->getAI();
+		if (ai && theUnit != victim)
+		{
+			if (theUnit->rva0028B38D())
+			{
+				CanAttackResult result = TheActionManager->getCanAttackObject(theUnit, victim, cmdSource, (AbleToAttackType)0);
+				if (result == ATTACKRESULT_POSSIBLE || result == ATTACKRESULT_POSSIBLE_AFTER_MOVING)
+					ai->rva0036EFF5(victim, cmdSource);
+			}
+			else
+			{
+				if (forced)
+					ai->aiForceAttackObject(victim, maxShotsToFire, cmdSource);
+				else
+					ai->rva0026C2D9(victim, maxShotsToFire, cmdSource);
+			}
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x0036FF33 size=65 name=?groupAttackTeam@AIGroup@@QAEXPBVTeam@@HW4CommandSourceType@@@Z evidence=N:ledger tier=A
 void AIGroup::groupAttackTeam(Team const *team, Int extra, CommandSourceType cmdSource)
