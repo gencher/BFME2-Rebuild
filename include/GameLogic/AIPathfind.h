@@ -188,6 +188,8 @@ struct PathfindMoveCheck
 	PathfindMoveCheck() {}		// the line walks' blocks fill theirs with set()
 	// Inline (retail keeps its COMDAT copy): the surfaces, no flag set and no limit (-1).
 	PathfindMoveCheck(Int acceptableSurfaces) : m_acceptableSurfaces(acceptableSurfaces), m_unk0x04(false), m_unk0x05(false), m_unk0x08(-1), m_unk0x0C(false) {}
+	// Out of line: a locomotor set's surfaces and its ScalesWalls flag, with the object's own three tests.
+	PathfindMoveCheck(const LocomotorSet *locomotorSet, Bool unk0x04, Int unk0x08, Bool unk0x05);
 	// Inline (retail keeps the uncalled copy): every field, in this argument order.
 	PathfindMoveCheck &set(Int acceptableSurfaces, Bool unk0x04, Int unk0x08, Bool unk0x05, Bool unk0x0C)
 	{
@@ -308,10 +310,25 @@ struct segmentIntersectsStruct			// cellCallback 0x002F1BD5; the tall-building s
 	Object *theTallBuilding;			// +0x00 (Zero Hour name) the building found
 	ObjectID ignoreBuilding;			// +0x04 (Zero Hour name)
 };
+// CanApproachToTarget's walk block (0x24 bytes): along a line out from the target, the first cell the object can
+// stand in with a path to it from the object's position ends the walk as found. Wall cells (bit 17, or above the
+// bridge layers) end a line that already met a cell without a path, unless the weapon is a melee one or the
+// line is still on its first cells.
 struct ApproachToTargetStruct			// cellCallback 0x002F4D8B; CanApproachToTarget 0x002FA2DC
 {
+	ApproachToTargetStruct(Pathfinder *pathfinder, Object *obj, const LocomotorSet *locomotorSet, Bool isMelee, Bool stopOnBlocked);
 	Int cellCallback(PathfindCell *from, PathfindCell *to, Int toX, Int toY);
+	Pathfinder *m_pathfinder;			// +0x00
+	Object *m_obj;					// +0x04
+	const LocomotorSet *m_locomotorSet;		// +0x08
+	PathfindMoveCheck m_moveCheck;			// +0x0C
+	Bool m_found;					// +0x1C a cell with a path was found
+	Bool m_isMelee;					// +0x1D the weapon is a melee weapon
+	Bool m_atStart;					// +0x1E set before each line, cleared by the first open cell
+	Bool m_blocked;					// +0x1F a cell on the line had no path
+	Bool m_stopOnBlocked;				// +0x20 a cell without a path ends the line
 };
+typedef char ApproachToTargetStructSize[(sizeof(ApproachToTargetStruct) == 0x24) ? 1 : -1];
 // TightenPath's walk block (the map names it Pathfinder_FuncTightenPath after its inline constructor; the
 // walk instantiation keeps this name): along the
 // walk, the last cell of the block's layer where the object fits (CheckForAdjust) becomes the new start.

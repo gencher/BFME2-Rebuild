@@ -378,6 +378,27 @@ template Int Pathfinder::iterateCellsAlongLine<GroundLineOnlyStruct>(const Coord
 template Int Pathfinder::iterateCellsAlongLine<ObstacleRunStruct>(const Coord3D *, const Coord3D *, PathfindLayerEnum, ObstacleRunStruct *);
 template Int Pathfinder::iterateCellsAlongLine<GroundPathPositionStruct>(const Coord3D *, const Coord3D *, PathfindLayerEnum, GroundPathPositionStruct *);
 
+// Retail keeps these two as select-any copies (0x002E8BCF and 0x002E9ACC) and calls them; they are inline.
+inline PathfindMoveCheck::PathfindMoveCheck(const LocomotorSet *locomotorSet, Bool unk0x04, Int unk0x08, Bool unk0x05)
+{
+	m_acceptableSurfaces = locomotorSet->m_validLocomotorSurfaces;
+	m_unk0x04 = unk0x04;
+	m_unk0x05 = unk0x05;
+	m_unk0x08 = unk0x08;
+	m_unk0x0C = locomotorSet->m_scalesWalls;
+}
+
+inline ApproachToTargetStruct::ApproachToTargetStruct(Pathfinder *pathfinder, Object *obj, const LocomotorSet *locomotorSet, Bool isMelee, Bool stopOnBlocked) :
+	m_pathfinder(pathfinder), m_obj(obj), m_locomotorSet(locomotorSet),
+	m_moveCheck(locomotorSet, !obj->getTemplate()->m_canPathThroughGates, obj->getTemplate()->m_slopeLimitIndex - 1, obj->rva0028AFBB())
+{
+	m_isMelee = isMelee;
+	m_stopOnBlocked = stopOnBlocked;
+	m_found = false;
+	m_atStart = true;
+	m_blocked = false;
+}
+
 // FUNCTION: BFME2 0x002E6DB8 size=12 name=?Rva002E6DB8@@YAIH@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002E6DC4 size=168 name=?rva002E6DC4@Rva002E6DC4@@QAE_NPAX0@Z evidence=?:placeholder tier=A
@@ -2567,6 +2588,28 @@ void Pathfinder::reset()
 // FUNCTION: BFME2 0x002F4B33 size=600 name=?QuickDoesPathExistToStructure@Pathfinder@@QAE_NPAVObject@@PBVCoord3D@@0H@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
 // FUNCTION: BFME2 0x002F4D8B size=201 name=?cellCallback@Rva002F4D8BInfo@@QAEHPAVPathfindCell@@0HH@Z evidence=?:placeholder tier=A
+Int ApproachToTargetStruct::cellCallback(PathfindCell *from, PathfindCell *to, Int toX, Int toY)
+{
+	if ((to->getUnkBit17() || (Int)to->getLayer() > LAYER_GROUND) && !m_isMelee && !m_atStart && m_blocked)
+		return 1;
+	if (to->getType() == PathfindCell::CELL_OBSTACLE)
+		return 0;
+	if ((Int)to->getLayer() > LAYER_GROUND && !m_isMelee && m_atStart)
+		return 0;
+	m_atStart = false;
+	if (!m_pathfinder->validMovementPosition(&m_moveCheck, to))
+		return 0;
+	Coord3D pos = Pathfinder::cellToWorldForObject(m_obj, toX, toY, (PathfindLayerEnum)to->getLayer());
+	if (m_pathfinder->QuickDoesPathExist(m_obj, m_obj->getPosition(), &pos, 0))
+	{
+		m_found = true;
+		return 1;
+	}
+	m_blocked = true;
+	if (m_stopOnBlocked)
+		return 1;
+	return m_isMelee != 0;
+}
 
 // FUNCTION: BFME2 0x002F4E54 size=462 name=?CheckChangeLayers@Pathfinder@@QAEXPAVPathfindCell@@PAVObject@@@Z evidence=N:ledger tier=A
 
@@ -2911,6 +2954,41 @@ Bool Pathfinder::AdjustHordeMeleeDestination(Object *obj, const LocomotorSet &lo
 }
 
 // FUNCTION: BFME2 0x002FA2DC size=277 name=?CanApproachToTarget@Pathfinder@@QAE_NPAVObject@@PBVCoord3D@@PAVRva002C9B80Owner@@_N@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+// Whether obj can reach a spot near targetPos: eight lines out from the target (the weapon's range, at least 150)
+// are walked for a cell the object can stand in with a path to it.
+Bool Pathfinder::CanApproachToTarget(Object *obj, const Coord3D *targetPos, Weapon *weapon, Bool flag)
+{
+	AIUpdateInterface *ai = obj->getAI();
+	if (ai == NULL)
+		return false;
+	Real range = 150.0f;
+	Bool isMelee = false;
+	if (weapon)
+	{
+		Real weaponRange = weapon->rva002C9B80(obj, 0.0f);
+		if (weaponRange > range)
+			range = weaponRange;
+		isMelee = weapon->getTemplate()->isMeleeWeapon();
+	}
+	ApproachToTargetStruct info(this, obj, &ai->m_locomotorSet, isMelee, flag);
+	for (Int i = -1; i < 2; i++)
+	{
+		for (Int j = -1; j < 2; j++)
+		{
+			if (i == 0 && j == 0)
+				continue;
+			Coord3D pos = *targetPos;
+			pos.x += i * range;
+			pos.y += j * range;
+			info.m_atStart = true;
+			info.m_blocked = false;
+			iterateCellsAlongLine(targetPos, &pos, TheTerrainLogic->getLayerForDestination(NULL, targetPos), &info);
+			if (info.m_found)
+				return true;
+		}
+	}
+	return false;
+}
 
 // FUNCTION: BFME2 0x002FA3F1 size=2338 name=?FindClosestPath@Pathfinder@@QAEPAVPath@@PAVObject@@ABVLocomotorSet@@PBVCoord3D@@PAU5@_NM4@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
