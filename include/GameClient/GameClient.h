@@ -95,6 +95,9 @@ public:
 	virtual void iterateDrawablesInRegion(Region3D *region, GameClientFuncPtr userFunc, void *userData);	// slot 25, 0x00238E4C
 	virtual void rva002391AA(const FrustumClass *frustum, Real value, GameClientFuncPtr userFunc, void *userData);	// slot 26, 0x002391AA
 	virtual void rva00238EBF(GameClientFuncPtr userFunc, void *userData);	// slot 27, 0x00238EBF
+	void drawLayer(Int layer);	// 0x0023998E: draws the drawables registered in one of the ten draw layers (W3DView::draw walks them in order)
+	void resetRenderedObjectCount() { m_renderedObjectCount = 0; }	// Zero Hour's
+	void incrementRenderedObjectCount() { m_renderedObjectCount++; }	// Zero Hour's
 	virtual Drawable *friend_createDrawable(const ThingTemplate *thing, DrawableStatus statusBits, Int value) = 0;	// slot 28
 	virtual void destroyDrawable(Drawable *draw);				// slot 29, 0x00239F40
 	void removeDrawableFromLookupTable(const Drawable *draw);	// 0x00239C38 (map: a placeholder on Rva00239C38): erases the drawable's ID from the hash at +0x18
@@ -144,7 +147,7 @@ public:
 	Int m_unk0xB8;							// +0xB8
 	AsciiString m_unk0xBC;					// +0xBC
 	Bool m_unk0xC0[2];						// +0xC0
-	Int m_unk0xC4;							// +0xC4
+	Int m_renderedObjectCount;				// +0xC4 (Zero Hour's name; W3DView::draw resets it every frame)
 	Bool m_unk0xC8[3];						// +0xC8
 	Int m_unk0xCC[6];						// +0xCC
 	_STL::list<Drawable *> m_unk0xE4;		// +0xE4 (destroyDrawable 0x00239F40 pushes onto it; role not recovered)

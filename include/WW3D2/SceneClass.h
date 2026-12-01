@@ -83,6 +83,7 @@ public:
 		EXTRA_PASS_LINE,
 		EXTRA_PASS_CLEAR_LINE
 	};
+	void Set_Extra_Pass_Polygon_Mode(int mode) { ExtraPassPolyRenderMode = mode; }	// Zero Hour's
 
 	SceneClass(void);											// 0x00140C60
 	virtual ~SceneClass(void);
