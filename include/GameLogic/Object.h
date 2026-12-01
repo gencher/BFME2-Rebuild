@@ -37,6 +37,7 @@
 #include "Common/AsciiString.h"
 #include "Common/ModelConditionFlags.h"
 #include "Common/Geometry.h"
+#include "Common/Coord2D.h"
 #include "Common/BitFlags11.h"
 #include "Common/BitFlags.h"
 #include "Common/UpgradeMaskType.h"
@@ -239,6 +240,10 @@ public:
 	// 0x00263763 (map placeholder name): passes this+0x38, other+0x38 and other
 	// to the helper 0x002636F6 and returns its Real.
 	Real rva00263763(const void *other) const;
+	Int getFormationID() const { return m_formationID; }								// Zero Hour's
+	void getFormationOffset(Coord2D *offset) const { *offset = m_formationOffset; }		// Zero Hour's
+	Bool rva0029493F(Object *other, Int n);
+	Real rva002637E2(const Coord3D *from, const Coord3D *pos) const;	// the distance check AIUpdateInterface::computeAttackPath makes to each bridge attack point
 	Real getDistanceSquaredToObject(const Object *other) const;	// 0x0044E6B8 (this+0x38, other and other+0x38 go to the geometry-aware distance 0x0028ED19; SpecialAbilityUpdate::isWithinStartAbilityRange 0x0044F28E)
 	Object *getCurrentVictim() const;	// 0x0028ACA0: m_ai's current victim (AIUpdateInterface::getCurrentVictim 0x00268D71) when m_ai slot 111 (+0x1BC) answers true, else NULL; map row ?rva0028ACA0@Object@@QBEPAV1@XZ (?:placeholder)
 	// 0x0028DCC4 (map placeholder name): registers the object with the
@@ -354,6 +359,7 @@ public:
 	void rva0028AD00(Int a, Real angle, Int b);		// 0x0028AD00 (SetGoal)
 	void rva0028AD22();								// 0x0028AD22
 	void rva0028AD32();								// 0x0028AD32
+	char rva0028CE7B() const;						// computeAttackPath asks MoveAllies to push harder when it is 4 or more
 	Bool GetGoalPosition(Coord3D *pos) const;		// 0x0028AD42
 	Real GetGoalAngle() const;						// 0x0028AD56
 	Int GetGoalLayer() const;						// 0x0028AD6C (1 without a goal record)
@@ -745,7 +751,7 @@ public:
 	void *m_408;								// 0x408 _STL::list<CameraMarker>
 	PathfindLayerEnum m_layer;						// 0x40C Zero Hour's m_layer (setLayer 0x0028B4CE)
 	int m_formationID;	// 0x410. AIFollowPathAsTeamState compares formation IDs. AIGroup and AIUpdate clear the ID when starting a new waypoint path.
-	Real m_414[2];									// 0x414
+	Coord2D m_formationOffset;						// 0x414 Zero Hour's (getFormationOffset)
 	AsciiString m_primaryCommandSetOverride;	// 0x41C. The command-set lookup at 0x00290E67 checks this override first.
 	AsciiString m_upgradeCommandSetOverride;	// 0x420 CommandSetUpgrade clears this override on removal when it matches the upgrade's command set.
 	AsciiString m_secondaryCommandSetOverride;	// 0x424. The command-set lookup checks this after the primary override and before the upgrade override.

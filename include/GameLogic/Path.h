@@ -25,6 +25,19 @@ enum PathfindLayerEnum;
 
 class Xfer;
 class Object;
+class Locomotor;
+
+// Where a path leads after a given distance (the ledger's placeholder name): the node that
+// point lies on and the point itself. A Path member walks the nodes to build it; another
+// asks it for one frame at the current locomotor's speed (a fixed distance without one).
+struct Rva003642DFResult
+{
+	PathNode *m_node;							// +0x00
+	Coord3D m_pos;								// +0x04
+
+	Int rva001E3511();							// the portal id of the node's successor (or of the node), 0x7FFFFFFF without a node
+	Int rva001E34FA();							// the layer of that node, 1 without a node
+};
 
 class Path
 {
@@ -41,6 +54,8 @@ public:
 	void optimizeGroundPath(Int flag);
 	void rva00364551(Object *obj, Int surfaces, Bool flag, const Real *dist);
 	void rva00365E98(Object *obj, const Coord3D *dir, Int surfaces, Bool flag);
+	void rva003638FD(const Coord3D *pos);									// Zero Hour's updateLastNode: moves the last node to pos
+	Rva003642DFResult rva00364521(const Locomotor *loco);					// the point one frame ahead at the locomotor's current speed
 	void SpliceAndPrepend(Path *other);									// 0x00365DF0 (the ledger types the argument with a placeholder class)
 	void DoXfer(Xfer *xfer);
 	void markOptimized() { m_isOptimized = TRUE; }
