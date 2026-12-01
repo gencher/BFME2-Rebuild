@@ -42,6 +42,9 @@ private:
 typedef char IniLoadFileListSize[(sizeof(IniLoadFileList) == 0x48) ? 1 : -1];
 typedef char SubsystemLegendSize[(sizeof(SubsystemLegend) == 0x10) ? 1 : -1];
 
+// The INI block parser for the legend's LoadSubsystem entries.
+void parseSubsystemLegendDefinition(INI *ini);
+
 extern SubsystemLegend *TheSubsystemLegend;			// 0x009FD93C
 extern Bool TheSubsystemLegendSkipCinematicExclusions;	// 0x009FD944, read by loadIniFilesFromLegend.
 
