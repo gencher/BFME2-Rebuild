@@ -49,8 +49,9 @@ void SwayClientUpdate::updateSway()
 	if (info.m_randomness == 0.0f)
 		m_unk0xC = 0.0f;
 	Real delta = info.m_randomness * 0.5f;
+#line 73 "C:\\projects\\bfme2patch103\\bfme2\\Code\\GameEngine\\Source\\GameClient\\Drawable\\Update\\SwayClientUpdate.cpp"
 	m_unk0x18 = info.m_intensity * GetGameClientRandomValueReal(1.0f - delta, 1.0f + delta, __FILE__, __LINE__);
-	m_unk0x14 = 6.2831855f / (TheGameEngine->m_maxFPS * info.m_breezePeriod) * GetGameClientRandomValueReal(1.0f - delta, 1.0f + delta, __FILE__, __LINE__);
+	m_unk0x14 = GetGameClientRandomValueReal(1.0f - delta, 1.0f + delta, __FILE__, __LINE__) / ((Real)TheGameEngine->m_maxFPS * info.m_breezePeriod) * 6.2831855f;
 	m_unk0x1C = info.m_lean * GetGameClientRandomValueReal(1.0f - delta, 1.0f + delta, __FILE__, __LINE__);
 	m_unk0x20 = info.m_breezeVersion;
 	Drawable *draw = getDrawable();
