@@ -42,3 +42,9 @@ private:
 };
 
 typedef char CarryoverUnit_size[(sizeof(CarryoverUnit) == 0xAC) ? 1 : -1];
+
+// A position in an array of carryover units (the 0xAC-byte records the campaign's unit lists hold).
+struct GapRecordCursor
+{
+	CarryoverUnit *m_at;
+};
