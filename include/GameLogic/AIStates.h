@@ -1331,9 +1331,14 @@ class AIAttackPositionFireWeaponState : public State
 {
 public:
 	AIAttackPositionFireWeaponState(StateMachine *machine, Int unk);	// 0x0033F4B1
+	virtual StateReturnType update();						// slot 6, 0x0034AFCD
 
 protected:
 	virtual const char *GetSnapshotName() const;			// 0x0033F4D9
+
+public:
+	NotifyWeaponFiredInterface *const m_att;	// +0x20: not owned
+	Bool m_waitOddFrame;						// +0x24: update pre-fires on the frame it is set
 };
 
 class AIMeleeReAcquireState : public State
