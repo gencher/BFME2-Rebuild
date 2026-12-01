@@ -14,6 +14,8 @@ public:
 	CarryoverUnit();	// 0x0037DF2C
 	virtual ~CarryoverUnit();	// 0x0037DEE4
 
+	const AsciiString &getUnitTemplateName() const { return m_unitTemplateName; }
+
 protected:
 	virtual void loadPostProcess() {}	// empty 0x000B3FD0
 	virtual const char *GetSnapshotName() const;	// 0x0037DC84
