@@ -26,6 +26,8 @@ public:
     const Image *GetPortraitImage(Int size);
     UnicodeString GetButtonHelp(Int size);
     virtual const char *GetSnapshotName() const;
+    Int getSpawnArmyID() const { return m_spawnArmyID; }
+    Bool isCity() const { return m_isCity; }
 
 protected:
     virtual void loadPostProcess() {} // slot 1, native 0x000B3FD0

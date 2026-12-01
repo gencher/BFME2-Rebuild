@@ -7,9 +7,13 @@
 #include "Common/Vector.h"
 #include "GameLogic/LivingWorldTurnObserver.h"
 
+class LivingWorldArmy;
 class LivingWorldLogic;
 class LivingWorldRegion;
 class LivingWorldBattle;
+class LivingWorldPlayer;
+class AsciiString;
+class Coord2D;
 
 // The visitor that EnumeratePendingBattles (0x0020E7BD) calls for each pending battle until one returns false.
 // Only slot 0 is recovered: the call site 0x0020E7CF calls [vtable+0] with the battle as its argument.
@@ -54,12 +58,23 @@ public:
 	LivingWorldBattle *SelectPendingBattle(); // The first pending battle whose rva003F4831 is positive
 	LivingWorldRegion *rva0020EAF6(int index); // (LivingWorldLogic::getBattleRegion 0x002B2B2D passes the battle region index)
 	void UpdateBattleMarkers();
-	void SetRegionReinforcements(Int regionIndex, Int a, Int b, Int c, Int d, Int e, Int f); // 0x0020EEC8
+	void reset();						// removes the battle beacons, empties both battle lists and the region table
+	void rva0020F483();					// LivingWorldLogic::processDelayedRegionVictories calls it last
+	void CheckForBattles();
+	Bool captureRegion(LivingWorldRegion *region, LivingWorldPlayer *player);	// false when the region's act script took over
+	void markRegionCaptured(LivingWorldRegion *region, LivingWorldPlayer *player);
+	Bool GetRegionCenterPoint(LivingWorldRegion *region, Coord2D *center);
+	LivingWorldRegion *findRegionByName(const AsciiString *name);
+	Bool onBuildingObjectDestroyed(Int key);			// destroys the building whose RTS object had this key, in the owning region
+	Bool autoResolveUnplayableBattles();				// auto-resolves each pending battle that cannot be fought, until none is left
+	Bool hasPendingBattleFor(const LivingWorldPlayer *player) const;	// a pending battle involves the player
+	void SetRegionReinforcements(int regionID, int reinforcements, int arg3, int arg4, int arg5, int arg6, int arg7);
 	LivingWorldRegion *rva0020FAEA(float *pos, LivingWorldRegion *hint); // (LivingWorldArmy::getRegion 0x00318C32: the region at a position, given the last one)
 	LivingWorldRegion *rva0020EEF4(int id); // (LivingWorldLogic::getRegionByID 0x002B2579 forwards a non-zero id)
 	void EnumeratePendingBattles(PendingBattleVisitor &visitor) const;
 	void EnumerateCompletedBattles(PendingBattleVisitor *visitor); // 0x0020E7E8: the completed battle list, stopping when the visitor returns false
 	Bool GetDefaultArmyPlacementPos(Int index, Pair8 *pos);	// 0x0020EE8F
+	Int ValidateArmyRegionEntry(LivingWorldArmy *army, LivingWorldRegion *from, LivingWorldRegion *to, Int arg4, Int arg5);
 
 private:
 	Int m_unk0x2C;

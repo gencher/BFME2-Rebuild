@@ -17,6 +17,7 @@ class Xfer;
 class LivingWorldBuilding;
 class Image;
 class UnicodeString;
+struct OpaqueRefElement4;
 
 // A 12-byte placement list (begin, end, end of storage). Its element is not recovered.
 struct PlacementRange
@@ -40,6 +41,11 @@ public:
 	virtual void xfer(Xfer *xfer);			// 0x003F3BFF
 
 	Bool IsOwnedByTeam(Int teamID) const;
+	// The tactical battle map of the region and its opening (the definition at +0x14 holds them at +0x2C..+0x3C).
+	const AsciiString &getMissionMapName() const;
+	const AsciiString &getMissionOpening() const;
+	const OpaqueRefElement4 &getMissionOpeningSound() const;
+	const OpaqueRefElement4 &getMissionOpeningVoice() const;
 	const Image *GetFortressPortrait();
 	UnicodeString GetFortressDisplayName();
 	UnicodeString GetFortressDisplayDescription();

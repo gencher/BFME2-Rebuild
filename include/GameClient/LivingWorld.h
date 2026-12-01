@@ -7,7 +7,9 @@
 #include "GameClient/FCurve.h"
 
 struct ICoord2D;
+class Coord2D;
 class LivingWorldListener;
+class LivingWorldRegion;
 class Vector2;
 class Vector3;
 
@@ -66,6 +68,9 @@ public:
 	virtual Int unknownSlot42() const = 0;	// leaf 0x003F3FD2
 
 	void rva002BED10();	// LivingWorldLogic::reset calls it
+	Bool rva002BF5B0(const Coord2D *mapPosition, Coord3D *worldPosition);	// copies x,y (z 0), then places the point through the map's projection
+	void zoomToRegion(LivingWorldRegion *region);
+	Bool isCameraMoving();	// the camera transition runs, or the manager's flag at +0x2C0 is set
 
 	struct Pair
 	{

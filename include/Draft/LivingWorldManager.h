@@ -10,17 +10,15 @@
 #include "Common/SubsystemInterface.h"
 #include "Common/Snapshot.h"
 #include "Draft/LivingWorldMapInfo.h"
+#include "GameLogic/LivingWorldObservers.h"
 
 class INI;
+class Coord2D;
+class Xfer;
+class LivingWorldLogic;
 class LivingWorldEyeTower;
 class LivingWorldRegionEffectsManager;
 
-// Receives War of the Ring events; the base body is empty.
-class LivingWorldObserver
-{
-public:
-	virtual void onLivingWorldEvent(int event, int arg1, int arg2, int arg3);
-};
 
 class LivingWorldManager : public SubsystemInterface, public Snapshot, public LivingWorldObserver
 {
@@ -31,8 +29,13 @@ public:
 	virtual void init();
 	virtual void reset();
 	virtual void update();
+	virtual void loadPostProcess();				// Snapshot slot 1
+	virtual void xfer(Xfer *xfer);				// Snapshot slot 3
 
 	bool rva00210DC9();
+	void attachLogic(LivingWorldLogic *logic);		// stores the logic and joins its LivingWorldObserver list
+	void removeBeacon(int id);
+	void CreateBeaconObject(Int id, const Coord2D *position, Int type);	// 0x00213171 (LivingWorldLogic::loadCampaignState passes type 2 for a movie beacon)
 	void rva00211075();
 	int rva002122D4(int key);
 	int rva002122FD(const AsciiString &name);

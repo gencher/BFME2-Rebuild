@@ -189,6 +189,7 @@ public:
 	// 0x0023DCCE (placeholder row): inline in retail (a COMDAT in GameLogic's unit, expanded by its caller 0x002423E3;
 	// defined in GameLogic.cpp until GameLogic.h can include GlobalData.h); LinearCampaign's mission start and LivingWorldLogic 0x002B36F3 call it on TheGameLogic.
 	void setMissionOpening(const AsciiString &opening, const OpaqueRefElement4 &ref, const OpaqueRefElement4 &voice);
+	Bool isLivingWorldBattle();	// a War of the Ring battle runs (+0x114 is 3 while the living world logic is active)
 	void rva0023DA4E();	// 0x0023DA4E: clearGameData(false, true) when the living-world query 0x002B3669 holds, else LivingWorldTacticalBattleComplete
 	void startNewGame(Bool fromSave);	// 0x00248558
 	void loadMapINI(AsciiString mapName);	// 0x0023E3CE
@@ -223,6 +224,7 @@ public:
 	void rva0023CD9E(Bool paused, Int mode, Bool affectInput);	// 0x0023CD9E
 	void rva0023D0C2(Object *obj, Int value);	// 0x0023D0C2, +0x184 forwarder
 	void rva0023D007(ArmySummary *summary);		// 0x0023D007, +0x184 forwarder
+	void rva0023CFE4(Xfer *xfer);			// 0x0023CFE4: version 1, then the +0x184 object's xfer (LivingWorldLogic::xfer calls it)
 	const AsciiString &rva0023FB58(Int slot);	// 0x0023FB58: the slot's name, "Invalid Slot" out of range
 	void rva00240E18(Bool keepMode);	// 0x00240E18: restarts the frame count and empties the object list and every update queue
 	void rva0023FABE(Object *obj);	// 0x0023FABE: gives the object a new drawable and raises its Lua event

@@ -61,7 +61,7 @@ void AptCampaignReview::TotalCampaignScore(int, char *result, bool skip)
 		return;
 	if (TheLivingWorldLogic == 0)
 		return;
-	sprintf(result, "%d", TheLivingWorldLogic->rva002B5C1D());
+	sprintf(result, "%d", TheLivingWorldLogic->getTotalCampaignScore());
 }
 
 // FUNCTION: BFME2 0x00512864 size=48 name=?playerSideType@AptCampaignReview@@QAEXHPAD_N@Z evidence=N:ledger tier=A
@@ -104,7 +104,7 @@ void AptCampaignReview::DisplayVictoryLevel()
 		g_bfmeAptWindowManager->bfmeSetText(AsciiString("APT:CmpgnRevResult"), UnicodeString::TheEmptyString, false);
 		return;
 	}
-	int result = TheLivingWorldLogic->rva002B4DE2();
+	int result = TheLivingWorldLogic->getCampaignVictoryLevel();
 	if (result == 2)
 	{
 		AsciiString name("APT:CmpgnRevResult");
