@@ -39,6 +39,8 @@
 #include "GameLogic/ContainmentListView.h"
 
 class AsciiString;
+class HordeContain;
+struct UpgradeMaskType;
 class Object;
 class Player;
 class ThingTemplate;
@@ -56,7 +58,8 @@ enum TerrainDecalType;
 #if defined(_STLPORT_VERSION)
 #include <list>
 #include <vector>
-typedef _STL::list<Object *> HordeObjectList;
+#include "Common/FreelistPool.h"
+typedef _STL::list<Object *, FreelistAllocator<Object *> > HordeObjectList;
 typedef _STL::list<const Object *> HordeConstObjectList;
 // Slot 27's template names (the slot walks the vector's AsciiStrings and compares each template's TemplateID).
 typedef _STL::vector<AsciiString> HordeTemplateNameList;
@@ -116,7 +119,7 @@ public:
 	virtual Bool rva0046B95E(Int arg) = 0;	// 44 0x0046B95E
 	virtual Bool hordeSlot45(const UpgradeTemplate *upgrade) = 0;	// 45 0x00468CA3: returns slot 44 for the upgrade's mask index (+0x38); ScriptActions::doUnitReceiveUpgrade 0x003BE26D tests the Bool
 	virtual void rva0046E7E3(const UpgradeTemplate *upgrade, Bool flag) = 0;	// 46 0x0046E7E3
-	virtual void containSlot93() = 0;	// 47 0x00474142: HordeContain's table holds an adjustor thunk (-0xFC) to its ContainModuleInterface slot 93 body 0x00472444, so the two interfaces declare one method
+	virtual void containSlot93(const UpgradeMaskType &mask, const AsciiString *name) = 0;	// 47 0x00474142: HordeContain's table holds an adjustor thunk (-0xFC) to its ContainModuleInterface slot 93 body 0x00472444, so the two interfaces declare one method
 	virtual void rva004707DB(Object *obj, Real value) = 0;	// 48 0x004707DB
 	virtual void rva004739B4() = 0;	// 49 0x004739B4
 	virtual void rva0046BC30() = 0;	// 50 0x0046BC30
@@ -204,7 +207,7 @@ public:
 	virtual void hordeSlot131(Real angle) = 0;	// 131 0x00469075
 	virtual void rva004690A9(const Coord3D *) = 0;	// 132 0x004690A9
 	virtual void disable() = 0;	// 133 0x004690C8: clears the +0x2C4 flag (the map's name)
-	virtual void *hordeSlot134() = 0;	// 134 0x0046F83E
+	virtual HordeContain *hordeSlot134() = 0;	// 134 0x0046F83E
 	virtual void hordeSlot135() = 0;	// 135 0x0046FF81
 	virtual Bool rva0046F8CD() = 0;	// 136 0x0046F8CD
 	virtual Rva002390CB hordeSlot137(Object *unit) = 0;	// 137 0x0046EC7C: the InitiateVoice of the ComboHorde line whose Target is the unit's (or its owning object's) template

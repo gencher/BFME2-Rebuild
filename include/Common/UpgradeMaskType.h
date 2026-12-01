@@ -16,10 +16,13 @@
 
 #include "Common/GameType.h"
 #include "Common/AsciiString.h"
+#include <string.h>
 
 struct UpgradeMaskType
 {
 	UpgradeMaskType();							// RVA 0x001EAE6F
+	UpgradeMaskType(const UpgradeMaskType &that) { memcpy(m_bits, that.m_bits, sizeof(m_bits)); }
+	void set(const UpgradeMaskType &other);	// the word-wise OR of other into this mask
 	void clear();								// RVA 0x001EAE86
 	void set(UnsignedInt bit);					// RVA 0x0033A7C1
 	Bool test(UnsignedInt bit) const { return (m_bits[bit >> 5] & (1u << (bit & 31))) != 0; }

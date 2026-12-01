@@ -26,6 +26,7 @@
 #include "Common/GameType.h"
 #include "Common/AsciiString.h"
 #include "Common/Snapshot.h"
+#include "Common/Veterancy.h"
 
 class ThingTemplate;
 class Xfer;
@@ -38,6 +39,7 @@ public:
 
 	Bool rva0039ABFF() const;											// 0x0039ABFF (placeholder-owned row in ExperienceTracker.cpp; VeterancyCrateCollide::isValidToExecute 0x004BCEF0 calls it)
 	Bool rva0039B4EC(Int levels, Bool a, Bool b);						// 0x0039B4EC (placeholder-owned row in ExperienceTracker.cpp; the crate collides call it to grant levels)
+	VeterancyLevel getVeterancyLevel() const { return (VeterancyLevel)m_unk0x24; }	// Zero Hour's inline accessor (the level is at +0x24)
 	Bool isTrainable() const;											// 0x0039ADAF
 	void setExperienceSink(ObjectID sinkID);							// 0x003B23AF (ICF fold with AIUpdateInterface::setLastCommandSource): stores +0x38
 	Bool rva0039AE04() const;										// 0x0039AE04 (map: ?rva0039AE04@Rva0039ADF3@@QBE_NXZ; the object at +0x34 is in the right state and the tracker is trainable: SupplyCenterDockUpdate::action 0x004A0EAD and 8 more callers)
