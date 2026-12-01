@@ -701,6 +701,26 @@
       "after": "fxshaderasset.cpp 0x00152411 MATCH"
     },
     {
+      "id": "textureclass-dtor-bfmemappicturetexture",
+      "rva": "0x0017098D",
+      "op": "add_name",
+      "name": "??1MapPictureTexture@@QAE@XZ",
+      "change": "add accepted name to ICF fold F0017098D: the texture handle destructor (release the factory reference when set) as the destructor of the map picture handle temporary",
+      "pin": {
+        "size": 12,
+        "role": "icf_fold",
+        "name": "??1?$RefCountPtr@VTextureClass@@@@QAE@XZ",
+        "fold_group": "F0017098D"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "bfmeCreateMapPictureImage destroys its MapPictureTexture temporary with a call to this fold; the class is a TextureBaseClass handle with no members of its own",
+        "verified": "verify_tu --overlay-effect AptMapPreview.cpp"
+      },
+      "before": "0x0057CDC3 WRONG_REFERENCE",
+      "after": "0x0057CDC3 MATCH"
+    },
+    {
       "id": "null3dobjclass-deleting-dtor",
       "rva": "0x001811B0",
       "op": "add_name",
@@ -2075,6 +2095,44 @@
       "after": "0x0034EBE8 MATCH"
     },
     {
+      "id": "mineshaftportalnetworkmanager-hasusablenetwork-typed",
+      "rva": "0x00373278",
+      "op": "add_name",
+      "name": "?hasUsableNetwork@MineshaftPortalNetworkManager@@QAE_NPAVPlayer@@@Z",
+      "change": "add accepted name: the ledger spells the parameter as void*; the body returns false for null, then looks up the key read at +0x54 of the argument, which is Player::m_playerIndex, so the parameter is a Player*",
+      "pin": {
+        "size": 71,
+        "role": "owned",
+        "name": "?hasUsableNetwork@MineshaftPortalNetworkManager@@QAE_NPAX@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "`mov eax,[eax+0x54]` of the argument stored to the argument slot and passed by address to the map<int,...> find (0x00388F63) on this+0x10; Player +0x54 is m_playerIndex (include/Common/Player.h, offsetof assert)",
+        "verified": "verify_tu laptop/t5 MineshaftPortalBehaviour.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --why"
+      },
+      "before": "0x00373278 MISNAMED",
+      "after": "0x00373278 MATCH"
+    },
+    {
+      "id": "mineshaftportalbehaviour-addarrivingobject-typed",
+      "rva": "0x003734A4",
+      "op": "add_name",
+      "name": "?addArrivingObject@MineshaftPortalBehaviour@@QAEXPAVObject@@@Z",
+      "change": "add accepted name: the ledger spells the parameter as void*; the body reads ObjectID at +0x74 of the argument (Object::m_id) and push_backs it onto the vector at +0x28, so the parameter is an Object*",
+      "pin": {
+        "size": 28,
+        "role": "owned",
+        "name": "?addArrivingObject@MineshaftPortalBehaviour@@QAEXPAX@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "`mov eax,[ebp+8]; mov eax,[eax+0x74]; mov [ebp+8],eax; lea eax,[ebp+8]; push eax; add ecx,0x28; call push_back(0x006E01C6)`; Object +0x74 is m_id (include/GameLogic/Object.h)",
+        "verified": "verify_tu laptop/t5 MineshaftPortalBehaviour.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --why"
+      },
+      "before": "0x003734A4 MISNAMED",
+      "after": "0x003734A4 MATCH or PARTIAL (see push_back reference)"
+    },
+    {
       "id": "objectid-int-tree-m-insert-fold",
       "rva": "0x0038341E",
       "op": "add_name",
@@ -2751,6 +2809,29 @@
       },
       "before": "0x000C3D00 AttachModelStruct::parseModel and 0x000C8748 parseAttachModel WRONG_REFERENCE (hand-written stand-in at 0x48BA39)",
       "after": "0x000C3D00 and 0x000C8748 MATCH"
+    },
+    {
+      "id": "mineshaftportalbehaviour-loadpostprocess-fold",
+      "rva": "0x00497805",
+      "op": "add_name",
+      "name": "?loadPostProcess@MineshaftPortalBehaviour@@MAEXXZ",
+      "shared_with": [
+        "0x00372DA6"
+      ],
+      "change": "add accepted name: MineshaftPortalBehaviour's primary table slot 1 holds the 5-byte jmp thunk at 0x00497805 (ICF fold of the plain override that forwards to UpdateModule::loadPostProcess); the ledger instead binds the name to the unrelated 5-byte row 0x00372DA6 (`mov byte [ecx+0x15],0`, a different slot of a secondary table)",
+      "pin": {
+        "size": 5,
+        "role": "icf_fold",
+        "name": "?loadPostProcess@BoneFXDamage@@MAEXXZ",
+        "fold_group": "F00497805"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "table 0x00C17DD0 (MineshaftPortalBehaviour primary, 13 slots) slot 1 = 0x00897805 = RVA 0x00497805, `jmp 0x0098B03E`; the same slot of every sibling update behaviour holds the same fold",
+        "verified": "verify_tu laptop/t5 MineshaftPortalBehaviour.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --why"
+      },
+      "before": "0x00373096 WRONG_REFERENCE (vtable slot 1 expected 0x00372DA6 name, retail 0x00497805)",
+      "after": "0x00373096 MATCH"
     },
     {
       "id": "detachableriderupdate-update-virtual",
@@ -3599,26 +3680,6 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
-    },
-    {
-      "id": "textureclass-dtor-bfmemappicturetexture",
-      "rva": "0x0017098D",
-      "op": "add_name",
-      "name": "??1MapPictureTexture@@QAE@XZ",
-      "change": "add accepted name to ICF fold F0017098D: the texture handle destructor (release the factory reference when set) as the destructor of the map picture handle temporary",
-      "pin": {
-        "size": 12,
-        "role": "icf_fold",
-        "name": "??1?$RefCountPtr@VTextureClass@@@@QAE@XZ",
-        "fold_group": "F0017098D"
-      },
-      "evidence": {
-        "kind": "identical-copy",
-        "detail": "bfmeCreateMapPictureImage destroys its MapPictureTexture temporary with a call to this fold; the class is a TextureBaseClass handle with no members of its own",
-        "verified": "verify_tu --overlay-effect AptMapPreview.cpp"
-      },
-      "before": "0x0057CDC3 WRONG_REFERENCE",
-      "after": "0x0057CDC3 MATCH"
     }
   ]
 }
