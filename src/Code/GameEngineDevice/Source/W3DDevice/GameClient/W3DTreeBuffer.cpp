@@ -6,9 +6,28 @@
 // Edges: left=unknown-rows right=rests-on:name+veto; proof_first=false
 // Hypothesis rules: hypothesis:cohesion
 #include "GameClient/W3DPropBuffer.h"
+#include "GameClient/W3DTreeBuffer.h"
+#include "Common/Player.h"
+#include "Common/PlayerList.h"
+#include "Common/RandomValue.h"
+#include "Common/Xfer.h"
+#include "GameLogic/FXList.h"
+#include "GameLogic/Module/W3DTreeDrawModuleData.h"
 #include "GameLogic/PartitionManager.h"
 #include "WW3D2/RenderObjClass.h"
+#include "WWMath/wwmath.h"
+#include <math.h>
+
+// The most a toppling tree turns before it lands.
+#define ANGULAR_LIMIT (WWMATH_PI / 2 - WWMATH_PI / 64)
+// Roughly the radius of a tree; bounce effects play three radii up the trunk.
+#define TREE_RADIUS_APPROX 9.0f
+
 // FUNCTION: BFME2 0x000EA1DB size=24 name=?Rva000EA1DBTopple@@YAXPAVRva000EA1DBTarget@@H@Z evidence=?:placeholder tier=B hypothesis:cohesion
+void XferW3DToppleState(Xfer *xfer, Int *value)
+{
+	xfer->XferEnum("W3DToppleState", value, 4);
+}
 
 // FUNCTION: BFME2 0x000EA1F3 size=39 name=?rva000EA1F3@Rva000E6FC8@@QAEXXZ evidence=?:placeholder tier=A
 
@@ -27,6 +46,73 @@
 // FUNCTION: BFME2 0x000EA6A7 size=159 name=?rva000EA6A7@W3DTreeBuffer@@QAE_NPAX@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000EA746 size=1633 name=?updateTopplingTree@W3DTreeBuffer@@IAEXPAUTTree@@@Z evidence=N:ledger tier=A
+void W3DTreeBuffer::updateTopplingTree(TTree *tree)
+{
+	if (tree->m_toppleState == TOPPLE_UPRIGHT || tree->m_toppleState == TOPPLE_DOWN)
+		return;
+
+	const W3DTreeDrawModuleData *d = m_treeTypes[tree->treeType].m_data;
+	Int localPlayerIndex = ThePlayerList ? ThePlayerList->getLocalPlayer()->getPlayerIndex() : 0;
+	Coord3D pos;
+	pos.set(tree->location.X, tree->location.Y, tree->location.Z);
+	ObjectShroudStatus ss = TheShroudManager->getPropShroudStatusForPlayer(localPlayerIndex, &pos);
+	if (ss == OBJECTSHROUD_FOGGED) {
+		// Don't update fogged trees.
+		tree->m_toppleState = TOPPLE_FOGGED;
+		return;
+	} else if (tree->m_toppleState == TOPPLE_FOGGED) {
+		// Was fogged, now isn't: finish the fall at once.
+		tree->m_angularVelocity = 0;
+		tree->m_toppleState = TOPPLE_DOWN;
+		tree->m_mtx.In_Place_Pre_Rotate_X(-ANGULAR_LIMIT * tree->m_toppleDirection.y);
+		tree->m_mtx.In_Place_Pre_Rotate_Y(ANGULAR_LIMIT * tree->m_toppleDirection.x);
+		m_updateVertices = true;
+		if (d->m_killWhenFinishedToppling) {
+			tree->m_sinkFramesLeft = 0;
+			tree->m_bSinking = true;
+		}
+		return;
+	}
+	const Real VELOCITY_BOUNCE_LIMIT = 0.01f;		// if the velocity after a bounce will be this or lower, just stop at zero
+	const Real VELOCITY_BOUNCE_SOUND_LIMIT = 0.03f;	// and if this low, then skip the bounce sound
+
+	Real curVelToUse = tree->m_angularVelocity;
+	if (tree->m_angularAccumulation + curVelToUse > ANGULAR_LIMIT)
+		curVelToUse = ANGULAR_LIMIT - tree->m_angularAccumulation;
+
+	tree->m_mtx.In_Place_Pre_Rotate_X(-curVelToUse * tree->m_toppleDirection.y);
+	tree->m_mtx.In_Place_Pre_Rotate_Y(curVelToUse * tree->m_toppleDirection.x);
+	m_updateVertices = true;
+
+	tree->m_angularAccumulation += curVelToUse;
+	if (tree->m_angularAccumulation >= ANGULAR_LIMIT && tree->m_angularVelocity > 0) {
+		// Hit so either bounce or stop if too little remaining velocity.
+		tree->m_angularVelocity *= -d->m_bounceVelocityPercent;
+
+		if ((tree->m_options & W3D_TOPPLE_OPTIONS_NO_BOUNCE) || fabs(tree->m_angularVelocity) < VELOCITY_BOUNCE_LIMIT) {
+			// too slow, just stop
+			tree->m_angularVelocity = 0;
+			tree->m_toppleState = TOPPLE_DOWN;
+			m_buffersChanged = true;
+			if (d->m_killWhenFinishedToppling) {
+				tree->m_sinkFramesLeft = d->m_sinkTime * m_framesPerLogicFrame;
+				tree->m_bSinking = true;
+			}
+		} else if (fabs(tree->m_angularVelocity) >= VELOCITY_BOUNCE_SOUND_LIMIT) {
+			// fast enough bounce to warrant the bounce fx
+			if (!(tree->m_options & W3D_TOPPLE_OPTIONS_NO_FX)) {
+				Vector3 loc(0, 0, 3 * TREE_RADIUS_APPROX);	// towards the top of the tree
+				Vector3 xloc;
+				Matrix3D::Transform_Vector(tree->m_mtx, loc, &xloc);
+				Coord3D fxPos;
+				fxPos.set(xloc.X, xloc.Y, xloc.Z);
+				FXList::doFXPos(d->m_bounceFX, &fxPos);
+			}
+		}
+	} else {
+		tree->m_angularVelocity += tree->m_angularAcceleration;
+	}
+}
 
 // FUNCTION: BFME2 0x000EAF80 size=36 name=?rva000EAF80@Rva000EAF80@@QAEXXZ evidence=?:placeholder tier=A
 
@@ -61,6 +147,80 @@
 // FUNCTION: BFME2 0x000ECF2A size=79 name=?rva000ECF2A@W3DTreeBuffer@@QAE_NIH@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000ECF79 size=1284 name=?addTree@W3DTreeBuffer@@QAEXIURva000ECF79Coord@@MPBVMatrix3D@@MPBURva000ECF79Data@@HABVAsciiString@@3@Z evidence=N:ledger tier=A
+void W3DTreeBuffer::addTree(UnsignedInt id, Coord3D location, Real scale, const Matrix3D *transform, Real randomScaleAmount,
+	const W3DTreeDrawModuleData *data, Int kind, const AsciiString &textureName, const AsciiString &templateName)
+{
+	if (m_numTrees >= MAX_TREES) {
+		return;
+	}
+	if (!m_initialized) {
+		return;
+	}
+	Int treeType = DELETED_TREE_TYPE;
+	Int i;
+	for (i = 0; i < m_numTreeTypes; i++) {
+		if (m_treeTypes[i].m_modelName.compareNoCase(data->m_modelName) == 0 &&
+				m_treeTypes[i].m_modelTexture.compareNoCase(data->m_textureName) == 0) {
+			treeType = i;
+			break;
+		}
+	}
+	if (treeType < 0) {
+		treeType = addTreeType(data->m_modelName, data->m_textureName, data, kind, textureName, templateName);
+		if (treeType < 0) {
+			return;
+		}
+		m_needToUpdateTexture = true;
+	}
+	m_treeTypes[treeType].m_morphTreeType = addMorphTreeType(data->m_morphTree, kind, textureName);
+
+	Real randomScale = GetGameClientRandomValueReal(1.0f - randomScaleAmount, 1.0f + randomScaleAmount,
+		"C:\\projects\\bfme2patch103\\bfme2\\Code\\GameEngineDevice\\Source\\W3DDevice\\GameClient\\W3DTreeBuffer.cpp", 679);
+	m_trees[m_numTrees].transform = *transform;
+	if (randomScaleAmount > 0.0f) {
+		// Randomizes the scale of trees.
+		m_trees[m_numTrees].scale = scale * randomScale;
+	} else {
+		m_trees[m_numTrees].scale = scale;
+	}
+	m_trees[m_numTrees].location = Vector3(location.x, location.y, location.z);
+	m_trees[m_numTrees].treeType = treeType;
+	m_trees[m_numTrees].m_originalType = treeType;
+	m_trees[m_numTrees].m_morphType = m_treeTypes[treeType].m_morphTreeType;
+	// Translate the bounding sphere of the model.
+	m_trees[m_numTrees].bounds = m_treeTypes[treeType].m_bounds;
+	m_trees[m_numTrees].bounds.Center *= m_trees[m_numTrees].scale;
+	m_trees[m_numTrees].bounds.Radius *= m_trees[m_numTrees].scale;
+	m_trees[m_numTrees].bounds.Center += m_trees[m_numTrees].location;
+	// Initially set it invisible.  cull will update it's visiblity flag.
+	m_trees[m_numTrees].visible = false;
+	m_trees[m_numTrees].drawableID = (DrawableID)id;
+
+	m_trees[m_numTrees].firstIndex = 0;
+	m_trees[m_numTrees].bufferNdx = -1;
+
+	m_trees[m_numTrees].swayType = data->m_taintedTree ? 0 : GetGameClientRandomValue(1, MAX_SWAY_TYPES,
+		"C:\\projects\\bfme2patch103\\bfme2\\Code\\GameEngineDevice\\Source\\W3DDevice\\GameClient\\W3DTreeBuffer.cpp", 707);
+	m_trees[m_numTrees].pushAside = 0;
+	m_trees[m_numTrees].m_toppleState = TOPPLE_UPRIGHT;
+	m_trees[m_numTrees].m_morphState = 0;
+	m_trees[m_numTrees].m_alpha = 255;
+	m_trees[m_numTrees].m_targetAlpha = 255;
+	m_trees[m_numTrees].m_bSinking = false;
+	m_trees[m_numTrees].m_morphFrom = NULL;
+	m_trees[m_numTrees].m_morphTo = NULL;
+	m_trees[m_numTrees].m_morphFramesLeft = 0;
+	m_trees[m_numTrees].m_angularVelocity = 0;
+	m_trees[m_numTrees].m_angularAcceleration = 0;
+	m_trees[m_numTrees].m_toppleDirection.set(0, 0, 0);
+	m_trees[m_numTrees].m_angularAccumulation = 0;
+	m_trees[m_numTrees].m_toppleFXDone = false;
+	m_trees[m_numTrees].m_options = 0;
+	m_trees[m_numTrees].m_mtx.Make_Identity();
+	m_trees[m_numTrees].m_sinkFramesLeft = 0;
+	m_numTrees++;
+	m_treesAdded = true;
+}
 
 // FUNCTION: BFME2 0x000ED47D size=1559 name=?xfer@W3DTreeBuffer@@MAEXPAVXfer@@@Z evidence=N:ledger tier=A
 

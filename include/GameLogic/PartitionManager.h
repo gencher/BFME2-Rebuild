@@ -37,6 +37,17 @@ enum CellShroudStatus
 	CELLSHROUD_SHROUDED
 };
 
+// The shroud status of a whole object or prop (Zero Hour's GameCommon.h list).
+enum ObjectShroudStatus
+{
+	OBJECTSHROUD_INVALID,
+	OBJECTSHROUD_CLEAR,
+	OBJECTSHROUD_PARTIAL_CLEAR,
+	OBJECTSHROUD_FOGGED,
+	OBJECTSHROUD_SHROUDED,
+	OBJECTSHROUD_INVALID_BUT_PREVIOUS_VALID
+};
+
 // The shroud manager's implementation objects (the PartitionManager forwarders for the shroud manager
 // tail-jump into them with the +0x10 pointer).
 class ShroudManager
@@ -122,6 +133,7 @@ public:
  static Bool findPositionAround(const Coord3D *pos, const FindPositionOptions *options, Coord3D *result);
  // 0x007397F0 (mangled ?getShroudStatusForPlayer@PartitionManager@@QBE?AW4CellShroudStatus@@HPBUCoord3D@@@Z).
  CellShroudStatus getShroudStatusForPlayer(Int playerIndex, const Coord3D *pos) const;
+ ObjectShroudStatus getPropShroudStatusForPlayer(Int playerIndex, const Coord3D *pos) const;	// W3DTreeBuffer::updateTopplingTree
 
  // 0x00739730 (map: ?rva00739730@Rva00739730@@QAEXHH@Z, an 8-byte forwarder): PlayerList::setLocalPlayer 0x002A7B34 calls it on the
  // shroud manager with the new local player index and the callback 0x002D7AE0 (a function pointer; the map types it int).
