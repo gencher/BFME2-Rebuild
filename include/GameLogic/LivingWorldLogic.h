@@ -44,7 +44,7 @@ enum LivingWorldSpawnArmyID
 // A region victory held back until the turn resolves: who won it, which region and the award flags.
 struct DelayedRegionVictory
 {
-	int player;
+	LivingWorldPlayer *player;	// saved as the player's id (XferDelayedRegionVictories 0x002B9BB7)
 	int regionID;
 	unsigned int flags;
 };
@@ -275,7 +275,7 @@ public:
 	Bool m_allyWarningSent;								// +0x177
 	OwnedPtr<LivingWorldAutoResolveSession> m_autoResolveSession;			// +0x178
 private:
-	void AddDelayedRegionVictory(LivingWorldRegion *region, int player, unsigned int flags);	// 0x002B9B42
+	void AddDelayedRegionVictory(LivingWorldRegion *region, LivingWorldPlayer *player, unsigned int flags);	// 0x002B9B42
 	void CheckTurnPhaseTransitions();
 };
 

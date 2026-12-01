@@ -2,9 +2,11 @@
 // DRAFT: X:vptr-store and retail slot targets
 #pragma once
 #include <stddef.h>
+class LivingWorldRegion;
 #pragma pack(push,1) // DRAFT layout policy; all known offsets asserted below
 class LivingWorldRegionEffectsManager {
 public:
+  void SyncRegion(LivingWorldRegion *region); // 0x003EF08B: reads the region's +0x140 (LivingWorldLogic passes the region it awarded)
   virtual void vfunc_0x00(); // slot=0x0 target=0x0057C66C mangled=??_GRva003EE746ColorProvider@@UAEPAXI@Z
   virtual void vfunc_0x04(); // slot=0x4 target=0x003EE746 mangled=?color@Rva003EE746ColorProvider@@UAE?AURva003EE746Color@@PBURva003EE746Region@@@Z
 };

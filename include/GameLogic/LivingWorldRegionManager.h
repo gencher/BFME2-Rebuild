@@ -59,6 +59,7 @@ public:
 	LivingWorldRegion *rva0020EAF6(int index); // (LivingWorldLogic::getBattleRegion 0x002B2B2D passes the battle region index)
 	void UpdateBattleMarkers();
 	void reset();						// removes the battle beacons, empties both battle lists and the region table
+	void rva0020F483();					// LivingWorldLogic::processDelayedRegionVictories calls it last
 	void CheckForBattles();
 	Bool captureRegion(LivingWorldRegion *region, LivingWorldPlayer *player);	// false when the region's act script took over
 	void markRegionCaptured(LivingWorldRegion *region, LivingWorldPlayer *player);

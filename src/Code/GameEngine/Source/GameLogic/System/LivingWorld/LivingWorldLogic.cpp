@@ -14,6 +14,7 @@
 #include "GameLogic/LivingWorldRegionManager.h"
 #include "GameLogic/RegionAwardDispute.h"
 #include "GameClient/LivingWorld.h"
+#include "GameClient/Eva.h"
 #include "GameLogic/GameLogic.h"
 #include "Common/GlobalData.h"
 #include "Common/MessageStream.h"
@@ -31,6 +32,7 @@
 #include "GameClient/GameClient.h"
 #include "GameNetwork/GameInfo.h"
 #include "Draft/LivingWorldManager.h"
+#include "Draft/LivingWorldRegionEffectsManager.h"
 #include "GameLogic/LivingWorldRegionDistances.h"
 #include "GameLogic/LivingWorldXfer.h"
 
@@ -1583,7 +1585,7 @@ void LivingWorldLogic::init()
 // FUNCTION: BFME2 0x002B99F8 size=141 name=?spawnBuilding@LivingWorldLogic@@QAEXPBURva002B99F8Request@@@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x002B9B42 size=117 name=?AddDelayedRegionVictory@LivingWorldLogic@@AAEXPAVRva003F287F@@HI@Z evidence=N:ledger tier=A
-void LivingWorldLogic::AddDelayedRegionVictory(LivingWorldRegion *region, int player, unsigned int flags)
+void LivingWorldLogic::AddDelayedRegionVictory(LivingWorldRegion *region, LivingWorldPlayer *player, unsigned int flags)
 {
 	for (unsigned int i = 0; i < m_delayedRegionVictories.size(); ++i)
 	{
@@ -1628,6 +1630,33 @@ void LivingWorldLogic::AddDelayedRegionVictory(LivingWorldRegion *region, int pl
 // FUNCTION: BFME2 0x002BAF7E size=481 name=?OnBattleComplete@LivingWorldLogic@@QAEXPAVLivingWorldBattle@@@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x002BB15F size=290 name=?rva002BB15F@LivingWorldLogic@@QAEXXZ evidence=?:placeholder tier=A
+void LivingWorldLogic::processDelayedRegionVictories()
+{
+	for (UnsignedInt i = 0; i < m_delayedRegionVictories.size(); ++i)
+	{
+		LivingWorldRegion *region = m_regionManager->rva0020EAF6(m_delayedRegionVictories[i].regionID);
+		LivingWorldPlayer *player = m_delayedRegionVictories[i].player;
+		if (region == NULL || player == NULL)
+			continue;
+		UnsignedInt flags = m_delayedRegionVictories[i].flags;
+		if ((flags & 1) && !(flags & 0xA) && region->m_ownerPlayerID == rva002B2B66())
+		{
+			Coord2D center;
+			m_regionManager->GetRegionCenterPoint(region, &center);
+			Coord3D position;
+			position.x = center.x;
+			position.y = center.y;
+			position.z = 0.0f;
+			TheLivingWorld->rva002BF5B0(&center, &position);
+			TheEva->reportEvaEvent((EvaEventID)21, &position, NULL);
+		}
+		awardRegion(region, player);
+		TheLivingWorldManager->m_regionEffectsManager->SyncRegion(region);
+	}
+	m_delayedRegionVictories.clear();
+	checkVictoryConditions();
+	m_regionManager->rva0020F483();
+}
 
 // FUNCTION: BFME2 0x002BB2B7 size=485 name=?rva002BB2B7@LivingWorldLogic@@QAEXPAVXfer@@@Z evidence=?:placeholder tier=A
 
