@@ -24,6 +24,15 @@ class Xfer;
 class AIUpdateInterface;
 class UpdateModule;
 
+// The ledger's name for the object whose colour query the horde helpers ask (retail's bfmeAskBIC).
+class BfmeSubBIC
+{
+public:
+	Int bfmeAskBIC();
+};
+
+Int __stdcall bfmeGoBIC(BfmeSubBIC *sub);
+
 // TransportContain ends at 0x11C; this class's members follow it.
 typedef char HordeContain_base_size[(sizeof(TransportContain) == 0x11C) ? 1 : -1];
 
