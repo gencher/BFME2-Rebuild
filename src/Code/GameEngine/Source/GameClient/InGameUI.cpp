@@ -235,6 +235,10 @@ void InGameUI::createGarrisonHint(const GameMessage *msg)
 }
 
 // FUNCTION: BFME2 0x0029A7EA size=7 name=?get@Rva0029A7EADwordField@@QBEHXZ evidence=?:placeholder tier=B hypothesis:Z
+int InGameUI::getMousedOverDrawableID() const
+{
+	return m_mousedOverDrawableID;
+}
 
 // FUNCTION: BFME2 0x0029A7F1 size=73 name=?setScrolling@InGameUI@@UAEX_N@Z evidence=N:ledger tier=B hypothesis:Z
 void InGameUI::setScrolling(bool scrolling)
@@ -277,6 +281,10 @@ void InGameUI::setScrollAmount(Coord2D amount)
 }
 
 // FUNCTION: BFME2 0x0029A872 size=23 name=?rva0029A872@Rva0029A872@@QAE?AURva00SlotFloat2Copy@@XZ evidence=?:placeholder tier=B hypothesis:Z
+Coord2D InGameUI::getScrollAmount()
+{
+	return m_scrollAmt;
+}
 
 // FUNCTION: BFME2 0x0029A889 size=198 name=?setGUICommand@InGameUI@@UAEXPBVCommandButton@@@Z evidence=N:ledger tier=B hypothesis:Z
 
@@ -467,6 +475,32 @@ void InGameUI::setInputEnabled(bool enabled, bool *gate)
 }
 
 // FUNCTION: BFME2 0x0029AC03 size=149 name=?rva0029AC03@InGameUI@@UAEX_N@Z evidence=?:placeholder tier=B hypothesis:Z
+void InGameUI::setQuitMenuVisible(Bool t)
+{
+	Bool wasVisible = m_isQuitMenuVisible;
+	m_isQuitMenuVisible = t;
+	if (!wasVisible && t)
+	{
+		// the quit menu cancels whatever the mouse and keyboard were doing
+		if (TheSelectionTranslator)
+			TheSelectionTranslator->setDragSelecting();
+		setSelecting(false);
+		endAreaSelectHint(NULL);
+		setRadiusCursorNone();
+		m_inForceAttackMode = false;
+		m_inForceMoveMode = false;
+		m_inWaypointMode = false;
+		m_8BA = false;
+		m_cameraRotatingLeft = false;
+		m_cameraRotatingRight = false;
+		m_cameraZoomingIn = false;
+		m_cameraZoomingOut = false;
+		m_keyboardScrollLeft = false;
+		m_keyboardScrollRight = false;
+		m_keyboardScrollUp = false;
+		m_keyboardScrollDown = false;
+	}
+}
 
 // FUNCTION: BFME2 0x0029ACA0 size=39 name=?expireHint@InGameUI@@QAEXHI@Z evidence=N:ledger tier=B hypothesis:K
 void InGameUI::expireHint(int type, unsigned int hintIndex)
@@ -496,6 +530,12 @@ void __stdcall playRadarAlertMovie(const AsciiString *movie)
 }
 
 // FUNCTION: BFME2 0x0029ACFB size=23 name=?rva0029ACFB@Rva0029ACFB@@UAEHXZ evidence=?:placeholder tier=B hypothesis:Z
+VideoBuffer *InGameUI::videoBuffer()
+{
+	if (m_videoStream)
+		return m_videoStream->videoBuffer();
+	return NULL;
+}
 
 // FUNCTION: BFME2 0x0029AD12 size=487 name=?drawMilitarySubtitle@InGameUI@@UAEXXZ evidence=N:ledger tier=B hypothesis:Z
 
@@ -535,6 +575,11 @@ void InGameUI::unidentifiedSlot101(const int *a, const int *b, int *out)
 }
 
 // FUNCTION: BFME2 0x0029B04D size=19 name=?setRva0029B04D@InGameUI@@UAEXH@Z evidence=N:ledger tier=B hypothesis:Z
+void InGameUI::disableTooltipsUntil(unsigned int frameNum)
+{
+	if (frameNum > m_tooltipsDisabledUntil)
+		m_tooltipsDisabledUntil = frameNum;
+}
 
 // FUNCTION: BFME2 0x0029B060 size=8 name=?clearRva0029B060@InGameUI@@UAEXXZ evidence=N:ledger tier=B hypothesis:Z
 void InGameUI::clearTooltipsDisabled()
@@ -629,6 +674,11 @@ ViewLocation::ViewLocation()
 }
 
 // FUNCTION: BFME2 0x0029B313 size=26 name=?rva0029B313@Rva0029B313@@QAEXH@Z evidence=?:placeholder tier=A
+void InGameUI::setMouseCursorWhenIdle(Mouse::MouseCursor cursor)
+{
+	if (!m_isSelecting && !m_isScrolling)
+		setMouseCursor(cursor);
+}
 
 // FUNCTION: BFME2 0x0029B34B size=53 name=?rva0029B34B@Rva0029B380@@QAEXXZ evidence=?:placeholder tier=A
 void InGameUI::freeMessageResources()
@@ -959,6 +1009,14 @@ Bool InGameUI::isAllSelectedKindOf(KindOfType kindOf) const
 }
 
 // FUNCTION: BFME2 0x0029C138 size=43 name=?rva0029C138@Rva0029C138@@QAEXXZ evidence=?:placeholder tier=A
+void InGameUI::clearSelectionPolygon()
+{
+	m_selectionPolygon.clear();
+	m_selectionPolygonBounds.lo.x = -2;
+	m_selectionPolygonBounds.lo.y = -2;
+	m_selectionPolygonBounds.hi.x = -2;
+	m_selectionPolygonBounds.hi.y = -2;
+}
 
 // FUNCTION: BFME2 0x0029C163 size=219 name=?rva0029C163@Rva0029C138@@QAE_NABUICoord2D@@@Z evidence=?:placeholder tier=A
 
@@ -1562,7 +1620,25 @@ void InGameUI::showObjectSuperweaponDisplayByScript(const Object *object)
 // FUNCTION: BFME2 0x0029E2DE size=888 name=?init@InGameUI@@UAEXXZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x0029E656 size=257 name=?rva0029E656@InGameUI@@UAAXVAsciiString@@ZZ evidence=?:placeholder tier=A
-
+void InGameUI::multiplayerMessage(AsciiString stringManagerLabel, ...)
+{
+	if (TheGameLogic->rva0023C6FD())
+	{
+		UnicodeString stringManagerString;
+		UnicodeString formattedMessage;
+		stringManagerString = TheGameText->fetch(stringManagerLabel.str());
+		if (stringManagerString.isEmpty())
+			return;
+		va_list args;
+		va_start(args, stringManagerLabel);
+		WideChar buf[8192];
+		if (vswprintf(buf, sizeof(buf) / sizeof(WideChar) - 1, stringManagerString.str(), args) < 0)
+			throw ERROR_OUT_OF_MEMORY;
+		formattedMessage.set(buf);
+		va_end(args);
+		addMessageText(formattedMessage);
+	}
+}
 
 // FUNCTION: BFME2 0x0029E757 size=239 name=?message@InGameUI@@UAAXVAsciiString@@ZZ evidence=N:ledger tier=A
 void InGameUI::message(AsciiString stringManagerLabel, ...)
@@ -2164,6 +2240,34 @@ void InGameUI::preDraw( void )
 // FUNCTION: BFME2 0x002A3273 size=1314 name=?createCommandHint@InGameUI@@UAEXPBVGameMessage@@@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x002A3805 size=259 name=?selectDrawable@InGameUI@@UAEXPAVDrawable@@@Z evidence=N:ledger tier=A
+void InGameUI::selectDrawable(Drawable *draw)
+{
+	if (draw->m_selected)
+		return;
+
+	// selecting a gate selects the object it is linked to instead, when it has one
+	if (draw->isKindOf(KINDOF_BLOCKING_GATE))
+	{
+		Object *obj = draw->getObject();
+		if (obj)
+		{
+			static NameKeyType gateKey = TheNameKeyGenerator->nameToKey("GateOpenAndCloseBehavior");
+			GateOpenAndCloseBehavior *gate = (GateOpenAndCloseBehavior *)obj->findUpdateModule(gateKey);
+			if (!gate)
+				gate = (GateOpenAndCloseBehavior *)obj->findUpdateModule(TheNameKeyGenerator->nameToKey("GateProxyBehavior"));
+			if (gate && gate->selectLinkedObject())
+				return;
+		}
+	}
+
+	m_frameSelectionChanged = TheGameLogic->getFrame();
+	draw->friend_setSelected();
+	m_selectedDrawables.push_front(draw);
+	m_selectCount++;
+	evaluateSoloNexus(draw);
+	TheControlBar->onDrawableSelected(draw);
+	expireAllHints(0);
+}
 
 // FUNCTION: BFME2 0x002A395C size=414 name=?canSelectedObjectsDoSpecialPower@InGameUI@@QBE_NPBVCommandButton@@PBVObject@@PBVCoord3D@@W4SelectionRules@1@IPAV3@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
