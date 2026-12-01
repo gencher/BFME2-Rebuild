@@ -116,6 +116,29 @@ void SkirmishPreferences::rva0043BE7C()
 // FUNCTION: BFME2 0x0043BFDB size=151 name=?Rva0043BFDB@SkirmishPreferences@@QAEXABVUnicodeString@@H@Z evidence=?:placeholder
 
 // FUNCTION: BFME2 0x0043C128 size=350 name=??0SkirmishPreferences@@QAE@H@Z evidence=N:ledger
+SkirmishPreferences::SkirmishPreferences(int profileIndex)
+	: m_profileIndex(profileIndex), m_userNames(0)
+{
+	load("Skirmish.ini");
+
+	UnicodeString userNames;
+	UnicodeString token;
+
+	PreferenceMap::const_iterator it = find("UserNames");
+	if (it == end())
+		return;
+
+	userNames = QuotedPrintableToUnicodeString(it->second);
+	userNames.trim();
+	while (userNames.nextToken(&token, L","))
+		m_userNames.push_back(token);
+
+	it = find("CurrentUserName");
+	if (it == end())
+		return;
+
+	m_currentUserName = it->second;
+}
 
 // FUNCTION: BFME2 0x0043C286 size=74 name=??1SkirmishPreferences@@UAE@XZ evidence=N:ledger
 
