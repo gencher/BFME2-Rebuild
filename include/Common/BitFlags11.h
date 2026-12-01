@@ -53,6 +53,7 @@ public:
     // Retail expands the single-bit clear inline (Object::checkDisabledStatus: an and of the object's word with the complemented bit).
     void clear(int bit) { m_words[(unsigned int)bit >> 5] &= ~(1u << (bit & 31)); }
     bool test(const void *other) const;       // 0x0023C59F (PropagandaTowerBehavior::update 0x00481C0C)
+    bool anyIntersectionWith(const BitFlags &that) const { return that.test(this); }
     void flip() { m_words[0] = ~m_words[0]; } // retail inlines the complement (0x00481C0C)
 
 private:

@@ -217,6 +217,8 @@ public:
     void rva0028DA28();
     void rva0028D680();	// 0x0028D680: refreshes the drawable against the controlling player's relationships
     void onReducedToRubble();	// 0x00298E6A: what the structure-rubble helper 0x004BDA67 tail-jumps to
+    Int rva00294ADD(const CommandButton *button);	// zero when the upgrade button may queue its upgrade
+    void rva00294759(Int level);	// moves the experience tracker to the level, then the horde along with it
     void rva0028DA67();	// adds the object's command points to its controller once (initObject calls it)
     void rva0028DAB9();	// 0x0028DAB9 (ActiveBody structure-rubble helper 0x004BDA67, template CommandPointBonus > 0)
     const AsciiString *rva00290E67() const;		// 0x00290E67 (?rva00290E67@Object@@QBEPBVAsciiString@@XZ: the object's command-set name; CommandButtonHuntUpdate::xfer 0x004953EE)

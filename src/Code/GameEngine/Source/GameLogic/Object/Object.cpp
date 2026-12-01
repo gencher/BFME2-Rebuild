@@ -95,6 +95,17 @@
 #include "GameLogic/LivingWorldRegion.h"
 #include "GameLogic/LivingWorldPlayer.h"
 #include "GameLogic/WeaponStore.h"
+#include "Common/Dict.h"
+#include "Common/StaticNameKey.h"
+#include "Common/AudioEventRef.h"
+#include "Common/GameAudio.h"
+#include "GameLogic/Module/StancesBehavior.h"
+#include "GameLogic/Module/CastleBehavior.h"
+#include "GameLogic/Module/BehaviorSlot32Interface.h"
+#include "GameLogic/Module/GateOpenAndCloseBehavior.h"
+#include "GameLogic/Module/ProductionUpdate.h"
+#include "GameClient/CommandXlat.h"
+#include "Common/MessageStream.h"
 
 // setDisabled 0x00291C9B disables until this frame.
 enum { FOREVER = 0x3FFFFFFF };
@@ -3312,6 +3323,217 @@ Bool Object::rva002943B2(const Player *player)
 // FUNCTION: BFME2 0x00294F5E size=589 name=?onVeterancyLevelChanged@Object@@QAEXW4VeterancyLevel@@0@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x002951AB size=1617 name=?updateObjValuesFromMapProperties@Object@@QAEXPAVDict@@@Z evidence=N:ledger tier=A
+void Object::updateObjValuesFromMapProperties(Dict *properties)
+{
+	Bool exists;
+
+	AsciiString valStr;
+	Bool valBool = false;
+	Int valInt = 0;
+	Real valReal = 0.0f;
+
+	valStr = properties->getAsciiString(TheKey_objectName, &exists);
+	if (exists)
+		m_name = valStr;
+
+	valInt = properties->getInt(TheKey_objectMaxHPs, &exists);
+	if (exists && valInt >= 0)
+	{
+		BodyModuleInterface *body = getBodyModule();
+		if (body)
+			body->setMaxHealth(valInt, SAME_CURRENTHEALTH);
+	}
+
+	HordeContainInterface *horde = m_contain ? m_contain->getHordeContainInterface() : NULL;
+	if (horde)
+	{
+		horde->set(properties->getInt(TheKey_objectInitialHealth, &exists));
+	}
+	else
+	{
+		valInt = properties->getInt(TheKey_objectInitialHealth, &exists);
+		if (exists)
+		{
+			BodyModuleInterface *body = getBodyModule();
+			if (body)
+				body->setInitialHealth(valInt, false);
+		}
+	}
+
+	valInt = properties->getInt(TheKey_objectExperienceLevel, &exists);
+	if (exists)
+		rva00294759(valInt);
+
+	valInt = properties->getInt(TheKey_objectAggressiveness, &exists);
+	if (exists)
+	{
+		AIUpdateInterface *ai = getAI();
+		if (ai)
+			ai->rva0026DE3B(valInt);
+	}
+
+	valInt = properties->getInt(TheKey_objectInitialStance, &exists);
+	if (exists)
+	{
+		StancesBehavior *stances = (StancesBehavior *)findModule(Rva0045EE2CGet());
+		if (stances)
+			stances->changeStance(valInt);
+	}
+
+	valBool = properties->getBool(TheKey_objectRecruitableAI, &exists);
+	if (exists)
+	{
+		if (getAI())
+			getAI()->m_isRecruitable = valBool;
+	}
+
+	valBool = properties->getBool(TheKey_objectSelectable, &exists);
+	if (exists)
+	{
+		if (valBool != isSelectable())
+			setSelectable(valBool);
+	}
+
+	valReal = properties->getReal(TheKey_objectStoppingDistance, &exists);
+	if (exists && valReal >= 0.5f)
+	{
+		if (getAI() && getAI()->m_curLocomotor)
+			getAI()->m_curLocomotor->m_closeEnoughDist = valReal;
+	}
+
+	valBool = properties->getBool(TheKey_objectEnabled, &exists);
+	if (exists)
+		setScriptStatus((ObjectScriptStatusBit)1, !valBool);
+
+	valBool = properties->getBool(TheKey_objectPowered, &exists);
+	if (exists)
+		setScriptStatus((ObjectScriptStatusBit)2, !valBool);
+
+	valBool = properties->getBool(TheKey_objectIndestructible, &exists);
+	if (exists)
+	{
+		BodyModuleInterface *body = getBodyModule();
+		if (body)
+			body->setIndestructible(valBool);
+	}
+
+	valBool = properties->getBool(TheKey_objectUnsellable, &exists);
+	if (exists)
+		setScriptStatus((ObjectScriptStatusBit)4, valBool);
+
+	valBool = properties->getBool(TheKey_objectTargetable, &exists);
+	if (exists)
+	{
+		setScriptStatus((ObjectScriptStatusBit)0x10, valBool);
+		if (m_drawable)
+			m_drawable->preloadAssets();
+	}
+
+	valInt = properties->getInt(TheKey_objectVisualRange, &exists);
+	if (exists)
+	{
+		if (valInt < 0)
+			valInt = 0;
+		m_visionRange = (Real)valInt;
+	}
+
+	valInt = properties->getInt(TheKey_objectShroudClearingDistance, &exists);
+	if (exists)
+	{
+		if (valInt < 0)
+			valInt = 0;
+		m_shroudClearingRange = (Real)valInt;
+	}
+
+	Int upgradeNum = 0;
+	do
+	{
+		AsciiString keyName;
+		keyName.format("%s%d", TheNameKeyGenerator->keyToName(TheKey_objectGrantUpgrade).str(), upgradeNum);
+		valStr = properties->getAsciiString(TheNameKeyGenerator->nameToKey(keyName), &exists);
+		if (exists)
+		{
+			const UpgradeTemplate *ut = TheUpgradeCenter->findUpgrade(valStr);
+			if (ut)
+				giveUpgrade(ut);
+		}
+		else
+		{
+			valStr.clear();
+		}
+		++upgradeNum;
+	} while (!valStr.isEmpty());
+
+	Drawable *drawable = m_drawable;
+	if (drawable)
+	{
+		Real scale = properties->getReal(TheKey_objectPrototypeScale, &exists);
+		if (exists && scale != 1.0f)
+		{
+			drawable->setInstanceScale(drawable->getInstanceScale() * scale);
+			drawable->rva00274176(true);
+		}
+
+		valInt = properties->getInt(TheKey_objectTime, &exists);
+		if (exists)
+		{
+			switch (valInt)
+			{
+			case 1:
+				clearModelConditionState(MODELCONDITION_NIGHT);
+				break;
+			case 2:
+				setModelConditionState(MODELCONDITION_NIGHT);
+				break;
+			}
+		}
+
+		valInt = properties->getInt(TheKey_objectWeather, &exists);
+		if (exists)
+		{
+			switch (valInt)
+			{
+			case 1:
+				clearModelConditionState(MODELCONDITION_SNOW);
+				break;
+			case 2:
+				setModelConditionState(MODELCONDITION_SNOW);
+				break;
+			}
+		}
+
+		valStr = properties->getAsciiString(TheKey_objectEventsList, &exists);
+		if (exists && !valStr.isEmpty())
+		{
+			AIUpdateInterface *ai = getAI();
+			void *events = TheLuaScriptEngine->rva00337DEF(valStr);
+			if (ai)
+				ai->setEventsList(events);
+		}
+
+		Bool forcedOff = false;
+		Bool enabled = false;
+		AudioEventInfoRef info;
+		TranslateAudioProperties(properties, drawable, drawable->getTemplate(), &forcedOff, &info, &enabled);
+		if (forcedOff)
+		{
+			drawable->setCustomSoundAmbientOff();
+		}
+		else
+		{
+			if (!enabled)
+				drawable->enableAmbientSoundFromScript(false);
+			if (info.get())
+			{
+				drawable->rva002781DA(info);
+				TheAudio->addUnownedAudioEventInfo(const_cast<AudioEventInfo *>(info.get()));
+				drawable->setCustomSoundAmbientInfo(reinterpret_cast<const OpaqueRefElement4 &>(info));
+			}
+			if (enabled && !drawable->getAmbientSoundEnabledFromScript())
+				drawable->enableAmbientSoundFromScript(true);
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x002957FC size=72 name=?rva002957FC@Object@@QAEEXZ evidence=?:placeholder tier=A
 
@@ -3399,6 +3621,315 @@ void Object::onCapture(Player *oldOwner, Player *newOwner)
 }
 
 // FUNCTION: BFME2 0x00296749 size=2231 name=?doCommandButton@Object@@QAEXPBVCommandButton@@H_N@Z evidence=N:ledger tier=A
+void Object::doCommandButton(const CommandButton *commandButton, Int cmdSource, Bool fromAutoAbility)
+{
+	if (fromAutoAbility)
+	{
+		static NameKeyType autoAbilityKey = TheNameKeyGenerator->nameToKey("AutoAbilityBehavior");
+		UpdateModule *autoAbility = findUpdateModule(autoAbilityKey);
+		if (isDisabled() && !m_disabledMask.anyIntersectionWith(autoAbility->getDisabledTypesToProcess()))
+			return;
+	}
+	else if (isDisabled())
+	{
+		return;
+	}
+
+	AIUpdateInterface *ai = getAI();
+	if (!commandButton)
+		return;
+
+	switch (commandButton->getCommandType())
+	{
+		case GUI_COMMAND_SPECIAL_POWER:
+		case GUI_COMMAND_SPELL_BOOK:
+		{
+			const SpecialPowerTemplate *specialPower = commandButton->getSpecialPowerTemplate();
+			if (specialPower)
+			{
+				UnsignedInt options = commandButton->getOptions() | 0x40000;
+				if (fromAutoAbility)
+					options |= 0x20000000;
+				doSpecialPower(specialPower, options, cmdSource == CMD_FROM_SCRIPT);
+			}
+			break;
+		}
+
+		case GUI_COMMAND_STOP:
+			if (ai)
+				ai->aiIdle((CommandSourceType)cmdSource);
+			break;
+
+		case GUI_COMMAND_SWITCH_WEAPON:
+			setWeaponLock(commandButton->getWeaponSlot(), LOCKED_PERMANENTLY);
+			break;
+
+		case GUI_COMMAND_WAKE_AUTO_PICKUP:
+		{
+			Int mode = 0;
+			UnsignedInt options = commandButton->getOptions();
+			if (options & 0x2000)
+				mode = 1;
+			else if (options & 0x4000)
+				mode = 2;
+			else if (options & 0x8000)
+				mode = 3;
+			rva0028C20F(mode);
+			break;
+		}
+
+		case GUI_COMMAND_TOGGLE_WEAPON:
+		{
+			const Weapon *oldWeapon = getCurrentWeapon();
+			WeaponSlotType slot = (WeaponSlotType)commandButton->getNextToggleSlot(m_weaponSet.getCurWeaponSlot());
+			releaseWeaponLock(LOCKED_PERMANENTLY);
+			setWeaponLock(slot, LOCKED_PERMANENTLY);
+			if (oldWeapon && oldWeapon->getTemplate()->m_shareTimers && oldWeapon->computeStatus(NULL))
+			{
+				Weapon *newWeapon = const_cast<Weapon *>(getCurrentWeapon());
+				newWeapon->m_whenWeCanFireAgain = oldWeapon->m_whenWeCanFireAgain;
+				newWeapon->cacheStatus((WeaponStatus)1);
+			}
+			break;
+		}
+
+		case GUI_COMMAND_TOGGLE_WEAPONSET:
+		{
+			Object *horde = rva002931F5(false);
+			if (m_weaponSetFlags.test(WEAPONSET_WEAPONSET_TOGGLE_1))
+			{
+				if (horde)
+					clearWeaponSetFlagForHorde(WEAPONSET_WEAPONSET_TOGGLE_1);
+				else
+					clearWeaponSetFlag(WEAPONSET_WEAPONSET_TOGGLE_1);
+			}
+			else
+			{
+				if (horde)
+					setWeaponSetFlagForHorde(WEAPONSET_WEAPONSET_TOGGLE_1);
+				else
+					setWeaponSetFlag(WEAPONSET_WEAPONSET_TOGGLE_1);
+			}
+			if (ai)
+			{
+				if (rva00293926(KINDOF_MP_COUNT_FOR_VICTORY))
+					ai->aiIdle(CMD_FROM_AI);
+				m_firingTracker->coolDown(true);
+			}
+			break;
+		}
+
+		case GUI_COMMAND_FIRE_WEAPON:
+			rva0028C24C();
+			setWeaponLock(commandButton->getWeaponSlot(), LOCKED_TEMPORARILY);
+			if (ai)
+				ai->aiAttackPosition(getPosition(), 1, (CommandSourceType)cmdSource);
+			break;
+
+		case GUI_COMMAND_PLAYER_UPGRADE:
+		case GUI_COMMAND_OBJECT_UPGRADE:
+		case GUI_COMMAND_CASTLE_UPGRADE:
+			if (rva00294ADD(commandButton) == 0)
+			{
+				const UpgradeTemplate *upgrade = commandButton->getUpgradeTemplate();
+				getProductionUpdateInterface(false)->queueUpgrade(upgrade);
+			}
+			break;
+
+		case GUI_COMMAND_FOUNDATION_CONSTRUCT:
+		case GUI_COMMAND_UNIT_BUILD:
+		case GUI_COMMAND_DOZER_CONSTRUCT:
+		{
+			const ThingTemplate *unitType = commandButton->rva0035B570();
+			ProductionUpdateInterface *pu = getProductionUpdateInterface(false);
+			if (pu && unitType)
+				pu->queueCreateUnit(unitType, -1, pu->requestUniqueUnitID(), -1, false, AsciiString::TheEmptyString, false);
+			break;
+		}
+
+		case GUI_COMMAND_REVIVE:
+		{
+			ProductionUpdateInterface *pu = getProductionUpdateInterface(false);
+			Int reviveIndex = commandButton->fieldC0;
+			if (pu && reviveIndex != -1)
+				pu->queueCreateUnit(NULL, reviveIndex, pu->requestUniqueUnitID(), -1, false, AsciiString::TheEmptyString, false);
+			break;
+		}
+
+		case GUI_COMMAND_CASTLE_PACK:
+		{
+			CastleBehavior *castle = (CastleBehavior *)findModule(CastleBehavior::rva0003955DA());
+			if (castle && castle->isUnpacked())
+			{
+				if (castle->isPlayerAllowedToPackOrUnpack(getControllingPlayer(), cmdSource) == true)
+					castle->initiatePack();
+			}
+			break;
+		}
+
+		case GUI_COMMAND_CASTLE_UNPACK:
+		{
+			CastleBehavior *castle = (CastleBehavior *)findModule(CastleBehavior::rva0003955DA());
+			if (castle && castle->canUnpack(true))
+			{
+				if (castle->isPlayerAllowedToPackOrUnpack(getControllingPlayer(), cmdSource)
+					&& castle->rva0039718B(getControllingPlayer()))
+					castle->initiateUnpack(false, NULL);
+			}
+			break;
+		}
+
+		case GUI_COMMAND_CASTLE_UNPACK_EXPLICIT_OBJECT:
+		{
+			const ThingTemplate *castleTemplate = commandButton->rva0035B570();
+			CastleBehavior *castle = (CastleBehavior *)findModule(CastleBehavior::rva0003955DA());
+			if (castleTemplate && castle && castle->canUnpack(true))
+			{
+				if (castle->isPlayerAllowedToPackOrUnpack(getControllingPlayer(), cmdSource)
+					&& castle->rva00395686(getControllingPlayer(), const_cast<ThingTemplate *>(castleTemplate)))
+					castle->initiateUnpack(false, castleTemplate);
+			}
+			break;
+		}
+
+		case GUI_COMMAND_START_SELF_REPAIR:
+		{
+			BehaviorSlot32Interface *repair = static_cast<BehaviorSlot32Interface *>(rva0028BD17());
+			if (repair && repair->slot8() && repair->slot7(getControllingPlayer()))
+				repair->slot4(false);
+			break;
+		}
+
+		case GUI_COMMAND_START_NEIGHBORHOOD_REPAIR:
+		{
+			BehaviorSlot32Interface *repair = static_cast<BehaviorSlot32Interface *>(rva0028BD17());
+			if (repair && repair->slot8() && repair->slot22(getControllingPlayer()))
+				repair->slot21(false);
+			break;
+		}
+
+		case GUI_COMMAND_CANCEL_NEIGHBORHOOD:
+		{
+			BehaviorSlot32Interface *repair = static_cast<BehaviorSlot32Interface *>(rva0028BD17());
+			if (repair && repair->slot25())
+				repair->slot26();
+			break;
+		}
+
+		case GUI_COMMAND_CLOSE_GATE:
+		{
+			pickAndPlayUnitVoiceResponse(TheInGameUI->getAllSelectedDrawables(), GameMessage::MSG_CLOSE_GATE, NULL);
+			GameMessage *msg = TheMessageStream->appendMessage(GameMessage::MSG_CLOSE_GATE);
+			msg->appendObjectIDArgument(getID());
+			break;
+		}
+
+		case GUI_COMMAND_OPEN_GATE:
+		{
+			pickAndPlayUnitVoiceResponse(TheInGameUI->getAllSelectedDrawables(), GameMessage::MSG_OPEN_GATE, NULL);
+			GameMessage *msg = TheMessageStream->appendMessage(GameMessage::MSG_OPEN_GATE);
+			msg->appendObjectIDArgument(getID());
+			break;
+		}
+
+		case GUI_COMMAND_TOGGLE_GATE:
+		{
+			static NameKeyType gateKey = TheNameKeyGenerator->nameToKey("GateOpenAndCloseBehavior");
+			GateOpenAndCloseBehavior *gate = static_cast<GateOpenAndCloseBehavior *>(findModule(gateKey));
+			if (!gate)
+				gate = static_cast<GateOpenAndCloseBehavior *>(findModule(TheNameKeyGenerator->nameToKey("GateProxyBehavior")));
+			if (gate && gate->slot10())
+			{
+				if (gate->slot6())
+				{
+					pickAndPlayUnitVoiceResponse(TheInGameUI->getAllSelectedDrawables(), GameMessage::MSG_CLOSE_GATE, NULL);
+					gate->close();
+				}
+				else
+				{
+					pickAndPlayUnitVoiceResponse(TheInGameUI->getAllSelectedDrawables(), GameMessage::MSG_OPEN_GATE, NULL);
+					gate->open();
+				}
+			}
+			break;
+		}
+
+		case GUI_COMMAND_EVACUATE:
+			TheInGameUI->setGUICommand(NULL);
+			if (!(commandButton->getOptions() & 0x20))
+			{
+				pickAndPlayUnitVoiceResponse(TheInGameUI->getAllSelectedDrawables(), GameMessage::MSG_EVACUATE, NULL);
+				TheMessageStream->appendMessage(GameMessage::MSG_EVACUATE);
+			}
+			break;
+
+		case GUI_COMMAND_CREW_EVACUATE:
+			TheInGameUI->setGUICommand(NULL);
+			if (!(commandButton->getOptions() & 0x20))
+			{
+				pickAndPlayUnitVoiceResponse(TheInGameUI->getAllSelectedDrawables(), GameMessage::MSG_CREW_EVACUATE, NULL);
+				TheMessageStream->appendMessage(GameMessage::MSG_CREW_EVACUATE);
+			}
+			break;
+
+		case GUI_COMMAND_HORDE_TOGGLE_FORMATION:
+		{
+			GameMessage *msg = TheMessageStream->appendMessage(GameMessage::MSG_HORDE_TOGGLE_FORMATION);
+			msg->appendObjectIDArgument(getID());
+			break;
+		}
+
+		case GUI_COMMAND_HORDE_SET_FORMATION:
+			if (commandButton->rva0035B570())
+			{
+				GameMessage *msg = TheMessageStream->appendMessage(GameMessage::MSG_HORDE_SET_FORMATION);
+				msg->appendObjectIDArgument(getID());
+				msg->appendIntegerArgument(commandButton->rva0035B570()->getTemplateID());
+			}
+			break;
+
+		case GUI_COMMAND_ONE_RING:
+			TheMessageStream->appendMessage(GameMessage::MSG_ONE_RING);
+			break;
+
+		case GUI_COMMAND_EXIT_CONTAINER:
+		{
+			GameMessage *msg = TheMessageStream->appendMessage(GameMessage::MSG_EXIT);
+			msg->appendObjectIDArgument(INVALID_ID);
+			msg->appendObjectIDArgument(getID());
+			break;
+		}
+
+		case GUI_COMMAND_SET_STANCE:
+		{
+			StancesBehavior *stances = (StancesBehavior *)findModule(Rva0045EE2CGet());
+			if (stances)
+			{
+				if ((Int)commandButton->m_stances.size() < 1)
+				{
+					if (bfmeRva000387C0())
+					{
+						_bfme_debugRecordCallsite(1);
+						theDebug->SkipNext();
+						(theDebug->CrashBegin(0, 0, 0) << "No stance specified for CommandButton: " << commandButton->getName()).CrashDone(2);
+					}
+				}
+				Int stance = const_cast<CommandButton *>(commandButton)->getStance(0);
+				if (stance < 0 || stance >= 6)
+				{
+					if (bfmeRva000387C0())
+					{
+						_bfme_debugRecordCallsite(1);
+						theDebug->SkipNext();
+						(theDebug->CrashBegin(0, 0, 0) << "Invalid stance specified form CommandButton: " << commandButton->getName()).CrashDone(2);
+					}
+				}
+				stances->changeStance(stance);
+			}
+			break;
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x00297000 size=329 name=?rva00297000@Object@@QAEXPBVCommandButton@@PAV1@HH@Z evidence=?:placeholder tier=A
 

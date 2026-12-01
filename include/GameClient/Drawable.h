@@ -41,6 +41,8 @@ enum DrawableStatus;
 enum WeaponSlotType;
 enum WhichTurretType;
 class ClientUpdateModule;
+class AudioEventInfoRef;
+class Dict;
 class View;
 class Image;
 class Anim2DTemplate;
@@ -278,6 +280,12 @@ public:
 	void enableAmbientSound(Bool enable);	// 0x002785D6
 	void clearCustomSoundAmbient(Bool restartSound);	// 0x00279354 (Zero Hour)
 	void setCustomSoundAmbientInfo(const OpaqueRefElement4 &customAmbientInfo);	// 0x00279797 (Zero Hour; the map's spelling)
+	void setCustomSoundAmbientOff();		// Zero Hour's: clears the custom sound, then installs the no-sound marker
+	void enableAmbientSoundFromScript(Bool enable);	// Zero Hour's: stores the flag, then starts or stops the ambient sound
+	Bool getAmbientSoundEnabledFromScript() const { return m_ambientSoundEnabledFromScript; }
+	Real getInstanceScale() const { return m_instanceScale; }	// Zero Hour's
+	void setInstanceScale(Real value) { m_instanceScale = value; }	// Zero Hour's
+	void rva002781DA(AudioEventInfoRef info);	// renames the info's event after this drawable, then registers it
 	void clearTintStatus(UnsignedInt bits);	// +0x114, the ctor's DrawableStatus argument
 	void clearCaptionText();				// 0x00271496 (Zero Hour's: frees the caption string)
 	void turnOffBuff(Int type, Bool immediate);	// 0x00271BCC
@@ -499,7 +507,9 @@ public:
 	Bool m_unk0x3A8[4];					// +0x3A8
 	DrawableInterpolationHistory m_interpolation;	// +0x3AC (0x90 bytes; ctor 0x002701F4)
 	UnsignedByte m_selected;			// +0x43C
-	Bool m_unk0x43D[15];				// +0x43D flags the ctor sets (+0x43F, +0x442, +0x443, +0x447..+0x44B to 1)
+	Bool m_unk0x43D[11];				// +0x43D flags the ctor sets (+0x43F, +0x442, +0x443, +0x447 to 1)
+	Bool m_ambientSoundEnabledFromScript;	// +0x448 Zero Hour's (enableAmbientSoundFromScript stores it; the ctor sets it)
+	Bool m_unk0x449[3];					// +0x449 flags the ctor sets to 1
 	Int m_44C;							// +0x44C (rva0027290C stores its non-zero argument)
 	BuffManager *m_buffManager;			// +0x450 (turnOffBuff 0x00271BCC forwards to BuffManager::TurnOffBuff)
 	Int m_indicatorColor;				// +0x454 Zero Hour's (setIndicatorColor 0x002741DE stores it, rva00270FAC passes it on)
@@ -516,5 +526,10 @@ typedef char DrawableInstanceOffset[(offsetof(Drawable, m_instance) == 0x1A0) ? 
 typedef char DrawableConditionOffset[(offsetof(Drawable, m_conditionFlags) == 0x258) ? 1 : -1];
 typedef char DrawableOpacityOffset[(offsetof(Drawable, m_secondMaterialPassOpacity) == 0x358) ? 1 : -1];
 typedef char DrawableSelectedOffset[(offsetof(Drawable, m_selected) == 0x43C) ? 1 : -1];
+
+// Reads a map object's ambient sound properties: whether the sound is forced off, the customized info, and
+// whether the sound is enabled (Object::updateObjValuesFromMapProperties applies them to the drawable).
+void TranslateAudioProperties(Dict *properties, Drawable *drawable, const ThingTemplate *thingTemplate, Bool *forcedOff,
+	AudioEventInfoRef *info, Bool *enabled);
 
 #endif

@@ -39,6 +39,7 @@ protected:
 
 private:
 	friend class WeaponFireSpecialAbilityUpdate;	// WeaponFireSpecialAbilityUpdate::triggerAbilityEffect 0x00492A72 calls coolDown 0x004DEC88
+	friend class Object;	// Object::doCommandButton cools the tracker down when the weapon set toggles
 	void coolDown(Bool force);
 	void speedUp();
 	UpdateSleepTime calcTimeToSleep();									// Forever when none of the three timers is set
