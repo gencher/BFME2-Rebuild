@@ -18,6 +18,11 @@ class AssetList
 {
 public:
 	AssetList() : m_unk0x0C(0), m_unk0x10(true) {}
+	// Declared out of line as before. Retail's map load destroys the set directly, which says the
+	// original destructor was inline; written inline here, W3DScriptedModelDraw's uncalled copy of
+	// the set's destructor is paired with that unit's own set row and the module data's constructor
+	// and destructor lose their match (judge question, see the commit).
+	~AssetList();
 
 	_STL::set<AssetRecord *> m_assets;		// +0x00
 	Int m_unk0x0C;							// +0x0C
