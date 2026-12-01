@@ -395,7 +395,7 @@ public:
  void AdjustLayer(Object *obj);
  void AdjustFlingDestination(Object *obj, const Coord3D *from, Coord3D *dest);
 
-	void * getObstacleID(Int, Int);	// 0x001e4461 N:ledger
+	ObjectID getObstacleID(PathfindLayerEnum layer, const Coord3D *pos);	// N:ledger (the map spells the types QAEPAXHH): the obstacle occupying the cell at pos, or 0
 	PathfindCell * getCell(PathfindLayerEnum, Int, Int);	// 0x002e6d62 N:ledger
 	void ForceMapRecalculation();	// 0x002e7133 N:ledger
 	void AddObjectToPathfindMap(Object *);	// 0x002e7178 N:ledger
@@ -431,6 +431,7 @@ public:
 	Int _GetOverlapUnits(Object *, const Coord3D *, Int *);	// 0x002ec8c3 N:ledger
 	Int GetOverlapGoalUnits(Object *, const Coord3D *, Int *);	// 0x002ec9e1 N:ledger
 	Int CountOverlapHordeGoalUnits(Object *, const Coord3D *);	// 0x002ecaff N:ledger
+	Bool isSameCell(Object *obj, Coord3D a, Coord3D b);	// whether both points fall in one pathfind cell for the object (map placeholder name)
 	Bool IsGroundLineOnly(const Coord3D *, const Coord3D *);	// 0x002ed219 N:ledger
 	Bool adjustToMeleeDestination(Object *, const LocomotorSet &, Coord3D *);	// 0x002ed7f7 N:ledger
 	Bool AdjustToNearestGroundCell(Coord3D *);	// 0x002edcf7 N:ledger

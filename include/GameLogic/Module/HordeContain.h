@@ -342,6 +342,7 @@ public:
 	virtual Bool rva00468C7B(Coord3D *);	// 146 0x00468C7B
 	virtual Bool isFlankedBy(Object *);	// 147 0x00473D55
 	void rva00468B24(Real value);	// 0x00468B24
+	void _updatePosition(Object *obj, const Coord3D *destination, Real angle);	// non-virtual: moves one member toward its goal (climbing members along walls)
 	virtual void rva0046E2BC();	// 148 0x0046E2BC
 	virtual UnsignedByte hordeSlot149();	// 149 0x0046F845
 	virtual Real rva0046F8DA();	// 150 0x0046F8DA
