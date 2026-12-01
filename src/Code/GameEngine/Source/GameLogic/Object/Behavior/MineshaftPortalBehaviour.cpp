@@ -90,13 +90,13 @@ Bool MineshaftPortalNetworkManager::hasUsableNetwork(Player *player)
 	if (player == NULL)
 		return false;
 
-	_STL::map<Int, _STL::vector<Int> *>::iterator it = m_networks.find(player->m_playerIndex);
+	Int key = player->m_playerIndex;
+	_STL::map<Int, _STL::vector<Int> *>::iterator it = m_networks.find(key);
 	if (it == m_networks.end())
 		return false;
 
-	_STL::vector<Int> *portals = it->second;
-	if (!portals->empty())
-		return portals->size() > 1;
+	if (!(*it).second->empty())
+		return (*it).second->size() > 1;
 	return false;
 }
 
