@@ -51,7 +51,10 @@ class Object;
 class Coord3D;
 struct RGBColor;
 // Free pathfinding helpers (the ledger's placeholder names).
-Bool Rva001E3679(Int layer);					// the layer is one of the bridge layers (2 to 15)
+// The layer is one of the bridge layers (2 to 15). A header inline (the ledger's placeholder name): retail's
+// callers call the copy 0x001E3679 and keep cell words loaded before the call in saved registers across it, as
+// across a call to a select-any copy whose body the compiler knows.
+inline Bool Rva001E3679(Int layer) { return layer >= 2 && layer <= LAYER_LAST; }
 Int Rva002EDE5B(Object *obj, Coord3D *pos);	// snaps pos for obj (Zero Hour's Pathfinder::snapPosition, without the pathfinder)
 // Tints an object (red without a colour) and, in magenta, everything it contains: ProcessPathfindQueue marks a unit
 // whose search took longer than GlobalData's TintUnitIfPathingForMoreThan.
@@ -182,6 +185,19 @@ struct GroundLineOnlyStruct
 // and LineBlockedStruct's init 0x002E931F builds one at +0x40).
 struct PathfindMoveCheck
 {
+	PathfindMoveCheck() {}		// the line walks' blocks fill theirs with set()
+	// Inline (retail keeps its COMDAT copy, 0x002E6CBE): the surfaces, no flag set and no limit (-1).
+	PathfindMoveCheck(Int acceptableSurfaces) : m_acceptableSurfaces(acceptableSurfaces), m_unk0x04(false), m_unk0x05(false), m_unk0x08(-1), m_unk0x0C(false) {}
+	// Inline (retail keeps the uncalled copy 0x002E6CD8): every field, in this argument order.
+	PathfindMoveCheck &set(Int acceptableSurfaces, Bool unk0x04, Int unk0x08, Bool unk0x05, Bool unk0x0C)
+	{
+		m_acceptableSurfaces = acceptableSurfaces;
+		m_unk0x04 = unk0x04;
+		m_unk0x05 = unk0x05;
+		m_unk0x08 = unk0x08;
+		m_unk0x0C = unk0x0C;
+		return *this;
+	}
 	UnsignedInt m_acceptableSurfaces;	// +0x00 tested against the cell type's surface bit (table 0x00DBD33C)
 	Bool m_unk0x04;				// +0x04 when set, cells with bit 17 are refused
 	Bool m_unk0x05;				// +0x05 when set, cells with bit 18 are refused
@@ -189,6 +205,35 @@ struct PathfindMoveCheck
 	Bool m_unk0x0C;				// +0x0C when set, obstacle cells without bit 22 are refused
 };
 typedef char PathfindMoveCheckSize[(sizeof(PathfindMoveCheck) == 0x10) ? 1 : -1];
+
+// The cell test checkForMovement runs over an object's footprint (Zero Hour's TCheckMovementInfo; 0x38 bytes: the
+// constructor 0x002E6FDF clears it, checkForMovement 0x002EA34A clears the outputs in Zero Hour's order).
+struct TCheckMovementInfo
+{
+	TCheckMovementInfo();
+	// Input (the cell as two Ints: the constructor initializes them in its list before the movement check, which a
+	// POD ICoord2D cannot be)
+	Int cellX;					// +0x00
+	Int cellY;					// +0x04
+	PathfindLayerEnum layer;			// +0x08
+	Int radius;					// +0x0C
+	Bool centerInCell;				// +0x10
+	Bool considerTransient;				// +0x11 moving units present block too
+	// What to test (bit 8: the cell's layer, bit 4: the movement check below, bit 2: refuse allies at their goal,
+	// bits 0x10 / 0x01: enemies count unless they are the object's goal or victim; the line walk's constructor
+	// sets 0x0C with 0x01 for heroes, else 0x10, and 0x02 unless told otherwise).
+	UnsignedInt flags;				// +0x14
+	ObjectID ignoreID;				// +0x18 the AI's ignored obstacle
+	PathfindMoveCheck moveCheck;			// +0x1C
+	// Output
+	Int allyFixedCount;				// +0x2C
+	Bool enemyFixed;				// +0x30
+	Bool allyMoving;				// +0x31
+	Bool allyGoal;					// +0x32
+	Int blockedCount;				// +0x34 the cells refused by the layer, movement and bridge tests
+};
+typedef char TCheckMovementInfoSize[(sizeof(TCheckMovementInfo) == 0x38) ? 1 : -1];
+
 
 // AdjustFlingDestination's walk block (the wrapper 0x002EB4A0, the walk
 // 0x002E85AD with the test inline; retail keeps the out-of-line test 0x002E7D6D
@@ -210,14 +255,34 @@ struct LinePassableStruct			// cellCallback 0x002ECE6A; IsLinePassable 0x002F1AF
 {
 	Int cellCallback(PathfindCell *from, PathfindCell *to, Int toX, Int toY);
 };
+// IsLineBlocked's walk block (0x58 bytes): each cell along the line must pass the movement test for the object's
+// footprint (checkForMovement, or rva002EA658 after the first cell) with no cell refused, and then the cell's own
+// movement check, except on a clear cell of the bridge layer the walk came from.
 struct LineBlockedStruct			// cellCallback 0x002ED01E; IsLineBlocked 0x002F1B32
 {
+	LineBlockedStruct(Pathfinder *pathfinder, Object *obj, Int acceptableSurfaces);	// 0x002E931F (out of line)
 	Int cellCallback(PathfindCell *from, PathfindCell *to, Int toX, Int toY);
+	Pathfinder *m_pathfinder;			// +0x00
+	Object *m_obj;					// +0x04
+	TCheckMovementInfo m_info;			// +0x08 a one-cell footprint (radius 0, centred)
+	PathfindMoveCheck m_moveCheck;			// +0x40
+	ICoord2D m_prevCell;				// +0x50 the previous cell of the walk
 };
+typedef char LineBlockedStructSize[(sizeof(LineBlockedStruct) == 0x58) ? 1 : -1];
+// IsHordeMeleeLinePassable's walk block (0x5C bytes): LineBlockedStruct's test for the object's own footprint, where
+// at most one cell may report enemyFixed.
 struct HordeMeleeLinePassableStruct		// cellCallback 0x002ED15A; IsHordeMeleeLinePassable 0x002F1BA2
 {
+	HordeMeleeLinePassableStruct(Pathfinder *pathfinder, Object *obj, Int acceptableSurfaces);	// 0x002ED0CC (out of line)
 	Int cellCallback(PathfindCell *from, PathfindCell *to, Int toX, Int toY);
+	Pathfinder *m_pathfinder;			// +0x00
+	Object *m_obj;					// +0x04
+	TCheckMovementInfo m_info;			// +0x08
+	ICoord2D m_prevCell;				// +0x40
+	PathfindMoveCheck m_moveCheck;			// +0x48
+	Int m_enemyFixedCount;				// +0x58
 };
+typedef char HordeMeleeLinePassableStructSize[(sizeof(HordeMeleeLinePassableStruct) == 0x5C) ? 1 : -1];
 struct ViewAttackBlockedStruct			// cellCallback 0x002F18D4; isAttackViewBlockedByObstacle 0x002F314A
 {
 	Int cellCallback(PathfindCell *from, PathfindCell *to, Int toX, Int toY);
@@ -477,6 +542,12 @@ public:
 	void GetCellType(Int, void *, void *, void *, Int);	// 0x002e99bd N:ledger
 	Bool CircleClipsTallBuilding(const Coord3D *, const Coord3D *, Real, UnsignedInt, Coord3D *);	// 0x002e9be5 N:ledger
 	Bool checkForMovement(Object *, TCheckMovementInfo &);	// 0x002ea34a N:ledger
+	// checkForMovement's test of one cell (the map's placeholder name; retail never calls it: the footprint walks
+	// carry the same code): false when a unit in the cell blocks the move. lastUnitID skips a unit met before.
+	Bool rva002EA0BA(Object *obj, PathfindCell *cell, TCheckMovementInfo &info, ObjectID *lastUnitID);
+	// (map placeholder name) checkForMovement for a footprint moved from prevCell; the cells both cover get only the
+	// terrain tests.
+	Bool rva002EA658(Object *obj, TCheckMovementInfo &info, const ICoord2D *prevCell);
 	Bool queueForPath(ObjectID);	// 0x002ebd31 N:ledger
 	Bool QueueForCollisionResponsePath(ObjectID);	// 0x002ebd65 N:ledger
 	Int _GetOverlapUnits(Object *, const Coord3D *, Int *);	// 0x002ec8c3 N:ledger
@@ -500,9 +571,9 @@ public:
 	void UpdateLayer(Object *, PathfindLayerEnum);	// 0x002f11a1 N:ledger
 	Int _GetAdjacentUnits(Object *, const Coord3D *, Int *);	// 0x002f133c N:ledger
 	Bool IsLinePassable(const Object *obj, Int acceptableSurfaces, PathfindLayerEnum layer, const Coord3D *startWorld, const Coord3D *endWorld, Bool blocked, Bool allowPinched, Bool flag);	// 0x002f1af4 (Zero Hour's isLinePassable; the ledger spells the object and surfaces void *)
-	Bool IsLineBlocked(void *, void *, PathfindLayerEnum, const Coord3D *, const Coord3D *);	// 0x002f1b32 N:ledger
+	Bool IsLineBlocked(Object *obj, Int acceptableSurfaces, PathfindLayerEnum layer, const Coord3D *startWorld, const Coord3D *endWorld);	// 0x002f1b32 (the ledger spells the object and surfaces void *)
 	Int IsLinePassableForOptimize(void *, void *, PathfindLayerEnum, const Coord3D *, const Coord3D *, void *);	// 0x002f1b66 N:ledger
-	Bool IsHordeMeleeLinePassable(void *, void *, PathfindLayerEnum, const Coord3D *, const Coord3D *);	// 0x002f1ba2 N:ledger
+	Bool IsHordeMeleeLinePassable(Object *obj, Int acceptableSurfaces, PathfindLayerEnum layer, const Coord3D *startWorld, const Coord3D *endWorld);	// 0x002f1ba2 (the ledger spells the object and surfaces void *)
 	unsigned char bfmeWrapE6E90(void *, void *, void *, void *, void *, void *);	// 0x002f1c25 N:ledger
 	Bool adjustToPossibleDestination(Object *, const LocomotorSet &, Coord3D *);	// 0x002f287a N:ledger
 	void SnapClosestGoalPosition(Object *, Coord3D *);	// 0x002f2b88 N:ledger

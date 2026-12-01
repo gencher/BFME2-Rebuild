@@ -283,6 +283,9 @@ public:
 	void setTeam(Team *team);				// 0x00298AE4 (TaintSpecialPower::addObject 0x004C4940 calls it)
 	void friend_bindToDrawable(Drawable *draw);				// 0x0029080C (GameLogic::bindObjectAndDrawable 0x0023CD4A, sendObjectDestroyed 0x0023CD67)
 	Relationship getRelationship(const Object *that) const;
+	// 0x00294898 (the ledger's name): whether this object can crush or squish the other, never an ally (Zero Hour's
+	// canCrushOrSquish; the pathfinder's movement test passes 2, Zero Hour's TEST_CRUSH_OR_SQUISH).
+	Bool canCrushOrSquishNoAlly(Object *other, Int testType);
 	Bool hasUpgrade(const UpgradeTemplate *) const;
 	void removeUpgrade(const UpgradeTemplate *upgrade);	// 0x00290D42 (UpgradeDie::onDie 0x00486C00 calls it)
 	void friend_adjustPowerForPlayer(Bool incoming);	// 0x0028D99A (Player::becomingTeamMember 0x002AD4EC calls it; Zero Hour's name)
@@ -541,6 +544,7 @@ public:
 	void restoreObjectToWorld(const Coord3D *pos);			// 0x0029766B
 	HordeContainInterface *rva0028C197() const;				// 0x0028C197
 	Bool rva0028AFBB() const;								// 0x0028AFBB
+	Bool rva0028AC62() const;								// 0x0028AC62 (the pathfinder's movement checks read it)
 	Bool rva0028C149(int attrKind, float *value, int flag);	// 0x0028C149
 	// 0x0028C15E: forwards its four arguments to the object's attribute-modifier
 	// pool update (findAttributeModifierPoolUpdate, then 0x00403448); false

@@ -1784,6 +1784,25 @@
       "after": "pathfinder.cpp 0x002E6C72 MATCH"
     },
     {
+      "id": "pathfindmovecheck-set-copy",
+      "rva": "0x002E6CD8",
+      "op": "add_name",
+      "name": "?set@PathfindMoveCheck@@QAEAAU1@H_NH00@Z",
+      "change": "add accepted name: the uncalled out-of-line copy of the header inline PathfindMoveCheck::set (the map's placeholder owner Rva002E6CD8Owner is the movement check the pathfinder's line walks fill: surfaces +0x00, the bit-17 and bit-18 flags +0x04/+0x05, the limit +0x08 and the obstacle flag +0x0C, the layout validMovementPosition 0x002E6DC4 reads)",
+      "pin": {
+        "size": 38,
+        "role": "owned",
+        "name": "?rva002E6CD8@Rva002E6CD8Owner@@QAEAAV1@HEHEE@Z"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x002E6CD8 stores its five arguments to +0x00, +0x04, +0x05, +0x08 and +0x0C in that order and returns this (ret 0x14), the body the pathfinder unit emits for the inline set(); the walk blocks' constructors 0x002E931F and 0x002ED0CC expand it (stores to +0x40.. / +0x48.. after the template reads and the two Object calls). Retail has no call to the copy",
+        "verified": "verify_tu mac/cr6b pathfinder.cpp --base 7decfbf32 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "pathfinder.cpp 0x002E6CD8 MISSING (uncalled select-any copy, placed only by name)",
+      "after": "pathfinder.cpp 0x002E6CD8 MATCH"
+    },
+    {
       "id": "celltype-surfaces-accessor-copy",
       "rva": "0x002E6DB8",
       "op": "add_name",
@@ -2069,6 +2088,44 @@
       },
       "before": "pathfinder.cpp 0x002F6E22 WRONG_REFERENCE (inconsistent relocation binding for the set<ObjectID> tree constructor), with that constructor wrongly placed on 0x002F1C5F (MATCH)",
       "after": "pathfinder.cpp 0x002F6E22 MATCH; 0x002F1C5F MISSING again (the custom-allocator multiset's tree constructor, which this unit does not write yet)"
+    },
+    {
+      "id": "pathfinder-islineblocked-typed",
+      "rva": "0x002F1B32",
+      "op": "add_name",
+      "name": "?IsLineBlocked@Pathfinder@@QAE_NPAVObject@@HW4PathfindLayerEnum@@PBVCoord3D@@2@Z",
+      "change": "add accepted name with the object and the surfaces typed (the ledger spells both void *): Zero Hour's isLinePassable shape, an Object * and a LocomotorSurfaceTypeMask (Int)",
+      "pin": {
+        "size": 52,
+        "role": "owned",
+        "name": "?IsLineBlocked@Pathfinder@@QAE_NPAX0W4PathfindLayerEnum@@PBVCoord3D@@2@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x002F1B32 passes its first two arguments to the walk block's constructor 0x002E931F, which stores the first at +0x04 and hands it to Pathfinder::checkForMovement 0x002EA34A and rva002EA658 as their Object * (ledger ?checkForMovement@Pathfinder@@QAE_NPAVObject@@...), reads its template's SlopeLimitIndex (+0x56C) and CanPathThroughGates (+0x634), and stores the second as the movement check's surfaces (+0x40), which validMovementPosition 0x002E6DC4 ands with the cell-type surface table. The 52-byte body compiles byte-identically",
+        "verified": "verify_tu mac/cr6b pathfinder.cpp --base 7decfbf32 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "pathfinder.cpp 0x002F1B32 MISNAMED (compiled ...PAVObject@@HW4PathfindLayerEnum@@...)",
+      "after": "pathfinder.cpp 0x002F1B32 MATCH"
+    },
+    {
+      "id": "pathfinder-ishordemeleelinepassable-typed",
+      "rva": "0x002F1BA2",
+      "op": "add_name",
+      "name": "?IsHordeMeleeLinePassable@Pathfinder@@QAE_NPAVObject@@HW4PathfindLayerEnum@@PBVCoord3D@@2@Z",
+      "change": "add accepted name with the object and the surfaces typed (the ledger spells both void *), as IsLineBlocked",
+      "pin": {
+        "size": 51,
+        "role": "owned",
+        "name": "?IsHordeMeleeLinePassable@Pathfinder@@QAE_NPAX0W4PathfindLayerEnum@@PBVCoord3D@@2@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x002F1BA2 passes its first two arguments to the walk block's constructor 0x002ED0CC, which stores the first at +0x04, hands it to getRadiusAndCenter 0x002EBCA7 (const Object *) and reads its template's SlopeLimitIndex and CanPathThroughGates, and stores the second as the movement check's surfaces (+0x48). The 51-byte body and the constructor compile byte-identically",
+        "verified": "verify_tu mac/cr6b pathfinder.cpp --base 7decfbf32 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "pathfinder.cpp 0x002F1BA2 MISNAMED (compiled ...PAVObject@@HW4PathfindLayerEnum@@...)",
+      "after": "pathfinder.cpp 0x002F1BA2 MATCH"
     },
     {
       "id": "pathfinder-checkdestination-wrapper",
