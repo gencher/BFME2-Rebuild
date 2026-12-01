@@ -12,6 +12,7 @@
 #include "GameLogic/Module/MineshaftPortalBehaviourModuleData.h"
 #include "GameLogic/Module/UpgradeMuxData.h"
 #include "GameLogic/Module/MineshaftPortalBehaviour.h"
+#include "GameLogic/Object.h"
 #include "Common/NameKeyGenerator.h"
 
 // The table retail passes to MultiIniFieldParse::add (VA 0x00C42B10), read back
@@ -96,6 +97,10 @@ NameKeyType MineshaftPortalBehaviour::getModuleNameKey() const
 // FUNCTION: BFME2 0x00373411 size=6 name=?name@Rva00373411Named@@QBEPBDXZ evidence=?:placeholder tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x003734A4 size=28 name=?addArrivingObject@MineshaftPortalBehaviour@@QAEXPAX@Z evidence=N:ledger tier=B hypothesis:cohesion
+void MineshaftPortalBehaviour::addArrivingObject(Object *object)
+{
+	m_pending.push_back(object->getID());
+}
 
 // FUNCTION: BFME2 0x003734C0 size=61 name=?reset@MineshaftPortalNetworkManager@@UAEXXZ evidence=N:ledger tier=B hypothesis:cohesion
 
