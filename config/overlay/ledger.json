@@ -2741,6 +2741,25 @@
       "after": "0x00723230, 0x007235F0 MATCH"
     },
     {
+      "id": "ingameui-setmissionhelptext-unicodestring",
+      "rva": "0x0029B16A",
+      "op": "add_name",
+      "name": "?setMissionHelpText@InGameUI@@QAEXABVUnicodeString@@H@Z",
+      "change": "add accepted name: the ledger spells setMissionHelpText's two parameters int, int; the body forwards both, unchanged and in place, to IngameNoticeDisplay::Start(const UnicodeString &, int), so the first is the text by reference",
+      "pin": {
+        "size": 18,
+        "role": "owned",
+        "name": "?setMissionHelpText@InGameUI@@QAEXHH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x0029B16A: mov ecx,[ecx+0x7F4] (InGameUI's IngameNoticeDisplay, created by the constructor 0x002A61A9); test ecx,ecx; je ret; jmp 0x004E5EBE (?Start@IngameNoticeDisplay@@QAEXABVUnicodeString@@H@Z, N:ledger); ret 8. The tail jump hands the caller's two stack arguments to Start as they are.",
+        "verified": "verify_tu mac/cr4 InGameUI.cpp --base 9889aec72 --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "InGameUI.cpp 0x0029B16A MISNAMED (compiled ?setMissionHelpText@InGameUI@@QAEXABVUnicodeString@@H@Z)",
+      "after": "InGameUI.cpp 0x0029B16A MATCH"
+    },
+    {
       "id": "ingameui-namedtimermap-construct",
       "rva": "0x0029FC87",
       "op": "add_name",

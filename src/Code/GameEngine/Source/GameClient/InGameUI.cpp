@@ -506,12 +506,29 @@ WindowMsgHandledType IdleWorkerSystem(GameWindow *window, unsigned int msg, unsi
 // FUNCTION: BFME2 0x0029B132 size=56 name=?rva0029B132@Rva0029B132@@QAEPAV1@XZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0029B16A size=18 name=?setMissionHelpText@Rva0029B16A@@QAEXHH@Z evidence=?:placeholder tier=A
+void InGameUI::setMissionHelpText(const UnicodeString &text, int duration)
+{
+	if (m_noticeDisplay)
+		m_noticeDisplay->Start(text, duration);
+}
 
 // FUNCTION: BFME2 0x0029B17C size=11 name=?clearMissionHelpText@Rva0029B17C@@QAEXXZ evidence=?:placeholder tier=A
+void InGameUI::clearMissionHelpText()
+{
+	m_noticeDisplay->reset();
+}
 
 // FUNCTION: BFME2 0x0029B187 size=26 name=?rva0029B187@Rva0029B187@@QAEXPAURva004E57E6Pair@@M@Z evidence=?:placeholder tier=A
+void InGameUI::setMissionHelpTextPosition(const Coord2D *pos, Real width)
+{
+	m_noticeDisplay->setPosition(pos, width);
+}
 
 // FUNCTION: BFME2 0x0029B1A1 size=11 name=?rva0029B1A1@Rva0029B1A1@@QAEXXZ evidence=?:placeholder tier=A
+void InGameUI::resetMissionHelpTextPosition()
+{
+	m_noticeDisplay->resetPosition();
+}
 
 // FUNCTION: BFME2 0x0029B1AC size=22 name=?assign@FormationPreviewPoolObject@InGameUI@@QAEXXZ evidence=N:ledger tier=A
 
