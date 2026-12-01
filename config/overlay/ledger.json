@@ -391,6 +391,63 @@
       "after": "0x000B3094 and 0x000B3885 MATCH"
     },
     {
+      "id": "animconditionanimation-vector-size",
+      "rva": "0x000B3F52",
+      "op": "add_name",
+      "name": "?size@?$vector@UAnimConditionAnimation@@V?$allocator@UAnimConditionAnimation@@@_STL@@@_STL@@QBEIXZ",
+      "change": "add the STLport spelling: the row is the out-of-line copy of vector<AnimConditionAnimation>::size() (0x40-byte animation records of an animation state)",
+      "pin": {
+        "size": 9,
+        "role": "owned",
+        "name": "?get@Rva000B3F52SarAvgField@@QBEHXZ"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x000B3F52 is mov eax,[ecx+4]; sub eax,[ecx]; sar eax,6; ret, i.e. (finish - start) / 0x40; the compiled COMDAT ?size@?$vector@UAnimConditionAnimation@@...@QBEIXZ (emitted because pickRandomAnimation and the animation-state code size the record vector) is byte-identical; the record is 0x40 bytes (its constructor 0x000BDE85 fills +0x00..+0x3C); the name is listed at no other RVA",
+        "verified": "verify_tu mac/cr3 W3DScriptedModelDraw.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --why"
+      },
+      "before": "MISSING",
+      "after": "MATCH"
+    },
+    {
+      "id": "animconditionanimation-vector-index",
+      "rva": "0x000B3F5B",
+      "op": "add_name",
+      "name": "??A?$vector@UAnimConditionAnimation@@V?$allocator@UAnimConditionAnimation@@@_STL@@@_STL@@QAEAAUAnimConditionAnimation@@I@Z",
+      "change": "add the STLport spelling: the row is the out-of-line copy of vector<AnimConditionAnimation>::operator[] (non-const, the ledger spells it non-const too)",
+      "pin": {
+        "size": 12,
+        "role": "owned",
+        "name": "?getRecord@Rva000B3F5B@@QAEPAURva000B3F5BRecord@@H@Z"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x000B3F5B is mov eax,[esp+4]; shl eax,6; add eax,[ecx]; ret 4 (start + index * 0x40); the compiled COMDAT ??A?$vector@UAnimConditionAnimation@@...@QAEAAUAnimConditionAnimation@@I@Z is byte-identical; the name is listed at no other RVA",
+        "verified": "verify_tu mac/cr3 W3DScriptedModelDraw.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --why"
+      },
+      "before": "MISSING",
+      "after": "MATCH"
+    },
+    {
+      "id": "modelconditioninfo-turret-vector-back",
+      "rva": "0x000B6371",
+      "op": "add_name",
+      "name": "?back@?$vector@UTurretInfo@ModelConditionInfo@@V?$allocator@UTurretInfo@ModelConditionInfo@@@_STL@@@_STL@@QAEAAUTurretInfo@ModelConditionInfo@@XZ",
+      "change": "add the STLport spelling: the row is the out-of-line copy of vector<ModelConditionInfo::TurretInfo>::back() (0x18-byte turret records)",
+      "pin": {
+        "size": 7,
+        "role": "owned",
+        "name": "?get@Rva000B6371SubDwordField@@QBEHXZ"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x000B6371 is mov eax,[ecx+4]; sub eax,0x18; ret (finish - 1 for 0x18-byte elements); the TurretArtAngle/TurretArtPitch/TurretPitch field parsers (0x000B6E9E, 0x000B6EBE, 0x000C2CA4) address the last turret through it; the compiled COMDAT is byte-identical; the name is listed at no other RVA",
+        "verified": "verify_tu mac/cr3 W3DScriptedModelDraw.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --why"
+      },
+      "before": "MISSING",
+      "after": "MATCH"
+    },
+    {
       "id": "delayedregionvictory-copy-ptrs-fold",
       "rva": "0x000B6569",
       "op": "add_name",
@@ -408,6 +465,44 @@
       },
       "before": "LivingWorldLogic.cpp 0x002B98AD WRONG_REFERENCE (inconsistent relocation binding for this __copy_ptrs)",
       "after": "LivingWorldLogic.cpp 0x002B98AD MATCH"
+    },
+    {
+      "id": "scriptedmodeldraw-getportraitimage-slot51",
+      "rva": "0x000B7029",
+      "op": "add_name",
+      "name": "?getPortraitImage@W3DScriptedModelDraw@@UAEPBVImage@@XZ",
+      "change": "add the owning class's spelling: the row is W3DScriptedModelDraw's override of DrawModule slot 51 (the ledger files it under W3DTankDraw, which inherits it)",
+      "pin": {
+        "size": 75,
+        "role": "owned",
+        "name": "?GetPortraitImage@W3DTankDraw@@UAEPBVImage@@XZ"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "W3DScriptedModelDraw's primary table 0x007CA090 slot 51 -> 0x000B7029; the body reads this+0x2D9 (cleared once used), this+0x14 (the current model state) and its PortraitImageName at +0x60, looks the name up in TheMappedImageCollection and caches the image at this+0x2DC; the compiled override is byte-identical",
+        "verified": "verify_tu mac/cr3 W3DScriptedModelDraw.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --why"
+      },
+      "before": "MISNAMED",
+      "after": "MATCH"
+    },
+    {
+      "id": "scriptedmodeldraw-getplayinganimationname-virtual",
+      "rva": "0x000C146D",
+      "op": "add_name",
+      "name": "?getPlayingAnimationName@W3DScriptedModelDraw@@UAE?AVAsciiString@@H@Z",
+      "change": "add the virtual spelling: the row is W3DScriptedModelDraw's override of ObjectDrawInterface slot 10 (the ledger spells it as a public non-virtual)",
+      "pin": {
+        "size": 80,
+        "role": "owned",
+        "name": "?getPlayingAnimationName@W3DScriptedModelDraw@@QAE?AVAsciiString@@H@Z"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "W3DScriptedModelDraw's ObjectDrawInterface table at 0x007CC588 slot 10 -> 0x000C146D; the body enters with this at the +0x0C sub-object (lea ecx,[esi-0xc] before the sync call) and builds the name of animation slot index (0..2) from HAnimClass::Get_Name; the compiled override ?getPlayingAnimationName@W3DScriptedModelDraw@@UAE?AVAsciiString@@H@Z is byte-identical",
+        "verified": "verify_tu mac/cr3 W3DScriptedModelDraw.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --why"
+      },
+      "before": "MISNAMED",
+      "after": "MATCH"
     },
     {
       "id": "w3dtruckdraw-loadpostprocess-slot1",
