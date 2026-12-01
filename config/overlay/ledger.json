@@ -935,6 +935,26 @@
       "after": "0x001E543F MATCH under the Bool name"
     },
     {
+      "id": "map-int-uint-insertunique-fold",
+      "rva": "0x001E6F5F",
+      "op": "add_name",
+      "name": "?insert_unique@?$_Rb_tree@HU?$pair@$$CBHI@_STL@@U?$_Select1st@U?$pair@$$CBHI@_STL@@@2@U?$less@H@2@V?$allocator@U?$pair@$$CBHI@_STL@@@2@@_STL@@QAE?AU?$pair@U?$_Rb_tree_iterator@U?$pair@$$CBHI@_STL@@U?$_Nonconst_traits@U?$pair@$$CBHI@_STL@@@2@@_STL@@_N@2@ABU?$pair@$$CBHI@2@@Z",
+      "change": "add accepted name: map<int, unsigned int>'s insert_unique folds into F001E6F5F with the map<int, int> and map<ObjectID, unsigned int> copies already listed; CastleBehavior's +0xA0 map (Int player index to UnsignedInt frame) reaches it",
+      "pin": {
+        "size": 134,
+        "role": "icf_fold",
+        "name": "?insert_unique@?$_Rb_tree@HU?$pair@$$CBHH@_STL@@U?$_Select1st@U?$pair@$$CBHH@_STL@@@2@U?$less@H@2@V?$allocator@U?$pair@$$CBHH@_STL@@@2@@_STL@@QAE?AU?$pair@U?$_Rb_tree_iterator@U?$pair@$$CBHH@_STL@@U?$_Nonconst_traits@U?$pair@$$CBHH@_STL@@@2@@_STL@@_N@2@ABU?$pair@$$CBHH@2@@Z",
+        "fold_group": "F001E6F5F"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "CastleBehavior::rva00398E4A 0x00398E4A inserts pair(index, 0) into this+0xA0 through 0x001E6F5F; DoXfer 0x003994C5 loads the same map through 0x001E6F5F and writes its values with Xfer's unsigned-int transfer (slot 0x78). The tree's node is the same 0x18 bytes as the listed int and ObjectID instances.",
+        "verified": "verify_tu.py mac/cr8 src/Code/GameEngine/Source/GameLogic/System/CastleSystem.cpp --base f07ee359a --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "CastleSystem.cpp 0x0039834C MISNAMED (the map<int, unsigned int> _M_insert, unknown elsewhere, placed on the CastleToUnpackForFaction tree's _M_insert)",
+      "after": "0x0039834C left to its own instance"
+    },
+    {
       "id": "locomotorset-xfer-snapshot-slot",
       "rva": "0x001E8730",
       "op": "add_name",
@@ -2264,6 +2284,44 @@
       "after": "InGameUI.cpp 0x0029ACE3 MATCH"
     },
     {
+      "id": "pathfindcell-getopen-copy",
+      "rva": "0x002E6AF3",
+      "op": "add_name",
+      "name": "?getOpen@PathfindCell@@QBE_NXZ",
+      "change": "add accepted name: the 19-byte row is the out-of-line copy of PathfindCell::getOpen (Zero Hour's name), the header inline returning the info block's open bit as a Bool",
+      "pin": {
+        "size": 19,
+        "role": "owned",
+        "name": "?get@PathfindCell@@QBEHXZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "mov eax,[ecx]; test eax,eax; je; mov eax,[eax+0x2C]; shr eax,3; and eax,1; ret / xor eax,eax; ret: the open bit (bit 3 of the info flag word that SetOpen sets and clears) or false when the cell has no info. PathfindCell.h's inline `Bool getOpen() const { return m_info ? m_info->m_open : false; }` compiles byte-identically. The pathfinder's search rows call it (CheckChangeLayers 0x002F4E54 twice); with the ledger's int spelling they are WRONG_REFERENCE",
+        "verified": "verify_tu mac/cr6e pathfinder.cpp --base f1af17e1d --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "pathfinder.cpp 0x002F4E54 WRONG_REFERENCE (code target identity at 0x2E6AF3)",
+      "after": "pathfinder.cpp 0x002F4E54 MATCH"
+    },
+    {
+      "id": "pathfindcell-getclosed-copy",
+      "rva": "0x002E6B06",
+      "op": "add_name",
+      "name": "?getClosed@PathfindCell@@QBE_NXZ",
+      "change": "add accepted name: the 19-byte row is the out-of-line copy of PathfindCell::getClosed (Zero Hour's name), the header inline returning the info block's closed bit as a Bool",
+      "pin": {
+        "size": 19,
+        "role": "owned",
+        "name": "?rva002E6B06@PathfindCell@@QAEHXZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "mov eax,[ecx]; test eax,eax; je; mov eax,[eax+0x2C]; shr eax,4; and eax,1; ret / xor eax,eax; ret: the closed bit (bit 4, which PutOnClosedList tests and sets) or false without info. PathfindCell.h's inline getClosed compiles byte-identically; the search rows call it next to getOpen",
+        "verified": "verify_tu mac/cr6e pathfinder.cpp --base f1af17e1d --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "MISSING; callers record the reference as unproven",
+      "after": "callers' references proven"
+    },
+    {
       "id": "pathfindcellinfo-unlink",
       "rva": "0x002E6BE2",
       "op": "add_name",
@@ -2468,6 +2526,25 @@
         "kind": "judge-reason",
         "detail": "the walk's 256-byte body is the same for every block type and differs between copies only in the cellCallback it calls; that callback is the block type's own member (see include/GameLogic/AIPathfind.h), and the compiled symbol is the only candidate at this position",
         "verified": "verify_tu --overlay-effect pathfinder.cpp"
+      },
+      "before": "MISSING",
+      "after": "MATCH"
+    },
+    {
+      "id": "pathfinder-allocateinfo-copy",
+      "rva": "0x002E8B9B",
+      "op": "add_name",
+      "name": "?allocateInfo@PathfindCell@@QAEXABUICoord2D@@@Z",
+      "change": "add accepted name: the 52-byte row is the uncalled copy of PathfindCell::allocateInfo (Zero Hour's name), a thiscall member taking the cell coordinates by reference and returning nothing",
+      "pin": {
+        "size": 52,
+        "role": "owned",
+        "name": "?rva002E8B9B@Rva002E8B9B@@QAEPAVMixFileInfoBuffer@@PAUIn002E6BA1@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "push esi; mov esi,ecx; ... ret 4: thiscall with one stack argument; on the allocate path eax is the new info stored to [esi], on the other path the info's +0x0C is cleared, so nothing is returned (a returning form compiles to 54 bytes with an extra mov eax,[esi]); the body (pool fill 0x0052DBCD when the free list is empty, then getACellInfo 0x002E8B7A with &s_freeList, this, pos) is expanded at 46 retail sites in three units and no call reaches the copy, so no caller binds the placeholder. The name is not listed at any other RVA",
+        "verified": "verify_tu mac/cr6e pathfinder.cpp --base f1af17e1d --overlay=config/overlay/ledger.json --overlay-effect (ported from cr6d's experiment branch mac/r6-exp-fi)"
       },
       "before": "MISSING",
       "after": "MATCH"
@@ -3007,6 +3084,44 @@
       "after": "pathfinder.cpp 0x002FA202 MATCH"
     },
     {
+      "id": "pathfinder-patchpath-virtual",
+      "rva": "0x002FB558",
+      "op": "add_name",
+      "name": "?PatchPath@Pathfinder@@UAEPAVPath@@PAVObject@@ABVLocomotorSet@@PAV2@_N@Z",
+      "change": "add accepted name: PatchPath is the slot-4 override of PathfindServicesInterface, so its decorated name is virtual (UAE)",
+      "pin": {
+        "size": 1087,
+        "role": "owned",
+        "name": "?PatchPath@Pathfinder@@QAEPAVPath@@PAVObject@@ABVLocomotorSet@@PAV2@_N@Z"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "PathfindServicesInterface's table at VA 0x00C05408 (Pathfinder's ctor 0x002F6E22 stores it at +0) lists 0x002FD344, 0x002FA3F1, 0x002FAD13, 0x002FC9B1, 0x002FB558, 0x002FB997, 0x002F64DD: slot 4 is PatchPath, so Pathfinder's PatchPath overrides a virtual and decorates UAE (the ledger spells it QAE)",
+        "verified": "verify_tu mac/cr6e pathfinder.cpp --base f1af17e1d --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "MISNAMED (compiled UAE)",
+      "after": "MATCH"
+    },
+    {
+      "id": "pathfinder-findsafepath-virtual",
+      "rva": "0x002FB997",
+      "op": "add_name",
+      "name": "?FindSafePath@Pathfinder@@UAEPAVPath@@PAVObject@@ABVLocomotorSet@@PBVCoord3D@@22M@Z",
+      "change": "add accepted name: FindSafePath is the slot-5 override of PathfindServicesInterface, so its decorated name is virtual (UAE)",
+      "pin": {
+        "size": 596,
+        "role": "owned",
+        "name": "?FindSafePath@Pathfinder@@QAEPAVPath@@PAVObject@@ABVLocomotorSet@@PBVCoord3D@@22M@Z"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "PathfindServicesInterface's table at VA 0x00C05408 (Pathfinder's ctor 0x002F6E22 stores it at +0) lists 0x002FD344, 0x002FA3F1, 0x002FAD13, 0x002FC9B1, 0x002FB558, 0x002FB997, 0x002F64DD: slot 5 is FindSafePath, so Pathfinder's FindSafePath overrides a virtual and decorates UAE (the ledger spells it QAE; the slot-6 target 0x002F64DD is already UAE)",
+        "verified": "verify_tu mac/cr6e pathfinder.cpp --base f1af17e1d --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "MISNAMED (compiled UAE)",
+      "after": "MATCH"
+    },
+    {
       "id": "pathfinder-tightenpath-class-coord3d",
       "rva": "0x002FC95E",
       "op": "add_name",
@@ -3377,6 +3492,26 @@
       "after": "0x003734A4 MATCH or PARTIAL (see push_back reference)"
     },
     {
+      "id": "map-int-uint-minsert-fold",
+      "rva": "0x0038341E",
+      "op": "add_name",
+      "name": "?_M_insert@?$_Rb_tree@HU?$pair@$$CBHI@_STL@@U?$_Select1st@U?$pair@$$CBHI@_STL@@@2@U?$less@H@2@V?$allocator@U?$pair@$$CBHI@_STL@@@2@@_STL@@AAE?AU?$_Rb_tree_iterator@U?$pair@$$CBHI@_STL@@U?$_Nonconst_traits@U?$pair@$$CBHI@_STL@@@2@@2@PAU_Rb_tree_node_base@2@0ABU?$pair@$$CBHI@2@0@Z",
+      "change": "add accepted name: map<int, unsigned int>'s _M_insert folds into F0038341E with the listed map<int, int> and map<ObjectID, unsigned int> copies; the insert_unique fold 0x001E6F5F calls it",
+      "pin": {
+        "size": 136,
+        "role": "icf_fold",
+        "name": "?_M_insert@?$_Rb_tree@HU?$pair@$$CBHH@_STL@@U?$_Select1st@U?$pair@$$CBHH@_STL@@@2@U?$less@H@2@V?$allocator@U?$pair@$$CBHH@_STL@@@2@@_STL@@AAE?AU?$_Rb_tree_iterator@U?$pair@$$CBHH@_STL@@U?$_Nonconst_traits@U?$pair@$$CBHH@_STL@@@2@@2@PAU_Rb_tree_node_base@2@0ABU?$pair@$$CBHH@2@0@Z",
+        "fold_group": "F0038341E"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x001E6F5F (insert_unique of the int-keyed 4-byte-value trees) calls 0x0038341E; CastleBehavior's +0xA0 map<Int, UnsignedInt> uses that pair (see map-int-uint-insertunique-fold).",
+        "verified": "verify_tu.py mac/cr8 src/Code/GameEngine/Source/GameLogic/System/CastleSystem.cpp --base f07ee359a --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "CastleSystem.cpp 0x0039834C MISNAMED",
+      "after": "the instance is known at 0x0038341E and no longer placed on 0x0039834C"
+    },
+    {
       "id": "objectid-int-tree-m-insert-fold",
       "rva": "0x0038341E",
       "op": "add_name",
@@ -3395,6 +3530,310 @@
       },
       "before": "HordeContain.cpp 0x00474EA8 WRONG_REFERENCE (inconsistent relocation binding for map<ObjectID, int>'s _M_insert) once xfer is written",
       "after": "HordeContain.cpp 0x00474EA8 MATCH, 0x0046E455 MATCH with map<int, HordeBackAwayGoal>'s _M_insert"
+    },
+    {
+      "id": "castlebehavior-maploadpostprocess-dict",
+      "rva": "0x0039585A",
+      "op": "add_name",
+      "name": "?mapLoadPostProcess@CastleBehavior@@UAEXPBVDict@@@Z",
+      "change": "add accepted name: the row is BehaviorModuleInterface slot 45, mapLoadPostProcess(const Dict *), as BehaviorModule.h declares it and as the ledger already names CastleMemberBehavior's override at the same slot; the ledger's int parameter is a placeholder (the body does not read it)",
+      "pin": {
+        "size": 156,
+        "role": "owned",
+        "name": "?mapLoadPostProcess@CastleBehavior@@UAEXH@Z"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "CastleBehavior's BehaviorModuleInterface table at VA 0x00C1A6C0 (stored at +0xC by the constructor 0x003983D4) has 0x0039585A in slot 45 (VA 0x00C1A774, its only reference); CastleMemberBehavior's table at VA 0x00C1A170 has 0x00399165 ?mapLoadPostProcess@CastleMemberBehavior@@UAEXPBVDict@@@Z (N:ledger) in the same slot. The body (in a multiplayer or mode-2 game, under ScopedGameFPModeRelease, Object 0x0028D282 for the local player when the castle position is fogged) compiles to all 156 bytes",
+        "verified": "verify_tu.py mac/cr8b src/Code/GameEngine/Source/GameLogic/System/CastleSystem.cpp --base 778214c7f --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "CastleSystem.cpp 0x0039585A MISNAMED (compiled ?mapLoadPostProcess@CastleBehavior@@UAEXPBVDict@@@Z, all 156 bytes equal)",
+      "after": "CastleSystem.cpp 0x0039585A MATCH"
+    },
+    {
+      "id": "castle-lastdamageframes-merase",
+      "rva": "0x00395CEB",
+      "op": "add_name",
+      "name": "?_M_erase@?$_Rb_tree@HU?$pair@$$CBHI@_STL@@U?$_Select1st@U?$pair@$$CBHI@_STL@@@2@U?$less@H@2@V?$allocator@U?$pair@$$CBHI@_STL@@@2@@_STL@@AAEXPAU?$_Rb_tree_node@U?$pair@$$CBHI@_STL@@@2@@Z",
+      "change": "add accepted name: 0x00395CEB is the recursive _M_erase of CastleBehavior's map<Int, UnsignedInt> at +0xA0, which its clear 0x0039611E and destructor 0x003968D3 call",
+      "pin": {
+        "size": 45,
+        "role": "owned",
+        "name": "?rva00395CEB@Rva00395CEB@@QAEXPAX@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x0039611E calls 0x00395CEB on the root; ~CastleBehavior 0x0039857D destroys +0xA0 through 0x003968D3, which calls 0x00395CEB. Byte-identical to the local set's 0x00395D18, so the name decides the placement.",
+        "verified": "verify_tu.py mac/cr8 src/Code/GameEngine/Source/GameLogic/System/CastleSystem.cpp --base f07ee359a --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "the two tree erasers pair by byte order",
+      "after": "0x00395CEB MATCH by name"
+    },
+    {
+      "id": "castlebehavior-canunpack",
+      "rva": "0x00395F57",
+      "op": "add_name",
+      "name": "?canUnpack@CastleBehavior@@QAE_N_N@Z",
+      "change": "add accepted name: canUnpack is a CastleBehavior member; the ledger's owner CastleSystem is the source file's name (WorldBuilder's assert paths name CastleSystem.cpp), not a class",
+      "pin": {
+        "size": 176,
+        "role": "owned",
+        "name": "?canUnpack@CastleSystem@@QAE_N_N@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x00395F57 reads +0x08 (the module's object), +0x34, +0x3C and +0x40 of its receiver and logs \"CAMP: Frame %d: Castle %s(%d) %s ::canUnpack() -- m_needInstantBuild=%d, m_currentState=%d, checkTimer=%d, m_timer=%g\" from +0x3C, +0x34 and +0x40; those are CastleBehavior's members (its constructor 0x003983D4 initialises them: +0x34 = 0, +0x3C = false, +0x40 = 0.0f). Its callers pass CastleBehavior receivers: the CreateModuleInterface slot 0 body 0x0039A245 (table 0x0081A680 of CastleBehavior's constructor) adjusts ecx by -0x30, and CastleBehavior::rva00398E9A 0x00398E9A passes its own this.",
+        "verified": "verify_tu.py mac/cr8 src/Code/GameEngine/Source/GameLogic/System/CastleSystem.cpp --base f07ee359a --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "CastleSystem.cpp 0x00395F57 MISNAMED; 0x0039A245 and 0x003983D4 WRONG_REFERENCE through it",
+      "after": "0x00395F57 MATCH"
+    },
+    {
+      "id": "castle-lastdamageframes-clear",
+      "rva": "0x0039611E",
+      "op": "add_name",
+      "name": "?clear@?$_Rb_tree@HU?$pair@$$CBHI@_STL@@U?$_Select1st@U?$pair@$$CBHI@_STL@@@2@U?$less@H@2@V?$allocator@U?$pair@$$CBHI@_STL@@@2@@_STL@@QAEXXZ",
+      "change": "add accepted name: 0x0039611E is the clear of CastleBehavior's map<Int, UnsignedInt> at +0xA0 (each player's last damage frame); the ledger's Rva00395CEB is a placeholder for that tree",
+      "pin": {
+        "size": 41,
+        "role": "owned",
+        "name": "?rva0039611E@Rva00395CEB@@QAEXXZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "CastleBehavior::initiateUnpack 0x00399C6C and initiatePack 0x0039A62B call 0x0039611E with ecx = this+0xA0, and the thunk 0x003968CE (map::clear) jumps to it; it calls the tree's _M_erase 0x00395CEB. DoXfer 0x003994C5 transfers +0xA0 as Int keys and UnsignedInt values and inserts through the int map's insert_unique 0x001E6F5F. Without the name the judge places the byte-identical set<ObjectID>::clear here, which CastleBehavior's constructor 0x003983D4 reaches at 0x002EE9B7.",
+        "verified": "verify_tu.py mac/cr8 src/Code/GameEngine/Source/GameLogic/System/CastleSystem.cpp --base f07ee359a --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "CastleSystem.cpp 0x003983D4 WRONG_REFERENCE (inconsistent relocation binding for set<ObjectID>::clear)",
+      "after": "0x0039611E MATCH by name; the byte-identical set<ObjectID>::clear is then placed on 0x00396147 (MISSING -> MATCH)"
+    },
+    {
+      "id": "copyptrs-castlefactiondecal",
+      "rva": "0x00396260",
+      "op": "add_name",
+      "name": "??$__copy_ptrs@PAUCastleFactionDecal@@PAU1@@_STL@@YAPAUCastleFactionDecal@@PAU1@00ABU__false_type@0@@Z",
+      "change": "add accepted name: 0x00396260 is STLport's __copy_ptrs for the 12-byte CastleFactionDecal (it calls __copy 0x00395D45, which divides by 0xC and assigns through 0x0039597C, two AsciiString sets and a word); the FactionDecal vector's erase 0x003997CD calls it",
+      "pin": {
+        "size": 29,
+        "role": "owned",
+        "name": "?Rva00396260Copy@@YAPAVRva0039597C@@PAV1@00PAX@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x003997CD (vector<CastleFactionDecal>::erase, ~CastleBehaviorModuleData's clear path from the constructor 0x0039A027) calls 0x00396260; 0x00396260 pushes the tag and calls 0x00395D45. Without the name the judge places the byte-identical __copy_ptrs<ObjectID *> here, while CastleBehavior's constructor 0x003983D4 reaches that one at 0x0025BF40 through the ICF'd erase 0x00532803.",
+        "verified": "verify_tu.py mac/cr8 src/Code/GameEngine/Source/GameLogic/System/CastleSystem.cpp --base f07ee359a --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "CastleSystem.cpp 0x003983D4 WRONG_REFERENCE (inconsistent relocation binding for __copy_ptrs<ObjectID *>)",
+      "after": "0x00396260 MATCH; 0x003983D4 no longer blocked by it"
+    },
+    {
+      "id": "castle-lastdamageframes-map-clear",
+      "rva": "0x003968CE",
+      "op": "add_name",
+      "name": "?clear@?$map@HIU?$less@H@_STL@@V?$allocator@U?$pair@$$CBHI@_STL@@@2@@_STL@@QAEXXZ",
+      "change": "add accepted name: the 5-byte 0x003968CE (`jmp 0x0039611E`, the tree clear) is map<Int, UnsignedInt>::clear, CastleBehavior's +0xA0 map's out-of-line copy",
+      "pin": {
+        "size": 5,
+        "role": "thunk",
+        "name": "?rva003968CE@Rva003968CE@@QAEXXZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x003968CE jumps to 0x0039611E, the +0xA0 tree's clear that initiateUnpack 0x00399C6C and initiatePack 0x0039A62B expand map::clear into.",
+        "verified": "verify_tu.py mac/cr8 src/Code/GameEngine/Source/GameLogic/System/CastleSystem.cpp --base f07ee359a --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "byte placement",
+      "after": "0x003968CE MATCH by name"
+    },
+    {
+      "id": "castle-lastdamageframes-map-dtor",
+      "rva": "0x00396994",
+      "op": "add_name",
+      "name": "??1?$map@HIU?$less@H@_STL@@V?$allocator@U?$pair@$$CBHI@_STL@@@2@@_STL@@QAE@XZ",
+      "change": "add accepted name: the 5-byte 0x00396994 (`jmp 0x003968D3`, the tree destructor) is the implicit destructor of CastleBehavior's +0xA0 map<Int, UnsignedInt>",
+      "pin": {
+        "size": 5,
+        "role": "thunk",
+        "name": "?rva00396994@Rva00396994@@QAEXXZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "CastleBehavior's constructor unwind funclet $L6308 (0x00780F75) destroys this+0xA0 through 0x00396994; ~CastleBehavior 0x0039857D calls the tree destructor 0x003968D3 on +0xA0 directly. Without the name the judge places the byte-identical set<ObjectID>::clear (`jmp` to the tree clear) here.",
+        "verified": "verify_tu.py mac/cr8 src/Code/GameEngine/Source/GameLogic/System/CastleSystem.cpp --base f07ee359a --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "CastleSystem.cpp 0x003983D4 WRONG_REFERENCE (inconsistent relocation binding for set<ObjectID>::clear)",
+      "after": "0x003983D4 MATCH"
+    },
+    {
+      "id": "castlebehavior-isplayerallowedtocapture",
+      "rva": "0x00397EAC",
+      "op": "add_name",
+      "name": "?isPlayerAllowedToCapture@CastleBehavior@@QAE_NPAVPlayer@@H@Z",
+      "change": "add accepted name: isPlayerAllowedToCapture is a CastleBehavior member (its log line names the method; CastleSystem is the file name)",
+      "pin": {
+        "size": 153,
+        "role": "owned",
+        "name": "?isPlayerAllowedToCapture@CastleSystem@@QAE_NPAVPlayer@@H@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x00397EAC logs \"CAMP: Frame %d: Castle %s(%d) ::isPlayerAllowedToCapture() called by %s -- alreadyMyCastle=%d, playerAllowedToCapture=%d\", compares the player with the controlling player of [this+8] and calls 0x003973EB with this, which reads the CastleBehaviorModuleData at [this+4] (+0x68, the CastleToUnpackForFaction map). CastleBehavior::rva00398E9A 0x00398E9A calls it on its own this.",
+        "verified": "verify_tu.py mac/cr8 src/Code/GameEngine/Source/GameLogic/System/CastleSystem.cpp --base f07ee359a --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "CastleSystem.cpp 0x00397EAC MISNAMED",
+      "after": "0x00397EAC MATCH"
+    },
+    {
+      "id": "castlebehavior-isplayerallowedtopackorunpack",
+      "rva": "0x00397F45",
+      "op": "add_name",
+      "name": "?isPlayerAllowedToPackOrUnpack@CastleBehavior@@QAE_NPAVPlayer@@H@Z",
+      "change": "add accepted name: isPlayerAllowedToPackOrUnpack is a CastleBehavior member (its log line names the method; CastleSystem is the file name)",
+      "pin": {
+        "size": 166,
+        "role": "owned",
+        "name": "?isPlayerAllowedToPackOrUnpack@CastleSystem@@QAE_NPAVPlayer@@H@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x00397F45 logs \"CAMP: Frame %d: Castle %s(%d) ::isPlayerAllowedToPackOrUnpack() called by %s -- alreadyMyCastle=%d, playerAllowedToCapture=%d\" and has 0x00397EAC's receiver layout (object at +8, the 0x003973EB call on this).",
+        "verified": "verify_tu.py mac/cr8 src/Code/GameEngine/Source/GameLogic/System/CastleSystem.cpp --base f07ee359a --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "CastleSystem.cpp 0x00397F45 MISNAMED",
+      "after": "0x00397F45 MATCH"
+    },
+    {
+      "id": "map-int-uint-insert",
+      "rva": "0x00398243",
+      "op": "add_name",
+      "name": "?insert@?$map@HIU?$less@H@_STL@@V?$allocator@U?$pair@$$CBHI@_STL@@@2@@_STL@@QAE?AU?$pair@U?$_Rb_tree_iterator@U?$pair@$$CBHI@_STL@@U?$_Nonconst_traits@U?$pair@$$CBHI@_STL@@@2@@_STL@@_N@2@ABU?$pair@$$CBHI@2@@Z",
+      "change": "add accepted name: the 20-byte map::insert copy at 0x00398243 is CastleBehavior's +0xA0 map<Int, UnsignedInt>'s (the value is the frame Xfer transfers as unsigned int), not map<int, int>'s",
+      "pin": {
+        "size": 20,
+        "role": "comdat",
+        "name": "?insert@?$map@HHU?$less@H@_STL@@V?$allocator@U?$pair@$$CBHH@_STL@@@2@@_STL@@QAE?AU?$pair@U?$_Rb_tree_iterator@U?$pair@$$CBHH@_STL@@U?$_Nonconst_traits@U?$pair@$$CBHH@_STL@@@2@@_STL@@_N@2@ABU?$pair@$$CBHH@2@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x00398243 forwards to insert_unique 0x001E6F5F; CastleBehavior::rva00398E4A 0x00398E4A expands the same insert on this+0xA0, and DoXfer 0x003994C5 transfers the map's values through Xfer slot 0x78 (unsigned int).",
+        "verified": "verify_tu.py mac/cr8 src/Code/GameEngine/Source/GameLogic/System/CastleSystem.cpp --base f07ee359a --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "CastleSystem.cpp 0x00398243 MISSING (named map<int,int>)",
+      "after": "0x00398243 MATCH"
+    },
+    {
+      "id": "map-castleunpackforfaction-minsert",
+      "rva": "0x0039834C",
+      "op": "add_name",
+      "name": "?_M_insert@?$_Rb_tree@W4NameKeyType@@U?$pair@$$CBW4NameKeyType@@UCastleUnpackForFaction@@@_STL@@U?$_Select1st@U?$pair@$$CBW4NameKeyType@@UCastleUnpackForFaction@@@_STL@@@3@U?$less@W4NameKeyType@@@3@V?$allocator@U?$pair@$$CBW4NameKeyType@@UCastleUnpackForFaction@@@_STL@@@3@@_STL@@AAE?AU?$_Rb_tree_iterator@U?$pair@$$CBW4NameKeyType@@UCastleUnpackForFaction@@@_STL@@U?$_Nonconst_traits@U?$pair@$$CBW4NameKeyType@@UCastleUnpackForFaction@@@_STL@@@2@@2@PAU_Rb_tree_node_base@2@0ABU?$pair@$$CBW4NameKeyType@@UCastleUnpackForFaction@@@2@0@Z",
+      "change": "add accepted name: 0x0039834C is the _M_insert of CastleBehaviorModuleData's CastleToUnpackForFaction map (key NameKeyType, value CastleUnpackForFaction): it creates its 0x20-byte node through 0x00397CC9, and that map's insert_unique 0x003992B0 calls it",
+      "pin": {
+        "size": 136,
+        "role": "owned",
+        "name": "?rva0039834C@Rva0039834C@@QAEXAAPAURvaNode0039834C@@PAU2@1PBURva0039627D@@1@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x00397CC9 allocates 0x20 bytes and constructs the 0x10-byte value at +0x10 (0x0039695E: the pair copy, key then the record's copy 0x004071F7); 0x003992B0, which the parser 0x0039981E calls, calls 0x0039834C. Without the name the judge places the byte-identical map<int, unsigned int> _M_insert here, which retail keeps at 0x0038341E (its insert_unique 0x001E6F5F calls it).",
+        "verified": "verify_tu.py mac/cr8 src/Code/GameEngine/Source/GameLogic/System/CastleSystem.cpp --base f07ee359a --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "CastleSystem.cpp 0x0039834C WRONG_REFERENCE",
+      "after": "0x0039834C MATCH"
+    },
+    {
+      "id": "castlebehavior-createownedobject-template",
+      "rva": "0x0039947A",
+      "op": "add_name",
+      "name": "?createOwnedObject@CastleBehavior@@QAEPAVObject@@PBVThingTemplate@@@Z",
+      "change": "add accepted name: createOwnedObject's argument is the template to build (const ThingTemplate *), which the ledger spells void *",
+      "pin": {
+        "size": 75,
+        "role": "owned",
+        "name": "?createOwnedObject@CastleBehavior@@QAEPAVObject@@PAX@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x0039947A passes its argument as the template of the FoundationAIUpdateInterface slot 4 call (0x00456134, which the ledger types const ThingTemplate *: ?rva00456134@FoundationAIUpdate@@UAEPAVObject@@PAXPBVThingTemplate@@PBVCoord3D@@MPAVPlayer@@H@Z) with the castle's position and orientation; unpack 0x00399959 passes TheThingFactory->findTemplate of the +0x98 name.",
+        "verified": "verify_tu.py mac/cr8 src/Code/GameEngine/Source/GameLogic/System/CastleSystem.cpp --base f07ee359a --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "CastleSystem.cpp 0x0039947A MISNAMED",
+      "after": "0x0039947A MATCH"
+    },
+    {
+      "id": "castlebehavior-xfer-snapshot-slot",
+      "rva": "0x003994C5",
+      "op": "add_name",
+      "name": "?xfer@CastleBehavior@@MAEXPAVXfer@@@Z",
+      "change": "add accepted name: the row is Snapshot::xfer (slot 3) overridden by CastleBehavior, protected as CastleBehavior.h declares it; the ledger spells it DoXfer, a name no Snapshot subclass can override slot 3 with",
+      "pin": {
+        "size": 630,
+        "role": "owned",
+        "name": "?DoXfer@CastleBehavior@@UAEXPAVXfer@@@Z"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "CastleBehavior's primary table at 0x00C1A780 (VA), stored by the constructor 0x003983D4 and the destructor 0x0039857D: slot 0 0x00399354 ??_GCastleBehavior@@UAEPAXI@Z, slot 1 0x003956E8 ?loadPostProcess@CastleBehavior@@UAEXXZ, slot 2 0x00398525 ?GetSnapshotName@CastleBehavior@@MBEPBDXZ, slot 3 -> 0x003994C5, its only reference; Snapshot.h declares slot 3 as virtual void xfer(Xfer *). The body (version 1/2, the state, the keep, the flags, the timer, the four owned lists, the unpack frame, version 2's +0x44 flag, FoundationAIUpdate::xfer, the template name and the per-player damage frames) compiles to all 630 bytes",
+        "verified": "verify_tu.py mac/cr8b src/Code/GameEngine/Source/GameLogic/System/CastleSystem.cpp --base 778214c7f --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "CastleSystem.cpp 0x003994C5 MISNAMED (compiled ?xfer@CastleBehavior@@MAEXPAVXfer@@@Z, all 630 bytes equal)",
+      "after": "CastleSystem.cpp 0x003994C5 MATCH"
+    },
+    {
+      "id": "vector-castleprebuiltentry-dtor",
+      "rva": "0x0039973B",
+      "op": "add_name",
+      "name": "??1?$vector@UCastlePreBuiltEntry@@V?$allocator@UCastlePreBuiltEntry@@@_STL@@@_STL@@QAE@XZ",
+      "change": "add accepted name: the 63-byte vector destructor at 0x0039973B is CastleBehaviorModuleData's PreBuiltList vector's (8-byte elements, destroyed through 0x0072C0CA), not the FactionDecal one; the ledger's RvaPair0039973B is a placeholder for the element",
+      "pin": {
+        "size": 63,
+        "role": "comdat",
+        "name": "??1?$vector@URvaPair0039973B@@V?$allocator@URvaPair0039973B@@@_STL@@@_STL@@QAE@XZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "~CastleBehaviorModuleData 0x0039A1CA calls 0x0039973B on +0x50 (PreBuiltList) and 0x0039977A on +0x5C (FactionDecal); 0x0039973B's destroy range 0x0072C0CA steps 8 bytes, 0x0039977A's 0x00399336 steps 0xC. The two are byte-identical up to that callee, so without the name the judge places the PreBuiltList instance at 0x0039977A and the constructor 0x0039A027 binds its destroy range inconsistently.",
+        "verified": "verify_tu.py mac/cr8 src/Code/GameEngine/Source/GameLogic/System/CastleSystem.cpp --base f07ee359a --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "CastleSystem.cpp 0x0039A027 WRONG_REFERENCE (inconsistent relocation binding for _Destroy<CastlePreBuiltEntry *>)",
+      "after": "0x0039A027 and 0x0039973B MATCH"
+    },
+    {
+      "id": "vector-castlefactiondecal-dtor",
+      "rva": "0x0039977A",
+      "op": "add_name",
+      "name": "??1?$vector@UCastleFactionDecal@@V?$allocator@UCastleFactionDecal@@@_STL@@@_STL@@QAE@XZ",
+      "change": "add accepted name: the 63-byte vector destructor at 0x0039977A is CastleBehaviorModuleData's FactionDecal vector's (12-byte CastleFactionDecal elements, destroyed through 0x00399336); Rva00395D77 is the ledger's placeholder for CastleFactionDecal",
+      "pin": {
+        "size": 63,
+        "role": "comdat",
+        "name": "??1?$vector@URva00395D77@@V?$allocator@URva00395D77@@@_STL@@@_STL@@QAE@XZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "~CastleBehaviorModuleData 0x0039A1CA calls 0x0039977A on +0x5C; its destroy range 0x00399336 calls the element destructor 0x00395D77 (two AsciiString releases, +4 then +0) and steps 0xC.",
+        "verified": "verify_tu.py mac/cr8 src/Code/GameEngine/Source/GameLogic/System/CastleSystem.cpp --base f07ee359a --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "the two vector destructors pair crosswise",
+      "after": "0x0039977A MATCH"
+    },
+    {
+      "id": "vector-castlefactiondecal-mclear",
+      "rva": "0x00399800",
+      "op": "add_name",
+      "name": "?_M_clear@?$vector@UCastleFactionDecal@@V?$allocator@UCastleFactionDecal@@@_STL@@@_STL@@IAEXXZ",
+      "change": "add accepted name: the 30-byte 0x00399800 is the FactionDecal vector's _M_clear (destroy range 0x00399336 with the 12-byte step, then freeBlock), which its _M_insert_overflow 0x00399F70 calls last; the ledger calls it a destructor of the placeholder Rva00399800",
+      "pin": {
+        "size": 30,
+        "role": "comdat",
+        "name": "??1Rva00399800@@QAE@XZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x00399F70 (_M_insert_overflow of the 12-byte CastleFactionDecal vector, push_back 0x0039A4C5) ends with call 0x00399800; 0x00399800 calls 0x00399336 (step 0xC, element destructor 0x00395D77) on [ecx],[ecx+4] and frees [ecx]. Without the name the judge places the PreBuiltList vector's byte-identical _M_clear here and binds its 8-byte destroy range inconsistently.",
+        "verified": "verify_tu.py mac/cr8 src/Code/GameEngine/Source/GameLogic/System/CastleSystem.cpp --base f07ee359a --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "CastleSystem.cpp 0x0039A027 WRONG_REFERENCE (inconsistent relocation binding for _Destroy<CastlePreBuiltEntry *>)",
+      "after": "0x0039A027 MATCH"
     },
     {
       "id": "experiencecurve-update",
@@ -3685,6 +4124,26 @@
       },
       "before": "OpenContain.cpp 0x004647D1 MISNAMED; the constructor 0x004649F8 WRONG_REFERENCE through its vtable-slot reference",
       "after": "OpenContain.cpp 0x004647D1 MATCH"
+    },
+    {
+      "id": "castleprebuiltentry-copy-fold",
+      "rva": "0x00466EA7",
+      "op": "add_name",
+      "name": "??0CastlePreBuiltEntry@@QAE@ABU0@@Z",
+      "change": "add accepted name: CastleBehaviorModuleData's PreBuiltList element (an AsciiString and an Int) has the implicit copy constructor `StringBase copy, then the word at +4`, which ICF folds into F00466EA7 with the pair<const AsciiString, NoCaseTreeValue4> copy",
+      "pin": {
+        "size": 27,
+        "role": "icf_fold",
+        "name": "??0?$pair@$$CBVAsciiString@@UNoCaseTreeValue4@@@_STL@@QAE@ABU01@@Z",
+        "fold_group": "F00466EA7"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x00466EA7 (27 bytes) copies the AsciiString through 0x000365F0 and the dword at +4; the PreBuiltList element's _Construct 0x00396170, which the parser's push_back 0x0039A48E calls, calls 0x00466EA7.",
+        "verified": "verify_tu.py mac/cr8 src/Code/GameEngine/Source/GameLogic/System/CastleSystem.cpp --base f07ee359a --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "CastleSystem.cpp 0x0039A4FC WRONG_REFERENCE (stand-in rule at 0x00466EA7)",
+      "after": "0x0039A4FC MATCH"
     },
     {
       "id": "quantitymodifier-copy-ctor-fold",
@@ -4069,6 +4528,46 @@
       },
       "before": "WorkerAIUpdate.cpp 0x004AA3AB / 0x004A9A12 WRONG_REFERENCE",
       "after": "next slot"
+    },
+    {
+      "id": "castleprebuiltentry-dtor-fold",
+      "rva": "0x0048BA39",
+      "op": "add_name",
+      "name": "??1CastlePreBuiltEntry@@QAE@XZ",
+      "change": "add accepted name: CastleBehaviorModuleData's PreBuiltList element (an AsciiString and an Int, no constructor) has the implicit destructor `jmp releaseBuffer`, which ICF folds into F0048BA39 with ??1AsciiString and the other single-string record destructors",
+      "pin": {
+        "size": 5,
+        "role": "icf_fold",
+        "name": "??1?$pair@VAsciiString@@VCoord3D@@@_STL@@QAE@XZ",
+        "fold_group": "F0048BA39"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "The element's destructor is the AsciiString release at +0 alone (5 bytes, jmp 0x00036410); retail's vector destroy range 0x0072C0CA, which ~vector 0x0039973B and the ICF'd erase 0x00207F0D call for CastleBehaviorModuleData +0x50, calls 0x0048BA39 per 8-byte element, and the PreBuiltList parser's unwind 0x0039A4FC (CastleSystem.cpp) destroys its local entry through 0x0048BA39.",
+        "verified": "verify_tu.py mac/cr8 src/Code/GameEngine/Source/GameLogic/System/CastleSystem.cpp --base f07ee359a --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "CastleSystem.cpp 0x0039A4FC WRONG_REFERENCE (the fold's names are template destructors, so the struct destructor counts as a stand-in)",
+      "after": "0x0039A4FC MATCH"
+    },
+    {
+      "id": "castleunpackforfaction-dtor-fold",
+      "rva": "0x0048BA39",
+      "op": "add_name",
+      "name": "??1CastleUnpackForFaction@@QAE@XZ",
+      "change": "add accepted name: CastleBehaviorModuleData's CastleToUnpackForFaction record (an AsciiString and two counts) has the implicit destructor `jmp releaseBuffer`, ICF-folded into F0048BA39",
+      "pin": {
+        "size": 5,
+        "role": "icf_fold",
+        "name": "??1?$pair@VAsciiString@@VCoord3D@@@_STL@@QAE@XZ",
+        "fold_group": "F0048BA39"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "The record's destructor is the AsciiString release at +0 alone (5 bytes, jmp 0x00036410); the CastleToUnpackForFaction parser 0x0039981E destroys its local record in its unwind funclet through 0x0048BA39.",
+        "verified": "verify_tu.py mac/cr8 src/Code/GameEngine/Source/GameLogic/System/CastleSystem.cpp --base f07ee359a --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "CastleSystem.cpp 0x0039981E WRONG_REFERENCE (stand-in rule)",
+      "after": "0x0039981E MATCH"
     },
     {
       "id": "particleboneinfo-dtor-fold",
@@ -5179,101 +5678,6 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
-    },
-    {
-      "id": "pathfindcell-getopen-copy",
-      "rva": "0x002E6AF3",
-      "op": "add_name",
-      "name": "?getOpen@PathfindCell@@QBE_NXZ",
-      "change": "add accepted name: the 19-byte row is the out-of-line copy of PathfindCell::getOpen (Zero Hour's name), the header inline returning the info block's open bit as a Bool",
-      "pin": {
-        "size": 19,
-        "role": "owned",
-        "name": "?get@PathfindCell@@QBEHXZ"
-      },
-      "evidence": {
-        "kind": "retail-bytes",
-        "detail": "mov eax,[ecx]; test eax,eax; je; mov eax,[eax+0x2C]; shr eax,3; and eax,1; ret / xor eax,eax; ret: the open bit (bit 3 of the info flag word that SetOpen sets and clears) or false when the cell has no info. PathfindCell.h's inline `Bool getOpen() const { return m_info ? m_info->m_open : false; }` compiles byte-identically. The pathfinder's search rows call it (CheckChangeLayers 0x002F4E54 twice); with the ledger's int spelling they are WRONG_REFERENCE",
-        "verified": "verify_tu mac/cr6e pathfinder.cpp --base f1af17e1d --overlay=config/overlay/ledger.json --overlay-effect"
-      },
-      "before": "pathfinder.cpp 0x002F4E54 WRONG_REFERENCE (code target identity at 0x2E6AF3)",
-      "after": "pathfinder.cpp 0x002F4E54 MATCH"
-    },
-    {
-      "id": "pathfindcell-getclosed-copy",
-      "rva": "0x002E6B06",
-      "op": "add_name",
-      "name": "?getClosed@PathfindCell@@QBE_NXZ",
-      "change": "add accepted name: the 19-byte row is the out-of-line copy of PathfindCell::getClosed (Zero Hour's name), the header inline returning the info block's closed bit as a Bool",
-      "pin": {
-        "size": 19,
-        "role": "owned",
-        "name": "?rva002E6B06@PathfindCell@@QAEHXZ"
-      },
-      "evidence": {
-        "kind": "retail-bytes",
-        "detail": "mov eax,[ecx]; test eax,eax; je; mov eax,[eax+0x2C]; shr eax,4; and eax,1; ret / xor eax,eax; ret: the closed bit (bit 4, which PutOnClosedList tests and sets) or false without info. PathfindCell.h's inline getClosed compiles byte-identically; the search rows call it next to getOpen",
-        "verified": "verify_tu mac/cr6e pathfinder.cpp --base f1af17e1d --overlay=config/overlay/ledger.json --overlay-effect"
-      },
-      "before": "MISSING; callers record the reference as unproven",
-      "after": "callers' references proven"
-    },
-    {
-      "id": "pathfinder-allocateinfo-copy",
-      "rva": "0x002E8B9B",
-      "op": "add_name",
-      "name": "?allocateInfo@PathfindCell@@QAEXABUICoord2D@@@Z",
-      "change": "add accepted name: the 52-byte row is the uncalled copy of PathfindCell::allocateInfo (Zero Hour's name), a thiscall member taking the cell coordinates by reference and returning nothing",
-      "pin": {
-        "size": 52,
-        "role": "owned",
-        "name": "?rva002E8B9B@Rva002E8B9B@@QAEPAVMixFileInfoBuffer@@PAUIn002E6BA1@@@Z"
-      },
-      "evidence": {
-        "kind": "retail-bytes",
-        "detail": "push esi; mov esi,ecx; ... ret 4: thiscall with one stack argument; on the allocate path eax is the new info stored to [esi], on the other path the info's +0x0C is cleared, so nothing is returned (a returning form compiles to 54 bytes with an extra mov eax,[esi]); the body (pool fill 0x0052DBCD when the free list is empty, then getACellInfo 0x002E8B7A with &s_freeList, this, pos) is expanded at 46 retail sites in three units and no call reaches the copy, so no caller binds the placeholder. The name is not listed at any other RVA",
-        "verified": "verify_tu mac/cr6e pathfinder.cpp --base f1af17e1d --overlay=config/overlay/ledger.json --overlay-effect (ported from cr6d's experiment branch mac/r6-exp-fi)"
-      },
-      "before": "MISSING",
-      "after": "MATCH"
-    },
-    {
-      "id": "pathfinder-findsafepath-virtual",
-      "rva": "0x002FB997",
-      "op": "add_name",
-      "name": "?FindSafePath@Pathfinder@@UAEPAVPath@@PAVObject@@ABVLocomotorSet@@PBVCoord3D@@22M@Z",
-      "change": "add accepted name: FindSafePath is the slot-5 override of PathfindServicesInterface, so its decorated name is virtual (UAE)",
-      "pin": {
-        "size": 596,
-        "role": "owned",
-        "name": "?FindSafePath@Pathfinder@@QAEPAVPath@@PAVObject@@ABVLocomotorSet@@PBVCoord3D@@22M@Z"
-      },
-      "evidence": {
-        "kind": "vtable-slot",
-        "detail": "PathfindServicesInterface's table at VA 0x00C05408 (Pathfinder's ctor 0x002F6E22 stores it at +0) lists 0x002FD344, 0x002FA3F1, 0x002FAD13, 0x002FC9B1, 0x002FB558, 0x002FB997, 0x002F64DD: slot 5 is FindSafePath, so Pathfinder's FindSafePath overrides a virtual and decorates UAE (the ledger spells it QAE; the slot-6 target 0x002F64DD is already UAE)",
-        "verified": "verify_tu mac/cr6e pathfinder.cpp --base f1af17e1d --overlay=config/overlay/ledger.json --overlay-effect"
-      },
-      "before": "MISNAMED (compiled UAE)",
-      "after": "MATCH"
-    },
-    {
-      "id": "pathfinder-patchpath-virtual",
-      "rva": "0x002FB558",
-      "op": "add_name",
-      "name": "?PatchPath@Pathfinder@@UAEPAVPath@@PAVObject@@ABVLocomotorSet@@PAV2@_N@Z",
-      "change": "add accepted name: PatchPath is the slot-4 override of PathfindServicesInterface, so its decorated name is virtual (UAE)",
-      "pin": {
-        "size": 1087,
-        "role": "owned",
-        "name": "?PatchPath@Pathfinder@@QAEPAVPath@@PAVObject@@ABVLocomotorSet@@PAV2@_N@Z"
-      },
-      "evidence": {
-        "kind": "vtable-slot",
-        "detail": "PathfindServicesInterface's table at VA 0x00C05408 (Pathfinder's ctor 0x002F6E22 stores it at +0) lists 0x002FD344, 0x002FA3F1, 0x002FAD13, 0x002FC9B1, 0x002FB558, 0x002FB997, 0x002F64DD: slot 4 is PatchPath, so Pathfinder's PatchPath overrides a virtual and decorates UAE (the ledger spells it QAE)",
-        "verified": "verify_tu mac/cr6e pathfinder.cpp --base f1af17e1d --overlay=config/overlay/ledger.json --overlay-effect"
-      },
-      "before": "MISNAMED (compiled UAE)",
-      "after": "MATCH"
     }
   ]
 }

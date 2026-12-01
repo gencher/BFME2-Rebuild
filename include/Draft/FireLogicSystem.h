@@ -23,6 +23,9 @@ public:
   void ResetCellToOriginalFlammability(Int x, Int y); // 0x00285778
   void ChangeCellToObjectFlammability(Int x, Int y, const ThingTemplate *thingTemplate); // 0x00285F43
   void NewMap(); // sizes the grid for the new map
+  // 0x002864E6: changes the fuel of the cells around the position (CastleBehavior::onBuildComplete 0x00395DAC
+  // passes the castle's position and MaxCastleRadius with 0x80000000 and zeros).
+  void ChangeFuelInArea(Real *position, Real radius, Int fuel, Int a, Int b, Int c, Bool d);
 
   // One grid cell (an array of these per column; 0x14 bytes).
   struct Cell {
