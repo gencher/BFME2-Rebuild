@@ -128,6 +128,7 @@ public:
 	static const UnsignedInt MAX_ANIMATION_SLOTS = 3;
 
 	W3DScriptedModelDraw(Thing *thing, const ModuleData *moduleData);		// 0x000C0DD8
+	static ModuleData *friend_newModuleData(INI *ini);
 
 	// DrawModule (primary table 0x007CA090)
 	virtual NameKeyType getModuleNameKey() const;							// 4
