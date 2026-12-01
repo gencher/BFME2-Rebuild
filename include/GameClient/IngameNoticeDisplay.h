@@ -9,6 +9,10 @@
 #define BFME2_INGAMENOTICEDISPLAY_H
 
 #include "Common/SubsystemInterface.h"
+#include "Common/GameType.h"
+
+class UnicodeString;
+class Coord2D;
 
 class IngameNoticeDisplay : public SubsystemInterface
 {
@@ -19,6 +23,17 @@ public:
 	virtual void init();
 	virtual void reset();
 	virtual void update();
+
+	void Start(const UnicodeString &text, int duration);
+	void setPosition(const Coord2D *pos, Real width);	// stores the position at +0x28 and the width at +0x30
+	void resetPosition();							// restores both from their defaults
+
+private:
+	// InGameUI's constructor allocates 0x34 bytes. The constructor shows an owned
+	// polymorphic pointer at +0x0C, a vector at +0x10, two pointers at +0x1C and +0x20,
+	// and the position and width setPosition stores; their types are not recovered.
+	unsigned char m_unrecovered0C[0x34 - 0x0C];
 };
+typedef char IngameNoticeDisplaySizeCheck[sizeof(IngameNoticeDisplay) == 0x34 ? 1 : -1];
 
 #endif

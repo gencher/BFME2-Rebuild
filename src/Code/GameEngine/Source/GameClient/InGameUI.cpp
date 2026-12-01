@@ -65,7 +65,31 @@ extern LivingWorldLogic *TheLivingWorldLogic;
 #include "GameClient/IngameNoticeDisplay.h"
 #include "GameClient/BannerUI.h"
 #include "GameClient/SpellStore.h"
+#include "GameClient/TerrainVisual.h"
+#include "GameClient/ResourceEntryCollector.h"
+#include "GameClient/SelectionXlat.h"
+#include "Lib/trig.h"
+#include "GameLogic/Module/GateOpenAndCloseBehavior.h"
+#include "Common/OwnedPtrImpl.h"
+#include "GameLogic/Weapon.h"
+#include "debug/Debug.h"
+#include "GameClient/AptInGameChat.h"
+#include "GameClient/AptObjectivesMenu.h"
+#include "GameClient/Diplomacy.h"
+#include "Common/IniHelp.h"
+#include "GameLogic/WeaponTemplate.h"
+#include "WW3D2/Shadow.h"
+#include "Common/ThingFactory.h"
+#include "Common/ModelConditionFlags.h"
+#include "GameLogic/Module/AIUpdate.h"
 #include <math.h>
+
+// How long before it expires a fading world animation starts to fade (Zero Hour's; in .bss, set by
+// the dynamic initializer from the logic frame rate).
+static const UnsignedInt FRAMES_BEFORE_EXPIRE_TO_FADE = BfmeLogicFramesPerSecond * 1;
+
+// The see-through opacity of a structure attached to the cursor for placement (Zero Hour's; in .rdata).
+static const Real placementOpacity = 0.45f;
 
 // The in-game UI singleton (retail VA 0x00DFEDF0).
 InGameUI *TheInGameUI = NULL;
@@ -321,8 +345,8 @@ bool InGameUI::isPlacementAnchored( void )
 // FUNCTION: BFME2 0x0029AB0B size=23 name=?getPlacementAngle@InGameUI@@UAEMXZ evidence=N:ledger tier=B hypothesis:Z
 float InGameUI::getPlacementAngle()
 {
-	if (m_placeIcon[0])
-		return m_placeIcon[0]->getOrientation();
+	if (m_placeIcon[0].m_drawable)
+		return m_placeIcon[0].m_drawable->getOrientation();
 	return 0.0f;
 }
 
@@ -437,7 +461,7 @@ void InGameUI::unidentifiedSlot101(const int *a, const int *b, int *out)
 // FUNCTION: BFME2 0x0029B060 size=8 name=?clearRva0029B060@InGameUI@@UAEXXZ evidence=N:ledger tier=B hypothesis:Z
 void InGameUI::clearTooltipsDisabled()
 {
-	field7EC = 0;
+	m_tooltipsDisabledUntil = 0;
 }
 
 // FUNCTION: BFME2 0x0029B068 size=65 name=?areTooltipsDisabled@InGameUI@@UBE_NXZ evidence=N:ledger tier=B hypothesis:Z
@@ -445,7 +469,7 @@ bool InGameUI::areTooltipsDisabled() const
 {
 	if (!TheWritableGlobalData->m_useHelpTextSystem)
 		return true;
-	return !(TheLivingWorldLogic && TheLivingWorldLogic->isSelectionLocked()) && TheGameLogic->getFrame() < field7EC;
+	return !(TheLivingWorldLogic && TheLivingWorldLogic->isSelectionLocked()) && TheGameLogic->getFrame() < m_tooltipsDisabledUntil;
 }
 
 // FUNCTION: BFME2 0x0029B0A9 size=137 name=?IdleWorkerSystem@@YA?AW4WindowMsgHandledType@@PAVGameWindow@@III@Z evidence=N:ledger tier=A
@@ -527,8 +551,8 @@ void InGameUI::freeMessageResource(int index)
 void InGameUI::getPlacementPoints(ICoord2D *start, ICoord2D *end)
 {
 	if (start) {
-		if (m_pendingPlaceType->isKindOf(KINDOF_PORT) && m_placeIcon[0])
-			TheTacticalView->worldToScreen(m_placeIcon[0]->getPosition(), start);
+		if (m_pendingPlaceType->isKindOf(KINDOF_PORT) && m_placeIcon[0].m_drawable)
+			TheTacticalView->worldToScreen(m_placeIcon[0].m_drawable->getPosition(), start);
 		else
 			*start = m_placeAnchorStart;
 	}
@@ -1116,7 +1140,7 @@ void InGameUI::resetIdleWorker()
 {
 	if (m_idleWorkerWin)
 		GadgetButtonSetText(m_idleWorkerWin, UnicodeString::TheEmptyString);
-	m_97C = -1;
+	m_currentIdleWorkerDisplay = -1;
 	for (int i = 0; i < 20; i++)
 		m_idleWorkers[i].clear();
 }
@@ -1296,10 +1320,10 @@ void InGameUI::deselectDrawable(Drawable *draw)
 void InGameUI::playCameoMovie(const AsciiString &movieName)
 {
 	stopCameoMovie();
-	m_5CC = TheVideoPlayer->open(movieName, 0);
-	if (m_5CC)
+	m_cameoVideoStream = TheVideoPlayer->open(movieName, 0);
+	if (m_cameoVideoStream)
 	{
-		if (!m_5CC->setVideoBuffer(TheDisplay->createVideoBuffer(false)))
+		if (!m_cameoVideoStream->setVideoBuffer(TheDisplay->createVideoBuffer(false)))
 			stopCameoMovie();
 		else
 		{
@@ -1316,10 +1340,10 @@ void InGameUI::stopCameoMovie()
 	GameWindow *window = TheWindowManager->winGetWindowFromId(0, TheNameKeyGenerator->nameToKey(AsciiString("ControlBar.wnd:RightHUD")));
 	WinInstanceData *winData = window->winGetInstanceData();
 	winData->setVideoBuffer(0);
-	if (m_5CC)
+	if (m_cameoVideoStream)
 	{
-		m_5CC->close();
-		m_5CC = 0;
+		m_cameoVideoStream->close();
+		m_cameoVideoStream = 0;
 	}
 }
 
@@ -1562,8 +1586,8 @@ void InGameUI::update()
 	if (m_videoStream && (m_videoStream->update(0) & 4) && m_videoStream->isLastFrame())
 		stopMovie();
 
-	if (m_5CC)
-		m_5CC->update(0);
+	if (m_cameoVideoStream)
+		m_cameoVideoStream->update(0);
 
 	// fade out the old messages
 	UnsignedInt currLogicFrame = TheGameLogic->getFrame();
@@ -1684,7 +1708,7 @@ void InGameUI::update()
 
 	updateLocalPhantomStructureDisplay();
 	updateOrderDisplayMode();
-	m_notificationBox->rva004E7277();
+	m_notificationBox.get()->rva004E7277();
 
 	// drop the selected units that have gone into the fog
 	if (TheGameClient->getFrame() % BfmeClientFramesPerSecond == 0)

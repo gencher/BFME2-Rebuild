@@ -150,7 +150,7 @@ public:
 	virtual void zoomIn();	// slot 77, View 0x0025EA2E
 	virtual void zoomOut();	// slot 78, View 0x0025EA55
 	virtual void slot79();	// slot 79, target 0x000B3FD0 (name and signature not evidenced)
-	virtual void slot80();	// slot 80, target 0x004987FA (name and signature not evidenced)
+	virtual Real getMaxZoom();	// slot 80, target 0x004987FA (fld [ecx+0x34]; Zero Hour's name and slot: InGameUI::updateAndDrawWorldAnimations scales by getMaxZoom() / getZoom())
 	virtual void slot81(Bool value);	// slot 81, target 0x0008BB3C: stores the byte at +0x75
 	virtual Real slot82();	// slot 82, target 0x0008BB46: returns the float at +0x54
 	virtual void slot83(Real value);	// slot 83, target 0x0008BB4A: stores the float at +0x54

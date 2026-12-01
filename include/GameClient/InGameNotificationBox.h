@@ -7,6 +7,7 @@ class InGameNotificationData;
 // No virtual destructor. A folded five-purecall table is NOT identity evidence.
 class InGameNotificationBox {
 public:
+    ~InGameNotificationBox() {}
     virtual bool isNotificationEnabled() const=0; // 578522 reads byte+50
     virtual void setNotificationEnabled(bool)=0; // 4E6B7D false closes then stores
     virtual void openNotification(const UnicodeString &,const InGameNotificationData &,int)=0;

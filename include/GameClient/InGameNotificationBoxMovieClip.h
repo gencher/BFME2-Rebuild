@@ -27,6 +27,7 @@ public:
 	void OnInitialized(unsigned int);
 	void RenderMessage(const Coord2D *position, const Coord2D *size, void *, void *);	// 0x004E6898
 	void ExternMessageWidth(int, const char *width, bool);	// 0x004E6801: the Apt extern call that sets the message width
+	void rva004E7019();	// closes the notice at once (forwards to CloseImmediately); InGameUI::reset calls it
 	void rva004E7277();	// while a notice is up (+0x08), advances the pending one (UpdateNotice) and finishes a closing one (state 3); InGameUI::update calls it every frame
 
 private:
