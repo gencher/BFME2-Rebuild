@@ -13,6 +13,7 @@
 #include "GameLogic/LivingWorldObservers.h"
 
 class INI;
+class Coord2D;
 class Xfer;
 class LivingWorldLogic;
 class LivingWorldEyeTower;
@@ -34,6 +35,7 @@ public:
 	bool rva00210DC9();
 	void attachLogic(LivingWorldLogic *logic);		// stores the logic and joins its LivingWorldObserver list
 	void removeBeacon(int id);
+	void CreateBeaconObject(Int id, const Coord2D *position, Int type);	// 0x00213171 (LivingWorldLogic::loadCampaignState passes type 2 for a movie beacon)
 	void rva00211075();
 	int rva002122D4(int key);
 	int rva002122FD(const AsciiString &name);

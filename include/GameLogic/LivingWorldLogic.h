@@ -224,6 +224,7 @@ public:
 	// Save games: the campaign state follows the id counters when a War of the Ring game runs.
 	UnsignedInt loadCampaignState(Xfer *xfer);		// returns the version it read
 	void xferCampaignState(Xfer *xfer);			// the turn state, players, armies, delayed victories and disputes (version 7)
+	void startCampaign();					// empties the logic's containers and marks a War of the Ring game as running
 	void XferPlayers(Xfer *xfer);
 	void xferArmyIDs(Xfer *xfer, _STL::vector<LivingWorldArmy *> *armies);	// 0x002B8D06: the armies as ids, found again on load
 	void xferDelayedEvents(Xfer *xfer, _STL::vector<DelayedEventModule *> *events);	// each event's type, then the event

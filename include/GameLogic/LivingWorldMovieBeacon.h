@@ -11,6 +11,7 @@
 
 struct LivingWorldMovieBeacon
 {
+	LivingWorldMovieBeacon() {}		// loadCampaignState news one (0x18 bytes) before reading it back
 	LivingWorldMovieBeacon(const Coord2D &position, Int id, const AsciiString &movieName, Bool playNextActAfterMovie,
 		const AsciiString &eventName)
 		: m_position(position), m_id(id), m_movieName(movieName), m_eventName(eventName),

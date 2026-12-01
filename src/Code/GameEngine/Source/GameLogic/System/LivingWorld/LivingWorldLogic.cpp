@@ -1833,6 +1833,28 @@ void LivingWorldLogic::saveCampaignState(Xfer *xfer)
 // FUNCTION: BFME2 0x002BB7D6 size=623 name=?Update@Rva002B74DE@@QAEHXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002BBA45 size=211 name=?rva002BBA45@Rva002BBA45@@QAEIPAVXfer@@@Z evidence=?:placeholder tier=A
+UnsignedInt LivingWorldLogic::loadCampaignState(Xfer *xfer)
+{
+	Xfer::Version version(1, 3);
+	*xfer == version;
+	init();
+	TheLivingWorldLogic->startCampaign();
+	xferCampaignState(xfer);
+	Int count;
+	*xfer == count;
+	for (Int i = 0; i < count; ++i)
+	{
+		LivingWorldMovieBeacon *beacon = new LivingWorldMovieBeacon;
+		beacon->xfer(xfer);
+		m_movieBeacons.push_back(beacon);
+		TheLivingWorldManager->CreateBeaconObject(beacon->m_id, &beacon->m_position, 2);
+	}
+	xferDelayedEvents(xfer, &m_delayedEvents);
+	xferDelayedEvents(xfer, &m_queuedDelayedEvents);
+	if (version.m_minimum >= 2)
+		xferActResults(xfer);
+	return version.m_minimum;
+}
 
 // FUNCTION: BFME2 0x002BBBE7 size=53 name=?rva002BBBE7@Rva002BBBE7@@QAEXPAUNode002BBBE7@@@Z evidence=?:placeholder tier=A
 
