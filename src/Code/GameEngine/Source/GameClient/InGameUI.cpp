@@ -1618,6 +1618,98 @@ void InGameUI::showObjectSuperweaponDisplayByScript(const Object *object)
 }
 
 // FUNCTION: BFME2 0x0029E2DE size=888 name=?init@InGameUI@@UAEXXZ evidence=N:ledger tier=A
+void InGameUI::init()
+{
+	IniLoad("InGameUI", INI::parseInGameUIDefinition);
+
+	// override INI values with language localized values
+	if (TheGlobalLanguageData)
+	{
+		if (!TheGlobalLanguageData->m_drawableCaptionFont.name.isEmpty())
+		{
+			m_drawableCaptionFont = TheGlobalLanguageData->m_drawableCaptionFont.name;
+			m_drawableCaptionPointSize = TheGlobalLanguageData->m_drawableCaptionFont.size;
+			m_drawableCaptionBold = TheGlobalLanguageData->m_drawableCaptionFont.bold;
+		}
+		if (!TheGlobalLanguageData->m_messageFont.name.isEmpty())
+		{
+			m_messageFont = TheGlobalLanguageData->m_messageFont.name;
+			m_messagePointSize = TheGlobalLanguageData->m_messageFont.size;
+			m_messageBold = TheGlobalLanguageData->m_messageFont.bold;
+		}
+		if (!TheGlobalLanguageData->m_militaryCaptionTitleFont.name.isEmpty())
+		{
+			m_militaryCaptionTitleFont = TheGlobalLanguageData->m_militaryCaptionTitleFont.name;
+			m_militaryCaptionTitlePointSize = TheGlobalLanguageData->m_militaryCaptionTitleFont.size;
+			m_militaryCaptionTitleBold = TheGlobalLanguageData->m_militaryCaptionTitleFont.bold;
+		}
+		if (!TheGlobalLanguageData->m_militaryCaptionFont.name.isEmpty())
+		{
+			m_militaryCaptionFont = TheGlobalLanguageData->m_militaryCaptionFont.name;
+			m_militaryCaptionPointSize = TheGlobalLanguageData->m_militaryCaptionFont.size;
+			m_militaryCaptionBold = TheGlobalLanguageData->m_militaryCaptionFont.bold;
+		}
+		if (!TheGlobalLanguageData->m_superweaponCountdownNormalFont.name.isEmpty())
+		{
+			m_superweaponNormalFont = TheGlobalLanguageData->m_superweaponCountdownNormalFont.name;
+			m_superweaponNormalPointSize = TheGlobalLanguageData->m_superweaponCountdownNormalFont.size;
+			m_superweaponNormalBold = TheGlobalLanguageData->m_superweaponCountdownNormalFont.bold;
+		}
+		if (!TheGlobalLanguageData->m_superweaponCountdownReadyFont.name.isEmpty())
+		{
+			m_superweaponReadyFont = TheGlobalLanguageData->m_superweaponCountdownReadyFont.name;
+			m_superweaponReadyPointSize = TheGlobalLanguageData->m_superweaponCountdownReadyFont.size;
+			m_superweaponReadyBold = TheGlobalLanguageData->m_superweaponCountdownReadyFont.bold;
+		}
+		if (!TheGlobalLanguageData->m_namedTimerCountdownNormalFont.name.isEmpty())
+		{
+			m_namedTimerNormalFont = TheGlobalLanguageData->m_namedTimerCountdownNormalFont.name;
+			m_namedTimerNormalPointSize = TheGlobalLanguageData->m_namedTimerCountdownNormalFont.size;
+			m_namedTimerNormalBold = TheGlobalLanguageData->m_namedTimerCountdownNormalFont.bold;
+		}
+		if (!TheGlobalLanguageData->m_namedTimerCountdownReadyFont.name.isEmpty())
+		{
+			m_namedTimerReadyFont = TheGlobalLanguageData->m_namedTimerCountdownReadyFont.name;
+			m_namedTimerReadyPointSize = TheGlobalLanguageData->m_namedTimerCountdownReadyFont.size;
+			m_namedTimerReadyBold = TheGlobalLanguageData->m_namedTimerCountdownReadyFont.bold;
+		}
+	}
+
+	// create the tactical view
+	if (TheDisplay)
+	{
+		TheTacticalView = createView();
+		TheTacticalView->init();
+		TheDisplay->rva0025C134(TheTacticalView);
+
+		// the tactical display is the full screen width and the top of the screen
+		TheTacticalView->setWidth(TheDisplay->getWidth());
+		TheTacticalView->setHeight(TheDisplay->getHeight() * 0.77f);
+	}
+	TheTacticalView->setDefaultView(0.0f, 0.0f, 1.0f);
+
+	createControlBar();
+
+	// create the replay control window
+	createReplayControl();
+
+	// create the command bar
+	TheControlBar = new ControlBar;
+	TheControlBar->init();
+
+	m_windowLayouts.clear();
+
+	createPalantir();
+
+	TheBannerUI = new BannerUI;
+	TheBannerUI->init();
+	TheBannerUI->loadIniFilesFromLegend();
+
+	Rva0043CCC2Get();
+	Rva004E4312GetRoute();
+
+	m_soloNexusSelectedDrawableID = 0;
+}
 
 // FUNCTION: BFME2 0x0029E656 size=257 name=?rva0029E656@InGameUI@@UAAXVAsciiString@@ZZ evidence=?:placeholder tier=A
 void InGameUI::multiplayerMessage(AsciiString stringManagerLabel, ...)
@@ -2493,6 +2585,108 @@ void InGameUI::addNamedTimer(const AsciiString &timerName, const UnicodeString &
 // FUNCTION: BFME2 0x002A5B30 size=942 name=??1InGameUI@@UAE@XZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x002A5EE6 size=678 name=?reset@InGameUI@@UAEXXZ evidence=N:ledger tier=A
+void InGameUI::reset()
+{
+	m_isQuitMenuVisible = FALSE;
+	m_inputEnabled = true;
+	m_engineInputEnabled = true;
+
+	// reset the command bar and the other in-game screens
+	TheControlBar->reset();
+	theRadarWindowOverrideSource->reset();
+	TheBannerUI->reset();
+	Rva0043CCC7Set();
+	rva004E4317();
+
+	setScrolling(false);
+	TheMouse->setMouseText(UnicodeString::TheEmptyString, NULL, NULL);
+	clearSelectionPolygon();
+	m_selectionPolygonActive = false;
+	m_selectionPolygonBounds.lo.x = 0;
+	m_selectionPolygonBounds.lo.y = 0;
+	m_selectionPolygonBounds.hi.x = 0;
+	m_selectionPolygonBounds.hi.y = 0;
+	m_isSelecting = false;
+	m_dragSelecting = false;
+	m_placeIconDrawableIDs.clear();
+	m_noticeDisplay->reset();
+	m_noticeDisplay->resetPosition();
+
+	TheTacticalView->setDefaultView(0.0f, 0.0f, 1.0f);
+
+	Rva004E84ABRun();
+
+	// stop any movie currently playing
+	stopMovie();
+
+	// remove any pending GUI command
+	setGUICommand(NULL);
+
+	// remove any build available status
+	placeBuildAvailable(NULL, NULL);
+
+	// free any message resources allocated
+	freeMessageResources();
+
+	Int i;
+	for (i = 0; i < 20; ++i)
+	{
+		for (_STL::map<AsciiString, _STL::list<SuperweaponInfo *> >::iterator mapIt = m_superweapons[i].begin(); mapIt != m_superweapons[i].end(); ++mapIt)
+		{
+			for (_STL::list<SuperweaponInfo *>::iterator listIt = mapIt->second.begin(); listIt != mapIt->second.end(); ++listIt)
+			{
+				SuperweaponInfo *info = *listIt;
+				::delete info;
+			}
+			mapIt->second.clear();
+		}
+		m_superweapons[i].clear();
+	}
+
+	for (_STL::map<AsciiString, NamedTimerInfo *>::iterator timerIt = m_namedTimers.begin(); timerIt != m_namedTimers.end(); ++timerIt)
+	{
+		NamedTimerInfo *info = timerIt->second;
+		TheDisplayStringManager->freeDisplayString(info->m_displayString);
+		::delete info;
+	}
+	m_namedTimers.clear();
+	m_namedTimerOffsetY = 0.0f;
+	m_namedTimerLastFlashFrame = 0;
+	m_namedTimerUsedFlashColor = TRUE;	// so next one is false
+	m_showNamedTimers = TRUE;
+
+	removeMilitarySubtitle();
+	m_superweaponLastFlashFrame = 0;
+	m_superweaponUsedFlashColor = TRUE;	// so next one is false
+	m_superweaponHiddenByScript = FALSE;
+
+	clearFloatingText();
+	clearWorldAnimations();
+	clearCursorParticles();
+	resetIdleWorker();
+
+	// clear hint lists
+	for (i = 0; i < 25; i++)
+	{
+		m_moveHint[i].pos.zero();
+		m_moveHint[i].frame = 0;
+		m_moveHint[i].expired = true;
+	}
+
+	m_inWaypointMode = false;
+	m_inForceAttackMode = false;
+	m_inForceMoveMode = false;
+	m_8BA = false;
+	m_8C5 = false;
+	m_clientQuiet = false;
+
+	m_windowLayouts.clear();
+
+	m_tooltipsDisabledUntil = 0;
+
+	UpdateDiplomacyBriefingText(AsciiString::TheEmptyString, TRUE);
+	m_notificationBox.get()->rva004E7019();
+}
 
 // FUNCTION: BFME2 0x002A61A9 size=2152 name=??0InGameUI@@QAE@XZ evidence=N:ledger tier=A
 
