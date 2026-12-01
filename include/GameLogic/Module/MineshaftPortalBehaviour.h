@@ -9,6 +9,8 @@
 
 #include <stddef.h>
 #include "Common/GameType.h"
+#include <vector>
+#include "GameLogic/Module/CreateModule.h"
 #include "GameLogic/Module/UpdateModule.h"
 
 class Thing;
@@ -18,7 +20,14 @@ class Xfer;
 // UpdateModule ends at 0x20; this class's members follow it.
 typedef char MineshaftPortalBehaviour_base_size[(sizeof(UpdateModule) == 0x20) ? 1 : -1];
 
-class MineshaftPortalBehaviour : public UpdateModule
+// The one-slot interface at +0x20.
+class MineshaftPortalStartInterface
+{
+public:
+	virtual void Start(Int arg) = 0;
+};
+
+class MineshaftPortalBehaviour : public UpdateModule, public MineshaftPortalStartInterface, public CreateModuleInterface
 {
 public:
 	MineshaftPortalBehaviour(Thing *thing, const ModuleData *moduleData);
@@ -26,12 +35,18 @@ public:
 	virtual NameKeyType getModuleNameKey() const;
 	virtual UpdateSleepTime update();		// UpdateModuleInterface slot 0 (pure in UpdateModule)
 	virtual void xfer(Xfer *xfer);
+	virtual void Start(Int arg);
+	virtual void onCreate() {}
+	virtual void onBuildComplete();
+	virtual void vslot02() {}
+	virtual Bool shouldDoOnBuildComplete() const { return true; }
 
 protected:
 	virtual const char *GetSnapshotName() const;
 
 public:
-	UnsignedByte m_gap0x20[0x18];
+	_STL::vector<Int> m_pending;                   // +0x28
+	Int m_unk0x34;                                 // +0x34
 	Bool m_unk0x38;                                // +0x38; xfer Bool
 	Bool m_unk0x39;                                // +0x39; xfer Bool
 protected:

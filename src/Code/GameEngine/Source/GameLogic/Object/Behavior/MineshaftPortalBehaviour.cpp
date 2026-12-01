@@ -56,6 +56,13 @@ void MineshaftPortalBehaviourModuleData::buildFieldParse(MultiIniFieldParse &par
 // FUNCTION: BFME2 0x00372F56 size=41 name=?rva00372F56@Rva00372F00@@QAEXXZ evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x00373096 size=96 name=??0MineshaftPortalBehaviour@@QAE@PAVThing@@PBVModuleData@@@Z evidence=N:ledger tier=B hypothesis:K
+MineshaftPortalBehaviour::MineshaftPortalBehaviour(Thing *thing, const ModuleData *moduleData)
+	: UpdateModule(thing, moduleData)
+{
+	m_unk0x34 = 0;
+	m_unk0x38 = false;
+	m_unk0x39 = true;
+}
 
 // FUNCTION: BFME2 0x003730F6 size=6 name=?Rva003730F6Get@@YAHXZ evidence=?:placeholder tier=B hypothesis:cohesion
 const char *MineshaftPortalBehaviour::GetSnapshotName() const
