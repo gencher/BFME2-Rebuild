@@ -1147,7 +1147,7 @@ GameWindow *GameWindowManager::duplicateGadget(GameWindow *source, Int id)
 
 	GameWindowCreationData view;
 	source->snapshotCreateView(&view, true);
-	view.parent = (GameWindow *)id;
+	view.id = id;
 
 	void *userData = source->winGetUserData();
 	void *data = NULL;
