@@ -30,10 +30,13 @@
 #include "GameLogic/Module/WorkerAIUpdateModuleData.h"
 
 class Thing;
+class ThingTemplate;
+class Player;
 class ModuleData;
 class Object;
 class Xfer;
 class Snapshot;
+class AudioEventRTS;
 class WorkerStateMachine;
 class DozerPrimaryStateMachine;
 class SupplyTruckStateMachine;
@@ -42,7 +45,7 @@ class SupplyTruckStateMachine;
 class WorkerAIInterface
 {
 public:
-	virtual void vslot0() = 0;													// 0, 0x004AAD69
+	virtual void exitingSupplyTruckState() = 0;									// 0, 0x004AAD69
 };
 typedef char WorkerAIInterface_size[(sizeof(WorkerAIInterface) == 0x4) ? 1 : -1];
 
@@ -62,10 +65,28 @@ public:
 
 	virtual NameKeyType getModuleNameKey() const;
 	virtual UpdateSleepTime update();
-	virtual void onDelete();													// (shared with DozerAIInterface slot 0)
+	virtual void loadPostProcess() { AIUpdateInterface::loadPostProcess(); }	// slot 1: a forwarder to AIUpdateInterface's
+	virtual void onDelete();
+	virtual Object *construct(const ThingTemplate *what, const Coord3D *pos, Real angle,
+		Player *owningPlayer, Bool isRebuild, Int unknown);						// AIUpdateInterface slot 126 and interface slot 4, 0x004A9FAF													// (shared with DozerAIInterface slot 0)
 
 	// DozerAIInterface
+	virtual Real getRepairHealthPercentPerSecond() const { return getWorkerAIUpdateModuleData()->m_repairHealthPercentPerSecond; }	// slot 1
 	virtual DozerTask getMostRecentCommand();
+	virtual Bool isAnyTaskPending();											// slot 8
+	virtual DozerTask getCurrentTask() const { return m_currentTask; }			// slot 9
+	virtual void setCurrentTask(DozerTask task) { m_currentTask = task; }		// slot 10
+	virtual void setBuildSubTask(DozerBuildSubTask subTask) { m_buildSubTask = subTask; }	// slot 18
+	virtual DozerBuildSubTask getBuildSubTask() { return (DozerBuildSubTask)m_buildSubTask; }	// slot 19
+	virtual void createBridgeScaffolding(Object *bridgeTower);					// slot 21
+	virtual void removeBridgeScaffolding(Object *bridgeTower);					// slot 22
+	virtual void startBuildingSound(const AudioEventRTS *sound, Int constructionSiteID);	// slot 23, 0x004A9E3E
+	virtual void createPhantomStructure(const ThingTemplate *what, Player *owningPlayer, const Coord3D *pos, Real angle) {}	// slot 25
+	virtual void makePhantomStructureReal() {}									// slot 26
+	virtual void destroyPhantomStructure() {}									// slot 27
+	virtual Object *getPhantomStructure() { return 0; }							// slot 28
+	virtual Object *getPhantomStructure2() { return 0; }						// slot 29
+	virtual Int vslot30() { return 0; }											// slot 30
 	virtual Bool isTaskPending(DozerTask task);
 	virtual ObjectID getTaskTarget(DozerTask task);
 	virtual void newTask(DozerTask task, Object *target);
@@ -74,10 +95,19 @@ public:
 	virtual void internalTaskCompleteOrCancelled(DozerTask task);
 	virtual const Coord3D *getDockPoint(DozerTask task, DozerDockPoint point);
 	virtual Bool canAcceptNewRepair(Object *obj);
+	virtual void privateIdle(CommandSourceType source);							// slot 24, a forwarder to AIUpdateInterface's
+	virtual void exitingSupplyTruckState();										// WorkerAIInterface slot 0, 0x004AAD69
 	virtual void aiDoCommand(const AICommandParms *parms);						// (AICommandInterface slot 0, at +0x20)
 
 	// SupplyTruckAIInterface (+0x3E8; bodies take the interface as this)
+	virtual Int getNumberBoxes() const { return m_carriedSupplyBoxes; }			// SupplyTruckAIInterface slot 0
+	virtual Int getMaxBoxes() const;											// SupplyTruckAIInterface slot 1, 0x004A9B85
 	virtual Bool loseOneBox();
+	virtual Bool gainOneBox(Int remainingStock);								// SupplyTruckAIInterface slot 3
+	virtual Bool isAvailableForSupplying() const { return true; }				// SupplyTruckAIInterface slot 4
+	virtual ObjectID getPreferredDockID() const { return m_unk0x4A4; }			// SupplyTruckAIInterface slot 15
+	virtual Bool getUnknownPosition(Coord3D *pos) const;						// SupplyTruckAIInterface slot 16, 0x004A9BB7
+	virtual Int unknownQuery18() { return m_unk0x4B8; }							// SupplyTruckAIInterface slot 18
 	virtual Bool isForcedIntoWantingState() const;
 	virtual Bool getHarvestTrees() const;										// 0x004A973B
 	virtual Real getHarvestActivationRange() const;								// 0x004A9748
@@ -102,6 +132,7 @@ protected:
 	virtual void privateDock(Object *obj, CommandSourceType cmdSource);				// 51, 0x004A9774
 	virtual void privateHarvest(const Coord3D *pos, CommandSourceType cmdSource);	// 52, 0x004A979F
 	virtual void privateRepair(Object *obj, CommandSourceType cmdSource);			// 44, 0x004A9BDE
+	virtual ~WorkerAIUpdate();
 	virtual void privateResumeConstruction(Object *obj, CommandSourceType cmdSource);	// 45, the same body as DozerAIUpdate's 0x00488B1A (folded)
 	Bool findGoodBuildOrRepairPosition(const Object *me, const Object *target, Coord3D &pos);
 	Object *findGoodBuildOrRepairPositionAndTarget(Object *me, Object *target, Coord3D &pos);
@@ -121,7 +152,7 @@ public:
 	DozerTaskRecord m_tasks[3];													// +0x3F0, +0x3F8, +0x400 (interface +0xC)
 	DozerTask m_currentTask;													// +0x408, -1 in the constructor
 	DozerDockPointRecord m_dockPoints[3][3];									// +0x40C, [task][point]
-	Int m_unk0x49C;																// +0x49C, four raw bytes in xfer
+	Int m_buildSubTask;																// +0x49C, four raw bytes in xfer
 	Int m_carriedSupplyBoxes;																// +0x4A0; removeSupplyBox decrements this and updates the drawable box count
 	ObjectID m_unk0x4A4;														// +0x4A4, xfer'd through XferObjectID
 	Coord3D m_playerHarvestPosition;		// Last harvest location requested by the player.

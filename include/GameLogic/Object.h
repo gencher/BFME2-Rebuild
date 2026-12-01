@@ -594,6 +594,7 @@ public:
 	void setWeaponSetFlagForHorde(WeaponSetType flag);	// sets the flag on the horde leader and on every member of its horde
 	void clearWeaponSetFlagForHorde(WeaponSetType flag);	// clears it the same way
 	void rva0028CFB2(const int *clear, const int *set);
+	void clearAndSetModelConditionFlags(const ModelConditionFlags &clear, const ModelConditionFlags &set);	// 0x0028CFB2, the same body through the typed flag sets
 	void rva0028AE6D();
 	// Ends every disabled type whose timer has run out, and clears the model condition the first type sets.
 	void checkDisabledStatus();

@@ -105,6 +105,7 @@ public:
 	virtual Bool loadMap(const AsciiString &filename, ChunkInputStream *pStrm, Bool query, Bool addWaypoints);	// slot 4
 	virtual void newMap(Bool saveGame);							// slot 5, 0x00284290
 	virtual Real getGroundHeight(Real x, Real y, Coord3D *normal = 0) const;	// slot 6, 0x0027CE9A
+	void flattenTerrain(Object *obj);							// 0x0028458F
 	virtual Real getLayerHeight(Real x, Real y, PathfindLayerEnum layer, Coord3D *normal = 0, Bool clip = true) const;	// slot 7, 0x0027CEBC
 	virtual void activeBoundaryExtent(Region3D *extent) const = 0;		// slot 8
 	virtual void largestBoundaryExtent(Region3D *extent) const = 0;		// slot 9

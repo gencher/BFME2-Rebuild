@@ -6,7 +6,9 @@
 #ifndef BFME2_REBUILDHOLESTATUSMASK_H
 #define BFME2_REBUILDHOLESTATUSMASK_H
 
-class Rva00346BC0
+#include "Common/CreateMask.h"
+
+class Rva00346BC0 : public CreateMask
 {
 public:
 	Rva00346BC0() {}
@@ -17,7 +19,6 @@ public:
 	// 0x0023DA79 (map placeholder ?rva0023DA79@Rva0023DA79@@QAEPAV1@HH@Z, out of line, returns this): a mask holding one status;
 	// Object::setStatus 0x0023DB0E builds (0, bit) with it for the status setter 0x0028CDEB.
 	Rva00346BC0(int unused, int bit);
-	unsigned m_bits[4];
 };
 
 class Rva00391F4E : public Rva00346BC0
