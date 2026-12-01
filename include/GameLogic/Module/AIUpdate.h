@@ -325,6 +325,7 @@ public:
 	void ignoreObstacleID(ObjectID id);	// stores the id at +0x164 (out of line; defined with the other AIUpdateInterface rows)
 	void setCanPathThroughUnits(Bool canPath) { m_canPathThroughUnits = canPath; }
 	Bool isWaitingForPath() const { return m_waitingForPath; }
+	Bool isBlockedAndStuck() const { return m_unk0x16C > 0; }
 	Bool hasDesiredAngle() const;	// 0x0033F8D4: m_unk0x1A0 != FLT_MAX (AIFaceDirectionState::onEnter 0x00342572; map ?rva0033F8D4@AIUpdateInterface@@QBE_NXZ, ?:placeholder)
 	Path *getPath() { return m_path; }		// inline (Zero Hour's): AIMoveAwayPanicState::update 0x00347B3D reads +0x140 in place
 	AIStateMachine *getStateMachine() { return m_stateMachine; }	// inline (AIGuardRetaliateState::onEnter 0x003463DA reads +0x30)	// inline in AIInternalMoveToState::computePath
