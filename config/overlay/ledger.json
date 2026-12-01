@@ -3680,6 +3680,25 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
+    },
+    {
+      "id": "textureremapstruct-ctor-fold",
+      "rva": "0x00672310",
+      "op": "add_name",
+      "name": "??0TextureRemapStruct@MaterialRemapperClass@@QAE@XZ",
+      "change": "add accepted name: the 16-byte constructor that zeroes two pointers is also MaterialRemapperClass::TextureRemapStruct's constructor (two TextureAsset handles); the vector constructor 0x00A72310 is passed to by MaterialRemapperClass::MaterialRemapperClass",
+      "pin": {
+        "size": 16,
+        "role": "comdat",
+        "name": "??0?$_Bit_iter@U_Bit_reference@_STL@@PAU12@@_STL@@QAE@XZ"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x00672310 is 'mov eax,ecx; mov [eax],0; mov [eax+4],0; ret'. MaterialRemapperClass::MaterialRemapperClass 0x0016EF20 passes it (with the destructor 0x0016EBA0, ??1TextureRemapStruct) to the vector constructor helper 0x00A29512 for the 8-byte texture remap records, whose members are two zero-initialised TextureAsset handles",
+        "verified": "verify_tu laptop/t5 matinfo.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "matinfo.cpp 0x0016EF20 MaterialRemapperClass::MaterialRemapperClass WRONG_REFERENCE (bytes equal; reference 0x00672310 named _Bit_iter ctor)",
+      "after": "matinfo.cpp 0x0016EF20 MATCH"
     }
   ]
 }
