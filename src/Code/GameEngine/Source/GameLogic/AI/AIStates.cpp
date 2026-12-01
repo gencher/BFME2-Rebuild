@@ -439,6 +439,20 @@ void chooseNormalLocomotorSet(const Object *object)
 }
 
 // FUNCTION: BFME2 0x0033FA8E size=91 name=?isSamePosition@@YA_NPBVCoord3D@@00@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=B hypothesis:cohesion
+static Bool isSamePosition(const Coord3D *ourPos, const Coord3D *prevTargetPos, const Coord3D *curTargetPos)
+{
+	Coord3D diff;
+	diff.x = curTargetPos->x - prevTargetPos->x;
+	diff.y = curTargetPos->y - prevTargetPos->y;
+	Coord3D toTarget;
+	toTarget.x = curTargetPos->x - ourPos->x;
+	toTarget.y = curTargetPos->y - ourPos->y;
+	const Real TOLERANCE_FACTOR = 1.0f / (10.0f * 10.0f);
+	Real toleranceSqr = (toTarget.x * toTarget.x + toTarget.y * toTarget.y) * TOLERANCE_FACTOR;
+	if (diff.x * diff.x + diff.y * diff.y > toleranceSqr)
+		return false;
+	return true;
+}
 
 // FUNCTION: BFME2 0x0033FAF4 size=6 name=?name@Rva0033FAF4Named@@QBEPBDXZ evidence=?:placeholder tier=A
 // Slot 2 of AttackStateMachine's table 0x00811A68 (placeholder row; the class is the table's, the string its name).
@@ -2353,6 +2367,41 @@ StateReturnType AICowerState::onEnter()
 }
 
 // FUNCTION: BFME2 0x00344635 size=276 name=?canPursue@@YA_NPAVObject@@PAVWeapon@@0@Z evidence=N:ledger tier=A
+static Bool canPursue(Object *source, Weapon *weapon, Object *victim)
+{
+	if (!victim->m_physics)
+		return false;
+	if (source->testStatus(OBJECT_STATUS_HORDE_MEMBER) && source->getContainedBy())
+		return false;
+	AIUpdateInterface *ai = source->getAI();
+	if (!ai)
+		return false;
+	if (ai->getWhichTurretForCurWeapon() == TURRET_INVALID)
+		return false;
+	if (TheAI->getAiData()->m_aiCrushesInfantry)
+	{
+		if (source->getControllingPlayer() && source->getControllingPlayer()->m_playerType == 1
+			&& source->rva0029493F(victim, 2))
+			return true;
+	}
+	if (weapon->isTooClose(source, victim))
+		return false;
+	Real ourMaxSpeed = source->getAI()->getCurLocomotorSpeed();
+	Real victimSpeed = victim->getLocomotorSpeed();
+	if (victimSpeed >= ourMaxSpeed)
+		return false;
+	if (victimSpeed < ourMaxSpeed * 0.1f)
+		return false;
+	Real dx = victim->getPosition()->x - source->getPosition()->x;
+	Real dy = victim->getPosition()->y - source->getPosition()->y;
+	const Coord3D *victimDirection = victim->getUnitDirectionVector2D();
+	Coord3D victimDirectionVector;
+	victimDirectionVector.x = victimDirection->x;
+	victimDirectionVector.y = victimDirection->y;
+	if (dx * victimDirectionVector.x + dy * victimDirectionVector.y < 0.0f)
+		return false;
+	return true;
+}
 
 // FUNCTION: BFME2 0x00344749 size=636 name=?rva00344749@@YA_NPAVCoord3D@@PAVObject@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
@@ -2408,6 +2457,43 @@ void AIAttackMeleeHordeWaitState::onExit(StateExitType status)
 }
 
 // FUNCTION: BFME2 0x00345246 size=333 name=?computePath@AIAttackPursueTargetState@@MAE_NXZ evidence=N:ledger tier=A
+Bool AIAttackPursueTargetState::computePath()
+{
+	CRITTER_DESYNC_LOG("CritterDesync: ComputePath12");
+	Bool forceRepath = false;
+	if (getMachineOwner()->isMobile() == false)
+		return false;
+	AIUpdateInterface *ai = getMachineOwner()->getAI();
+	if (ai->isBlockedAndStuck())
+		return false;
+	if (m_waitingForPath)
+		return true;
+	if (!forceRepath && ai->getPath() == NULL && !ai->isWaitingForPath())
+		forceRepath = true;
+	if (!forceRepath && TheGameLogic->getFrame() - m_approachTimestamp < (UnsignedInt)BfmeLogicFramesPerSecond)
+		return true;
+	m_approachTimestamp = TheGameLogic->getFrame();
+	if (getMachineGoalObject())
+	{
+		Object *source = getMachineOwner();
+		if (!forceRepath && isSamePosition(source->getPosition(), &m_prevVictimPos, getMachineGoalObject()->getPosition()))
+			return true;
+		Weapon *weapon = const_cast<Weapon *>(source->getCurrentWeapon());
+		if (!weapon)
+			return false;
+		if (!canPursue(source, weapon, getMachineGoalObject()))
+			return false;
+		m_prevVictimPos = *getMachineGoalObject()->getPosition();
+		CRITTER_DESYNC_LOG("CritterDesync: setAdjustDestination(TRUE) 26");
+		m_adjustDestinations = true;
+		m_goalPosition = m_prevVictimPos;
+		ai->requestPath(&m_goalPosition, false);
+		m_waitingForPath = ai->isWaitingForPath();
+		m_stopIfInRange = false;
+		return true;
+	}
+	return false;
+}
 
 // FUNCTION: BFME2 0x00345393 size=1049 name=?computePath@AIAttackMeleeApproachState@@MAE_NXZ evidence=N:ledger tier=A
 
