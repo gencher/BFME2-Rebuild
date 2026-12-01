@@ -16,6 +16,8 @@ class GameWindow;
 class GameInfoTarget;
 class MapMetaData;
 class GameSlot;
+class Image;
+class AsciiString;
 struct PlayerPosition;
 
 class AptMapPreview
@@ -66,5 +68,7 @@ public:
 	int m_x6C;															// +0x6C
 };
 typedef char AptMapPreviewSizeCheck[sizeof(AptMapPreview)==0x70 ? 1 : -1];
+
+Image *bfmeCreateMapPictureImage(const AsciiString &mapName);	// 0x0057CDC3: the map's _pic.tga as an Image, or null when the file is missing
 
 #endif

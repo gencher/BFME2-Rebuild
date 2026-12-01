@@ -26,6 +26,7 @@ static const char *imageStatusNames[] =
 class INI;
 class TextureClass;
 class TextureAsset;
+class MapPictureTexture;
 struct FieldParse;
 extern const FieldParse m_imageFieldParseTable[];
 // Target ctor2D8FE4, allocations4E8C3/57CE45: size34, no observed base.
@@ -48,6 +49,7 @@ public:
     const ICoord2D *getImageSize() const { return &m_imageSize; }
     int getImageWidth() const { return m_imageSize.x; }
     int getImageHeight() const { return m_imageSize.y; }
+    void bfmeSetTexture(const MapPictureTexture &texture);
     unsigned int setStatus(unsigned int);
     unsigned int clearStatus(unsigned int);
     unsigned int getStatus() const { return m_status; }
