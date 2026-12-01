@@ -73,6 +73,16 @@
 #include "GameLogic/LivingWorldRegion.h"
 #include "GameLogic/LivingWorldPlayer.h"
 #include "GameClient/MapMetaData.h"
+#include "GameLogic/FPModeScope.h"
+#include "GameLogic/FPUControl.h"
+#include "Common/GameAudio.h"
+#include "GameLogic/Waypoint.h"
+#include "GameLogic/BuffLogic.h"
+#include "GameLogic/InvisibilityManager.h"
+#include "collisionmanager/CollisionManager.h"
+#include "Common/StatsCollector.h"
+#include "GameClient/Water.h"
+#include "GameClient/GameWindowTransitionsHandler.h"
 
 extern LivingWorldLogic *TheLivingWorldLogic;
 
@@ -367,6 +377,14 @@ void GameLogic::loadMapINI(AsciiString mapName)
 // FUNCTION: BFME2 0x0023E628 size=396 name=?rva0023E628@GameLogic@@QAEXVAsciiString@@@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0023E7B4 size=37 name=?rva0023E7B4@Rva0023E7B4@@QAEPAXG@Z evidence=?:placeholder tier=A
+ObjectTOCEntry *GameLogic::findTOCEntryById(UnsignedShort id)
+{
+	for (ObjectTOCList::iterator it = m_objectTOC.begin(); it != m_objectTOC.end(); ++it)
+		if ((*it).id == id)
+			return &(*it);
+	return NULL;
+}
+
 
 // FUNCTION: BFME2 0x0023E7D9 size=97 name=?rva0023E7D9@Rva0023E7D9@@QAEXXZ evidence=?:placeholder tier=A
 
@@ -890,6 +908,8 @@ void GameLogic::QueueForNotifyPathfindCellChanged(Object *obj)
 }
 
 // FUNCTION: BFME2 0x00241C75 size=1408 name=?placeNetworkBuildingsForPlayer@@YAXHPBVGameSlot@@PAVPlayer@@PBVPlayerTemplate@@@Z evidence=N:ledger tier=A
+void placeNetworkBuildingsForPlayer(Int slotNum, const GameSlot *pSlot, Player *pPlayer, const PlayerTemplate *pTemplate);
+
 
 // FUNCTION: BFME2 0x002421F5 size=494 name=?startNewGame_PlaceMPBuildings@GameLogic@@QAEX_NPAH@Z evidence=N:ledger tier=A
 
@@ -1167,8 +1187,96 @@ void GameLogic::destroyAllObjectsImmediate()
 // FUNCTION: BFME2 0x00243EE7 size=957 name=?init@GameLogic@@UAEXXZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x002442A4 size=538 name=?reset@GameLogic@@UAEXXZ evidence=N:ledger tier=A
+void GameLogic::reset()
+{
+	FPModeScope fpMode;
+
+	m_thingTemplateBuildableOverrides.clear();
+	m_controlBarOverrides.clear();
+
+	// set the hash to be rather large
+	m_objHash.clear();
+	m_objHash.resize(8192);
+
+	m_unk0x11D = FALSE;
+	m_gamePaused = FALSE;
+	m_unk0x125 = FALSE;
+	m_unk0x126 = TRUE;
+	m_unk0x127 = TRUE;
+	m_unk0x9F = TRUE;
+	setFPMode();
+
+	m_unk0x154 = 0;
+	m_unk0x158 = 0;
+	m_unk0x15C = 0;
+	m_unk0x160 = 0;
+
+	// destroy all objects
+	destroyAllObjectsImmediate();
+
+	m_unk0x10C = 1;
+	m_frameObjectsChangedTriggerAreas = 0;
+
+	TheGhostObjectManager->reset();
+	ThePartitionManager->reset();
+	TheShroudManager->reset();
+	TheCollisionManager->reset();
+	TheTaintManager->reset();
+	TheTerrainLogic->reset();
+	TheAI->reset();
+	TheScriptEngine->reset();
+	if (m_terrainResourceManager)
+		m_terrainResourceManager->rva0035A1D8();
+	if (m_dotManager)
+		m_dotManager->rva0043B725();
+	if (m_manager178)
+		m_manager178->reset();
+	TheLargeGroupAudio->reset();
+	TheBuffLogic->reset();
+
+	for (Int i = 0; i < MAX_SLOTS; ++i)
+	{
+		m_progressComplete[i] = FALSE;
+		m_progressCompleteTimeout[i] = 0;
+	}
+	m_unk0x150 = FALSE;
+
+	if (TheStatsCollector)
+	{
+		delete TheStatsCollector;
+		TheStatsCollector = NULL;
+	}
+
+	// clear any table of contents we have
+	m_objectTOC.clear();
+
+	rva00240E18(FALSE);
+
+	m_unk0xA0 = -1;
+	m_isScoringEnabled = TRUE;
+	m_showBehindBuildingMarkers = TRUE;
+	m_drawIconUI = TRUE;
+	m_showDynamicLOD = TRUE;
+	m_unk0xA4 = 1;
+
+	// Clean up any water transparency overrides that were generated for this map.
+	WaterTransparencySetting *wt = (WaterTransparencySetting *)TheWaterTransparency.getNonOverloadedPointer();
+	TheWaterTransparency = (WaterTransparencySetting *)wt->deleteOverrides();
+
+	m_unk0x94 = 0;
+	m_unk0x17C = 0;
+	rva0023E7D9();
+	m_unk0x71 = FALSE;
+	rva00376D49();
+	m_unk0x44 = FALSE;
+	m_frame = 0;
+	m_unk0x2A4 = 2;
+}
+
 
 // FUNCTION: BFME2 0x002444BE size=926 name=?populateRandomSideAndColor@@YAXPAVGameInfo@@@Z evidence=N:ledger tier=A
+void populateRandomSideAndColor(GameInfo *game);
+
 
 // FUNCTION: BFME2 0x0024485C size=1108 name=?populateRandomStartPosition@@YAXPAVGameInfo@@@Z evidence=N:ledger tier=A
 template <class T> inline T sqr(T v) { return v * v; }
@@ -1599,6 +1707,17 @@ void GameLogic::setBuildableStatusOverride(const ThingTemplate *tmpl, BuildableS
 }
 
 // FUNCTION: BFME2 0x00246F8E size=73 name=?rva00246F8E@GameLogic@@QAE_NABVAsciiString@@HPAPBVCommandButton@@@Z evidence=?:placeholder tier=A
+Bool GameLogic::getCommandButtonOverride(const AsciiString &commandSetName, Int slot, const CommandButton **button)
+{
+	ControlBarOverrideMap::iterator it = m_controlBarOverrides.find(_STL::make_pair(slot, commandSetName));
+	if (it != m_controlBarOverrides.end())
+	{
+		*button = (*it).second;
+		return true;
+	}
+	return false;
+}
+
 
 // FUNCTION: BFME2 0x002470AE size=714 name=??0GameLogic@@QAE@XZ evidence=N:ledger tier=A
 
