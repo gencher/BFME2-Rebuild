@@ -226,6 +226,7 @@ public:
  void rva00275DCE(Int,Real,Real,Real);
  DrawableAudioEvent rva00274CD8(const AsciiString &);
  Bool isDrawableEffectivelyHidden() const; // 0x00270260
+ void drawIconUI(); // 0x00278DFE: the health bar, veterancy and other icons over the drawable (Zero Hour's name)
  ClientUpdateModule *findClientUpdateModule(NameKeyType key); // 0x0027449C (the client update module with that name key, or NULL)
  void rva002791E7(const ModelConditionFlags &flags, UnsignedInt a, UnsignedInt b);	// 0x002791E7 (Object::rva0028AE6D hands it the object's conditions, 0, 0)
  void updateDrawable(); // 0x0027566B (StealthUpdate::changeVisualDisguise 0x00374BC8)

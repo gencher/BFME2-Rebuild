@@ -33,6 +33,7 @@ public:
 	void Flush(RenderInfoClass &rinfo);
 	W3DDynamicLight *getADynamicLight();
 	void setCustomPassMode(Int mode) { m_customPassMode = mode; }	// Zero Hour's name
+	Int getCustomPassMode() { return m_customPassMode; }	// Zero Hour's name
 	void setGlobalLight(LightClass *light, Int lightIndex);		// 0x0006E52A (Zero Hour's name)
 	void setInfantryLight(LightClass *light, Int lightIndex);	// 0x0006E567: the matching light of the infantry environment
 
