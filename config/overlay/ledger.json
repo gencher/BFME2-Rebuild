@@ -3699,6 +3699,26 @@
       },
       "before": "matinfo.cpp 0x0016EF20 MaterialRemapperClass::MaterialRemapperClass WRONG_REFERENCE (bytes equal; reference 0x00672310 named _Bit_iter ctor)",
       "after": "matinfo.cpp 0x0016EF20 MATCH"
+    },
+    {
+      "id": "materialinfo-add-texture-handle",
+      "rva": "0x0016FBF0",
+      "op": "set_name",
+      "replace": true,
+      "name": "?Add_Texture@MaterialInfoClass@@QAEHABVTextureAsset@@@Z",
+      "change": "replace the primary name: the ledger spells the argument and the result as void pointers; it is MaterialInfoClass::Add_Texture(const TextureAsset &), which appends the handle to the texture vector at +0x20 and returns the previous count (the index of the new entry)",
+      "pin": {
+        "size": 23,
+        "role": "owned",
+        "name": "?Add_Texture@MaterialInfoClass@@QAEPAXPAX@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "retail 0x0016FBF0 loads the vector's count at +0x30, calls the vector Add 0x0016F8F0 on this+0x20 with the argument and returns the loaded count; the header's Textures is DynamicVectorClass<TextureAsset> at +0x20, and its sibling MaterialCollectorClass::Add_Texture takes a const TextureAsset &",
+        "verified": "verify_tu laptop/t5 matinfo.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "matinfo.cpp 0x0016FBF0 MISNAMED (bytes equal; compiled ?Add_Texture@MaterialInfoClass@@QAEHABVTextureAsset@@@Z)",
+      "after": "matinfo.cpp 0x0016FBF0 MATCH"
     }
   ]
 }
