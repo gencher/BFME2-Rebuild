@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include "Common/Coord2D.h"
 #include "GameClient/AptGuiFX.h"
+#include "GameClient/AptFunctionTarget.h"
 #include "GameClient/AptMessageBox.h"
 #include "GameClient/AptMessenger.h"
 #include "GameClient/AptPlayer.h"
@@ -83,6 +84,10 @@ void AptGuiFX::OnInitialized(const char *)
 // FUNCTION: BFME2 0x00380A75 size=11 name=?rva00380A75@Rva00380A75@@QAEXH@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x00380A98 size=25 name=?bfmeGoDD@BfmeThingDD@@QAEXHHHH@Z evidence=N:ledger tier=A
+void AptFunctionTarget::call(int first, int second, int third, int fourth)
+{
+	m_function(first, second, third, fourth);
+}
 
 // FUNCTION: BFME2 0x00380B0C size=274 name=?Init@AptGuiFX@@SAXXZ evidence=N:ledger tier=A
 
