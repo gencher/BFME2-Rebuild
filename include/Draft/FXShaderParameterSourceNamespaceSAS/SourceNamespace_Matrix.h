@@ -3,13 +3,27 @@
 #pragma once
 #include <stddef.h>
 class FXShaderParameterBinder;
+class Matrix4x4;
 namespace FXShaderParameterSourceNamespaceSAS {
 #pragma pack(push,1) // DRAFT layout policy; all known offsets asserted below
 class SourceNamespace_Matrix {
 public:
   virtual void vfunc_0x00(); // slot=0x0 target=0x001F45C3 mangled=??_GRva000E14BD@@UAEPAXI@Z
   virtual void ResolveBindings(char const *, char const *, FXShaderParameterBinder *); // slot=0x4 target=0x0014FC48 mangled=?ResolveBindings@SourceNamespace_Matrix@FXShaderParameterSourceNamespaceSAS@@UAEXPBD0PAVFXShaderParameterBinder@@@Z
-  virtual void vfunc_0x08(); // slot=0x8 target=0x0003B810 mangled=__purecall
+  virtual void slot02(Matrix4x4 &matrix) = 0; // slot=0x8 target=0x0003B810 mangled=__purecall
+};
+
+// The camera matrices the shader parameters read from the device.
+class SourceNamespace_Camera {
+public:
+  class Matrix_WorldToView : public SourceNamespace_Matrix {
+  public:
+    virtual void slot02(Matrix4x4 &matrix);
+  };
+  class Matrix_Projection : public SourceNamespace_Matrix {
+  public:
+    virtual void slot02(Matrix4x4 &matrix);
+  };
 };
 #pragma pack(pop)
 }
