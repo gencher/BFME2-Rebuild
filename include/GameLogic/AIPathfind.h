@@ -402,6 +402,9 @@ struct PathfindCellCostCompare
 // The surfaces a locomotor needs to enter a cell of each type (a table in
 // retail's data; the accessor is inline and retail keeps its out-of-line copy).
 extern UnsignedInt s_cellTypeSurfaces[];
+// The cells the current search has examined (the searches zero it; the examine callback counts it against the
+// global data's limit of cells to examine towards the goal). The old data ledger's name.
+extern UnsignedInt PathfinderSearchCellsVisited;
 inline UnsignedInt validLocomotorSurfacesForCellType(UnsignedInt type) { return s_cellTypeSurfaces[type]; }
 
 // iterateCircular1 tests (each takes the pathfinder and answers for one cell).
@@ -665,6 +668,8 @@ public:
 	Path * GetHordeUnitPath(Object *, const Coord3D *);	// 0x002f6075 N:ledger
 	Int MoveAlliesAwayFromDestination(Object *, const Coord3D *, const Coord3D *);	// 0x002f714b N:ledger
 	Int ExamineNeighboringCellsForSidewaysAttack(PathfindCell *, const ICoord2D *, Int, const LocomotorSet &, Bool, Bool, Int, ICoord2D *, Object *, Int);	// 0x002f8b00 N:ledger
+	// (Zero Hour's examineNeighboringCells) puts the parent's neighbours on the open list; returns the cells examined.
+	Int examineNeighboringCells(PathfindCell *parentCell, PathfindCell *goalCell, const LocomotorSet &locomotorSet, Bool isHumanPlayer, Bool centerInCell, Int radius, ICoord2D *startCellNdx, Object *obj, Int attackDistance);
 	Path * FindGroundPath(Object *, const Coord3D *, const Coord3D *, Int);	// 0x002f95f6 N:ledger
 	Path * GetMoveAwayFromPath(Object *, Object *, Path *, Object *, Path *);	// 0x002f9dba N:ledger
 	Bool AdjustHordeMeleeDestination(Object *obj, const LocomotorSet &locomotorSet, Coord3D *dest);	// (the map spells the locomotor set void *)
@@ -689,7 +694,7 @@ public:
 	virtual Path *FindAttackPathSideways(Object *obj, const LocomotorSet &locomotorSet, const Coord3D *from, Object *victim, const Coord3D *victimPos, const Weapon *weapon);	// slot 3, 0x002FC9B1
 	virtual Path *FindCollisionFreeQuickPath(Object *obj, const Coord3D *to, PathNode *);	// slot 6, 0x002F64DD
 	const char *name() const;							// 0x002F21EB (the map files the slot-2 body under this name)
-	PathfindCell *getCell(PathfindLayerEnum layer, const Coord3D *pos);	// 0x001E3647 (the map types it with a placeholder return)
+	PathfindCell *getCell(PathfindLayerEnum layer, const Coord3D *pos);	// inline below (the map types it with a placeholder return)
 	void Rva0052F2EC();					// 0x0052F2EC (map placeholder name; ForceMapRecalculation's work)
 	// (map placeholder name) classifies one ground cell against a bridge being added (insert) or removed;
 	// otherCell and height are the cell and height of a bridge layer the bridge connects to.
@@ -787,6 +792,15 @@ inline TightenPathStruct::TightenPathStruct(Pathfinder *pathfinder, Object *obj,
 {
 	Pathfinder::getRadiusAndCenter(m_obj, m_radius, m_centerInCell);
 	m_found = false;
+}
+
+// The cell under pos, NULL outside the map (Zero Hour's getCell for a position). Inline: retail keeps its
+// select-any copy at the start of Locomotor.cpp's object, and the searches calling it keep the address of a local
+// position private across the call, as across a call whose body the compiler knows.
+inline PathfindCell *Pathfinder::getCell(PathfindLayerEnum layer, const Coord3D *pos)
+{
+	ICoord2D cell = worldToCellInExtent(true, pos);
+	return cell.x < 0 ? NULL : getCell(layer, cell.x, cell.y);
 }
 
 // SIZE 0x1D200

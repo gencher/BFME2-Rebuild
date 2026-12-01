@@ -5236,6 +5236,44 @@
       },
       "before": "MISSING",
       "after": "MATCH"
+    },
+    {
+      "id": "pathfinder-findsafepath-virtual",
+      "rva": "0x002FB997",
+      "op": "add_name",
+      "name": "?FindSafePath@Pathfinder@@UAEPAVPath@@PAVObject@@ABVLocomotorSet@@PBVCoord3D@@22M@Z",
+      "change": "add accepted name: FindSafePath is the slot-5 override of PathfindServicesInterface, so its decorated name is virtual (UAE)",
+      "pin": {
+        "size": 596,
+        "role": "owned",
+        "name": "?FindSafePath@Pathfinder@@QAEPAVPath@@PAVObject@@ABVLocomotorSet@@PBVCoord3D@@22M@Z"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "PathfindServicesInterface's table at VA 0x00C05408 (Pathfinder's ctor 0x002F6E22 stores it at +0) lists 0x002FD344, 0x002FA3F1, 0x002FAD13, 0x002FC9B1, 0x002FB558, 0x002FB997, 0x002F64DD: slot 5 is FindSafePath, so Pathfinder's FindSafePath overrides a virtual and decorates UAE (the ledger spells it QAE; the slot-6 target 0x002F64DD is already UAE)",
+        "verified": "verify_tu mac/cr6e pathfinder.cpp --base f1af17e1d --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "MISNAMED (compiled UAE)",
+      "after": "MATCH"
+    },
+    {
+      "id": "pathfinder-patchpath-virtual",
+      "rva": "0x002FB558",
+      "op": "add_name",
+      "name": "?PatchPath@Pathfinder@@UAEPAVPath@@PAVObject@@ABVLocomotorSet@@PAV2@_N@Z",
+      "change": "add accepted name: PatchPath is the slot-4 override of PathfindServicesInterface, so its decorated name is virtual (UAE)",
+      "pin": {
+        "size": 1087,
+        "role": "owned",
+        "name": "?PatchPath@Pathfinder@@QAEPAVPath@@PAVObject@@ABVLocomotorSet@@PAV2@_N@Z"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "PathfindServicesInterface's table at VA 0x00C05408 (Pathfinder's ctor 0x002F6E22 stores it at +0) lists 0x002FD344, 0x002FA3F1, 0x002FAD13, 0x002FC9B1, 0x002FB558, 0x002FB997, 0x002F64DD: slot 4 is PatchPath, so Pathfinder's PatchPath overrides a virtual and decorates UAE (the ledger spells it QAE)",
+        "verified": "verify_tu mac/cr6e pathfinder.cpp --base f1af17e1d --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "MISNAMED (compiled UAE)",
+      "after": "MATCH"
     }
   ]
 }
