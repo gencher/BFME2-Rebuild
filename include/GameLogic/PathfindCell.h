@@ -11,7 +11,8 @@
 // - +0x0C a 32-bit bitfield: the cell type in bits 0..3 (getCell rejects type 5;
 //   IsObstaclePresent tests type 4), the layer in bits 4..9, bit 16 pinched
 //   (setPinched 0x0052E0FC), the top byte kept by 0x0052DED3. Bits 10..15 and
-//   17..22 are not named yet.
+//   17..22 are not named yet (each of 17, 18, 21 and 22 is read as its own one-bit field: the
+//   movement test shifts each down and tests bit 0).
 #pragma once
 #ifndef BFME2_PATHFINDCELL_H
 #define BFME2_PATHFINDCELL_H
@@ -130,7 +131,11 @@ public:
 	UnsignedInt m_layer : 6;						// +0x0C bits 4..9, the cell's PathfindLayerEnum: 0x0052DED3 resets it to 1 (ground), 0x002E8251 compares (word & 0x3F0) with 0x10, 0x002E7ED6 and 0x002ED01E read (word >> 4) & 0x3F
 	UnsignedInt m_unkBits10 : 6;					// +0x0C bits 10..15 (0x0052DED3 clears them with the layer in one dword op)
 	UnsignedInt m_pinched : 1;						// +0x0C bit 16
-	UnsignedInt m_unkBits17 : 6;					// +0x0C bits 17..22
+	UnsignedInt m_unkBit17 : 1;						// +0x0C bit 17 (the classifier's setter; movement checks with check +0x04 refuse it)
+	UnsignedInt m_unkBit18 : 1;						// +0x0C bit 18 (movement checks with check +0x05 refuse it; GetCellType reports it)
+	UnsignedInt m_unkBits19 : 2;					// +0x0C bits 19..20 (movement checks refuse a value above check +0x08)
+	UnsignedInt m_unkBit21 : 1;						// +0x0C bit 21
+	UnsignedInt m_unkBit22 : 1;						// +0x0C bit 22 (movement checks with check +0x0C refuse obstacle cells without it)
 	UnsignedInt m_flag23 : 1;						// +0x0C bit 23 (setFlag23 0x0052E0CE)
 	UnsignedInt m_unkBits24 : 8;					// +0x0C bits 24..31
 
@@ -143,6 +148,14 @@ public:
 	Bool rva0052E001(Bool set);								// bit 17
 	Bool rva0052E0A1(Int value);							// bits 19..20
 	Bool setFlag23(Bool set);								// 0x0052E0CE (provisional name): bit 23
+
+	// Readers of the flag bits (inline: the movement test shifts each flag down and tests bit 0, the
+	// shape of a Bool returned from a one-bit field). Declared after the setters above, which must stay last
+	// among the out-of-line members.
+	Bool getUnkBit17() const { return m_unkBit17; }
+	Bool getUnkBit18() const { return m_unkBit18; }
+	UnsignedInt getUnkBits19() const { return m_unkBits19; }
+	Bool getUnkBit22() const { return m_unkBit22; }
 };
 
 typedef char PathfindCellSize[(sizeof(PathfindCell) == 0x10) ? 1 : -1];

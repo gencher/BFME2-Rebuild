@@ -19,6 +19,9 @@
 #include <math.h>
 #include "WWMath/FloatToLong.h"
 #include "Common/INIBlockParse.h"
+#include "GameLogic/TerrainLogic.h"
+#include "GameLogic/Object/LocomotorTemplate.h"
+#include "GameLogic/Object/Locomotor.h"
 #include "GameLogic/Map/PolygonTrigger.h"
 
 extern Bool ClipLine2D(ICoord2D *p1, ICoord2D *p2, ICoord2D *c1, ICoord2D *c2, IRegion2D *clipRegion);
@@ -214,6 +217,36 @@ template Int Pathfinder::iterateCellsAlongLine<GroundPathPositionStruct>(const C
 // FUNCTION: BFME2 0x002E6DB8 size=12 name=?Rva002E6DB8@@YAIH@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002E6DC4 size=168 name=?rva002E6DC4@Rva002E6DC4@@QAE_NPAX0@Z evidence=?:placeholder tier=A
+Bool Pathfinder::validMovementPosition(const PathfindMoveCheck *check, PathfindCell *cell)
+{
+	if (cell == NULL)
+		return false;
+	if (cell->getUnkBit18() && check->m_unk0x05)
+		return false;
+
+	UnsignedInt type = cell->getType();
+	switch (type)
+	{
+		case PathfindCell::CELL_RUBBLE:
+			if (cell->getLayer() != LAYER_GROUND)
+				return false;
+			break;
+		case PathfindCell::CELL_OBSTACLE:
+			if (cell->getObstacleID() == m_ignoreObstacleID)
+				return true;
+			break;
+	}
+
+	if ((check->m_acceptableSurfaces & validLocomotorSurfacesForCellType(type)) == 0)
+		return false;
+	if (check->m_unk0x04 && cell->getUnkBit17())
+		return false;
+	if (check->m_unk0x0C && !cell->getUnkBit22() && type == PathfindCell::CELL_OBSTACLE)
+		return false;
+	if (check->m_unk0x08 >= 0 && (Int)cell->getUnkBits19() > check->m_unk0x08)
+		return false;
+	return true;
+}
 
 // FUNCTION: BFME2 0x002E6E6C size=19 name=?isGroundOrBridgeLayer@@YAHH@Z evidence=N:ledger tier=A
 int isGroundOrBridgeLayer(int layer)
@@ -259,6 +292,15 @@ void Pathfinder::ForceMapRecalculation()
 }
 
 // FUNCTION: BFME2 0x002E713F size=57 name=?rva002E713F@Rva002E713FOwner@@QAEXXZ evidence=?:placeholder tier=A
+void Pathfinder::updateZones()
+{
+	if (m_map)
+	{
+		if (m_layersChangedByAdd || m_layersChangedByRemove)
+			rva0052F294();
+		m_zoneManager.Update(m_map, m_layers, m_extent);
+	}
+}
 
 // FUNCTION: BFME2 0x002E7178 size=18 name=?AddObjectToPathfindMap@Pathfinder@@QAEXPAVObject@@@Z evidence=N:ledger tier=A
 void Pathfinder::AddObjectToPathfindMap(Object *obj)
@@ -303,6 +345,28 @@ Int ZoneChangeStruct::cellCallback(PathfindCell *, PathfindCell *to, Int toX, In
 }
 
 // FUNCTION: BFME2 0x002E7296 size=158 name=?IsValidMovementTerrain@Pathfinder@@QAE_NW4PathfindLayerEnum@@PBVLocomotor@@PBVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+Bool Pathfinder::IsValidMovementTerrain(PathfindLayerEnum layer, const Locomotor *locomotor, const Coord3D *pos)
+{
+	Int x = Float_To_Long(floor(pos->x * 0.1f));
+	Int y = Float_To_Long(floor(pos->y * 0.1f));
+	PathfindCell *toCell = getCell(layer, x, y);
+	if (toCell == NULL)
+		return false;
+
+	// Only terrain counts: obstacle cells pass.
+	if (toCell->getType() == PathfindCell::CELL_OBSTACLE)
+		return true;
+	if (toCell->getType() == PathfindCell::CELL_BRIDGE_IMPASSABLE)
+		return true;
+	if (toCell->getLayer() != LAYER_GROUND && toCell->getType() == PathfindCell::CELL_CLEAR)
+		return true;
+
+	// check validity of destination cell
+	UnsignedInt cellSurfaces = validLocomotorSurfacesForCellType(toCell->getType());
+	if ((locomotor->m_template->m_surfaces & cellSurfaces) == 0)
+		return false;
+	return true;
+}
 
 // FUNCTION: BFME2 0x002E734E size=58 name=?rva002E734E@Rva002E7334@@QAEHPAURva002E734ECell@@0HH@Z evidence=?:placeholder tier=A
 
@@ -325,6 +389,13 @@ void Pathfinder::SetDebugPathPosition(const Coord3D *pos)
 }
 
 // FUNCTION: BFME2 0x002E74C6 size=124 name=?ChooseBestLocomotorForPosition@Pathfinder@@QAEXW4PathfindLayerEnum@@PAVRva001E48E8@@PBVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+Locomotor *Pathfinder::ChooseBestLocomotorForPosition(PathfindLayerEnum layer, LocomotorSet *locomotorSet, const Coord3D *pos)
+{
+	Int x = Float_To_Long(floor(pos->x * 0.1f));
+	Int y = Float_To_Long(floor(pos->y * 0.1f));
+	PathfindCell *cell = getCell(layer, x, y);
+	return locomotorSet->findLocomotor(validLocomotorSurfacesForCellType(cell ? cell->getType() : PathfindCell::CELL_CLEAR));
+}
 
 // FUNCTION: BFME2 0x002E7542 size=39 name=?rva002E7542@Rva002E7542@@QAEPAXHPBVCoord3D@@H@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
@@ -370,12 +441,68 @@ void Pathfinder::clip(Coord3D *from, Coord3D *to)
 // FUNCTION: BFME2 0x002E7749 size=300 name=?rva002E7749@Pathfinder@@QAEHPAXHHHH_N@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002E7875 size=162 name=?Rva002E7875WorldToCell@@YAPAUICoord2D@@PAU1@_NPBVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+ICoord2D *Pathfinder::worldToCell(ICoord2D *cell, Bool centerInCell, const Coord3D *pos)
+{
+	Int x, y;
+	if (centerInCell)
+	{
+		x = Float_To_Long(floor(pos->x * 0.1f));
+		y = Float_To_Long(floor(pos->y * 0.1f));
+	}
+	else
+	{
+		x = Float_To_Long(floor(pos->x * 0.1f + 0.5f));
+		y = Float_To_Long(floor(pos->y * 0.1f + 0.5f));
+	}
+	cell->x = x;
+	cell->y = y;
+	return cell;
+}
 
 // FUNCTION: BFME2 0x002E7917 size=77 name=?Rva002E7917@Pathfinder@@QAE?AUPathfinderCellIndex@@_NPBVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+ICoord2D Pathfinder::worldToCellClamped(Bool centerInCell, const Coord3D *pos)
+{
+	ICoord2D cell;
+	worldToCell(&cell, centerInCell, pos);
+	if (cell.x < m_extent.lo.x)
+		cell.x = m_extent.lo.x;
+	if (cell.y < m_extent.lo.y)
+		cell.y = m_extent.lo.y;
+	if (cell.x > m_extent.hi.x)
+		cell.x = m_extent.hi.x;
+	if (cell.y > m_extent.hi.y)
+		cell.y = m_extent.hi.y;
+	return cell;
+}
 
 // FUNCTION: BFME2 0x002E7964 size=68 name=?rva002E7964@Rva002E7964@@QAEXPAUICoord2D@@EPBVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+ICoord2D Pathfinder::worldToCellInExtent(Bool centerInCell, const Coord3D *pos)
+{
+	ICoord2D cell;
+	worldToCell(&cell, centerInCell, pos);
+	if (cell.x < m_extent.lo.x || cell.y < m_extent.lo.y || cell.x > m_extent.hi.x || cell.y > m_extent.hi.y)
+		cell.x = -1;
+	return cell;
+}
 
 // FUNCTION: BFME2 0x002E79A8 size=186 name=?rva002E79A8@@YA?AUPathfinderCellPoint@@_NHHW4PathfindLayerEnum@@@Z evidence=?:placeholder tier=A
+Coord3D cellToWorld(Bool centerInCell, Int cellX, Int cellY, PathfindLayerEnum layer)
+{
+	Coord3D pos;
+	if (centerInCell)
+	{
+		pos.x = ((Real)cellX + 0.5f) * 10.0f;
+		pos.y = ((Real)cellY + 0.5f) * 10.0f;
+	}
+	else
+	{
+		pos.x = ((Real)cellX + 0.05f) * 10.0f;
+		pos.y = ((Real)cellY + 0.05f) * 10.0f;
+	}
+	if (layer != LAYER_GROUND || !TheTerrainLogic->isUnderwater(pos.x, pos.y, &pos.z, NULL, NULL))
+		pos.z = TheTerrainLogic->getLayerHeight(pos.x, pos.y, layer, NULL, true);
+	return pos;
+}
 
 // FUNCTION: BFME2 0x002E7A62 size=160 name=?ComputeNormalRadialOffset@@YAXABVCoord3D@@AAU1@0PAVObject@@M@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
@@ -491,6 +618,11 @@ template Int Pathfinder::iterateCellsAlongLine<FlingStruct>(const ICoord2D *, co
 // FUNCTION: BFME2 0x002E8B9B size=52 name=?rva002E8B9B@Rva002E8B9B@@QAEPAVMixFileInfoBuffer@@PAUIn002E6BA1@@@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002E8BF8 size=43 name=?rva002E8BF8@Pathfinder@@QAEPAVPathfindCell@@W4PathfindLayerEnum@@PBVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+PathfindCell *Pathfinder::getClampedCell(PathfindLayerEnum layer, const Coord3D *pos)
+{
+	ICoord2D cell = worldToCellClamped(true, pos);
+	return getCell(layer, cell.x, cell.y);
+}
 
 // FUNCTION: BFME2 0x002E8C23 size=42 name=?Rva002E8C23Call@@YA?AUPathfinderCellPoint@@_NPAVPathfindCell@@@Z evidence=?:placeholder tier=A
 
@@ -515,6 +647,14 @@ template Int Pathfinder::iterateCellsAlongLine<FlingStruct>(const ICoord2D *, co
 // FUNCTION: BFME2 0x002E93A7 size=104 name=?cellCallback@Rva002E93A7Info@@QAEHPAVPathfindCell@@0HH@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002E940F size=51 name=?IsPointOnWall@Pathfinder@@QAE_NH_N@Z evidence=N:ledger tier=A
+// A wall cell under the position (any layer above 16; the position is typed Int in the map), optionally only a clear one.
+Bool Pathfinder::IsPointOnWall(Int pos, Bool requireClearCell)
+{
+	PathfindCell *cell = getCell(LAYER_GROUND, (const Coord3D *)pos);
+	if (cell && (Int)cell->getLayer() > 16 && (!requireClearCell || cell->getType() == PathfindCell::CELL_CLEAR))
+		return true;
+	return false;
+}
 
 // FUNCTION: BFME2 0x002E9442 size=1071 name=?rva002E9442@Pathfinder@@QAE_NABVVector3@@0PAV2@@Z evidence=?:placeholder tier=A
 
@@ -551,8 +691,22 @@ Bool Pathfinder::IsCliffCell(const Coord3D *pos, Int layer)
 }
 
 // FUNCTION: BFME2 0x002E98EA size=47 name=?isBlockedGateObstacleCell@Pathfinder@@QAEHHH@Z evidence=N:ledger tier=A
+Int Pathfinder::isBlockedGateObstacleCell(Int pos, Int layer)
+{
+	PathfindCell *cell = getCell((PathfindLayerEnum)layer, (const Coord3D *)pos);
+	if (cell && cell->getType() == PathfindCell::CELL_OBSTACLE && cell->getUnkBit17())
+		return true;
+	return false;
+}
 
 // FUNCTION: BFME2 0x002E9919 size=47 name=?IsNonPinchedCliffCell@Pathfinder@@QAEHHH@Z evidence=N:ledger tier=A
+Int Pathfinder::IsNonPinchedCliffCell(Int pos, Int layer)
+{
+	PathfindCell *cell = getCell((PathfindLayerEnum)layer, (const Coord3D *)pos);
+	if (cell && cell->getType() == PathfindCell::CELL_CLIFF && !cell->getPinched())
+		return true;
+	return false;
+}
 
 // FUNCTION: BFME2 0x002E9948 size=38 name=?IsImpassableCell@Pathfinder@@QAE_NHH@Z evidence=N:ledger tier=A
 Bool Pathfinder::IsImpassableCell(Int pos, Int layer)
@@ -589,7 +743,7 @@ void Pathfinder::GetCellType(Int pos, void *found, void *bit18, void *type, Int 
 	}
 	*(Bool *)found = true;
 	*(Int *)type = cell->getType();
-	*(Bool *)bit18 = (cell->m_unkBits17 >> 1) & 1;
+	*(Bool *)bit18 = cell->m_unkBit18;
 }
 
 // FUNCTION: BFME2 0x002E99F9 size=211 name=?FindBrokenBridge@Pathfinder@@QAEHPAURva002E99F9Arg1@@RBVCoord3D@@PBU3@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
@@ -808,6 +962,10 @@ template Int Pathfinder::iterateCellsAlongLine<GroundPathPassableStruct>(const C
 // FUNCTION: BFME2 0x002EF2A6 size=307 name=?AdjustLayer@Pathfinder@@QAEXPAVObject@@@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x002EF3D9 size=21 name=?rva002EF3D9@Rva002EF3D9Host@@QAEHPADH@Z evidence=?:placeholder tier=A
+Int Pathfinder::getOverlapUnits(Object *obj, Int *units)
+{
+	return _GetOverlapUnits(obj, obj->getPosition(), units);
+}
 
 // FUNCTION: BFME2 0x002EF3EE size=629 name=?rva002EF3EE@Pathfinder@@QAE_NPAVObject@@PAVCoord3D@@0_N@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
@@ -885,6 +1043,13 @@ Path *Pathfinder::BuildGroundPath(const Coord3D *fromPos, PathfindCell *goalCell
 // FUNCTION: BFME2 0x002F0596 size=249 name=?BuildActualPath@Pathfinder@@QAEPAVPath@@PAVObject@@HPBVCoord3D@@PAVPathfindCell@@_N33@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
 // FUNCTION: BFME2 0x002F068F size=20 name=?rva002F068F@Pathfinder@@QAEPAVPathfindCell@@XZ evidence=?:placeholder tier=A
+PathfindCell *Pathfinder::peekOpenList()
+{
+	PathfindCell *cell = NULL;
+	if (!m_openList.empty())
+		cell = m_openList.top();
+	return cell;
+}
 
 // FUNCTION: BFME2 0x002F06A3 size=338 name=?IsValidHordeMemberRegularMovement@Pathfinder@@QAE_NPAVObject@@PBVCoord3D@@11@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
@@ -1010,6 +1175,10 @@ void Pathfinder::xfer(Xfer *xfer)
 // FUNCTION: BFME2 0x002F23A6 size=1215 name=?rva002F23A6@Rva002F23A6@@QAE_NPAVObject@@HHPAVCoord3D@@0@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
 // FUNCTION: BFME2 0x002F2865 size=21 name=?rva002F2865@Rva002F2865Host@@QAEHPADH@Z evidence=?:placeholder tier=A
+Int Pathfinder::getAdjacentUnits(Object *obj, Int *units)
+{
+	return _GetAdjacentUnits(obj, obj->getPosition(), units);
+}
 
 // FUNCTION: BFME2 0x002F287A size=782 name=?adjustToPossibleDestination@Pathfinder@@QAE_NPAVObject@@ABVLocomotorSet@@PAVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
@@ -1242,6 +1411,10 @@ Path *Pathfinder::FindHierarchicalPath(Bool a, const LocomotorSet &locomotorSet,
 }
 
 // FUNCTION: BFME2 0x002F83CE size=39 name=?FindClosestHierarchicalPath@Pathfinder@@IAEPAVPath@@_NABVLocomotorSet@@PAVObject@@PBVCoord3D@@30PAU5@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+Path *Pathfinder::FindClosestHierarchicalPath(Bool isHuman, const LocomotorSet &locomotorSet, Object *obj, const Coord3D *from, const Coord3D *to, Bool crusher, Coord3D *adjustedTo)
+{
+	return internal_findHierarchicalPath(isHuman, locomotorSet.getValidSurfaces(), obj, from, to, crusher, true, adjustedTo);
+}
 
 // FUNCTION: BFME2 0x002F83F5 size=1803 name=?rva002F83F5@Pathfinder@@QAEHPAVPathfindCell@@0ABVLocomotorSet@@_N2HPAUICoord2D@@PAVObject@@H@Z evidence=?:placeholder tier=A
 

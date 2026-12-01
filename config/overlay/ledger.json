@@ -3700,6 +3700,25 @@
       },
       "before": "pathfinder.cpp 0x002F6E22 WRONG_REFERENCE (inconsistent relocation binding for the set<ObjectID> tree constructor)",
       "after": "pathfinder.cpp 0x002F6E22 MATCH"
+    },
+    {
+      "id": "pathfinder-findclosesthierarchicalpath-class-coord3d",
+      "rva": "0x002F83CE",
+      "op": "add_name",
+      "name": "?FindClosestHierarchicalPath@Pathfinder@@IAEPAVPath@@_NABVLocomotorSet@@PAVObject@@PBVCoord3D@@30PAV5@@Z",
+      "change": "add accepted name: the last parameter is a Coord3D pointer, and Coord3D is a class, so its back-reference is PAV5 like the PBVCoord3D before it; the ledger's names spell that one occurrence PAU5",
+      "pin": {
+        "size": 39,
+        "role": "owned",
+        "name": "?FindClosestHierarchicalPath@Pathfinder@@IAEPAVPath@@_NABVLocomotorSet@@PAVObject@@PBVCoord3D@@30PAU5@@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "Coord3D's class key is V (retail exports ??0Matrix4D@@QAE@ABVCoord3D@@@Z, and this row's own first Coord3D parameter is PBVCoord3D); a decorated name cannot spell one class with two keys, so PAU5 is a generator artifact. The 39-byte body (pushes adjustedTo, 1, crusher, to, from, obj, the set's +0x10 surfaces word and isHuman, then calls internal_findHierarchicalPath 0x002F71A6) compiles byte-identically",
+        "verified": "verify_tu mac/cr6 pathfinder.cpp --base edd828d85 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "pathfinder.cpp 0x002F83CE MISNAMED (compiled ...PBVCoord3D@@30PAV5@@Z)",
+      "after": "pathfinder.cpp 0x002F83CE MATCH"
     }
   ]
 }

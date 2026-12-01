@@ -24,6 +24,8 @@
 #include "Common/BooleanBitmapSet.h"
 
 class Xfer;
+class PathfindCell;
+class PathfindLayer;
 
 // One 16x16-cell zone block (0x44 bytes: IsPassable steps y by 0x44; the map's
 // placeholder class Rva00531132). +0 counts the portal IDs held from +4 (at most 12:
@@ -144,6 +146,7 @@ public:
 	~PathfindZoneManager();	// out of line: Pathfinder's dtor calls it
 	void reset();			// (Zero Hour name) Pathfinder::reset calls it after the layers' resets
 	void DoXfer(Xfer *xfer);	// Pathfinder::xfer's CRC pass ends with it
+	void Update(PathfindCell **map, PathfindLayer *layers, const IRegion2D &extent);	// recalculates the zones when dirty
 
 	static Int GetCollapseIndex(const PathfindZoneParams &par);	// 0x0053123A
 	Bool CouldBeInEquivSet(UnsignedInt equivalent, UnsignedInt zone);	// 0x00531757

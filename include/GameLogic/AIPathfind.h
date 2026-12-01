@@ -264,6 +264,11 @@ struct PathfindCellCostCompare
 	Bool operator()(const PathfindCell *a, const PathfindCell *b) const { return a->m_info->m_totalCost > b->m_info->m_totalCost; }
 };
 
+// The surfaces a locomotor needs to enter a cell of each type (a table in
+// retail's data; the accessor is inline and retail keeps its out-of-line copy).
+extern UnsignedInt s_cellTypeSurfaces[];
+inline UnsignedInt validLocomotorSurfacesForCellType(UnsignedInt type) { return s_cellTypeSurfaces[type]; }
+
 // The save helper for a set of object IDs (a COMDAT in retail: an inline
 // header function): the version, the count labelled "std::set", then each ID;
 // a load refuses a set that is not empty.
@@ -444,6 +449,15 @@ public:
 	// World position to grid cell (0x002E7875, cdecl: every line walk's
 	// Coord3D form calls it with centerInCell true and passes the result on).
 	static ICoord2D *worldToCell(ICoord2D *cell, Bool centerInCell, const Coord3D *pos);
+	ICoord2D worldToCellClamped(Bool centerInCell, const Coord3D *pos);	// the cell under pos, clamped to m_extent
+	ICoord2D worldToCellInExtent(Bool centerInCell, const Coord3D *pos);	// the cell under pos; x is -1 when it lies outside m_extent
+	Locomotor *ChooseBestLocomotorForPosition(PathfindLayerEnum layer, LocomotorSet *locomotorSet, const Coord3D *pos);	// (Zero Hour's chooseBestLocomotorForPosition) the set's first locomotor that can enter the cell's type
+	PathfindCell *getClampedCell(PathfindLayerEnum layer, const Coord3D *pos);	// the cell under pos, clamped to m_extent
+	PathfindCell *peekOpenList();				// the cheapest open cell without taking it off (NULL when the list is empty)
+	Int getOverlapUnits(Object *obj, Int *units);	// _GetOverlapUnits at the object's own position
+	Int getAdjacentUnits(Object *obj, Int *units);	// _GetAdjacentUnits at the object's own position
+	void updateZones();					// reclassifies changed layers first, then lets the zone manager recalculate
+	void rva0052F294();					// (map placeholder name) reclassifies the bridge and wall layers and clears both layer-change flags
 	Bool validMovementPosition(const PathfindMoveCheck *check, PathfindCell *cell);	// 0x002E6DC4 (Zero Hour's role; the map files it under a placeholder class, but every caller passes the Pathfinder in ecx)
 
 	// Line walks (Zero Hour names; see the callback structs above). The
