@@ -314,6 +314,11 @@ void W3DScriptedModelDraw::setTerrainDecalOpacity(Real opacity)
 }
 
 // FUNCTION: BFME2 0x000B3198 size=33 name=?rva000B3198@Rva000B32EF@@QAEXABVCoord3D@@0@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+void W3DScriptedModelDraw::vslot25(const Coord3D *a, const Coord3D *b)
+{
+	m_selectionDecal.setPosition(*a);
+	m_selectionDecal.Rva00330E15(*b);
+}
 
 // FUNCTION: BFME2 0x000B31B9 size=18 name=?rva000B31B9@Rva000B31B9NullForwarder@@QAEXH@Z evidence=?:placeholder tier=A
 
@@ -324,6 +329,11 @@ void W3DScriptedModelDraw::setTerrainDecalOpacity(Real opacity)
 // FUNCTION: BFME2 0x000B32C2 size=21 name=?rva000B32C2@Rva000B32EF@@QAEXPBVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
 // FUNCTION: BFME2 0x000B32D7 size=24 name=?rva000B32D7@Rva000B32EF@@QAEXM@Z evidence=?:placeholder tier=A
+void W3DScriptedModelDraw::vslot31(Real angle)
+{
+	if (m_deathDecal.m_decal)
+		m_deathDecal.m_decal->setAngle(angle);
+}
 
 // FUNCTION: BFME2 0x000B32EF size=29 name=?rva000B32EF@Rva000B32EF@@QAEXPAH@Z evidence=?:placeholder tier=A
 
@@ -332,12 +342,38 @@ void W3DScriptedModelDraw::setTerrainDecalOpacity(Real opacity)
 // FUNCTION: BFME2 0x000B3348 size=326 name=?rva000B3348@Rva000B3348@@QAEXPAVMatrix3D@@@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000B348E size=74 name=?rva000B348E@Rva000B348E@@QAEX_N@Z evidence=?:placeholder tier=A
+void W3DScriptedModelDraw::setSelectable(Bool selectable)
+{
+	if (getW3DModelDrawModuleData()->m_useFiringArcRotation)
+		selectable = false;
+	m_selectable = selectable;
+	if (m_renderObject)
+	{
+		// Collision type bit 4 is the one picking tests.
+		Int collisionType = m_renderObject->Get_Collision_Type();
+		if (selectable)
+			collisionType |= 4;
+		else
+			collisionType &= ~4;
+		m_renderObject->Set_Collision_Type(collisionType, true);
+	}
+}
 
 // FUNCTION: BFME2 0x000B34D8 size=151 name=?clientOnly_getRenderObjInfo@Rva000B34D8@@UAE_NPAVVector3@@PAMPAURva000B34D8Out30@@@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000B356F size=218 name=?rva000B356F@Rva000B356F@@QAE_NPAVOBBoxClass@@@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000B3649 size=133 name=?rva000B3649@Rva000B3649@@QAE_NHPAURva000B3649Out@@@Z evidence=?:placeholder tier=A
+Bool W3DScriptedModelDraw::getCurrentWorldspaceClientBonePositions(const char *boneName, Matrix3D &transform) const
+{
+	if (!m_renderObject)
+		return false;
+	Int boneIndex = m_renderObject->Get_Bone_Index(boneName);
+	if (boneIndex == 0)
+		return false;
+	transform = m_renderObject->Get_Bone_Transform(boneIndex);
+	return true;
+}
 
 // FUNCTION: BFME2 0x000B36CE size=111 name=?Rva000B36CECountSharedEdges@@YAHHHPBURva000B36CEPackedEntry@@HPBH@Z evidence=?:placeholder tier=A
 
@@ -378,6 +414,10 @@ Bool W3DScriptedModelDraw::isVisible() const
 }
 
 // FUNCTION: BFME2 0x000B380C size=8 name=?enable@Rva000B380CByteOneSetter@@QAEXXZ evidence=?:placeholder tier=A
+void W3DScriptedModelDraw::notifyDrawModuleDependencyCleared()
+{
+	m_unk0xA0 = true;
+}
 
 // FUNCTION: BFME2 0x000B3814 size=113 name=?rva000B3814@Rva000B3814@@QAEXPAVRva000B3814Arg@@M@Z evidence=?:placeholder tier=A
 
@@ -400,6 +440,14 @@ void W3DScriptedModelDraw::applySubObjectVisibility(SubObjectVisibility *info, R
 // FUNCTION: BFME2 0x000B38F9 size=308 name=?rva000B38F9@W3DModelDraw@@QAEXPAURva000B3885HideShowInfo@@PAVRenderObjClass@@H@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000B3A2D size=59 name=?loadPostProcess@W3DModelDraw@@MAEXXZ evidence=N:ledger tier=A
+void W3DScriptedModelDraw::loadPostProcess()
+{
+	DrawModule::loadPostProcess();
+	m_lastAnimationSyncTime = W3DDisplaySyncTime;
+	W3DDisplayLastFrame = TheGameClient->getFrame();
+	if (m_selectable >= 0)
+		setSelectable(m_selectable != 0);
+}
 
 // FUNCTION: BFME2 0x000B3A68 size=24 name=?rva000B3A68@Rva000B3A68@@QAEEXZ evidence=?:placeholder tier=A
 UnsignedByte W3DScriptedModelDraw::rva000B3A68()
@@ -831,6 +879,14 @@ Int W3DScriptedModelDraw::getBarrelCount(Int wslot) const
 // FUNCTION: BFME2 0x000B57A7 size=367 name=?handleWeaponFireFX@W3DScriptedModelDraw@@QAE_NHHPBVFXList@@MPBVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
 // FUNCTION: BFME2 0x000B5916 size=73 name=?rva000B5916@Rva000B5916@@QAEXM@Z evidence=?:placeholder tier=A
+void W3DScriptedModelDraw::vslot20(Real a)
+{
+	if (m_renderObject)
+		rva000B2FBB(a, &m_renderObject->Get_Transform());
+	m_parentDrawableID = INVALID_DRAWABLE_ID;
+	m_unk0xA0 = true;
+	m_parentBoneName.set("");
+}
 
 // FUNCTION: BFME2 0x000B595F size=275 name=?rva000B595F@Rva000B595F@@QAEXXZ evidence=?:placeholder tier=A
 
@@ -916,6 +972,10 @@ void W3DScriptedModelDraw::SetRampMeshOverload(const char *name, Int index)
 }
 
 // FUNCTION: BFME2 0x000B5FD5 size=17 name=?rva000B5FD5@W3DScriptedModelDraw@@UAEHXZ evidence=?:placeholder tier=A
+Bool W3DScriptedModelDraw::vslot55()
+{
+	return !m_unk0x260.isEmpty();
+}
 
 // FUNCTION: BFME2 0x000B5FE6 size=453 name=?rva000B5FE6@W3DScriptedModelDraw@@QAEXXZ evidence=?:placeholder tier=A
 
@@ -1078,8 +1138,35 @@ void W3DScriptedModelDraw::setHidden(Bool hidden)
 }
 
 // FUNCTION: BFME2 0x000B6FFE size=43 name=?setFullyObscuredByShroud@W3DModelDraw@@UAEX_N@Z evidence=N:ledger tier=A
+void W3DScriptedModelDraw::setFullyObscuredByShroud(Bool fullyObscured)
+{
+	if (m_fullyObscuredByShroud != fullyObscured)
+	{
+		m_fullyObscuredByShroud = fullyObscured;
+		if (m_shadow)
+			m_shadow->enableShadowInvisible(m_fullyObscuredByShroud);
+		if (m_terrainDecal)
+			m_terrainDecal->enableShadowInvisible(m_fullyObscuredByShroud);
+		doStartOrStopParticleSys();
+	}
+}
 
 // FUNCTION: BFME2 0x000B7029 size=75 name=?GetPortraitImage@Rva000B7029@@UAEPBVImage@@XZ evidence=?:placeholder tier=A
+const Image *W3DScriptedModelDraw::getPortraitImage()
+{
+	if (m_portraitImageDirty)
+	{
+		m_portraitImageDirty = false;
+		if (m_curState)
+		{
+			if (!m_curState->m_portraitImageName.isEmpty())
+				m_portraitImage = TheMappedImageCollection->findImageByName(m_curState->m_portraitImageName);
+			else
+				m_portraitImage = NULL;
+		}
+	}
+	return m_portraitImage;
+}
 
 // FUNCTION: BFME2 0x000B7074 size=153 name=?rva000B7074@Rva000B7074@@QAEXXZ evidence=?:placeholder tier=A
 
@@ -1348,6 +1435,22 @@ AsciiString Rva000B992CBuild(const AsciiString &prefix, const AsciiString &name,
 // FUNCTION: BFME2 0x000B9B4A size=322 name=?allocateShadows@W3DScriptedModelDraw@@UAEXXZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x000B9C8C size=92 name=?getButtonImage@W3DScriptedModelDraw@@UAEPBVImage@@XZ evidence=N:ledger tier=A
+const Image *W3DScriptedModelDraw::getButtonImage()
+{
+	const ModelConditionInfo *info = m_curState;
+	if (info)
+	{
+		if (m_buttonImageName.compareNoCase(info->m_buttonImageName) != 0)
+		{
+			m_buttonImageName = info->m_buttonImageName;
+			if (!info->m_portraitImageName.isEmpty())
+				m_buttonImage = TheMappedImageCollection->findImageByName(info->m_buttonImageName);
+			else
+				m_buttonImage = NULL;
+		}
+	}
+	return m_buttonImage;
+}
 
 // FUNCTION: BFME2 0x000B9CE8 size=241 name=?setTerrainDecal@W3DModelDraw@@UAEXW4TerrainDecalType@@@Z evidence=N:ledger tier=A
 
@@ -1529,6 +1632,12 @@ int AsciiStringPlusText::write(char *dst)
 // FUNCTION: BFME2 0x000BBFD6 size=129 name=?rva000BBFD6@Rva000BBFD6DrawInterface@@QAE_NPAVBridgeInfo@@PAPAVPolygonTrigger@@PAPAVRenderObjClass@@_N@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000BC057 size=39 name=?rva000BC057@W3DScriptedModelDraw@@QAEXH@Z evidence=?:placeholder tier=A
+void W3DScriptedModelDraw::vslot19(Int a)
+{
+	std::set<Int>::iterator it = m_unk0xA8.find(a);
+	if (it != m_unk0xA8.end())
+		m_unk0xA8.erase(it);
+}
 
 // FUNCTION: BFME2 0x000BC495 size=98 name=??BAsciiStringPlusString@@QAE?AVAsciiString@@XZ evidence=N:ledger tier=A
 
@@ -1541,6 +1650,10 @@ int AsciiStringPlusText::write(char *dst)
 // FUNCTION: BFME2 0x000BC9B1 size=164 name=?rva000BC9B1@Rva000BC9B1@@QAEX_N@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000BCA55 size=28 name=?rva000BCA55@Rva000BCA55@@QAEXH@Z evidence=?:placeholder tier=A
+void W3DScriptedModelDraw::vslot16(Int a)
+{
+	m_unk0xA8.insert(a);
+}
 
 // FUNCTION: BFME2 0x000BCA71 size=846 name=?GetAssetList@ModelSMConditionInfo@@QAEXPAUAssetList00208F90@@HH_N@Z evidence=N:ledger tier=A
 
