@@ -23,6 +23,10 @@ class INI;
 class MultiIniFieldParse;
 class FXList;
 class Player;
+class Coord3D;
+class ThingTemplate;
+class Object;
+enum LegalBuildCode;
 
 // One PreBuiltList entry: a template and the foundation index it goes to. No constructor: the
 // parser 0x0039A4FC nulls only the name of its local. Its implicit destructor is the folded
@@ -78,6 +82,11 @@ public:
 	static void parsePreBuiltList(INI *ini, void *instance, void *store, const void *userData);
 	static void parseFactionDecal(INI *ini, void *instance, void *store, const void *userData);
 	static void parseCastleToUnpackForFaction(INI *ini, void *instance, void *store, const void *userData);
+	// TheBuildAssistant's isLocationLegalToBuild with option 0x100 added and no player.
+	// CastleBehavior::buildCastleStructure calls it with ecx = its module data and the callee pops
+	// five arguments, so it is a member of the module data that does not use this.
+	LegalBuildCode isLocationLegalToBuild(const Coord3D *pos, const ThingTemplate *tmpl, Real angle,
+		UnsignedInt options, Object *builder) const;
 
 	AsciiString m_preBuiltPlyr;								// +0x10 PreBuiltPlyr
 	AsciiString m_decalName;								// +0x14 DecalName

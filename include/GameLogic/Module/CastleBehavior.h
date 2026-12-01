@@ -152,12 +152,20 @@ public:
 	// 4 unpacked (auto pack, else the crew: 0x00398BC7), 5 packing (then 0x0039A7D6, which logs
 	// "Packed(aka:DIE)").
 	void unpack(Bool instant);
+	// Builds and registers every structure of the side's castle build list (SidesList); unpack runs it with
+	// the controlling player's score keeper off for a castle nobody produced.
+	void buildStructuresFromBuildList(Bool instant);
+	// One dynamic trigger area per polygon of the castle template's list (SidesList); xfer rebuilds them on load.
+	void createPackTriggers();
 	Bool checkForInstantUnPack();
 	void initiatePack();
 	void pack();
 	void updateCapture();
 	void updateCrew();
 	void moveObjectsAwayFrom(Object *object);	// 0x0039A270: orders the units around the object out of its footprint
+	// Whether the ID is the keep's, an object inside the castle (+0x8C), a structure's or a crew member's
+	// (Weapon asks it).
+	Bool isPartOfCastle(ObjectID id);
 
 protected:
 	virtual const char *GetSnapshotName() const;

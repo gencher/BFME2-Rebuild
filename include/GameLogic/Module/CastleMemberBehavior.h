@@ -20,6 +20,8 @@ class ModuleData;
 class Xfer;
 class ModelConditionFlags;
 
+class CastleMemberBehaviorModuleData;
+
 class CastleMemberBehavior : public BehaviorModule, public DamageModuleInterface
 {
 public:
@@ -40,6 +42,9 @@ public:
 	// 0x00395BCB: starts the BeingBuiltSound when BASE_BUILD is set and stops it when it is cleared
 	// (CastleBehavior::clearAndSetModelConditionFlags 0x003979FB calls it).
 	void onModelConditionsChanged(const ModelConditionFlags &clearFlags, const ModelConditionFlags &setFlags);
+	// The member's module data: CastleBehavior::playEvaEventsForCastlePacking reads the three
+	// CampDestroyed EVA events of the keep's member through [member+4].
+	const CastleMemberBehaviorModuleData *getCastleMemberModuleData() const { return (const CastleMemberBehaviorModuleData *)getModuleData(); }
 
 protected:
 	virtual const char *GetSnapshotName() const;
