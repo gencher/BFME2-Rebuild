@@ -1,6 +1,7 @@
 // cl: /O1
 #include <string.h>
 #include "GameClient/AptMainMenu.h"
+#include "GameClient/Credits.h"
 #include "GameClient/Shell.h"
 #include "Common/UnicodeString.h"
 #include "GameClient/AptPlayer.h"
@@ -136,6 +137,11 @@ void AptMainMenu::StopGameMovie(const char *)
 // FUNCTION: BFME2 0x00514C15 size=214 name=?ResetResolution@AptMainMenu@@QAEXPBD@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x00514CEB size=26 name=?RenderCredits@AptMainMenu@@QAEXPAX000@Z evidence=N:ledger tier=A
+void AptMainMenu::RenderCredits(void *origin, void *size, void *, void *)
+{
+	if (TheCredits)
+		TheCredits->draw(static_cast<const Coord2D *>(origin), static_cast<const Coord2D *>(size));
+}
 
 // FUNCTION: BFME2 0x00514D05 size=187 name=?LinearCampaignStart@AptMainMenu@@SAHABVAsciiString@@M_N@Z evidence=N:ledger tier=A
 
