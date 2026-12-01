@@ -9,4 +9,7 @@ class INI;
 // with parse (Anim2D's and InGameUI's init call it).
 bool IniLoad(const char *block, void (*parse)(INI *));
 
+// the PrerequisiteSciences field parser (Science.ini)
+void iniParseScienceVectorVector(INI *ini, void *instance, void *store, const void *userData);	// 0x0033A310
+
 #endif

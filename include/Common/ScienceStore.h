@@ -7,6 +7,7 @@
 #include "Common/SubsystemInterface.h"
 
 class Player;
+class INI;
 class ScienceQueryInterface;
 
 // Uses the same subsystem lifetime and reload callbacks as the other INI stores.
@@ -31,11 +32,14 @@ public:
 	bool isScienceGrantable(ScienceType) const;
 	bool isValidScience(ScienceType) const;
 	ScienceType friend_lookupScience(const char *) const;
+	static void friend_parseScienceDefinition(INI *ini);					// 0x001FFF3A
 
 private:
 	// findScienceInfo resolves each entry's override before testing its science key.
 	_STL::vector<ScienceInfo *> m_sciences;
 
+	// Moves a record to the retired list (+0x18) and takes it out of m_sciences; the reload path of the parser uses it.
+	void retireScienceInfo(ScienceInfo *info);								// 0x001FFA5A
 	bool hasPrereqsMemoized(const Player *, ScienceType, _STL::map<ScienceType, bool> &) const;
 	const ScienceInfo *findScienceInfo(ScienceType) const;
 };

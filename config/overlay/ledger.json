@@ -816,6 +816,25 @@
       "after": "0x0016F220 MATCH (with the 0x000D2026 entry)"
     },
     {
+      "id": "workeraiupdate-unknownquery18",
+      "rva": "0x0016809F",
+      "op": "add_name",
+      "name": "?unknownQuery18@WorkerAIUpdate@@UAEHXZ",
+      "change": "add accepted name: the getter (mov eax,[ecx+0xD0]; ret) is WorkerAIUpdate's SupplyTruckAIInterface slot 18 (the int at +0x4B8 that slot 17 stores)",
+      "pin": {
+        "size": 7,
+        "role": "owned",
+        "name": "?getNumSkirmishSides@SidesList@@QAEHXZ"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "WorkerAIUpdate's SupplyTruckAIInterface table at 0x00C540B0 slot 18 holds 0x0016809F; the interface is at +0x3E8 and slot 17 (0x004A9BD1) stores +0x4B8",
+        "verified": "verify_tu laptop/t2 WorkerAIUpdate.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "WorkerAIUpdate.cpp 0x004AA3AB / 0x004A9A12 WRONG_REFERENCE",
+      "after": "next slot"
+    },
+    {
       "id": "materialinfo-add-texture-handle",
       "rva": "0x0016FBF0",
       "op": "set_name",
@@ -3425,6 +3444,82 @@
       "after": "the inline copies pair with the shared stub by name"
     },
     {
+      "id": "workeraiupdate-privateresumeconstruction",
+      "rva": "0x00488B1A",
+      "op": "add_name",
+      "name": "?privateResumeConstruction@WorkerAIUpdate@@MAEXPAVObject@@W4CommandSourceType@@@Z",
+      "change": "add accepted name: WorkerAIUpdate's primary-table slot 45 holds the dozer's body (the same code folded)",
+      "pin": {
+        "size": 58,
+        "role": "owned",
+        "name": "?privateResumeConstruction@DozerAIUpdate@@MAEXPAVObject@@W4CommandSourceType@@@Z"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "WorkerAIUpdate's primary table at 0x00C54190 slot 45 holds 0x00488B1A",
+        "verified": "verify_tu laptop/t2 WorkerAIUpdate.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "WorkerAIUpdate.cpp 0x004AA3AB / 0x004A9A12 WRONG_REFERENCE",
+      "after": "next slot"
+    },
+    {
+      "id": "workeraiupdate-isanytaskpending",
+      "rva": "0x00488B64",
+      "op": "add_name",
+      "name": "?isAnyTaskPending@WorkerAIUpdate@@UAE_NXZ",
+      "change": "add accepted name: the loop over isTaskPending through the table is the same code for both classes; WorkerAIUpdate's DozerAIInterface slot 8 holds this body",
+      "pin": {
+        "size": 31,
+        "role": "owned",
+        "name": "?isAnyTaskPending@DozerAIUpdate@@UAE_NXZ"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "WorkerAIUpdate's DozerAIInterface table at 0x00C54100 slot 8 holds 0x00488B64 (push esi/edi; call [vtable+0x18] three times)",
+        "verified": "verify_tu laptop/t2 WorkerAIUpdate.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "WorkerAIUpdate.cpp 0x004AA3AB / 0x004A9A12 WRONG_REFERENCE",
+      "after": "next slot"
+    },
+    {
+      "id": "workeraiupdate-getrepairhealthpercentpersecond",
+      "rva": "0x00488C3E",
+      "op": "add_name",
+      "name": "?getRepairHealthPercentPerSecond@WorkerAIUpdate@@UBEMXZ",
+      "change": "add accepted name: the body (module data +0x68, float result) is also the WorkerAIUpdate override of DozerAIInterface slot 1 (the worker's module data keeps RepairHealthPercentPerSecond at +0x68); the linker folded the two",
+      "pin": {
+        "size": 10,
+        "role": "owned",
+        "name": "?getBoredTime@DozerAIUpdate@@UBEMXZ"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "WorkerAIUpdate's DozerAIInterface table at 0x00C54100 slot 1 holds 0x00488C3E (fld [module data+0x68]; ret); DozerAIUpdate uses it for getBoredTime",
+        "verified": "verify_tu laptop/t2 WorkerAIUpdate.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "WorkerAIUpdate.cpp 0x004AA3AB / 0x004A9A12 WRONG_REFERENCE",
+      "after": "0x004A9A12 and 0x004AA3AB reach the next slot"
+    },
+    {
+      "id": "workeraiupdate-removebridgescaffolding",
+      "rva": "0x004897BF",
+      "op": "add_name",
+      "name": "?removeBridgeScaffolding@WorkerAIUpdate@@UAEXPAVObject@@@Z",
+      "change": "add accepted name: the worker's override (slot 22) has the same code as the dozer's and the linker folded it",
+      "pin": {
+        "size": 65,
+        "role": "owned",
+        "name": "?removeBridgeScaffolding@DozerAIUpdate@@UAEXPAVObject@@@Z"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "WorkerAIUpdate's DozerAIInterface table at 0x00C54100 slot 22 holds 0x004897BF",
+        "verified": "verify_tu laptop/t2 WorkerAIUpdate.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "WorkerAIUpdate.cpp 0x004AA3AB / 0x004A9A12 WRONG_REFERENCE",
+      "after": "next slot"
+    },
+    {
       "id": "particleboneinfo-dtor-fold",
       "rva": "0x0048BA39",
       "op": "add_name",
@@ -3506,6 +3601,48 @@
       },
       "before": "0x00373096 WRONG_REFERENCE (vtable slot 1 expected 0x00372DA6 name, retail 0x00497805)",
       "after": "0x00373096 MATCH"
+    },
+    {
+      "id": "workeraiupdate-setforcewantingstate",
+      "rva": "0x004A9BA3",
+      "op": "add_name",
+      "shared_with": [
+        "0x003BA67B"
+      ],
+      "name": "?setForceWantingState@WorkerAIUpdate@@UAEX_N@Z",
+      "change": "add accepted name: SupplyTruckAIInterface slot 11 of WorkerAIUpdate's table is this one-byte setter (the force-wanting flag at +0x4BC); the ledger spells the name at 0x003BA67B, a different 13-byte setter (byte at [ecx+0xC0]) in another unit",
+      "pin": {
+        "size": 13,
+        "role": "owned",
+        "name": "?set@Rva004A9BA3ByteSlot@@QAEXE@Z"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "WorkerAIUpdate's SupplyTruckAIInterface table at 0x00C540B0 slot 11 holds 0x004A9BA3, which stores [ecx+0xD4] (interface at +0x3E8, so +0x4BC)",
+        "verified": "verify_tu laptop/t2 WorkerAIUpdate.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "WorkerAIUpdate.cpp 0x004AA3AB / 0x004A9A12 WRONG_REFERENCE",
+      "after": "0x004AA3AB reaches the next slot"
+    },
+    {
+      "id": "workeraiupdate-createbridgescaffolding",
+      "rva": "0x004AAB73",
+      "op": "set_name",
+      "replace": true,
+      "name": "?createBridgeScaffolding@WorkerAIUpdate@@UAEXPAVObject@@@Z",
+      "change": "set name: the row sits in WorkerAIUpdate's own object and is WorkerAIUpdate's override (DozerAIInterface slot 21 of the worker's table); the ledger spells it as DozerAIUpdate's",
+      "pin": {
+        "size": 65,
+        "role": "owned",
+        "name": "?createBridgeScaffolding@DozerAIUpdate@@UAEXPAVObject@@@Z"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "WorkerAIUpdate's DozerAIInterface table at 0x00C54100 slot 21 holds 0x004AAB73, inside the worker's own function range",
+        "verified": "verify_tu laptop/t2 WorkerAIUpdate.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "WorkerAIUpdate.cpp 0x004AA3AB / 0x004A9A12 WRONG_REFERENCE; 0x004AAB73 MISNAMED",
+      "after": "0x004AAB73 MATCH"
     },
     {
       "id": "detachableriderupdate-update-virtual",
@@ -3886,6 +4023,25 @@
       "after": "LivingWorldLogic.cpp 0x002B98AD MATCH"
     },
     {
+      "id": "workeraiupdate-getpreferreddockid",
+      "rva": "0x0052AF70",
+      "op": "add_name",
+      "name": "?getPreferredDockID@WorkerAIUpdate@@UBE?AW4ObjectID@@XZ",
+      "change": "add accepted name: the getter (mov eax,[ecx+0xBC]; ret) is WorkerAIUpdate's SupplyTruckAIInterface slot 15, the preferred dock ObjectID at +0x4A4 (interface at +0x3E8); the ledger spells it with an int result under a Bfme name",
+      "pin": {
+        "size": 7,
+        "role": "owned",
+        "name": "?bfmePrivateCommand01@WorkerAIUpdate@@UBEHXZ"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "WorkerAIUpdate's SupplyTruckAIInterface table at 0x00C540B0 slot 15 holds 0x0052AF70; the 0x004A9774 dock body stores the dock's ID at +0x4A4",
+        "verified": "verify_tu laptop/t2 WorkerAIUpdate.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "WorkerAIUpdate.cpp 0x004AA3AB / 0x004A9A12 WRONG_REFERENCE",
+      "after": "next slot"
+    },
+    {
       "id": "pathfindcellinfo-ctor",
       "rva": "0x0052DB99",
       "op": "add_name",
@@ -4000,6 +4156,25 @@
       },
       "before": "0x0055478A MISSING",
       "after": "0x0055478A MATCH"
+    },
+    {
+      "id": "workeraiupdate-setcurrenttask",
+      "rva": "0x005739F6",
+      "op": "add_name",
+      "name": "?setCurrentTask@WorkerAIUpdate@@UAEXW4DozerTask@@@Z",
+      "change": "add accepted name: the one-store setter (mov eax,[esp+4]; mov [ecx+0x24],eax; ret 4) is WorkerAIUpdate's DozerAIInterface slot 10 (current task at interface +0x24)",
+      "pin": {
+        "size": 10,
+        "role": "owned",
+        "name": "?setDisconnectFrame@NetDisconnectPlayerCommandMsg@@QAEXI@Z"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "WorkerAIUpdate's DozerAIInterface table at 0x00C54100 slot 10 holds 0x005739F6; the interface is at +0x3E4 and the current task at +0x408",
+        "verified": "verify_tu laptop/t2 WorkerAIUpdate.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "WorkerAIUpdate.cpp 0x004AA3AB / 0x004A9A12 WRONG_REFERENCE",
+      "after": "next slot"
     },
     {
       "id": "list-floatingtextdata-insert",
