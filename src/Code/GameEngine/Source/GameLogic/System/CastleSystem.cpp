@@ -50,6 +50,7 @@
 #include "GameLogic/Module/LifetimeUpdate.h"
 #include "Common/ThingFactory.h"
 #include "Common/GlobalData.h"
+#include "GameClient/GameClient.h"
 #include "Common/KindOf.h"
 
 extern KindOfMaskType KINDOFMASK_NONE;
@@ -1372,6 +1373,49 @@ void CastleBehaviorModuleData::parseFactionDecal(INI *ini, void *instance, void 
 
 
 // FUNCTION: BFME2 0x0039A62B size=427 name=?initiatePack@CastleBehavior@@QAEXXZ evidence=N:ledger tier=B hypothesis:mm1-held-object-same-path
+void CastleBehavior::initiatePack()
+{
+	const CastleBehaviorModuleData *data = getCastleModuleData();
+	Object *castle = getObject();
+	if (!castle)
+		return;
+	playEvaEventsForCastlePacking();
+	m_currentState = 5;
+	moveObjectsAwayFrom(castle);
+	UnsignedInt fadeFrames = BfmeClientFramesPerSecond * data->m_fadeTime;
+	const ObjectID *it;
+	for (it = m_foundationIDs.begin(); it != m_foundationIDs.end(); ++it)
+	{
+		Object *object = TheGameLogic->findObjectByID(*it);
+		if (object)
+			object->getDrawable()->fadeOut(fadeFrames);
+	}
+	for (it = m_defenseFoundationIDs.begin(); it != m_defenseFoundationIDs.end(); ++it)
+	{
+		Object *object = TheGameLogic->findObjectByID(*it);
+		if (object)
+			object->getDrawable()->fadeOut(fadeFrames);
+	}
+	for (it = m_structureIDs.begin(); it != m_structureIDs.end(); ++it)
+	{
+		Object *object = TheGameLogic->findObjectByID(*it);
+		if (object)
+			object->getDrawable()->fadeOut(fadeFrames);
+	}
+	castle->clearModelConditionState(MODELCONDITION_JUST_BUILT);
+	castle->clearAndSetCondition(MODELCONDITION_UNPACKING, MODELCONDITION_PACKING);
+	castle->setStatus(OBJECT_STATUS_UNSELECTABLE, false);
+	castle->getDrawable()->rva00274176(false);
+	rva00397B03(OBJECT_STATUS_NO_ATTACK, true);
+	m_timer = data->m_fadeTime;
+	m_lastDamageFrames.clear();
+	if (TheGameLogic->m_unk0x1B4 > 0 && theLogicRandomLogFile)
+	{
+		theLogicRandomLogFile->addLine("CAMP: Frame %d: Castle %s(%d) ::initiatePack(aka:DIE) called by %s",
+			TheGameLogic->getFrame(), castle->getTemplate()->getName().str(), castle->getID(),
+			castle->getControllingPlayer()->getPlayerName().str());
+	}
+}
 
 // FUNCTION: BFME2 0x0039A7D6 size=568 name=?rva0039A7D6@CastleBehavior@@QAEXXZ evidence=?:placeholder tier=B hypothesis:mm1-held-object-same-path
 

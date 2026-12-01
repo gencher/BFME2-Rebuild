@@ -158,6 +158,7 @@ public:
 	void pack();
 	void updateCapture();
 	void updateCrew();
+	void moveObjectsAwayFrom(Object *object);	// 0x0039A270: orders the units around the object out of its footprint
 
 protected:
 	virtual const char *GetSnapshotName() const;
