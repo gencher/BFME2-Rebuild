@@ -386,3 +386,37 @@ Xfer &Xfer::operator==(PooledString &ps)
 	return *this;
 }
 
+
+// Transfers a vector of booleans (one bool per element).
+Xfer *XferBoolVector(Xfer *xfer, _STL::vector<bool> *vec)
+{
+	Xfer::Version version(1, 1);
+	*xfer == version;
+	UnsignedInt count = vec->size();
+	(*xfer == "std::vector") == count;
+	if (xfer->IsStoring())
+	{
+		_STL::vector<bool>::iterator end = vec->end();
+		_STL::vector<bool>::iterator cur = vec->begin();
+		while (cur != end)
+		{
+			bool value = *cur;
+			*xfer == value;
+			++cur;
+		}
+	}
+	else
+	{
+		if (!vec->empty())
+			throw XferException(4, "Vector must be empty on load");
+		vec->reserve(count);
+		while (count != 0)
+		{
+			--count;
+			bool value;
+			*xfer == value;
+			vec->push_back(value);
+		}
+	}
+	return xfer;
+}
