@@ -38,6 +38,7 @@ protected:
 public:
 	RadarMarker *m_marker;                         // +0xC; cleared by the constructor, released by the destructor
 public:
+	virtual Bool vslot11() { return false; }	// slot 11: retail's table has the shared `xor al,al; ret`, not the base's `mov al,1`
 	virtual void clientUpdate();	// override: ClientUpdateModule (Rva00362EC7) slot 12 (0x004C9CF7)
 };
 // SIZE 0x10
