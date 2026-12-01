@@ -1811,6 +1811,13 @@ void InGameUI::removeLocalPhantomStructureID(int id)
 // FUNCTION: BFME2 0x0029FB9C size=45 name=?Rva0029FB9CConstruct@@YAXPAUTreeKey00242F5E@@ABU1@@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0029FCD9 size=66 name=?rva0029FCD9@InGameUI@@QAE_NPBD@Z evidence=?:placeholder tier=A
+bool InGameUI::rva0029FCD9(const char *name)
+{
+	if (name == NULL || *name == 0)
+		return false;
+	NameKeyType key = TheNameKeyGenerator->nameToKey(name);
+	return m_radiusCursorTemplates.find(key) != m_radiusCursorTemplates.end();
+}
 
 // FUNCTION: BFME2 0x0029FD1B size=387 name=?rva0029FD1B@InGameUI@@UAEXHPAVMaterialPassClass@@PAVOverridable@@H@Z evidence=?:placeholder tier=A
 
@@ -2284,6 +2291,27 @@ void InGameUI::removeNamedTimer(const AsciiString &timerName)
 }
 
 // FUNCTION: BFME2 0x002A4523 size=270 name=?parseNamedRadiusDecalTemplate@InGameUI@@SAXPAVINI@@PAX1PBX@Z evidence=N:ledger tier=A
+void InGameUI::parseNamedRadiusDecalTemplate(INI *ini, void *instance, void *store, const void *userData)
+{
+	AsciiString name;
+	INI::parseAsciiString(ini, NULL, &name, NULL);
+	NameKeyType key = TheNameKeyGenerator->nameToKey(name);
+
+	InGameUI *ui = (InGameUI *)instance;
+	if (ui->m_radiusCursorTemplates.find(key) != ui->m_radiusCursorTemplates.end())
+	{
+		if (bfmeRva000387C0())
+		{
+			_bfme_debugRecordCallsite(1);
+			theDebug->SkipNext();
+			(theDebug->CrashBegin(0, 0, 0) << "Error, duplicate RadiusCursorTemplate \"" << name.str() << "\" found in InGameUI.ini!").CrashDone(2);
+		}
+	}
+
+	RadiusDecalTemplate tmpl;
+	RadiusDecalTemplate::parseRadiusDecalTemplate(ini, NULL, &tmpl, NULL);
+	ui->m_radiusCursorTemplates[key] = tmpl;
+}
 
 // FUNCTION: BFME2 0x002A4646 size=201 name=?rva002A4646@Rva002A4646BurstRecord@@QAEXVAsciiString@@I@Z evidence=?:placeholder tier=A
 void InGameUI::ParticleCursor::addBursts(AsciiString anim2DName, UnsignedInt burstCount)
