@@ -13,6 +13,8 @@
 #include "GameLogic/Module/UpgradeMuxData.h"
 #include "GameLogic/Module/MineshaftPortalBehaviour.h"
 #include "GameLogic/Object.h"
+#include "GameLogic/MineshaftPortalNetworkManager.h"
+#include "Common/Player.h"
 #include "Common/NameKeyGenerator.h"
 
 // The table retail passes to MultiIniFieldParse::add (VA 0x00C42B10), read back
@@ -83,6 +85,20 @@ NameKeyType MineshaftPortalBehaviour::getModuleNameKey() const
 // FUNCTION: BFME2 0x003731CB size=173 name=?rva003731CB@MineshaftPortalNetworkManager@@QAEXPAVRva00373373Portal@@PAVPlayer@@@Z evidence=?:placeholder tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x00373278 size=71 name=?hasUsableNetwork@MineshaftPortalNetworkManager@@QAE_NPAX@Z evidence=N:ledger tier=B hypothesis:cohesion
+Bool MineshaftPortalNetworkManager::hasUsableNetwork(Player *player)
+{
+	if (player == NULL)
+		return false;
+
+	_STL::map<Int, _STL::vector<Int> *>::iterator it = m_networks.find(player->m_playerIndex);
+	if (it == m_networks.end())
+		return false;
+
+	_STL::vector<Int> *portals = it->second;
+	if (!portals->empty())
+		return portals->size() > 1;
+	return false;
+}
 
 // FUNCTION: BFME2 0x003732BF size=152 name=?xfer@MineshaftPortalNetworkManager@@UAEXPAVXfer@@@Z evidence=N:ledger tier=B hypothesis:cohesion
 
@@ -93,6 +109,9 @@ NameKeyType MineshaftPortalBehaviour::getModuleNameKey() const
 // FUNCTION: BFME2 0x003733B5 size=19 name=?Start@Rva003733B5Obj@@QAEXH@Z evidence=?:placeholder tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x003733C8 size=73 name=??0MineshaftPortalNetworkManager@@QAE@XZ evidence=N:ledger tier=B hypothesis:cohesion
+MineshaftPortalNetworkManager::MineshaftPortalNetworkManager()
+{
+}
 
 // FUNCTION: BFME2 0x00373411 size=6 name=?name@Rva00373411Named@@QBEPBDXZ evidence=?:placeholder tier=B hypothesis:cohesion
 
