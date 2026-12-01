@@ -1906,6 +1906,58 @@ Int Pathfinder::AdjustGroundPathPosition(const Coord3D *from, Coord3D *pos)
 }
 
 // FUNCTION: BFME2 0x002EDFF9 size=462 name=?rva002EDFF9@Pathfinder@@QAE_NPAVObject@@PAVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+// Snaps pos to the centre of the object's footprint cell there and tells whether the footprint is free for it:
+// every cell on the map, not impassable (nor bit 18 for an object the Object test refuses it), and no other unit
+// present or with its goal there, outside the object's own horde, that it cannot share a cell with (only path
+// through infantry objects share with infantry, and a horde member's cells are left to the horde).
+bool Pathfinder::rva002EDFF9(Object *obj, Coord3D *pos)
+{
+	Int radiusLow, radiusHigh;
+	getRadiusLowAndHigh(obj, radiusLow, radiusHigh);
+	ICoord2D cell;
+	worldToCellForObject(&cell, obj, pos);
+	PathfindLayerEnum layer = TheTerrainLogic->getLayerForDestination(obj, pos);
+	*pos = cellToWorldForObject(obj, cell, layer);
+	ObjectID hordeID = INVALID_ID;
+	if (obj->getContainedBy())
+		hordeID = obj->getContainedBy()->getID();
+	for (Int i = cell.x - radiusLow; i < cell.x + radiusHigh; i++)
+	{
+		for (Int j = cell.y - radiusLow; j < cell.y + radiusHigh; j++)
+		{
+			PathfindCell *c = getCell(layer, i, j);
+			if (c == NULL || c->getType() == PathfindCell::CELL_BRIDGE_IMPASSABLE)
+				return false;
+			if (c->getUnkBit18() && obj->rva0028AFBB())
+				return false;
+			Int type = c->getType();
+			if (type == PathfindCell::CELL_OBSTACLE || type == PathfindCell::CELL_BRIDGE_IMPASSABLE || type == PathfindCell::CELL_IMPASSABLE)
+				return false;
+			PathfindCellInfo *info = c->m_info;
+			for (PathfindCellObjectLink *link = info ? info->m_objectLists[3] : NULL; link; link = link->m_next)
+			{
+				Object *unit = link->m_object;
+				if (unit == obj || unit->getID() == hordeID)
+					continue;
+				if (!obj->isKindOf(KINDOF_HORDE) && unit->isKindOf(KINDOF_HORDE))
+					continue;
+				if (!obj->isKindOf(KINDOF_PATH_THROUGH_INFANTRY) || !unit->isKindOf(KINDOF_INFANTRY))
+					return false;
+			}
+			for (PathfindCellObjectLink *goal = info ? info->m_objectLists[0] : NULL; goal; goal = goal->m_next)
+			{
+				Object *unit = goal->m_object;
+				if (unit == obj)
+					continue;
+				if (unit->isKindOf(KINDOF_HORDE) && !obj->isKindOf(KINDOF_HORDE))
+					continue;
+				if (!unit->isKindOf(KINDOF_INFANTRY) || !obj->isKindOf(KINDOF_PATH_THROUGH_INFANTRY))
+					return false;
+			}
+		}
+	}
+	return true;
+}
 
 // FUNCTION: BFME2 0x002EE1C7 size=627 name=?PrependCells@Pathfinder@@QAEXPAVPath@@PBVCoord3D@@PAVPathfindCell@@_N@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
