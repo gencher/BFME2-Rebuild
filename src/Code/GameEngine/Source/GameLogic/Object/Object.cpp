@@ -98,12 +98,15 @@
 #include "Common/Dict.h"
 #include "Common/StaticNameKey.h"
 #include "Common/AudioEventRef.h"
+#include "Common/AudioEventInfo.h"
 #include "Common/GameAudio.h"
 #include "GameLogic/Module/StancesBehavior.h"
 #include "GameLogic/Module/CastleBehavior.h"
 #include "GameLogic/Module/BehaviorSlot32Interface.h"
 #include "GameLogic/Module/GateOpenAndCloseBehavior.h"
 #include "GameLogic/Module/ProductionUpdate.h"
+#include "Common/XferException.h"
+#include "Common/Xfer.h"
 #include "GameClient/CommandXlat.h"
 #include "Common/MessageStream.h"
 
@@ -902,10 +905,10 @@ SpecialPowerModuleInterface *Object::getSpecialPowerModule(const SpecialPowerTem
 }
 
 // FUNCTION: BFME2 0x0028BBE1 size=18 name=?rva0028BBE1@Rva0028BBE1@@QAEXPAX@Z evidence=?:placeholder tier=A
-void Object::rva0028BBE1(void *guarded)
+void Object::rva0028BBE1(Object *guarded)
 {
 	if (m_guardingHelper)
-		m_guardingHelper->setGuardedObject((Object *)guarded);
+		m_guardingHelper->setGuardedObject(guarded);
 }
 
 // FUNCTION: BFME2 0x0028BBF3 size=18 name=?rva0028BBF3@Object@@QAEXPAV1@@Z evidence=?:placeholder tier=A
@@ -1241,6 +1244,16 @@ Bool Object::isSlaved() const
 // FUNCTION: BFME2 0x0028C59F size=14 name=?rva0028C59F@Rva0028C59F@@QAEXXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0028C5CC size=95 name=?Rva0028C5CCGet@@YAPAVRva0028C5CC@@PAV1@PAD@Z evidence=?:placeholder tier=A
+Xfer *XferFourBytes(Xfer *xfer, UnsignedByte *bytes)
+{
+	UnsignedInt count = 4;
+	*xfer == count;
+	if (count != 4)
+		throw XferException(0, 0);
+	for (UnsignedInt i = 0; i < 4; ++i)
+		*xfer == bytes[i];
+	return xfer;
+}
 
 // FUNCTION: BFME2 0x0028C6F7 size=4 name=?get@Rva0028C6F7Const@@SAHXZ evidence=?:placeholder tier=A
 
@@ -1640,7 +1653,7 @@ void Object::releaseWeaponLock(WeaponLockType lockType)
 // FUNCTION: BFME2 0x0028D8EB size=21 name=?rva0028D8EB@Rva0028D8EB@@QAE_NH@Z evidence=?:placeholder tier=A
 Bool Object::hasSpecialPower(SpecialPowerType type) const
 {
-	return Rva001E4426Test(const_cast<UnsignedInt *>(m_specialPowerBits), type);
+	return Rva001E4426Test(const_cast<UnsignedInt *>(m_specialPowerBits.m_bits), type);
 }
 
 // FUNCTION: BFME2 0x0028D900 size=154 name=?rva0028D900@Object@@QAE_NPAM0@Z evidence=?:placeholder tier=A
@@ -2983,8 +2996,8 @@ void Object::clearScriptStatus(ObjectScriptStatusBit bit)
 // FUNCTION: BFME2 0x002934E7 size=1087 name=?initObject@Object@@QAEXXZ evidence=N:ledger tier=A
 void Object::initObject()
 {
-	for (Int i = 0; i < 3; ++i)
-		m_384[i] = 0xFFFF;
+	for (Int i = 0; i < WeaponSet::WEAPONSLOT_COUNT; ++i)
+		m_lastWeaponCondition[i] = -1;
 
 	TheGameLogic->rva0023FABE(this);
 
@@ -3010,7 +3023,7 @@ void Object::initObject()
 		if (!spTemplate)
 			continue;
 		UnsignedInt type = spTemplate->getSpecialPowerType();
-		m_specialPowerBits[type >> 5] |= 1 << (type & 0x1F);
+		m_specialPowerBits.set(type);
 	}
 
 	if (!isKindOf(KINDOF_PROJECTILE) && !isKindOf(KINDOF_INERT))
@@ -3375,7 +3388,8 @@ void Object::updateObjValuesFromMapProperties(Dict *properties)
 	valInt = properties->getInt(TheKey_objectInitialStance, &exists);
 	if (exists)
 	{
-		StancesBehavior *stances = (StancesBehavior *)findModule(Rva0045EE2CGet());
+		Module *module = findModule(Rva0045EE2CGet());
+		StancesBehavior *stances = static_cast<StancesBehavior *>(module);
 		if (stances)
 			stances->changeStance(valInt);
 	}
@@ -3506,14 +3520,14 @@ void Object::updateObjValuesFromMapProperties(Dict *properties)
 		if (exists && !valStr.isEmpty())
 		{
 			AIUpdateInterface *ai = getAI();
-			void *events = TheLuaScriptEngine->rva00337DEF(valStr);
+			LuaEventList *events = TheLuaScriptEngine->rva00337DEF(valStr);
 			if (ai)
 				ai->setEventsList(events);
 		}
 
 		Bool forcedOff = false;
 		Bool enabled = false;
-		AudioEventInfoRef info;
+		OpaqueRefElement4 info;
 		TranslateAudioProperties(properties, drawable, drawable->getTemplate(), &forcedOff, &info, &enabled);
 		if (forcedOff)
 		{
@@ -3523,11 +3537,12 @@ void Object::updateObjValuesFromMapProperties(Dict *properties)
 		{
 			if (!enabled)
 				drawable->enableAmbientSoundFromScript(false);
-			if (info.get())
+			if (info.referent)
 			{
 				drawable->rva002781DA(info);
-				TheAudio->addUnownedAudioEventInfo(const_cast<AudioEventInfo *>(info.get()));
-				drawable->setCustomSoundAmbientInfo(reinterpret_cast<const OpaqueRefElement4 &>(info));
+				AtomicRefCounted *counted = info.referent;
+				TheAudio->addUnownedAudioEventInfo(static_cast<AudioEventInfo *>(counted));
+				drawable->setCustomSoundAmbientInfo(info);
 			}
 			if (enabled && !drawable->getAmbientSoundEnabledFromScript())
 				drawable->enableAmbientSoundFromScript(true);
@@ -3681,12 +3696,12 @@ void Object::doCommandButton(const CommandButton *commandButton, Int cmdSource, 
 		case GUI_COMMAND_TOGGLE_WEAPON:
 		{
 			const Weapon *oldWeapon = getCurrentWeapon();
-			WeaponSlotType slot = (WeaponSlotType)commandButton->getNextToggleSlot(m_weaponSet.getCurWeaponSlot());
+			Int nextSlot = commandButton->getNextToggleSlot(m_weaponSet.getCurWeaponSlot());
 			releaseWeaponLock(LOCKED_PERMANENTLY);
-			setWeaponLock(slot, LOCKED_PERMANENTLY);
+			setWeaponLock((WeaponSlotType)nextSlot, LOCKED_PERMANENTLY);
 			if (oldWeapon && oldWeapon->getTemplate()->m_shareTimers && oldWeapon->computeStatus(NULL))
 			{
-				Weapon *newWeapon = const_cast<Weapon *>(getCurrentWeapon());
+				Weapon *newWeapon = getCurrentWeapon();
 				newWeapon->m_whenWeCanFireAgain = oldWeapon->m_whenWeCanFireAgain;
 				newWeapon->cacheStatus((WeaponStatus)1);
 			}
@@ -3758,7 +3773,8 @@ void Object::doCommandButton(const CommandButton *commandButton, Int cmdSource, 
 
 		case GUI_COMMAND_CASTLE_PACK:
 		{
-			CastleBehavior *castle = (CastleBehavior *)findModule(CastleBehavior::rva0003955DA());
+			Module *module = findModule(CastleBehavior::rva0003955DA());
+			CastleBehavior *castle = static_cast<CastleBehavior *>(module);
 			if (castle && castle->isUnpacked())
 			{
 				if (castle->isPlayerAllowedToPackOrUnpack(getControllingPlayer(), cmdSource) == true)
@@ -3769,7 +3785,8 @@ void Object::doCommandButton(const CommandButton *commandButton, Int cmdSource, 
 
 		case GUI_COMMAND_CASTLE_UNPACK:
 		{
-			CastleBehavior *castle = (CastleBehavior *)findModule(CastleBehavior::rva0003955DA());
+			Module *module = findModule(CastleBehavior::rva0003955DA());
+			CastleBehavior *castle = static_cast<CastleBehavior *>(module);
 			if (castle && castle->canUnpack(true))
 			{
 				if (castle->isPlayerAllowedToPackOrUnpack(getControllingPlayer(), cmdSource)
@@ -3782,7 +3799,8 @@ void Object::doCommandButton(const CommandButton *commandButton, Int cmdSource, 
 		case GUI_COMMAND_CASTLE_UNPACK_EXPLICIT_OBJECT:
 		{
 			const ThingTemplate *castleTemplate = commandButton->rva0035B570();
-			CastleBehavior *castle = (CastleBehavior *)findModule(CastleBehavior::rva0003955DA());
+			Module *module = findModule(CastleBehavior::rva0003955DA());
+			CastleBehavior *castle = static_cast<CastleBehavior *>(module);
 			if (castleTemplate && castle && castle->canUnpack(true))
 			{
 				if (castle->isPlayerAllowedToPackOrUnpack(getControllingPlayer(), cmdSource)
@@ -3794,7 +3812,8 @@ void Object::doCommandButton(const CommandButton *commandButton, Int cmdSource, 
 
 		case GUI_COMMAND_START_SELF_REPAIR:
 		{
-			BehaviorSlot32Interface *repair = static_cast<BehaviorSlot32Interface *>(rva0028BD17());
+			void *answer = rva0028BD17();
+			BehaviorSlot32Interface *repair = static_cast<BehaviorSlot32Interface *>(answer);
 			if (repair && repair->slot8() && repair->slot7(getControllingPlayer()))
 				repair->slot4(false);
 			break;
@@ -3802,7 +3821,8 @@ void Object::doCommandButton(const CommandButton *commandButton, Int cmdSource, 
 
 		case GUI_COMMAND_START_NEIGHBORHOOD_REPAIR:
 		{
-			BehaviorSlot32Interface *repair = static_cast<BehaviorSlot32Interface *>(rva0028BD17());
+			void *answer = rva0028BD17();
+			BehaviorSlot32Interface *repair = static_cast<BehaviorSlot32Interface *>(answer);
 			if (repair && repair->slot8() && repair->slot22(getControllingPlayer()))
 				repair->slot21(false);
 			break;
@@ -3810,7 +3830,8 @@ void Object::doCommandButton(const CommandButton *commandButton, Int cmdSource, 
 
 		case GUI_COMMAND_CANCEL_NEIGHBORHOOD:
 		{
-			BehaviorSlot32Interface *repair = static_cast<BehaviorSlot32Interface *>(rva0028BD17());
+			void *answer = rva0028BD17();
+			BehaviorSlot32Interface *repair = static_cast<BehaviorSlot32Interface *>(answer);
 			if (repair && repair->slot25())
 				repair->slot26();
 			break;
@@ -3835,9 +3856,13 @@ void Object::doCommandButton(const CommandButton *commandButton, Int cmdSource, 
 		case GUI_COMMAND_TOGGLE_GATE:
 		{
 			static NameKeyType gateKey = TheNameKeyGenerator->nameToKey("GateOpenAndCloseBehavior");
-			GateOpenAndCloseBehavior *gate = static_cast<GateOpenAndCloseBehavior *>(findModule(gateKey));
+			Module *module = findModule(gateKey);
+			GateOpenAndCloseBehavior *gate = static_cast<GateOpenAndCloseBehavior *>(module);
 			if (!gate)
-				gate = static_cast<GateOpenAndCloseBehavior *>(findModule(TheNameKeyGenerator->nameToKey("GateProxyBehavior")));
+			{
+				module = findModule(TheNameKeyGenerator->nameToKey("GateProxyBehavior"));
+				gate = static_cast<GateOpenAndCloseBehavior *>(module);
+			}
 			if (gate && gate->slot10())
 			{
 				if (gate->slot6())
@@ -3902,10 +3927,12 @@ void Object::doCommandButton(const CommandButton *commandButton, Int cmdSource, 
 
 		case GUI_COMMAND_SET_STANCE:
 		{
-			StancesBehavior *stances = (StancesBehavior *)findModule(Rva0045EE2CGet());
+			Module *module = findModule(Rva0045EE2CGet());
+			StancesBehavior *stances = static_cast<StancesBehavior *>(module);
 			if (stances)
 			{
-				if ((Int)commandButton->m_stances.size() < 1)
+				Int numStances = commandButton->m_stances.size();
+				if (numStances < 1)
 				{
 					if (bfmeRva000387C0())
 					{

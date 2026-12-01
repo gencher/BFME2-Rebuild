@@ -28,6 +28,14 @@ class Xfer;
 class XmlNameSlotList;
 struct lua_State;
 
+// One of the event lists the engine keeps sorted by name (20 bytes; ProcessEventList builds them). A map object's
+// events list names one (Object::updateObjValuesFromMapProperties hands it to the AI).
+struct LuaEventList
+{
+	AsciiString m_name;											// 0x00
+	UnsignedByte m_unk0x04[0x14 - 0x04];						// 0x04 not recovered
+};
+
 // One parameter of a delayed Lua event (a Snapshot). Table 0x007C9CD0: slot 0 the destructor
 // (scalar deleting 0x000B9866), 1 the shared empty loadPostProcess 0x000B3FD0, 2 GetSnapshotName
 // 0x000B696B ("EventParameter"), 3 xfer 0x003318F7. The members are xfer's, in its order: version 1,
@@ -127,7 +135,7 @@ public:
 	void RegisterObject(Object *obj);										// 0x00333E5B (WorldBuilder name; AIUpdateInterface::loadPostProcess 0x002686A4 calls it on TheLuaScriptEngine)
 	// 0x00337DEF (the map's placeholder name; it returns a 20-byte record of the sorted list at +0xB0, lower_bound 0x00336283,
 	// whose first member is its AsciiString name): AIUpdateInterface::xfer 0x00267EDD looks its +0x220 record up again by name.
-	void *rva00337DEF(const AsciiString &name);
+	LuaEventList *rva00337DEF(const AsciiString &name);
 	void LoadScripts(const char *filename);									// 0x003345BE
 	void registerScriptFunctions();
 	static int ObjectDescription(lua_State *state);

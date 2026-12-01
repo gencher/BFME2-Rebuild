@@ -305,7 +305,7 @@ public:
 	Bool isProducedByHorde();	// 0x002931BA (role name; the map row ?rva002931BA@Object@@QAE_NXZ is a placeholder on Object: the object was spawned by a horde, Team::getTeamAsAIGroup 0x003A0F62 skips such members)
 	void setPathfinderGoal(const Coord3D *pos);	// 0x0028ACCA (role name; the map row ?rva0028ACCA@Object@@QAEXH@Z is a placeholder on Object: forwards the position to the PathfinderPosGoalManager at +0xA4)
 	void setPathfinderGoal(const Coord3D *pos, PathfindLayerEnum layer);	// 0x0028ACEE (role name; the map row ?rva0028ACEE@Object@@QAEXHH@Z is a placeholder on Object: forwards to the PathfinderPosGoalManager at +0xA4, which registers a goal through SetGoal 0x004DE109; GiantBird state onExit bodies call it)
-	void rva0028BBE1(void *guarded);	// 0x0028BBE1 (18-byte forwarder to ObjectGuardingHelper::setGuardedObject 0x004DF3B0)
+	void rva0028BBE1(Object *guarded);	// 0x0028BBE1 (18-byte forwarder to ObjectGuardingHelper::setGuardedObject 0x004DF3B0)
 	void rva0028BBF3(Object *guarded);	// 0x0028BBF3 (18-byte forwarder to ObjectGuardingHelper::stopGuarding 0x004DF2FC)
 	void addGuarder(Object *guarder);	// 0x0028BC05 (18-byte forwarder to ObjectGuardingHelper 0x004DF4B5; ObjectGuardingHelper::setGuardedObject 0x004DF3B0 calls it)
 	void removeGuarder(Object *guarder);	// 0x0028BC17 (forwarder to ObjectGuardingHelper 0x004DF3F8; stopGuarding 0x004DF2FC calls it)
@@ -626,6 +626,7 @@ public:
 	ExperienceTracker *getExperienceTracker() { return m_experienceTracker; }
 	const ExperienceTracker *getExperienceTracker() const { return m_experienceTracker; }
 	UpdateModule *findUpdateModule(NameKeyType key) const { return (UpdateModule *)findModule(key); }
+	Weapon *getCurrentWeapon(WeaponSlotType *slot = 0);	// Zero Hour's pair: retail folds both onto one body
 	const Weapon *getCurrentWeapon(WeaponSlotType *slot = 0) const;	// 0x0028AEBD
 	void setFiringConditionForCurrentWeapon();	// 0x0028FC8F
 	void preFireCurrentWeapon(const Object *victim, const Coord3D *pos);	// 0x002919A7
@@ -762,12 +763,12 @@ public:
 	WeaponSet m_weaponSet;							// 0x330
 	WeaponSetFlags m_weaponSetFlags;				// 0x370 BitFlags<104> (WeaponSet chooses its template set from it)
 	UnsignedInt m_weaponBonusCondition;				// 0x380 (Weapon::computeBonus)
-	UnsignedShort m_384[3];							// 0x384 initObject sets each to all ones
+	Char m_lastWeaponCondition[WeaponSet::WEAPONSLOT_COUNT];	// 0x384 Zero Hour's (initObject sets each to -1)
 	Coord3D m_currentTargetPosition;	// 0x38C Lua's drawable target distance and bearing are measured to this position.
 	ObjectID m_currentTargetID;								// 0x398, the target the drawable callbacks read (CurDrawableIsCurrentTargetKindof)
 	Weapon *m_crushWeapon;							// 0x39C initObject allocates the template's crush weapon
 	Weapon *m_crushRevengeWeapon;					// 0x3A0 initObject allocates the template's crush revenge weapon
-	UnsignedInt m_specialPowerBits[5];				// 0x3A4 one bit per SpecialPowerType (hasSpecialPower 0x0028D8EB passes it to the bit test 0x001E4426)
+	BitFlags<154> m_specialPowerBits;				// 0x3A4 one bit per SpecialPowerType (hasSpecialPower 0x0028D8EB passes it to the bit test 0x001E4426)
 	ObjectID m_soleHealingBenefactorID;				// 0x3B8
 	UnsignedInt m_soleHealingBenefactorExpirationFrame;	// 0x3BC
 	// The polygon triggers the object is tracked against: isInside 0x0028B411,
@@ -848,5 +849,8 @@ typedef char ObjectDelayedDamageLayout[
 	(sizeof(_STL::list<DamageInfo>) == sizeof(void *) && offsetof(Object, m_delayedDamage) == 0x440) ? 1 : -1];
 
 AsciiString DescribeObject(const Object *obj);	// 0x0028F982
+
+// Transfers a four-byte array behind a count that must be 4 (Object::xfer transfers its version-21 field through it).
+Xfer *XferFourBytes(Xfer *xfer, UnsignedByte *bytes);
 
 #endif

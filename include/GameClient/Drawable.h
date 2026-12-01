@@ -285,7 +285,7 @@ public:
 	Bool getAmbientSoundEnabledFromScript() const { return m_ambientSoundEnabledFromScript; }
 	Real getInstanceScale() const { return m_instanceScale; }	// Zero Hour's
 	void setInstanceScale(Real value) { m_instanceScale = value; }	// Zero Hour's
-	void rva002781DA(AudioEventInfoRef info);	// renames the info's event after this drawable, then registers it
+	void rva002781DA(OpaqueRefElement4 info);	// renames the info's event after this drawable, then registers it
 	void clearTintStatus(UnsignedInt bits);	// +0x114, the ctor's DrawableStatus argument
 	void clearCaptionText();				// 0x00271496 (Zero Hour's: frees the caption string)
 	void turnOffBuff(Int type, Bool immediate);	// 0x00271BCC
@@ -530,6 +530,6 @@ typedef char DrawableSelectedOffset[(offsetof(Drawable, m_selected) == 0x43C) ? 
 // Reads a map object's ambient sound properties: whether the sound is forced off, the customized info, and
 // whether the sound is enabled (Object::updateObjValuesFromMapProperties applies them to the drawable).
 void TranslateAudioProperties(Dict *properties, Drawable *drawable, const ThingTemplate *thingTemplate, Bool *forcedOff,
-	AudioEventInfoRef *info, Bool *enabled);
+	OpaqueRefElement4 *info, Bool *enabled);
 
 #endif
