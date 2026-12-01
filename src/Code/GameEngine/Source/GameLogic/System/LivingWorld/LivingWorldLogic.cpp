@@ -1562,7 +1562,7 @@ void LivingWorldLogic::spawnCity(SpawnArmy *city)
 {
 	if (city->isCity())
 	{
-		LivingWorldArmy *army = new LivingWorldArmy(++m_nextArmyID, city, 0);
+		LivingWorldArmy *army = new LivingWorldArmy(allocateArmyID(), city, 0);
 		army->setPlayerControl(false);
 		m_cityArmies.push_back(army);
 	}
@@ -2300,7 +2300,7 @@ void LivingWorldLogic::UpdateTurnPhase()
 				repeat = EndTurn();
 				break;
 		}
-		if (!m_messages.empty() || isMessageModal())
+		if (hasQueuedMessages() || isMessageModal())
 			advance = false;
 		if (TheGameLogic->m_unk0x11D)
 			advance = false;

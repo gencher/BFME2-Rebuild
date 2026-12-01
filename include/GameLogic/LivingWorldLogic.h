@@ -136,6 +136,8 @@ public:
 	Bool canOrderBuilding(LivingWorldBuilding *building);
 	Bool getAlliesShareControl() const { return m_alliesShareControl; }
 	Bool isCampaignAdvancePending() const { return m_campaignAdvancePending; }
+	Bool hasQueuedMessages() const { return !m_messages.empty(); }
+	Int allocateArmyID() { return ++m_nextArmyID; }
 	void setCampaignAdvancePending(Bool pending) { m_campaignAdvancePending = pending; }
 	void refreshLocalArmies();
 	void destroyArmy(LivingWorldArmy *army);

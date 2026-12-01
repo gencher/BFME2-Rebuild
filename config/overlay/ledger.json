@@ -4852,6 +4852,44 @@
       },
       "before": "LivingWorldLogic.cpp 0x002B239B MISSING (placeholder name)",
       "after": "LivingWorldLogic.cpp 0x002B239B MATCH"
+    },
+    {
+      "id": "livingworldlogic-hasqueuedmessages-copy",
+      "rva": "0x002B30D9",
+      "op": "add_name",
+      "name": "?hasQueuedMessages@LivingWorldLogic@@QBE_NXZ",
+      "change": "add accepted name: the uncalled copy of LivingWorldLogic's inline test that its message queue (vector of AptRef<LivingWorldMessage> at +0x154) is not empty; LivingWorldLogic::UpdateTurnPhase 0x002BD6B0 expands it where it holds the phase while messages are pending",
+      "pin": {
+        "size": 19,
+        "role": "owned",
+        "name": "?rva002B30D9@Rva002B30D9@@QBE_NXZ"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "'lea eax,[ecx+0x154]; mov ecx,[eax]; xor edx,edx; cmp ecx,[eax+4]; setne dl; mov al,dl; ret' (begin != end of the message vector at +0x154); byte-identical compiled copy, UpdateTurnPhase stays MATCH",
+        "verified": "verify_tu mac/cr1c LivingWorldLogic.cpp --base c79a5dd76 --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B30D9 MISSING (placeholder spelling with Rva002B30D9)",
+      "after": "LivingWorldLogic.cpp 0x002B30D9 MATCH"
+    },
+    {
+      "id": "livingworldlogic-allocatearmyid-copy",
+      "rva": "0x002B3150",
+      "op": "add_name",
+      "name": "?allocateArmyID@LivingWorldLogic@@QAEHXZ",
+      "change": "add accepted name: the uncalled copy of LivingWorldLogic's inline that pre-increments and returns the next army id (+0x9C); LivingWorldLogic::spawnCity 0x002B86F1 expands it for the new city army's id",
+      "pin": {
+        "size": 11,
+        "role": "owned",
+        "name": "?rva002B3150@Rva002B30D9@@QAEHXZ"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "'lea eax,[ecx+0x9C]; inc [eax]; mov eax,[eax]; ret'; +0x9C is the next-army-id counter the constructor zeroes and xfer saves through XferLivingWorldArmyID; byte-identical compiled copy, spawnCity stays MATCH",
+        "verified": "verify_tu mac/cr1c LivingWorldLogic.cpp --base c79a5dd76 --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B3150 MISSING (placeholder spelling with Rva002B30D9)",
+      "after": "LivingWorldLogic.cpp 0x002B3150 MATCH"
     }
   ]
 }
