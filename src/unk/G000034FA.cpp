@@ -7,6 +7,7 @@
 #include "Common/Coord3D.h"
 #include "Common/Coord2D.h"
 #include "Common/Region2D.h"
+#include "Common/ICoord2D.h"
 
 static const Real kMathPi = 3.14159265358979323846f;
 // FUNCTION: BFME2 0x000034FA size=42 name=?areApproxEqual@@YA_NMMM@Z evidence=N:ledger tier=B hypothesis:mm1-gap-unit
@@ -127,11 +128,49 @@ Bool Region2D::isInside(const Coord2D &point) const
 }
 // FUNCTION: BFME2 0x00004C65 size=72 name=?IsExactlyEqualTo@Region2D@@QBE_NABU1@@Z evidence=N:ledger tier=B hypothesis:mm1-gap-unit
 // FUNCTION: BFME2 0x00004CAD size=28 name=??8ICoord2D@@QBE_NABUICoord2DBase@@@Z evidence=N:ledger tier=B hypothesis:mm1-gap-unit
+bool ICoord2D::operator==(const ICoord2DBase &that) const
+{
+	return x == that.x && y == that.y;
+}
 // FUNCTION: BFME2 0x00004CC9 size=28 name=??9ICoord2D@@QBE_NABUICoord2DBase@@@Z evidence=N:ledger tier=B hypothesis:mm1-gap-unit
+bool ICoord2D::operator!=(const ICoord2DBase &that) const
+{
+	return x != that.x || y != that.y;
+}
 // FUNCTION: BFME2 0x00004CE5 size=19 name=??YICoord2D@@QAEAAU0@ABUICoord2DBase@@@Z evidence=N:ledger tier=B hypothesis:mm1-gap-unit
+ICoord2D &ICoord2D::operator+=(const ICoord2DBase &that)
+{
+	x += that.x;
+	y += that.y;
+	return *this;
+}
 // FUNCTION: BFME2 0x00004CF8 size=19 name=??ZICoord2D@@QAEAAU0@ABUICoord2DBase@@@Z evidence=N:ledger tier=B hypothesis:mm1-gap-unit
+ICoord2D &ICoord2D::operator-=(const ICoord2DBase &that)
+{
+	x -= that.x;
+	y -= that.y;
+	return *this;
+}
 // FUNCTION: BFME2 0x00004D0B size=25 name=??XICoord2D@@QAEAAU0@H@Z evidence=N:ledger tier=B hypothesis:mm1-gap-unit
+ICoord2D &ICoord2D::operator*=(int scale)
+{
+	x *= scale;
+	y *= scale;
+	return *this;
+}
 // FUNCTION: BFME2 0x00004D24 size=25 name=??_0ICoord2D@@QAEAAU0@H@Z evidence=N:ledger tier=B hypothesis:mm1-gap-unit
+ICoord2D &ICoord2D::operator/=(int scale)
+{
+	x /= scale;
+	y /= scale;
+	return *this;
+}
 // FUNCTION: BFME2 0x00004D3D size=14 name=?MoveBy@ICoord2D@@QAEAAU1@H@Z evidence=N:ledger tier=B hypothesis:mm1-gap-unit
+ICoord2D &ICoord2D::MoveBy(int delta)
+{
+	x += delta;
+	y += delta;
+	return *this;
+}
 // FUNCTION: BFME2 0x00004D4B size=6 name=?width@IRegion2D@@QBEHXZ evidence=N:ledger tier=B hypothesis:mm1-gap-unit
 // FUNCTION: BFME2 0x00004D51 size=7 name=?height@IRegion2D@@QBEHXZ evidence=N:ledger tier=B hypothesis:mm1-gap-unit

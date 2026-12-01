@@ -41,10 +41,18 @@ void ProcessAnimateWindowSlideFromRight::initReverseAnimateWindow(AnimateWindow 
 // FUNCTION: BFME2 0x005C5112 size=211 name=?initAnimateWindow@ProcessAnimateWindowSlideFromRight@@UAEXPAVAnimateWindow@@@Z evidence=N:ledger
 void ProcessAnimateWindowSlideFromRight::initAnimateWindow(AnimateWindow *animWin)
 {
-	ICoord2D restPos = {0,0};
-	ICoord2D startPos = {0,0};
-	ICoord2D curPos = {0,0};
-	ICoord2D endPos = {0,0};
+	ICoord2D restPos;
+	restPos.x = 0;
+	restPos.y = 0;
+	ICoord2D startPos;
+	startPos.x = 0;
+	startPos.y = 0;
+	ICoord2D curPos;
+	curPos.x = 0;
+	curPos.y = 0;
+	ICoord2D endPos;
+	endPos.x = 0;
+	endPos.y = 0;
 	Coord2D vel(0.0f, 0.0f);
 
 	if(!animWin)
@@ -137,10 +145,18 @@ ProcessAnimateWindowSlideFromLeft::ProcessAnimateWindowSlideFromLeft()
 // FUNCTION: BFME2 0x005C530D size=208 name=?initAnimateWindow@ProcessAnimateWindowSlideFromLeft@@UAEXPAVAnimateWindow@@@Z evidence=N:ledger
 void ProcessAnimateWindowSlideFromLeft::initAnimateWindow(AnimateWindow *animWin)
 {
-	ICoord2D restPos = {0,0};
-	ICoord2D startPos = {0,0};
-	ICoord2D curPos = {0,0};
-	ICoord2D endPos = {0,0};
+	ICoord2D restPos;
+	restPos.x = 0;
+	restPos.y = 0;
+	ICoord2D startPos;
+	startPos.x = 0;
+	startPos.y = 0;
+	ICoord2D curPos;
+	curPos.x = 0;
+	curPos.y = 0;
+	ICoord2D endPos;
+	endPos.x = 0;
+	endPos.y = 0;
 	Coord2D vel(0.0f, 0.0f);
 
 	if(!animWin)
@@ -193,10 +209,18 @@ ProcessAnimateWindowSlideFromTop::ProcessAnimateWindowSlideFromTop()
 // FUNCTION: BFME2 0x005C55E4 size=208 name=?initAnimateWindow@ProcessAnimateWindowSlideFromTop@@UAEXPAVAnimateWindow@@@Z evidence=N:ledger
 void ProcessAnimateWindowSlideFromTop::initAnimateWindow(AnimateWindow *animWin)
 {
-	ICoord2D restPos = {0,0};
-	ICoord2D startPos = {0,0};
-	ICoord2D curPos = {0,0};
-	ICoord2D endPos = {0,0};
+	ICoord2D restPos;
+	restPos.x = 0;
+	restPos.y = 0;
+	ICoord2D startPos;
+	startPos.x = 0;
+	startPos.y = 0;
+	ICoord2D curPos;
+	curPos.x = 0;
+	curPos.y = 0;
+	ICoord2D endPos;
+	endPos.x = 0;
+	endPos.y = 0;
 	Coord2D vel(0.0f, 0.0f);
 
 	if(!animWin)
@@ -243,10 +267,18 @@ ProcessAnimateWindowSlideFromBottom::ProcessAnimateWindowSlideFromBottom()
 // FUNCTION: BFME2 0x005C56F3 size=209 name=?initAnimateWindow@ProcessAnimateWindowSlideFromBottom@@UAEXPAVAnimateWindow@@@Z evidence=N:ledger
 void ProcessAnimateWindowSlideFromBottom::initAnimateWindow(AnimateWindow *animWin)
 {
-	ICoord2D restPos = {0,0};
-	ICoord2D startPos = {0,0};
-	ICoord2D curPos = {0,0};
-	ICoord2D endPos = {0,0};
+	ICoord2D restPos;
+	restPos.x = 0;
+	restPos.y = 0;
+	ICoord2D startPos;
+	startPos.x = 0;
+	startPos.y = 0;
+	ICoord2D curPos;
+	curPos.x = 0;
+	curPos.y = 0;
+	ICoord2D endPos;
+	endPos.x = 0;
+	endPos.y = 0;
 	Coord2D vel(0.0f, 0.0f);
 
 	if(!animWin)
@@ -325,10 +357,18 @@ bool ProcessAnimateWindowSlideFromBottom::reverseAnimateWindow(AnimateWindow *an
 // FUNCTION: BFME2 0x005C59AC size=140 name=?initReverseAnimateWindow@ProcessAnimateWindowSlideFromBottomTimed@@UAEXPAVAnimateWindow@@I@Z evidence=N:ledger
 void ProcessAnimateWindowSlideFromBottomTimed::initReverseAnimateWindow(AnimateWindow *animWin, unsigned int maxDelay)
 {
-	ICoord2D restPos = {0, 0};
-	ICoord2D startPos = {0, 0};
-	ICoord2D curPos = {0, 0};
-	ICoord2D endPos = {0, 0};
+	ICoord2D restPos;
+	restPos.x = 0;
+	restPos.y = 0;
+	ICoord2D startPos;
+	startPos.x = 0;
+	startPos.y = 0;
+	ICoord2D curPos;
+	curPos.x = 0;
+	curPos.y = 0;
+	ICoord2D endPos;
+	endPos.x = 0;
+	endPos.y = 0;
 	Coord2D vel(0.0f, 0.0f);
 
 	if (!animWin)
@@ -358,10 +398,18 @@ void ProcessAnimateWindowSlideFromBottomTimed::initReverseAnimateWindow(AnimateW
 // FUNCTION: BFME2 0x005C5A38 size=191 name=?initAnimateWindow@ProcessAnimateWindowSlideFromBottomTimed@@UAEXPAVAnimateWindow@@@Z evidence=N:ledger
 void ProcessAnimateWindowSlideFromBottomTimed::initAnimateWindow(AnimateWindow *animWin)
 {
-	ICoord2D restPos = {0,0};
-	ICoord2D startPos = {0,0};
-	ICoord2D curPos = {0,0};
-	ICoord2D endPos = {0,0};
+	ICoord2D restPos;
+	restPos.x = 0;
+	restPos.y = 0;
+	ICoord2D startPos;
+	startPos.x = 0;
+	startPos.y = 0;
+	ICoord2D curPos;
+	curPos.x = 0;
+	curPos.y = 0;
+	ICoord2D endPos;
+	endPos.x = 0;
+	endPos.y = 0;
 	Coord2D vel(0.0f, 0.0f);
 
 	if(!animWin)
@@ -466,11 +514,21 @@ void ProcessAnimateWindowSpiral::initReverseAnimateWindow(AnimateWindow *animWin
 // FUNCTION: BFME2 0x005C5C31 size=258 name=?initAnimateWindow@ProcessAnimateWindowSpiral@@UAEXPAVAnimateWindow@@@Z evidence=N:ledger
 void ProcessAnimateWindowSpiral::initAnimateWindow( AnimateWindow *animWin )
 {
-	ICoord2D restPos = {0,0};
-	ICoord2D startPos = {0,0};
-	ICoord2D curPos = {0,0};
-	ICoord2D endPos = {0,0};
-	ICoord2D size = {0,0};
+	ICoord2D restPos;
+	restPos.x = 0;
+	restPos.y = 0;
+	ICoord2D startPos;
+	startPos.x = 0;
+	startPos.y = 0;
+	ICoord2D curPos;
+	curPos.x = 0;
+	curPos.y = 0;
+	ICoord2D endPos;
+	endPos.x = 0;
+	endPos.y = 0;
+	ICoord2D size;
+	size.x = 0;
+	size.y = 0;
 	Coord2D vel(0.0f, 0.0f);
 	
 	if(!animWin)
@@ -635,12 +693,22 @@ void ProcessAnimateWindowSlideFromTopFast::initReverseAnimateWindow(AnimateWindo
 // FUNCTION: BFME2 0x005C602A size=220 name=?initAnimateWindow@ProcessAnimateWindowSlideFromTopFast@@UAEXPAVAnimateWindow@@@Z evidence=N:ledger
 void ProcessAnimateWindowSlideFromTopFast::initAnimateWindow(AnimateWindow *animWin)
 {
-	ICoord2D restPos = {0,0};
-	ICoord2D startPos = {0,0};
-	ICoord2D curPos = {0,0};
-	ICoord2D endPos = {0,0};
+	ICoord2D restPos;
+	restPos.x = 0;
+	restPos.y = 0;
+	ICoord2D startPos;
+	startPos.x = 0;
+	startPos.y = 0;
+	ICoord2D curPos;
+	curPos.x = 0;
+	curPos.y = 0;
+	ICoord2D endPos;
+	endPos.x = 0;
+	endPos.y = 0;
 	Coord2D vel(0.0f, 0.0f);
-	ICoord2D size = {0,0};
+	ICoord2D size;
+	size.x = 0;
+	size.y = 0;
 
 	if(!animWin)
 	{
@@ -726,11 +794,21 @@ void ProcessAnimateWindowSlideFromRightFast::initReverseAnimateWindow(AnimateWin
 // FUNCTION: BFME2 0x005C63CD size=241 name=?initAnimateWindow@ProcessAnimateWindowSlideFromRightFast@@UAEXPAVAnimateWindow@@@Z evidence=N:ledger
 void ProcessAnimateWindowSlideFromRightFast::initAnimateWindow(AnimateWindow *animWin)
 {
-	ICoord2D restPos = {0,0};
-	ICoord2D startPos = {0,0};
-	ICoord2D curPos = {0,0};
-	ICoord2D endPos = {0,0};
-	ICoord2D size = {0,0};
+	ICoord2D restPos;
+	restPos.x = 0;
+	restPos.y = 0;
+	ICoord2D startPos;
+	startPos.x = 0;
+	startPos.y = 0;
+	ICoord2D curPos;
+	curPos.x = 0;
+	curPos.y = 0;
+	ICoord2D endPos;
+	endPos.x = 0;
+	endPos.y = 0;
+	ICoord2D size;
+	size.x = 0;
+	size.y = 0;
 	Coord2D vel(0.0f, 0.0f);
 
 	if(!animWin)
