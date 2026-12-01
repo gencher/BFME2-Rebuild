@@ -17,6 +17,11 @@
 #define MAP_HEIGHT_SCALE (MAP_XY_FACTOR / 256.0f)
 
 struct DataChunkInfo;
+class ChunkInputStream;
+class StandingWaterArea;
+class RiverArea;
+class StandingWaveArea;
+template <class AREA> class AreaSet;
 class DataChunkInput;
 class TileData;
 
@@ -36,6 +41,7 @@ class WorldHeightMap : public RefCountClass
 {
 public:
 	WorldHeightMap();
+	WorldHeightMap(ChunkInputStream *stream, AreaSet<StandingWaterArea> *standingWater, AreaSet<RiverArea> *rivers, AreaSet<StandingWaveArea> *waves);	// 0x000B0C38
 	virtual ~WorldHeightMap();
 	virtual bool parseBlendTileData(DataChunkInput &file, DataChunkInfo *info);
 
