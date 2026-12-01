@@ -4668,6 +4668,65 @@
       },
       "before": "MISSING",
       "after": "MATCH"
+    },
+    {
+      "id": "vectorbase-ctor-renderable-standingwater-area",
+      "rva": "0x00211E58",
+      "op": "add_name",
+      "name": "??0?$_Vector_base@V?$RefCountPtr@VRenderableStandingWaterArea@@@@V?$allocator@V?$RefCountPtr@VRenderableStandingWaterArea@@@@@_STL@@@_STL@@QAE@ABV?$allocator@V?$RefCountPtr@VRenderableStandingWaterArea@@@@@1@@Z",
+      "change": "add accepted name to the pointer-element _Vector_base constructor fold: WaterRenderObjClass's constructor builds its vector of RefCountPtr<RenderableStandingWaterArea> through it (the same 29-byte body serves every one-pointer-element vector)",
+      "pin": {
+        "size": 29,
+        "role": "icf_fold",
+        "name": "??0?$_Vector_base@HV?$allocator@H@_STL@@@_STL@@QAE@ABV?$allocator@H@1@@Z",
+        "fold_group": "F00211E58"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "the water constructor calls 0x00611E58 once for the standing-water vector (+0x108) and once for the river vector (+0x118); both element types are 4-byte reference pointers and the fold already lists the int and BfmeE8 vectors",
+        "verified": "verify_tu --overlay-effect W3DWater.cpp"
+      },
+      "before": "WRONG_REFERENCE (inconsistent relocation binding)",
+      "after": "MATCH"
+    },
+    {
+      "id": "vectorbase-ctor-renderable-river-area",
+      "rva": "0x00211E58",
+      "op": "add_name",
+      "name": "??0?$_Vector_base@V?$RefCountPtr@VRenderableRiverArea@@@@V?$allocator@V?$RefCountPtr@VRenderableRiverArea@@@@@_STL@@@_STL@@QAE@ABV?$allocator@V?$RefCountPtr@VRenderableRiverArea@@@@@1@@Z",
+      "change": "add accepted name to the pointer-element _Vector_base constructor fold: WaterRenderObjClass's constructor builds its vector of RefCountPtr<RenderableRiverArea> through it (the same 29-byte body serves every one-pointer-element vector)",
+      "pin": {
+        "size": 29,
+        "role": "icf_fold",
+        "name": "??0?$_Vector_base@HV?$allocator@H@_STL@@@_STL@@QAE@ABV?$allocator@H@1@@Z",
+        "fold_group": "F00211E58"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "the water constructor calls 0x00611E58 once for the standing-water vector (+0x108) and once for the river vector (+0x118); both element types are 4-byte reference pointers and the fold already lists the int and BfmeE8 vectors",
+        "verified": "verify_tu --overlay-effect W3DWater.cpp"
+      },
+      "before": "WRONG_REFERENCE (inconsistent relocation binding)",
+      "after": "MATCH"
+    },
+    {
+      "id": "riverarea-gettexturename-asciistring",
+      "rva": "0x0030BBA9",
+      "op": "add_name",
+      "name": "?getTextureName@RiverArea@@QAEPAVAsciiString@@H@Z",
+      "change": "add accepted name with the real return type: the 11-byte accessor returns the address of the area's index-th texture name (an AsciiString array at +0x40), which the ledger spells as void *",
+      "pin": {
+        "size": 11,
+        "role": "owned",
+        "name": "?getTextureName@RiverArea@@QAEPAXH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "mov eax,[esp+4]; lea eax,[ecx+eax*4+0x40]; ret 4: the element is 4 bytes wide (AsciiString); RenderableRiverArea::createTexture 0x0007EEBE tests the result with StringBase<char>::isEmpty and reads its text; the standing-water twin 0x0030812E is the same body with offset 0x78",
+        "verified": "verify_tu --overlay-effect W3DWater.cpp"
+      },
+      "before": "WRONG_REFERENCE (callee spelled with void *)",
+      "after": "MATCH"
     }
   ]
 }

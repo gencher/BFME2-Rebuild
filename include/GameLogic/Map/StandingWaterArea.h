@@ -10,6 +10,7 @@ class StandingWaterArea
 {
 public:
 	unsigned char *getDepthColoringTexturePixels(int *outWidth, int *outHeight);
+	AsciiString *getTextureName(int index);	// 0x0030812E: the index-th texture name (an AsciiString array at +0x78)
 
 private:
 	unsigned char m_pad00[0x8C];
