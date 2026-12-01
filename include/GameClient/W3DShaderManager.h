@@ -13,6 +13,7 @@
 #define BFME2_W3DSHADERMANAGER_H
 
 #include "WW3D2/TextureAsset.h"
+#include "GameClient/BfmeResetTextureRef.h"
 #include "Common/Coord2D.h"
 
 struct IDirect3DTexture9;
@@ -143,6 +144,7 @@ public:
 	static void startRenderToTexture(void);
 	static IDirect3DTexture9 *endRenderToTexture(void);
 	static IDirect3DTexture9 *getRenderTexture(void);
+	static void setTexture(int stage, const TextureAsset &texture);
 	static bool isRenderingToTexture(void) { return m_renderingToTexture; }		// out-of-line copy 0x000A60EA
 	static bool canRenderToTexture(void) { return m_oldRenderSurface && m_newRenderSurface; }	// out-of-line copy 0x000F630C
 
@@ -154,6 +156,7 @@ protected:
 	static IDirect3DTexture9 *m_renderTexture;			// 0x00DE1F68
 	static IDirect3DSurface9 *m_newRenderSurface;		// 0x00DE1F6C
 	static IDirect3DSurface9 *m_oldDepthSurface;		// 0x00DE1F70
+	static BfmeResetTextureRef m_textures[8];
 };
 
 #endif

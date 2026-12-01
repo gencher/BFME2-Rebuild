@@ -255,6 +255,26 @@
       "after": "fxshaderasset.cpp 0x00152411, 0x001525FB, 0x00152DE9 MATCH, with the FXShaderAsset and FXShaderParameterList entries"
     },
     {
+      "id": "w3dshadermanager-settexture-asset",
+      "rva": "0x00072B25",
+      "op": "set_name",
+      "replace": true,
+      "name": "?setTexture@W3DShaderManager@@SAXHABVTextureAsset@@@Z",
+      "change": "replace the primary name: the ledger spells the texture parameter with the provisional class TextureHandle; the slot array at 0x00DE1F8C holds the shader manager's texture handles, the type the rest of the tree calls TextureAsset",
+      "pin": {
+        "size": 21,
+        "role": "owned",
+        "name": "?setTexture@W3DShaderManager@@SAXHABVTextureHandle@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "mov ecx,[esp+4]; push [esp+8]; lea ecx,[ecx*4+0x00DE1F8C]; call 0x000424D0 (the texture handle assignment); ret: a static with an int stage and a handle reference, assigning slot [stage] of the eight-handle table; compiled bytes equal retail with the TextureAsset spelling",
+        "verified": "python3 ~/g2tools/quick.py laptop/t4 src/Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DShroud.cpp 0x00072B25 --psdk --diff: bytes match, status MISNAMED without the entry"
+      },
+      "before": "0x00072B25 MISNAMED (bytes match, name differs)",
+      "after": "0x00072B25 MATCH"
+    },
+    {
       "id": "fxshaderparameterlist-dtor-fold",
       "rva": "0x0007C632",
       "op": "add_name",
@@ -599,6 +619,26 @@
       },
       "before": "ScriptActions.cpp 0x003C5CF9 would be MISNAMED/WRONG_REFERENCE in units that emit the slot's inline copy",
       "after": "the inline copies pair with the shared stub by name"
+    },
+    {
+      "id": "bfme2set-texture-textureasset",
+      "rva": "0x0011F4B0",
+      "op": "set_name",
+      "replace": true,
+      "name": "?BFME2Set_Texture@@YAXIABVTextureAsset@@@Z",
+      "change": "set name: the second argument is the texture handle (TextureAsset, one factory pointer) that render_state.Textures[stage] holds; the ledger spells it as an invented BFME2TextureRef struct",
+      "pin": {
+        "size": 73,
+        "role": "owned",
+        "name": "?BFME2Set_Texture@@YAXIABUBFME2TextureRef@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the function compares the handle's pointer with render_state.Textures[stage], adds a reference to the new factory, releases the old one, stores the pointer and sets dirty bit 0x40<<stage: TextureAsset's assignment in place",
+        "verified": "verify_tu laptop/t5 dxwrapper.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "dxwrapper.cpp 0x0011F4B0 MISNAMED",
+      "after": "dxwrapper.cpp 0x0011F4B0 MATCH"
     },
     {
       "id": "textureasset-get-surface-level-int",
@@ -3889,6 +3929,26 @@
       },
       "before": "0x004AEC9B MISNAMED; 0x004AE883 WRONG_REFERENCE (code target identity at 0x4AEC9B)",
       "after": "0x004AEC9B MATCH; 0x004AE883 MATCH"
+    },
+    {
+      "id": "aitactic-start-player",
+      "rva": "0x004ED955",
+      "op": "set_name",
+      "replace": true,
+      "name": "?start@AITactic@@QAE_NPAVPlayer@@@Z",
+      "change": "set name: the argument is the owning Player (its name string at +0x4C is the team owner passed to TeamFactory::initTeamForTacticalAI, and the tactic stores it at +0x24 where the header types a Player pointer); the ledger spells it void *",
+      "pin": {
+        "size": 267,
+        "role": "owned",
+        "name": "?start@AITactic@@QAE_NPAX@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "start stores its argument at this+0x24 (AITactic::m_player) and passes argument+0x4C (Player::m_playerName) to the factory row 0x003A2FD4",
+        "verified": "verify_tu laptop/t5 AITactic.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "AITactic.cpp 0x004ED955 MISNAMED",
+      "after": "AITactic.cpp 0x004ED955 MATCH"
     },
     {
       "id": "livingworldautoresolvebattle-enumeratecurrentunits",

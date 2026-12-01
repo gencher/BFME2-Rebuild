@@ -401,16 +401,7 @@ public:
     // and initializes only scalar/link fields. The shared headers expose
     // those exact members; keeping this definition visible also models the
     // non-throwing construction seen by the stream allocation wrappers.
-    GameMessage(Type type) {
-        m_playerIndex = ThePlayerList->getLocalPlayer()->getPlayerIndex();
-        m_type = type;
-        m_argList = 0;
-        m_argTail = 0;
-        m_argCount = 0;
-        m_list = 0;
-        m_next = 0;
-        m_prev = 0;
-    }
+    GameMessage(Type type);
     GameMessage(const GameMessage &source);
     void copyFrom(const GameMessage &source);
     virtual ~GameMessage();

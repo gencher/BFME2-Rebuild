@@ -18,6 +18,7 @@
 #include "assetmanager/AssetFactoryBase.h"
 
 struct IDirect3DBaseTexture9;
+class SurfaceClass;
 
 class TextureBaseClass
 {
@@ -82,6 +83,15 @@ protected:
 
 class TextureClass : public TextureBaseClass
 {
+public:
+	SurfaceClass Get_Surface_Level();	// 0x00132D70 (level 0; the render-target texture's surface)
+};
+
+// The depth texture of a render target: the same handle, and the same level-0 surface getter, as TextureClass.
+class ZTextureClass : public TextureBaseClass
+{
+public:
+	SurfaceClass Get_Surface_Level();	// 0x00132D70
 };
 
 #endif
