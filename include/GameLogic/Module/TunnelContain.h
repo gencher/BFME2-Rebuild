@@ -121,13 +121,15 @@ public:
 	virtual void addToContainList(Object *obj);	// ContainModuleInterface slot 40 (this at +0x20); the controlling player's tunnel tracker takes it
 	virtual void iterateContained(ContainIterateFunc func, void *userData, UnsignedInt flags);	// Slot 68 (the map spells the callback (void *, void *))
 	virtual void removeAllContained(Bool exposeStealthUnits);	// Slot 42 (the map spells the argument Int)
-	virtual void onDelete();	// The base's, then rva0047DF81
+	virtual void onDelete();	// The base's, then unregisterTunnel
 	virtual void onContaining(Object *obj, Bool wasSelected);	// 0x0047DB95 (the map names it bfmeGoBPC, a placeholder; this is ContainModuleInterface slot 22)
 	virtual Bool shouldDoOnBuildComplete() const { return m_needToRunOnBuildComplete; }	// 0x0047DB8E: CreateModuleInterface slot 3 of Tunnel's table reads +0x9E4
 	virtual void onBuildComplete();	// 0x0047DE30
 	virtual void onRemoving(Object *obj);	// ContainModuleInterface slot 23
 	virtual void onDie(const DamageInfo *damageInfo);	// DieModuleInterface slot 0 (this at +0x28)
-	void rva0047DF81();	// (onDelete's tail call)
+	virtual Bool containSlot58(Int object);	// ContainModuleInterface slot 58
+	virtual void onSelling();	// ContainModuleInterface slot 25
+	void unregisterTunnel();	// the shared body of onSelling, onDie and onDelete
 	const char *name() const;						// (non-virtual, the literal)
 	const TunnelContainModuleData *getTunnelContainModuleData() const { return (const TunnelContainModuleData *)getModuleData(); }
 	virtual ~TunnelContain();
@@ -138,7 +140,7 @@ protected:
 
 public:
 	Bool m_needToRunOnBuildComplete;               // +0x9E4; xfer Bool, true from the constructor; 0x0047DE30 (the onBuildComplete body) clears it
-	Bool m_isCurrentlyRegistered;                  // +0x9E5; xfer Bool; 0x0047DE30 sets it after tunnel->onTunnelCreated, rva0047DF81 clears it after onTunnelDestroyed
+	Bool m_isCurrentlyRegistered;                  // +0x9E5; xfer Bool; 0x0047DE30 sets it after tunnel->onTunnelCreated, unregisterTunnel clears it after onTunnelDestroyed
 public:
 	virtual UpdateSleepTime update();	// UpdateModuleInterface slot 0; retail's table has this class's own
 protected:
