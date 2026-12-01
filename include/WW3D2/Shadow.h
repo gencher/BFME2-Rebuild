@@ -19,6 +19,7 @@ public:
 
     void initialize();
     void enableShadowRender(Bool enable) { m_enabled = enable; }
+    void enableShadowInvisible(Bool invisible) { m_invisible = invisible; }
     void setPosition(const Coord3D &pos) { m_position = pos; }
     void setAngle(Real angle) { m_angle = angle; }
 

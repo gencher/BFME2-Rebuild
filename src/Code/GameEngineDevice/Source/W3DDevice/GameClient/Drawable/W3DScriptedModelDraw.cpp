@@ -55,7 +55,14 @@ void rva000C48DB(void*,void*,void*,void*);
 #include "Common/ThingTemplate.h"
 #include "GameLogic/GameLogic.h"
 #include "Common/GameState.h"
-
+#include "GameClient/W3DDisplay.h"
+#include "GameClient/Image.h"
+#define DEFINE_WEAPONSLOTTYPE_NAMES
+#include "GameLogic/WeaponTemplateSet.h"
+#include "WW3D2/hanim.h"
+// The HLod animation modes by value, as the AnimationMode field reads them.
+const char *animationModeNames[] = { "MANUAL", "LOOP", "ONCE", "LOOP_PINGPONG", "PLAY_TO_FRAME", "LOOP_BACKWARDS", "ONCE_BACKWARDS", 0 };
+enum { ANIM_MODE_LOOP_PINGPONG = 3, ANIM_MODE_PLAY_TO_FRAME = 4, ANIM_MODE_LOOP_BACKWARDS = 5, ANIM_MODE_ONCE_BACKWARDS = 6 };
 #define PI 3.14159265359f
 #define TWO_PI 6.28318530718f
 static const char *ParticleBoneTriggerNames[] = { "NONE", "CATAPULT_ROCK", "TREBUCHET_ROCK", 0 };
@@ -169,10 +176,30 @@ void ModelConditionInfo::parseRealRange(INI *ini, void *instance, void *, const 
 }
 
 // FUNCTION: BFME2 0x000B2D93 size=40 name=?Rva000B2D93_ParseShadowReal@INI@@SAXPAV1@PAX1PBX@Z evidence=?:placeholder tier=A
+// The Shadow* fields of a model state store into the shadow type info its Shadow field allocated, at the field's
+// offset within that info; without a Shadow field they are ignored.
+void parseShadowReal(INI *ini, void *instance, void *store, const void *userData)
+{
+	ModelConditionInfo *info = static_cast<ModelConditionInfo *>(instance);
+	if (info->m_shadowInfo)
+		INI::parseReal(ini, NULL, (char *)store + ((char *)info->m_shadowInfo - (char *)info), userData);
+}
 
 // FUNCTION: BFME2 0x000B2DBB size=40 name=?Rva000B2DBB_ParseShadowAsciiString@INI@@SAXPAV1@PAX1PBX@Z evidence=?:placeholder tier=A
+void parseShadowAsciiString(INI *ini, void *instance, void *store, const void *userData)
+{
+	ModelConditionInfo *info = static_cast<ModelConditionInfo *>(instance);
+	if (info->m_shadowInfo)
+		INI::parseAsciiString(ini, NULL, (char *)store + ((char *)info->m_shadowInfo - (char *)info), userData);
+}
 
 // FUNCTION: BFME2 0x000B2DE3 size=40 name=?Rva000B2DE3_ParseShadowBool@INI@@SAXPAV1@PAX1PBX@Z evidence=?:placeholder tier=A
+void parseShadowBool(INI *ini, void *instance, void *store, const void *userData)
+{
+	ModelConditionInfo *info = static_cast<ModelConditionInfo *>(instance);
+	if (info->m_shadowInfo)
+		INI::parseBool(ini, NULL, (char *)store + ((char *)info->m_shadowInfo - (char *)info), userData);
+}
 
 // FUNCTION: BFME2 0x000B2E14 size=21 name=?releaseShadows@W3DModelDraw@@UAEXXZ evidence=N:ledger tier=A
 void W3DScriptedModelDraw::releaseShadows()
@@ -193,10 +220,52 @@ void W3DScriptedModelDraw::setShadowsEnabled(Bool enable)
 // FUNCTION: BFME2 0x000B2E4C size=105 name=?Rva000B2E4CComplete@@YA_NPAVRenderAnimationObj@@PAUAnimSlot@@_N@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000B2EB5 size=131 name=?rva000B2EB5@Rva000B2EB5@@QAEMXZ evidence=?:placeholder tier=A
+Real W3DScriptedModelDraw::getCurrentAnimFraction() const
+{
+	if (m_curAnimState && m_renderObject && m_renderObject->Class_ID() == RenderObjClass::CLASSID_HLOD)
+	{
+		float framenum, dummy;
+		int mode, numFrames;
+		HLodClass *hlod = static_cast<HLodClass *>(m_renderObject);
+		hlod->Peek_Animation_And_Info(framenum, numFrames, mode, dummy);
+		if (framenum < 0.0)
+			return 0.0f;
+		else if (framenum >= numFrames)
+			return 1.0f;
+		else
+			return framenum / (numFrames - 1.0f);
+	}
+	return -1.0f;
+}
 
 // FUNCTION: BFME2 0x000B2F38 size=131 name=?rva000B2F38@Rva000B2F38@@QAE_NM@Z evidence=?:placeholder tier=A
+Bool W3DScriptedModelDraw::setCurAnimDurationInMsec(Real desiredDurationInMsec)
+{
+	if (m_renderObject && m_renderObject->Class_ID() == RenderObjClass::CLASSID_HLOD)
+	{
+		HLodClass *hlod = static_cast<HLodClass *>(m_renderObject);
+		HAnimClass *anim = hlod->Peek_Animation();
+		if (anim)
+		{
+			Real naturalDurationInMsec = anim->Get_Num_Frames() * 1000.0f / anim->Get_Frame_Rate();
+			if (naturalDurationInMsec > 0.0f && desiredDurationInMsec > 0.0f)
+			{
+				m_animFrameRateMultiplier = naturalDurationInMsec / desiredDurationInMsec;
+				return true;
+			}
+		}
+	}
+	return false;
+}
 
 // FUNCTION: BFME2 0x000B2FBB size=144 name=?rva000B2FBB@Rva000B2FBB@@QAEXMPBVMatrix3D@@@Z evidence=?:placeholder tier=A
+void W3DScriptedModelDraw::rva000B2FBB(Real fraction, const Matrix3D *transform)
+{
+	m_blendFraction = fraction;
+	m_blendMatrix = *transform;
+	getDrawable()->setTransformMatrix(transform);
+	m_blendFrame = TheGameClient->getFrame();
+}
 
 // FUNCTION: BFME2 0x000B304B size=73 name=?setMuzzleFlashHidden@Rva000B304B@@QAEXPAX_N@Z evidence=?:placeholder tier=A
 
@@ -245,6 +314,11 @@ void W3DScriptedModelDraw::setTerrainDecalOpacity(Real opacity)
 }
 
 // FUNCTION: BFME2 0x000B3198 size=33 name=?rva000B3198@Rva000B32EF@@QAEXABVCoord3D@@0@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+void W3DScriptedModelDraw::vslot25(const Coord3D *a, const Coord3D *b)
+{
+	m_selectionDecal.setPosition(*a);
+	m_selectionDecal.Rva00330E15(*b);
+}
 
 // FUNCTION: BFME2 0x000B31B9 size=18 name=?rva000B31B9@Rva000B31B9NullForwarder@@QAEXH@Z evidence=?:placeholder tier=A
 
@@ -255,6 +329,11 @@ void W3DScriptedModelDraw::setTerrainDecalOpacity(Real opacity)
 // FUNCTION: BFME2 0x000B32C2 size=21 name=?rva000B32C2@Rva000B32EF@@QAEXPBVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
 // FUNCTION: BFME2 0x000B32D7 size=24 name=?rva000B32D7@Rva000B32EF@@QAEXM@Z evidence=?:placeholder tier=A
+void W3DScriptedModelDraw::vslot31(Real angle)
+{
+	if (m_deathDecal.m_decal)
+		m_deathDecal.m_decal->setAngle(angle);
+}
 
 // FUNCTION: BFME2 0x000B32EF size=29 name=?rva000B32EF@Rva000B32EF@@QAEXPAH@Z evidence=?:placeholder tier=A
 
@@ -263,12 +342,38 @@ void W3DScriptedModelDraw::setTerrainDecalOpacity(Real opacity)
 // FUNCTION: BFME2 0x000B3348 size=326 name=?rva000B3348@Rva000B3348@@QAEXPAVMatrix3D@@@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000B348E size=74 name=?rva000B348E@Rva000B348E@@QAEX_N@Z evidence=?:placeholder tier=A
+void W3DScriptedModelDraw::setSelectable(Bool selectable)
+{
+	if (getW3DModelDrawModuleData()->m_useFiringArcRotation)
+		selectable = false;
+	m_selectable = selectable;
+	if (m_renderObject)
+	{
+		// Collision type bit 4 is the one picking tests.
+		Int collisionType = m_renderObject->Get_Collision_Type();
+		if (selectable)
+			collisionType |= 4;
+		else
+			collisionType &= ~4;
+		m_renderObject->Set_Collision_Type(collisionType, true);
+	}
+}
 
 // FUNCTION: BFME2 0x000B34D8 size=151 name=?clientOnly_getRenderObjInfo@Rva000B34D8@@UAE_NPAVVector3@@PAMPAURva000B34D8Out30@@@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000B356F size=218 name=?rva000B356F@Rva000B356F@@QAE_NPAVOBBoxClass@@@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000B3649 size=133 name=?rva000B3649@Rva000B3649@@QAE_NHPAURva000B3649Out@@@Z evidence=?:placeholder tier=A
+Bool W3DScriptedModelDraw::getCurrentWorldspaceClientBonePositions(const char *boneName, Matrix3D &transform) const
+{
+	if (!m_renderObject)
+		return false;
+	Int boneIndex = m_renderObject->Get_Bone_Index(boneName);
+	if (boneIndex == 0)
+		return false;
+	transform = m_renderObject->Get_Bone_Transform(boneIndex);
+	return true;
+}
 
 // FUNCTION: BFME2 0x000B36CE size=111 name=?Rva000B36CECountSharedEdges@@YAHHHPBURva000B36CEPackedEntry@@HPBH@Z evidence=?:placeholder tier=A
 
@@ -309,6 +414,10 @@ Bool W3DScriptedModelDraw::isVisible() const
 }
 
 // FUNCTION: BFME2 0x000B380C size=8 name=?enable@Rva000B380CByteOneSetter@@QAEXXZ evidence=?:placeholder tier=A
+void W3DScriptedModelDraw::notifyDrawModuleDependencyCleared()
+{
+	m_unk0xA0 = true;
+}
 
 // FUNCTION: BFME2 0x000B3814 size=113 name=?rva000B3814@Rva000B3814@@QAEXPAVRva000B3814Arg@@M@Z evidence=?:placeholder tier=A
 
@@ -331,28 +440,122 @@ void W3DScriptedModelDraw::applySubObjectVisibility(SubObjectVisibility *info, R
 // FUNCTION: BFME2 0x000B38F9 size=308 name=?rva000B38F9@W3DModelDraw@@QAEXPAURva000B3885HideShowInfo@@PAVRenderObjClass@@H@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000B3A2D size=59 name=?loadPostProcess@W3DModelDraw@@MAEXXZ evidence=N:ledger tier=A
+void W3DScriptedModelDraw::loadPostProcess()
+{
+	DrawModule::loadPostProcess();
+	m_lastAnimationSyncTime = W3DDisplaySyncTime;
+	W3DDisplayLastFrame = TheGameClient->getFrame();
+	if (m_selectable >= 0)
+		setSelectable(m_selectable != 0);
+}
 
 // FUNCTION: BFME2 0x000B3A68 size=24 name=?rva000B3A68@Rva000B3A68@@QAEEXZ evidence=?:placeholder tier=A
+UnsignedByte W3DScriptedModelDraw::rva000B3A68()
+{
+	if (m_animSlots[0].m_anim && m_animSlots[1].m_anim)
+		return true;
+	return false;
+}
 
 // FUNCTION: BFME2 0x000B3A80 size=43 name=?rva000B3A80@W3DScriptedModelDraw@@UAEXXZ evidence=?:placeholder tier=A
+void W3DScriptedModelDraw::vslot57()
+{
+	if (m_animSlots[0].m_anim)
+	{
+		m_animSlots[0].m_prevFrame = m_animSlots[0].m_frame;
+		m_animSlots[0].m_frame = m_animSlots[0].m_anim->Get_Num_Frames() - 1;
+	}
+}
 
 // FUNCTION: BFME2 0x000B3AAB size=128 name=?Rva000B3AAB@@YA_NPBUAnimationClock@@H@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000B3B2B size=125 name=?rva000B3B2B@Rva000B3B2B@@QAEXPAVRva000B3B2BArg@@@Z evidence=?:placeholder tier=A
+void W3DScriptedModelDraw::applyBlendedAnimation(RenderObjClass *robj)
+{
+	if (robj && m_animSlots[0].m_anim)
+	{
+		if (m_animSlots[1].m_anim)
+		{
+			robj->Set_Animation(m_animSlots[0].m_anim, m_animSlots[0].m_frame, m_animSlots[1].m_anim,
+				m_animSlots[1].m_frame, 1.0f - m_blendFramesLeft / m_blendFrames);
+		}
+		else
+		{
+			robj->Set_Animation(m_animSlots[0].m_anim, m_animSlots[0].m_frame, RenderObjClass::ANIM_MODE_MANUAL);
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x000B3BA8 size=39 name=?rva000B3BA8@Rva000B3BA8@@QAEXPAVRva000B3BA8Arg@@@Z evidence=?:placeholder tier=A
+void W3DScriptedModelDraw::applyAnimationFrame(RenderObjClass *robj)
+{
+	if (robj)
+		robj->Set_Animation(m_animSlots[0].m_anim, m_animSlots[0].m_frame, RenderObjClass::ANIM_MODE_MANUAL);
+}
 
 // FUNCTION: BFME2 0x000B3BCF size=146 name=?rva000B3BCF@Rva000B3C61@@QAEXHPAVRefCounted@@EHMMMEH@Z evidence=?:placeholder tier=A
+void W3DScriptedModelDraw::setAnimationSlot(Int slot, HAnimClass *anim, Bool a, Int mode, Real b, Real frame,
+	Real prevFrame, Bool c, Int d)
+{
+	if (m_animSlots[slot].m_anim)
+	{
+		m_animSlots[slot].m_anim->Release_Ref();
+		m_animSlots[slot].m_anim = NULL;
+	}
+	if (anim)
+	{
+		m_animSlots[slot].m_anim = anim;
+		anim->Add_Ref();
+		m_animSlots[slot].m_mode = mode;
+		m_animSlots[slot].m_unk0x18 = c;
+		m_animSlots[slot].m_blendTime = b;
+		m_animSlots[slot].m_unk0x14 = d;
+		m_animSlots[slot].m_frame = frame;
+		m_animSlots[slot].m_prevFrame = prevFrame;
+		m_animSlots[slot].m_unk0x19 = a;
+	}
+}
 
 // FUNCTION: BFME2 0x000B3C61 size=110 name=?rva000B3C61@Rva000B3C61@@QAEXH@Z evidence=?:placeholder tier=A
+void W3DScriptedModelDraw::rva000B3C61(Int slot)
+{
+	if (m_animSlots[slot].m_anim)
+	{
+		m_animSlots[slot].m_anim->Release_Ref();
+		m_animSlots[slot].m_anim = NULL;
+	}
+	m_animSlots[slot].m_mode = 0;
+	m_animSlots[slot].m_prevFrame = 0.0f;
+	m_animSlots[slot].m_unk0x19 = false;
+	m_animSlots[slot].m_blendTime = 0.0f;
+	m_animSlots[slot].m_frame = 0.0f;
+	m_animSlots[slot].m_unk0x18 = false;
+	m_animSlots[slot].m_unk0x14 = 1;
+}
 
 // FUNCTION: BFME2 0x000B3CCF size=106 name=?rva000B3CCF@Rva000B3C61@@QAEXHH@Z evidence=?:placeholder tier=A
+void W3DScriptedModelDraw::rva000B3CCF(Int to, Int from)
+{
+	setAnimationSlot(to, m_animSlots[from].m_anim, m_animSlots[from].m_unk0x19, m_animSlots[from].m_mode,
+		m_animSlots[from].m_blendTime, m_animSlots[from].m_frame, m_animSlots[from].m_prevFrame,
+		m_animSlots[from].m_unk0x18, m_animSlots[from].m_unk0x14);
+	rva000B3C61(from);
+}
 
 // FUNCTION: BFME2 0x000B3D39 size=329 name=?rva000B3D39@W3DModelDraw@@UAEXXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000B3E82 size=20 name=?rva000B3E82@Rva000B3E82@@QAEXE@Z evidence=?:placeholder tier=A
+void W3DScriptedModelDraw::rva000B3E82(UnsignedByte flag)
+{
+	m_renderObject->_bfme_ro_flag102(flag);
+}
 
 // FUNCTION: BFME2 0x000B3E96 size=29 name=?rva000B3E96@W3DScriptedModelDraw@@QAEHH@Z evidence=?:placeholder tier=A
+Int W3DScriptedModelDraw::slot67(Int count)
+{
+	return GetGameClientRandomValue(0, count - 1,
+		"C:\\projects\\bfme2patch103\\bfme2\\Code\\GameEngineDevice\\Source\\W3DDevice\\GameClient\\Drawable\\W3DScriptedModelDraw.cpp", 10488);
+}
 
 // FUNCTION: BFME2 0x000B3EB3 size=20 name=?rva000B3EB3@ModelConditionFlags@@QBE_NXZ evidence=?:placeholder tier=A
 Bool ModelConditionFlags::rva000B3EB3() const
@@ -452,6 +655,12 @@ Real Object::GetRelativeAngle(const Coord3D *pos) const
 // FUNCTION: BFME2 0x000B4926 size=21 name=?rva000B4926@Rva000B4926@@QBEABVAsciiString@@XZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000B495B size=30 name=?rva000B495B@AnimConditionInfo@@QAEHXZ evidence=?:placeholder tier=A
+Int AnimConditionInfo::rva000B495B()
+{
+	if (!m_animations.empty() && m_unk0x70 >= 0)
+		return m_animations[m_unk0x70].m_animationMode;
+	return RenderObjClass::ANIM_MODE_LOOP;
+}
 
 // FUNCTION: BFME2 0x000B498C size=21 name=?bfmeValue@Gen_006D7C80@@QBEHE@Z evidence=N:ledger tier=A
 
@@ -479,7 +688,7 @@ Int AnimConditionInfo::pickRandomAnimation(Int avoid, Int maximum)
 	Int total = 0;
 	for (Int i = 0; i < count; ++i)
 	{
-		Int weight = m_animations[i].m_weight;
+		Int weight = m_animations[i].m_animationPriority;
 		if (i == avoid)
 			--weight;
 		total += weight;
@@ -488,7 +697,7 @@ Int AnimConditionInfo::pickRandomAnimation(Int avoid, Int maximum)
 		"C:\\projects\\bfme2patch103\\bfme2\\Code\\GameEngineDevice\\Source\\W3DDevice\\GameClient\\Drawable\\W3DScriptedModelDraw.cpp", 1118);
 	for (Int j = 0; j < count; ++j)
 	{
-		Int weight = m_animations[j].m_weight;
+		Int weight = m_animations[j].m_animationPriority;
 		if (j == avoid)
 			--weight;
 		pick -= weight;
@@ -503,6 +712,11 @@ Int AnimConditionInfo::pickRandomAnimation(Int avoid, Int maximum)
 // FUNCTION: BFME2 0x000B4AB5 size=47 name=?rva000B4AB5@Rva000B4AB5@@QAEPBVAsciiString@@I@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000B4AE4 size=23 name=?rva000B4AE4@Rva000B4BED@@QAEXXZ evidence=?:placeholder tier=A
+void W3DModelDrawModuleData::invalidateAnimStates()
+{
+	for (std::vector<BfmePod248>::iterator it = m_unk0x24.begin(); it != m_unk0x24.end(); ++it)
+		it->m_validStuff = 0;
+}
 
 // FUNCTION: BFME2 0x000B4AFB size=40 name=?Rva000B4AFB@@YA_NPBURva000B4AFBRange@@PBX@Z evidence=?:placeholder tier=A
 
@@ -511,8 +725,31 @@ Int AnimConditionInfo::pickRandomAnimation(Int avoid, Int maximum)
 // FUNCTION: BFME2 0x000B4BED size=176 name=?rva000B4BED@Rva000B4BED@@QAEPAXPBX@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000B4C9D size=33 name=?rva000B4C9D@Rva000B4BED@@QAEPAXPBX@Z evidence=?:placeholder tier=A
+const BfmePod248 *W3DModelDrawModuleData::getPrevAnimState(const BfmePod248 *state) const
+{
+	const BfmePod248 *prev = NULL;
+	for (std::vector<BfmePod248>::const_iterator it = m_unk0x24.begin(); it != m_unk0x24.end(); ++it)
+	{
+		if (&(*it) == state)
+			return prev;
+		prev = &(*it);
+	}
+	return NULL;
+}
 
 // FUNCTION: BFME2 0x000B4CBE size=36 name=?rva000B4CBE@Rva000B4BED@@QAEPAXPBX@Z evidence=?:placeholder tier=A
+const BfmePod248 *W3DModelDrawModuleData::getNextAnimState(const BfmePod248 *state) const
+{
+	Bool found = false;
+	for (std::vector<BfmePod248>::const_iterator it = m_unk0x24.begin(); it != m_unk0x24.end(); ++it)
+	{
+		if (found)
+			return &(*it);
+		if (&(*it) == state)
+			found = true;
+	}
+	return NULL;
+}
 
 // FUNCTION: BFME2 0x000B4CE2 size=321 name=?rva000B4CE2@W3DScriptedModelDraw@@QAE_NPAM@Z evidence=?:placeholder tier=A
 Bool W3DScriptedModelDraw::rva000B4CE2(Real *angle)
@@ -550,6 +787,12 @@ Bool W3DScriptedModelDraw::rva000B4CE2(Real *angle)
 }
 
 // FUNCTION: BFME2 0x000B4E23 size=32 name=?rva000B4E23@Rva000B4E23@@QAEMXZ evidence=?:placeholder tier=A
+Real W3DScriptedModelDraw::rva000B4E23()
+{
+	if (m_curAnimState && m_whichAnimInCurState >= 0)
+		return m_curAnimState->m_records[m_whichAnimInCurState].m_distance;
+	return 0.0f;
+}
 
 // FUNCTION: BFME2 0x000B4E43 size=583 name=?handleClientRecoil@W3DModelDraw@@IAEXXZ evidence=N:ledger tier=A
 
@@ -625,10 +868,25 @@ Int W3DScriptedModelDraw::getCurrentBonePositions(const char *boneNamePrefix, In
 // FUNCTION: BFME2 0x000B575E size=8 name=?rva000B575E@Rva000B5746@@QAEPAXPBX@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000B5766 size=65 name=?rva000B5766@W3DScriptedModelDraw@@QAEHH@Z evidence=?:placeholder tier=A
+Int W3DScriptedModelDraw::getBarrelCount(Int wslot) const
+{
+	const BfmePod248 *state = m_unk0x1CB ? m_unk0x1CC : m_curAnimState;
+	if (state && (state->m_validStuff & 8))
+		return state->m_fixedObjects[wslot].size();
+	return 0;
+}
 
 // FUNCTION: BFME2 0x000B57A7 size=367 name=?handleWeaponFireFX@W3DScriptedModelDraw@@QAE_NHHPBVFXList@@MPBVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
 // FUNCTION: BFME2 0x000B5916 size=73 name=?rva000B5916@Rva000B5916@@QAEXM@Z evidence=?:placeholder tier=A
+void W3DScriptedModelDraw::vslot20(Real a)
+{
+	if (m_renderObject)
+		rva000B2FBB(a, &m_renderObject->Get_Transform());
+	m_parentDrawableID = INVALID_DRAWABLE_ID;
+	m_unk0xA0 = true;
+	m_parentBoneName.set("");
+}
 
 // FUNCTION: BFME2 0x000B595F size=275 name=?rva000B595F@Rva000B595F@@QAEXXZ evidence=?:placeholder tier=A
 
@@ -637,6 +895,75 @@ Int W3DScriptedModelDraw::getCurrentBonePositions(const char *boneNamePrefix, In
 // FUNCTION: BFME2 0x000B5C41 size=318 name=?rva000B5C41@Rva000B5C41@@QAEXXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000B5D7F size=564 name=?rva000B5D7F@W3DScriptedModelDraw@@QAEXPAVHAnimClass@@EHMMMEM@Z evidence=?:placeholder tier=A
+// Starts an animation: without a blend time (or across skeletons of different pivot counts) it replaces animation
+// slot 0; otherwise it goes into slot 1 and slot 0 blends into it over the blend time (at least one frame, at most
+// the animation's length; five frames when no time is given). A third animation waits in slot 2 when both slots
+// are busy and slot 1 asks to finish first.
+void W3DScriptedModelDraw::rva000B5D7F(HAnimClass *anim, Bool a, Int mode, Real blendTime, Real frame, Real prevFrame,
+	Bool c, Real speed)
+{
+	m_unk0x98 = speed;
+	if (!anim)
+		return;
+
+	Bool samePivots = true;
+	Int numPivots = anim->Get_Num_Pivots();
+	if (m_animSlots[0].m_anim && numPivots != m_animSlots[0].m_anim->Get_Num_Pivots())
+		samePivots = false;
+	if (m_animSlots[1].m_anim && numPivots != m_animSlots[1].m_anim->Get_Num_Pivots())
+		samePivots = false;
+
+	if (blendTime != 0.0f && samePivots)
+	{
+		if (!m_animSlots[0].m_anim && !m_animSlots[1].m_anim)
+		{
+			setAnimationSlot(0, anim, a, mode, blendTime, frame, prevFrame, c, 1);
+			m_blendFrames = 1.0f;
+			m_blendFramesLeft = 0.0f;
+		}
+		else
+		{
+			if (m_animSlots[0].m_anim && m_animSlots[1].m_anim)
+			{
+				if (m_animSlots[1].m_unk0x19)
+				{
+					setAnimationSlot(2, anim, a, mode, blendTime, frame, prevFrame, c, 1);
+					return;
+				}
+				if (m_blendFramesLeft / m_blendFrames < 0.5f)
+					rva000B3CCF(0, 1);
+			}
+			else if (!m_animSlots[0].m_anim)
+			{
+				rva000B3CCF(0, 1);
+			}
+			setAnimationSlot(1, anim, a, mode, blendTime, frame, prevFrame, c, 1);
+
+			if (blendTime > 0.0f)
+			{
+				Real lastFrame = anim->Get_Num_Frames() - 1.0f;
+				Real limited = (blendTime < lastFrame) ? blendTime : lastFrame;
+				m_blendFrames = (1.0f > limited) ? 1.0f : limited;
+				m_blendFramesLeft = m_blendFrames;
+			}
+			else
+			{
+				Real lastFrame = anim->Get_Num_Frames() - 1.0f;
+				Real limited = (5.0f < lastFrame) ? 5.0f : lastFrame;
+				m_blendFrames = (1.0f > limited) ? 1.0f : limited;
+				m_blendFramesLeft = m_blendFrames;
+			}
+		}
+	}
+	else
+	{
+		setAnimationSlot(0, anim, a, mode, blendTime, frame, prevFrame, c, 1);
+		rva000B3C61(1);
+		m_blendFrames = 1.0f;
+		m_blendFramesLeft = 0.0f;
+	}
+	applyAnimationFrame(m_renderObject);
+}
 
 // FUNCTION: BFME2 0x000B5FBE size=23 name=?SetRampMeshOverload@W3DScriptedModelDraw@@UAEXPBDH@Z evidence=N:ledger tier=A
 void W3DScriptedModelDraw::SetRampMeshOverload(const char *name, Int index)
@@ -645,6 +972,10 @@ void W3DScriptedModelDraw::SetRampMeshOverload(const char *name, Int index)
 }
 
 // FUNCTION: BFME2 0x000B5FD5 size=17 name=?rva000B5FD5@W3DScriptedModelDraw@@UAEHXZ evidence=?:placeholder tier=A
+Bool W3DScriptedModelDraw::vslot55()
+{
+	return !m_unk0x260.isEmpty();
+}
 
 // FUNCTION: BFME2 0x000B5FE6 size=453 name=?rva000B5FE6@W3DScriptedModelDraw@@QAEXXZ evidence=?:placeholder tier=A
 
@@ -751,10 +1082,27 @@ const char *DelayedLuaEventList::GetSnapshotName() const
 // FUNCTION: BFME2 0x000B6E28 size=50 name=?rva000B6E28@Rva000B4B23@@QAE?AVAsciiString@@ABVModelConditionFlags@@@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000B6E5A size=68 name=?Rva000B6E5A_ParseLowercasedString@INI@@SAXPAV1@PAX1PBX@Z evidence=?:placeholder tier=A
+void parseAsciiStringLC(INI *ini, void *, void *store, const void *)
+{
+	AsciiString *asciiString = static_cast<AsciiString *>(store);
+	*asciiString = ini->getNextAsciiString();
+	asciiString->toLower();
+}
 
 // FUNCTION: BFME2 0x000B6E9E size=32 name=?Rva000B6E9E_ParseTurretArtAngle@INI@@SAXPAV1@PAX1PBX@Z evidence=?:placeholder tier=A
+// TurretArtAngle and TurretArtPitch apply to the turret the last Turret field added.
+void parseTurretArtAngle(INI *ini, void *instance, void *, const void *userData)
+{
+	ModelConditionInfo *info = static_cast<ModelConditionInfo *>(instance);
+	INI::parseAngleReal(ini, instance, &info->m_turrets.back().m_turretArtAngle, userData);
+}
 
 // FUNCTION: BFME2 0x000B6EBE size=32 name=?Rva000B6EBE_ParseTurretArtPitch@INI@@SAXPAV1@PAX1PBX@Z evidence=?:placeholder tier=A
+void parseTurretArtPitch(INI *ini, void *instance, void *, const void *userData)
+{
+	ModelConditionInfo *info = static_cast<ModelConditionInfo *>(instance);
+	INI::parseAngleReal(ini, instance, &info->m_turrets.back().m_turretArtPitch, userData);
+}
 
 // FUNCTION: BFME2 0x000B6EDE size=143 name=?doStartOrStopParticleSys@W3DModelDraw@@AAEXXZ evidence=N:ledger tier=A
 
@@ -790,8 +1138,35 @@ void W3DScriptedModelDraw::setHidden(Bool hidden)
 }
 
 // FUNCTION: BFME2 0x000B6FFE size=43 name=?setFullyObscuredByShroud@W3DModelDraw@@UAEX_N@Z evidence=N:ledger tier=A
+void W3DScriptedModelDraw::setFullyObscuredByShroud(Bool fullyObscured)
+{
+	if (m_fullyObscuredByShroud != fullyObscured)
+	{
+		m_fullyObscuredByShroud = fullyObscured;
+		if (m_shadow)
+			m_shadow->enableShadowInvisible(m_fullyObscuredByShroud);
+		if (m_terrainDecal)
+			m_terrainDecal->enableShadowInvisible(m_fullyObscuredByShroud);
+		doStartOrStopParticleSys();
+	}
+}
 
 // FUNCTION: BFME2 0x000B7029 size=75 name=?GetPortraitImage@Rva000B7029@@UAEPBVImage@@XZ evidence=?:placeholder tier=A
+const Image *W3DScriptedModelDraw::getPortraitImage()
+{
+	if (m_portraitImageDirty)
+	{
+		m_portraitImageDirty = false;
+		if (m_curState)
+		{
+			if (!m_curState->m_portraitImageName.isEmpty())
+				m_portraitImage = TheMappedImageCollection->findImageByName(m_curState->m_portraitImageName);
+			else
+				m_portraitImage = NULL;
+		}
+	}
+	return m_portraitImage;
+}
 
 // FUNCTION: BFME2 0x000B7074 size=153 name=?rva000B7074@Rva000B7074@@QAEXXZ evidence=?:placeholder tier=A
 
@@ -969,6 +1344,11 @@ void W3DScriptedModelDraw::handleClientTurretPositioning()
 }
 
 // FUNCTION: BFME2 0x000B7C18 size=12 name=?rva000B7C18@W3DScriptedModelDraw@@QAEXXZ evidence=?:placeholder tier=A
+void W3DScriptedModelDraw::preloadAssets()
+{
+	if (m_renderObject)
+		rva000B5FE6();
+}
 
 // FUNCTION: BFME2 0x000B7C24 size=615 name=?rva000B7C24@W3DModelDraw@@QAEXXZ evidence=?:placeholder tier=A
 
@@ -1055,6 +1435,22 @@ AsciiString Rva000B992CBuild(const AsciiString &prefix, const AsciiString &name,
 // FUNCTION: BFME2 0x000B9B4A size=322 name=?allocateShadows@W3DScriptedModelDraw@@UAEXXZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x000B9C8C size=92 name=?getButtonImage@W3DScriptedModelDraw@@UAEPBVImage@@XZ evidence=N:ledger tier=A
+const Image *W3DScriptedModelDraw::getButtonImage()
+{
+	const ModelConditionInfo *info = m_curState;
+	if (info)
+	{
+		if (m_buttonImageName.compareNoCase(info->m_buttonImageName) != 0)
+		{
+			m_buttonImageName = info->m_buttonImageName;
+			if (!info->m_portraitImageName.isEmpty())
+				m_buttonImage = TheMappedImageCollection->findImageByName(info->m_buttonImageName);
+			else
+				m_buttonImage = NULL;
+		}
+	}
+	return m_buttonImage;
+}
 
 // FUNCTION: BFME2 0x000B9CE8 size=241 name=?setTerrainDecal@W3DModelDraw@@UAEXW4TerrainDecalType@@@Z evidence=N:ledger tier=A
 
@@ -1236,6 +1632,12 @@ int AsciiStringPlusText::write(char *dst)
 // FUNCTION: BFME2 0x000BBFD6 size=129 name=?rva000BBFD6@Rva000BBFD6DrawInterface@@QAE_NPAVBridgeInfo@@PAPAVPolygonTrigger@@PAPAVRenderObjClass@@_N@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000BC057 size=39 name=?rva000BC057@W3DScriptedModelDraw@@QAEXH@Z evidence=?:placeholder tier=A
+void W3DScriptedModelDraw::vslot19(Int a)
+{
+	std::set<Int>::iterator it = m_unk0xA8.find(a);
+	if (it != m_unk0xA8.end())
+		m_unk0xA8.erase(it);
+}
 
 // FUNCTION: BFME2 0x000BC495 size=98 name=??BAsciiStringPlusString@@QAE?AVAsciiString@@XZ evidence=N:ledger tier=A
 
@@ -1248,6 +1650,10 @@ int AsciiStringPlusText::write(char *dst)
 // FUNCTION: BFME2 0x000BC9B1 size=164 name=?rva000BC9B1@Rva000BC9B1@@QAEX_N@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000BCA55 size=28 name=?rva000BCA55@Rva000BCA55@@QAEXH@Z evidence=?:placeholder tier=A
+void W3DScriptedModelDraw::vslot16(Int a)
+{
+	m_unk0xA8.insert(a);
+}
 
 // FUNCTION: BFME2 0x000BCA71 size=846 name=?GetAssetList@ModelSMConditionInfo@@QAEXPAUAssetList00208F90@@HH_N@Z evidence=N:ledger tier=A
 
@@ -1319,14 +1725,73 @@ void ParseScriptedModelParticleSysBone(INI *ini, void *instance, void *, const v
 // FUNCTION: BFME2 0x000BDD6C size=281 name=?Rva000BDD6CReplace@@YA?AVAsciiString@@ABV1@00@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000BDE85 size=146 name=??0BfmeVectorRecord000BDF17@@QAE@ABVAsciiString@@M@Z evidence=N:ledger tier=A
+AnimConditionAnimation::AnimConditionAnimation(const AsciiString &name, Real distance)
+	: m_name(name)
+	, m_distance(distance)
+	, m_unk0x18(-1.0f)
+	, m_animationMode(RenderObjClass::ANIM_MODE_LOOP)
+	, m_animationBlendTime(5.0f)
+	, m_animSpeedFactorMin(1.0f)
+	, m_animSpeedFactorMax(1.0f)
+	, m_animationMustCompleteBlend(false)
+	, m_useWeaponTiming(false)
+	, m_animationPriority(1)
+	, m_fadeBeginFrame(-1.0f)
+	, m_fadeEndFrame(-1.0f)
+	, m_fadingIn(false)
+{
+}
 
 // FUNCTION: BFME2 0x000BDF17 size=149 name=??0BfmeVectorRecord000BDF17@@QAE@ABU0@@Z evidence=N:ledger tier=A
+AnimConditionAnimation::AnimConditionAnimation(const AnimConditionAnimation &src)
+	: m_animationNames(src.m_animationNames)
+	, m_name(src.m_name)
+	, m_unk0x10(src.m_unk0x10)
+	, m_distance(src.m_distance)
+	, m_unk0x18(src.m_unk0x18)
+	, m_animationMode(src.m_animationMode)
+	, m_animationBlendTime(src.m_animationBlendTime)
+	, m_animSpeedFactorMin(src.m_animSpeedFactorMin)
+	, m_animSpeedFactorMax(src.m_animSpeedFactorMax)
+	, m_animationMustCompleteBlend(src.m_animationMustCompleteBlend)
+	, m_useWeaponTiming(src.m_useWeaponTiming)
+	, m_animationPriority(src.m_animationPriority)
+	, m_fadeBeginFrame(src.m_fadeBeginFrame)
+	, m_fadeEndFrame(src.m_fadeEndFrame)
+	, m_fadingIn(src.m_fadingIn)
+{
+}
 
 // FUNCTION: BFME2 0x000BDFAC size=123 name=??4BfmeVectorRecord000BDF17@@QAEAAU0@ABU0@@Z evidence=N:ledger tier=A
+AnimConditionAnimation &AnimConditionAnimation::operator=(const AnimConditionAnimation &src)
+{
+	if (this != &src)
+	{
+		m_name = src.m_name;
+		m_unk0x10 = src.m_unk0x10;
+		m_animationNames = src.m_animationNames;
+		m_distance = src.m_distance;
+		m_unk0x18 = src.m_unk0x18;
+		m_animationMode = src.m_animationMode;
+		m_animationBlendTime = src.m_animationBlendTime;
+		m_animSpeedFactorMin = src.m_animSpeedFactorMin;
+		m_animSpeedFactorMax = src.m_animSpeedFactorMax;
+		m_animationMustCompleteBlend = src.m_animationMustCompleteBlend;
+		m_useWeaponTiming = src.m_useWeaponTiming;
+		m_animationPriority = src.m_animationPriority;
+		m_fadeBeginFrame = src.m_fadeBeginFrame;
+		m_fadeEndFrame = src.m_fadeEndFrame;
+		m_fadingIn = src.m_fadingIn;
+	}
+	return *this;
+}
 
 // FUNCTION: BFME2 0x000BE027 size=474 name=?rva000BE027@Rva000BE027Anim@@QAEPAVHTreeClass@@ABVAsciiString@@0_NH@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000BE201 size=68 name=??1BfmeVectorRecord000BDF17@@QAE@XZ evidence=N:ledger tier=A
+AnimConditionAnimation::~AnimConditionAnimation()
+{
+}
 
 // FUNCTION: BFME2 0x000BE245 size=1328 name=?rva000BE245@Rva000C3886@@QAEXPAXMPAURva000C3886Obj@@0@Z evidence=?:placeholder tier=A
 
@@ -1337,20 +1802,74 @@ void ParseScriptedModelParticleSysBone(INI *ini, void *instance, void *, const v
 // FUNCTION: BFME2 0x000BF7E8 size=363 name=?Rva000BF7E8FindAnimTree@@YAPAVHTreeClass@@ABVAsciiString@@00_NH@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000BF953 size=169 name=?getAnimationFrameCount@W3DScriptedModelDraw@@UAE_NABVAsciiString@@PAH@Z evidence=N:ledger tier=A
+Bool W3DScriptedModelDraw::getAnimationFrameCount(const AsciiString &name, Int *count)
+{
+	if (!count)
+		return false;
+
+	HAnimClass *anim;
+	if (getW3DModelDrawModuleData()->m_staticModelLODMode)
+		anim = Rva000BF7E8FindAnimTree(name, m_curState->m_skeletonName, m_curState->m_modelAnimationPrefix, true,
+			Rva000B2BA3Get(getDrawable(), NULL));
+	else if (getW3DModelDrawModuleData()->m_switchModelLODMode)
+		anim = Rva000BF7E8FindAnimTree(name, m_curState->m_skeletonName, m_curState->m_modelAnimationPrefix, true,
+			Rva000B2BE5Get(getDrawable(), m_lodLevel));
+	else
+		anim = Rva000BF7E8FindAnimTree(name, m_curState->m_skeletonName, m_curState->m_modelAnimationPrefix, false, 0);
+
+	if (!anim)
+		return false;
+
+	*count = anim->Get_Num_Frames();
+	anim->Get_Frame_Rate();
+	anim->Release_Ref();
+	return true;
+}
 
 // FUNCTION: BFME2 0x000BF9FC size=341 name=?rva000BF9FC@Rva000B8F5AOuter@@QAE_NPAX_NH@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000BFB51 size=37 name=?rva000BFB51@Rva000B8F5AOuter@@QAEXM@Z evidence=?:placeholder tier=A
+void W3DScriptedModelDraw::rva000BFB51(Real frame)
+{
+	if (m_curAnimState)
+	{
+		m_unk0x28C = false;
+		adjustAnimation(m_curAnimState, frame, false, true, true);
+	}
+}
 
 // FUNCTION: BFME2 0x000BFB76 size=513 name=?rva000BFB76@Rva000BFB76Interface@@UAEXABVModelConditionFlags@@_NH@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000BFD77 size=40 name=?rva000BFD77@W3DScriptedModelDraw@@QAEXXZ evidence=?:placeholder tier=A
+void W3DScriptedModelDraw::vslot45()
+{
+	const BfmePod248 *state = getPrevAnimState(m_curAnimState);
+	if (state)
+	{
+		m_unk0x28C = true;
+		rva000BF9FC(state, true, 0);
+	}
+}
 
 // FUNCTION: BFME2 0x000BFD9F size=40 name=?rva000BFD9F@W3DScriptedModelDraw@@QAEXXZ evidence=?:placeholder tier=A
+void W3DScriptedModelDraw::vslot46()
+{
+	const BfmePod248 *state = getNextAnimState(m_curAnimState);
+	if (state)
+	{
+		m_unk0x28C = true;
+		rva000BF9FC(state, true, 0);
+	}
+}
 
 // FUNCTION: BFME2 0x000BFDFE size=1416 name=?processAnimations@W3DScriptedModelDraw@@QAEXXZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x000C0386 size=19 name=?rva000C0386@Rva000BFDFE@@QAEXXZ evidence=?:placeholder tier=A
+void W3DScriptedModelDraw::rva000C0386()
+{
+	if (W3DDisplay::GetCurSyncTime() != m_lastAnimationSyncTime)
+		processAnimations();
+}
 
 // FUNCTION: BFME2 0x000C0513 size=73 name=?rva000C0513@Rva000C0513@@QAEXIVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
@@ -1389,12 +1908,49 @@ Int W3DScriptedModelDraw::slot66()
 // FUNCTION: BFME2 0x000C1252 size=504 name=?onDrawableBoundToObject@W3DScriptedModelDraw@@UAEXXZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x000C144A size=35 name=?rva000C144A@W3DScriptedModelDraw@@QAEHXZ evidence=?:placeholder tier=A
+Int W3DScriptedModelDraw::getPlayingAnimationCount()
+{
+	rva000C0386();
+	Int count;
+	for (count = 0; count < MAX_ANIMATION_SLOTS; ++count)
+	{
+		if (!m_animSlots[count].m_anim)
+			break;
+	}
+	return count;
+}
 
 // FUNCTION: BFME2 0x000C146D size=80 name=?getPlayingAnimationName@W3DScriptedModelDraw@@QAE?AVAsciiString@@H@Z evidence=N:ledger tier=A
+AsciiString W3DScriptedModelDraw::getPlayingAnimationName(Int index)
+{
+	rva000C0386();
+	if (index >= 0 && index < MAX_ANIMATION_SLOTS && m_animSlots[index].m_anim)
+		return AsciiString(m_animSlots[index].m_anim->Get_Name());
+	return AsciiString();
+}
 
 // FUNCTION: BFME2 0x000C14BD size=56 name=?getPlayingAnimationNameKey@W3DScriptedModelDraw@@QAEPAXH@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x000C14F5 size=252 name=?buildPlayingAnimationStringInfo@W3DScriptedModelDraw@@UAEXHPAVAsciiString@@0@Z evidence=N:ledger tier=A
+void W3DScriptedModelDraw::buildPlayingAnimationStringInfo(Int index, AsciiString *name, AsciiString *info)
+{
+	rva000C0386();
+	if (index >= 0 && index < MAX_ANIMATION_SLOTS && m_animSlots[index].m_anim)
+	{
+		if (name)
+		{
+			Real totalTime = m_animSlots[index].m_anim->Get_Total_Time();
+			Int numFrames = m_animSlots[index].m_anim->Get_Num_Frames();
+			Int frame = (Int)m_animSlots[index].m_frame;
+			Int blendTime = (Int)m_animSlots[index].m_blendTime;
+			AsciiString mode(animationModeNames[m_animSlots[index].m_mode]);
+			name->format("%s %d/%d frames(%.1fs), AnimMode:%s, BlendTime:%d", m_animSlots[index].m_anim->Get_Name(),
+				frame + 1, numFrames, totalTime, mode.str(), blendTime);
+		}
+		if (info)
+			info->format("(ModelState and AnimState info not available in release)");
+	}
+}
 
 // FUNCTION: BFME2 0x000C15F1 size=407 name=?getPlayingAnimationFrameRanges@W3DScriptedModelDraw@@QAEXHPAM0@Z evidence=N:ledger tier=A
 
@@ -1407,14 +1963,54 @@ Int W3DScriptedModelDraw::slot66()
 // FUNCTION: BFME2 0x000C24CD size=29 name=?Rva000C24CDRangeForward@@YAPAURva000C24CDOutput@@PAURva000C24CDInput@@0PAU1@ABURva000C24CDIteratorTag@@@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000C2AA4 size=127 name=?rva000C2AA4@Rva000C2AA4@@QAEXABVAsciiString@@@Z evidence=?:placeholder tier=A
+void ModelConditionInfo::addPublicBone(const AsciiString &boneName) const
+{
+	if (boneName.isEmpty() || boneName.isNone())
+		return;
+
+	AsciiString tmp = boneName;
+	tmp.toLower();
+	if (std::find(m_publicBones.begin(), m_publicBones.end(), tmp) == m_publicBones.end())
+		m_publicBones.push_back(tmp);
+}
 
 // FUNCTION: BFME2 0x000C2B23 size=174 name=?Rva000C2B23_ParseModelName@INI@@SAXPAV1@PAX1PBX@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000C2BD1 size=142 name=?parseBoneNameKey@@YAXPAVINI@@PAX1PBX@Z evidence=N:ledger tier=A
+static void parseBoneNameKey(INI *ini, void *instance, void *store, const void *)
+{
+	AsciiString boneNameTmp = ini->getNextToken();
+	boneNameTmp.toLower();
+	ModelConditionInfo *self = static_cast<ModelConditionInfo *>(instance);
+	if (self)
+		self->addPublicBone(boneNameTmp);
+	if (boneNameTmp.isNotEmpty() && !boneNameTmp.isNone())
+		*static_cast<NameKeyType *>(store) = TheNameKeyGenerator->nameToKey(boneNameTmp.str());
+	else
+		*static_cast<NameKeyType *>(store) = NAMEKEY_INVALID;
+}
 
 // FUNCTION: BFME2 0x000C2C5F size=69 name=?Rva000C2C5FParseBoneRecord@INI@@SAXPAV1@PAX1PBX@Z evidence=?:placeholder tier=A
+// A Turret field adds a turret whose angle bone it names.
+void parseTurret(INI *ini, void *instance, void *, const void *userData)
+{
+	ModelConditionInfo::TurretInfo info;
+	info.m_turretAngleNameKey = NAMEKEY_INVALID;
+	info.m_turretPitchNameKey = NAMEKEY_INVALID;
+	info.m_turretArtAngle = 0.0f;
+	info.m_turretArtPitch = 0.0f;
+	info.m_turretAngleBone = 0;
+	info.m_turretPitchBone = 0;
+	parseBoneNameKey(ini, instance, &info.m_turretAngleNameKey, userData);
+	static_cast<ModelConditionInfo *>(instance)->m_turrets.push_back(info);
+}
 
 // FUNCTION: BFME2 0x000C2CA4 size=27 name=?Rva000C2CA4ParseTurretPitch@INI@@SAXPAV1@PAX1PBX@Z evidence=?:placeholder tier=A
+void parseTurretPitch(INI *ini, void *instance, void *, const void *userData)
+{
+	ModelConditionInfo *info = static_cast<ModelConditionInfo *>(instance);
+	parseBoneNameKey(ini, instance, &info->m_turrets.back().m_turretPitchNameKey, userData);
+}
 
 // FUNCTION: BFME2 0x000C2E3A size=1165 name=?rva000C2E3A@W3DScriptedModelDraw@@QAE?AVAsciiString@@ABV2@@Z evidence=?:placeholder tier=A
 // The model to draw for a model name: the level-of-detail variant when the module asks for one (or the drawable is
@@ -1551,6 +2147,21 @@ AsciiString W3DScriptedModelDraw::rva000C2E3A(const AsciiString &modelName)
 // FUNCTION: BFME2 0x000C39F5 size=190 name=?parseEmbedPortal@W3DModelDrawModuleData@@SAXPAVINI@@PAX1PBX@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x000C3AB3 size=187 name=?Rva000C3AB3Parse@INI@@SAXPAV1@PAX1PBX@Z evidence=?:placeholder tier=A
+// The Weapon*Bone and WeaponMuzzleFlash fields: a weapon slot and a bone name (NONE clears it), kept per slot.
+void parseWeaponBoneName(INI *ini, void *instance, void *store, const void *)
+{
+	Int wslot = ini->scanIndexList(ini->getNextToken(), TheWeaponSlotTypeNames);
+	AsciiString name = ini->getNextAsciiString();
+	name.toLower();
+	if (name.isNone())
+		name.clear();
+	std::vector<AsciiString> *names = static_cast<std::vector<AsciiString> *>(store);
+	if (names->size() < wslot + 1)
+		names->resize(wslot + 1, "");
+	(*names)[wslot] = name;
+	if (instance)
+		static_cast<ModelConditionInfo *>(instance)->addPublicBone((*names)[wslot]);
+}
 
 // FUNCTION: BFME2 0x000C3B6E size=235 name=?Rva000C3B6EParse@INI@@SAXPAV1@PAX1PBX@Z evidence=?:placeholder tier=A
 
@@ -1622,7 +2233,7 @@ void parseFXEvent(INI *ini, void *instance, void *store, const void *userData)
 
 // FUNCTION: BFME2 0x000C6A4D size=202 name=??0BfmePod248@@QAE@XZ evidence=N:ledger tier=A
 BfmePod248::BfmePod248()
-	: m_unk0x5C(0), m_unk0x60(0), m_unk0x64(false), m_unk0x68(0), m_unk0x70(-1), m_unk0x9C(false), m_unk0x9D(false), m_unk0xF4(false)
+	: m_unk0x5C(0), m_unk0x60(0), m_unk0x64(false), m_unk0x68(0), m_unk0x70(-1), m_unk0x9C(false), m_unk0x9D(false), m_validStuff(0)
 {
 }
 
@@ -1632,7 +2243,7 @@ BfmePod248::BfmePod248(const BfmePod248 &src)
 	  m_unk0x5C(src.m_unk0x5C), m_unk0x60(src.m_unk0x60), m_unk0x64(src.m_unk0x64), m_unk0x68(src.m_unk0x68),
 	  m_label(src.m_label), m_unk0x70(src.m_unk0x70), m_list(src.m_list),
 	  m_vector78(src.m_vector78), m_vector84(src.m_vector84), m_vector90(src.m_vector90),
-	  m_unk0x9C(src.m_unk0x9C), m_unk0x9D(src.m_unk0x9D), m_bones(src.m_bones), m_unk0xF4(src.m_unk0xF4)
+	  m_unk0x9C(src.m_unk0x9C), m_unk0x9D(src.m_unk0x9D), m_bones(src.m_bones), m_validStuff(src.m_validStuff)
 {
 	for (Int i = 0; i < 6; ++i)
 		m_fixedObjects[i] = src.m_fixedObjects[i];

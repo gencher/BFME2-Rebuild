@@ -14,9 +14,19 @@ class Anim2DTemplate;
 class Anim2DCollection;
 class Xfer;
 
+// Anim2D's status bits (Zero Hour's values; InGameUI::updateAndDrawWorldAnimations tests COMPLETE).
+enum Anim2DStatus
+{
+	ANIM_2D_STATUS_NONE = 0x00,
+	ANIM_2D_STATUS_FROZEN = 0x01,
+	ANIM_2D_STATUS_REVERSED = 0x02,
+	ANIM_2D_STATUS_COMPLETE = 0x04
+};
+
 class Anim2D : public Snapshot
 {
 	friend class Anim2DCollection;
+	friend class InGameUI;			// its clean-up deletes the world and cursor animations with ::delete; the destructor stays protected (??1Anim2D@@MAE@XZ)
 public:
 	Anim2D(Anim2DTemplate *tmpl, Anim2DCollection *collection);
 
@@ -25,6 +35,8 @@ public:
 	void reset();
 	void setStatus(UnsignedByte bits);
 	void clearStatus(UnsignedByte bits);
+	UnsignedByte getStatus() const { return m_status; }	// Zero Hour's (InGameUI::updateAndDrawWorldAnimations tests the complete bit)
+	void setAlpha(Real alpha) { m_opacity = alpha; }	// Zero Hour's (updateAndDrawWorldAnimations fades an expiring animation)
 	UnsignedInt getCurrentFrameWidth() const;
 	UnsignedInt getCurrentFrameHeight() const;
 	void draw(Int x, Int y);				// 0x002D6EF1 draws at the image's natural size

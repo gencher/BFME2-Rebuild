@@ -89,6 +89,11 @@ public:
 	// W3DTruckDraw module-data tables hold 0x000B6E28 here (findBestInfo 0x000B4B23, then the
 	// entry's model name), not ModuleData's 0x000B69A1
 	virtual AsciiString getBestModelNameForWB(const ModelConditionFlags &c) const;
+	// Clears the cached bone, turret and barrel state of every animation state.
+	void invalidateAnimStates();
+	// The animation state before, and after, the given one in the list (null at either end or when it is not listed).
+	const BfmePod248 *getPrevAnimState(const BfmePod248 *state) const;
+	const BfmePod248 *getNextAnimState(const BfmePod248 *state) const;
 	// slots 18 and 22 of the same five tables: 0x0047A6A9 (`mov eax,ecx`) and 0x002004A1 (+0x64)
 	virtual const W3DModelDrawModuleData *getAsW3DModelDrawModuleData() const { return this; }
 	virtual Int getMinimumRequiredGameLOD() const { return m_minLODRequired; }

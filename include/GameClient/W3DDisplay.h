@@ -20,6 +20,11 @@ class RTS2DScene;
 class RTS3DInterfaceScene;
 class W3DDebugDisplay;
 
+// The client frame the display last drew and the animation clock it drives (defined in W3DDisplay.cpp; reset
+// rewinds both, the model draw module compares its animation sync time against the clock).
+extern UnsignedInt W3DDisplayLastFrame;
+extern UnsignedInt W3DDisplaySyncTime;
+
 bool ClipLine2D(ICoord2D *p1, ICoord2D *p2, ICoord2D *c1, ICoord2D *c2, IRegion2D *clipRegion);	// 0x0025F406
 
 class W3DDisplay : public Display {
@@ -131,6 +136,9 @@ public:
 	W3DDebugDisplay *m_nativeDebugDisplay;										// +0x27C (init creates it; Zero Hour's name)
 	unsigned char m_unk0x280[0x24];												// +0x280..0x2A4 (a 0x24-byte object constructed by 0x00045984)
 	_STL::vector<VideoBuffer *> m_videoBuffers;									// +0x2A4 (the buffers the display has handed out; a buffer's destructor removes itself)
+
+	// The animation clock the model draw modules sync their animations to (WorldBuilder's assert text names this accessor).
+	static UnsignedInt GetCurSyncTime() { return W3DDisplaySyncTime; }
 
 	static RTS2DScene *m_2DScene;																	// VA 0x00DE1B38
 	static RTS3DInterfaceScene *m_3DInterfaceScene;															// VA 0x00DE1B3C (W3DMouse::setCursor adds and removes its cursor model through it)
