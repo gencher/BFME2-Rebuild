@@ -5,7 +5,7 @@
 //   +0x1770C, an array of 0x14 elements of 0x38 bytes at +0x1B594 (ctor 0x00531FBE,
 //   dtor 0x00531FCF), members at +0x1B9F4, two BooleanBitmapSets at +0x1BA08 and
 //   +0x1BA1C, then +0x1BA30 = false, +0x1BA31 = true, zero +0x1BA34/+0x1BA38 and the
-//   ICoord2D +0x1BA3C. SIZE is at least 0x1BA44 (no allocation site: it is embedded).
+//   ICoord2D +0x1BA3C. SIZE 0x1BA54 (embedded in Pathfinder at +0x460; the region at +0x1BA44 is its last member).
 // - The zone blocks: +0x1BA38 is an array of column pointers, each column an array of
 //   0x44-byte blocks; +0x1BA3C/+0x1BA40 are the block counts in x and y. A block covers
 //   16x16 cells (IsPassable 0x00531512 and MarkDirty 0x00531431 divide by 16).
@@ -22,6 +22,8 @@
 #include "Common/ICoord2D.h"
 #include "Common/IRegion2D.h"
 #include "Common/BooleanBitmapSet.h"
+
+class Xfer;
 
 // One 16x16-cell zone block (0x44 bytes: IsPassable steps y by 0x44; the map's
 // placeholder class Rva00531132). +0 counts the portal IDs held from +4 (at most 12:
@@ -139,6 +141,9 @@ public:
 	enum { MAX_ZONES = 24000 };
 
 	PathfindZoneManager();	// 0x00532361
+	~PathfindZoneManager();	// out of line: Pathfinder's dtor calls it
+	void reset();			// (Zero Hour name) Pathfinder::reset calls it after the layers' resets
+	void DoXfer(Xfer *xfer);	// Pathfinder::xfer's CRC pass ends with it
 
 	static Int GetCollapseIndex(const PathfindZoneParams &par);	// 0x0053123A
 	Bool CouldBeInEquivSet(UnsignedInt equivalent, UnsignedInt zone);	// 0x00531757
@@ -169,7 +174,13 @@ public:
 	UnsignedInt m_unk0x1BA34;					// +0x1BA34
 	ZoneBlock **m_zoneBlocks;					// +0x1BA38, columns
 	ICoord2D m_zoneBlockExtent;					// +0x1BA3C, block counts
+	IRegion2D m_globalBounds;					// +0x1BA44, the cell bounds the blocks cover: the block allocation copies its
+												// argument here before sizing the blocks from it (Zero Hour's
+												// allocateBlocks(globalBounds)); the reset zeroes it, DoXfer transfers it and
+												// the zone updates clip to it
 };
+// SIZE 0x1BA54: Pathfinder +0x460 holds the manager and its first own member follows at +0x1BEB4.
+typedef char PathfindZoneManagerSize[(sizeof(PathfindZoneManager) == 0x1BA54) ? 1 : -1];
 
 typedef char PathfindZoneManager_size_CellType[(sizeof(PathfindZoneManager::CellType) == 4) ? 1 : -1];
 typedef char PathfindZoneManager_off_m_cells[(offsetof(PathfindZoneManager, m_cells) == 0x0C) ? 1 : -1];

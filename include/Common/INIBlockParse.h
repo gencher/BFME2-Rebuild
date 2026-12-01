@@ -13,14 +13,22 @@ class INI;
 
 typedef void (*INIBlockParse)(INI *ini);
 
+struct BlockParseNode;
+extern BlockParseNode *TheBlockParseList;	// 0x00DDF578 (the map has no name for it)
+
 struct BlockParseNode
 {
+	// A block parser registers itself: a function-local static node pushes itself on the list the first time
+	// its function runs (the node is never unlinked, so it has no destructor).
+	BlockParseNode(const char *token, INIBlockParse parse) : m_next(TheBlockParseList), m_token(token), m_parse(parse)
+	{
+		TheBlockParseList = this;
+	}
+
 	BlockParseNode *m_next;		// +0x00
 	const char *m_token;		// +0x04
 	INIBlockParse m_parse;		// +0x08
 };
-
-extern BlockParseNode *TheBlockParseList;	// 0x00DDF578 (the map has no name for it)
 
 int getBlockParseList();							// 0x0002BACF
 

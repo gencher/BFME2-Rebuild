@@ -3,8 +3,8 @@
 // with an evidenced (N:ledger) name and no placeholder types, with the
 // signature its decorated name states. Pathfinder also has virtuals (xfer
 // 0x002F21F9, FindCollisionFreeQuickPath 0x002F64DD) whose slots are not yet
-// placed, and its data layout is not recovered: TheAI->pathfinder() (AI +0x10)
-// is the only way callers reach it. Placeholder-typed rows (rvaXXXXXXXX) are
+// placed. Its data layout is recovered from the ctor, dtor, reset and xfer
+// (below); TheAI->pathfinder() (AI +0x10) is how callers reach it. Placeholder-typed rows (rvaXXXXXXXX) are
 // left out except the ones existing callers already use.
 #pragma once
 class Object;
@@ -32,6 +32,11 @@ class Xfer;
 #include "GameLogic/PathfindZoneManager.h"
 #include "GameLogic/PathfindCell.h"
 #include "Common/INI/FieldParse.h"
+#include "Common/Xfer.h"
+#include "Common/XferException.h"
+#include <set>
+#include <vector>
+#include <queue>
 
 // Layers: getCell 0x002E6D62 indexes m_layers only for 1 < layer <= 15 and
 // otherwise reads the ground grid.
@@ -82,6 +87,9 @@ class PathfindRequestRing
 {
 public:
 	enum { QUEUE_LEN = 512 };
+
+	PathfindRequestRing() : m_head(0), m_tail(0) {}
+	void clear() { m_head = m_tail = 0; }
 
 	// Inline: retail emits out-of-line copies (0x002EABF3, 0x002EAC14,
 	// 0x002EAC41) and its callers reload ecx after each call, as for a COMDAT.
@@ -236,6 +244,58 @@ struct ExamineCellsStruct			// cellCallback 0x002F5925; the neighbour examinatio
 	Int cellCallback(PathfindCell *from, PathfindCell *to, Int toX, Int toY);
 };
 
+// The wall layers ClassifyWall hands out (layer 17 + index; the arrays below
+// hold one entry per wall layer and ClassifyWall stops adding at this count).
+enum { MAX_WALL_LAYERS = 64 };
+
+// One waypoint of a search's waypoint list (12 bytes: the hierarchical search
+// steps the list backwards 12 bytes at a time and costs the cells at +4/+8;
+// CheckChangeLayers compares +0 with the waypoint's ID).
+struct PathfindWaypointCell
+{
+	UnsignedInt m_waypointID;				// +0x00
+	ICoord2D m_cell;					// +0x04
+};
+
+// The open list's order (the heap helpers compare the two cells' info total
+// costs, so the cheapest cell is on top).
+struct PathfindCellCostCompare
+{
+	Bool operator()(const PathfindCell *a, const PathfindCell *b) const { return a->m_info->m_totalCost > b->m_info->m_totalCost; }
+};
+
+// The save helper for a set of object IDs (a COMDAT in retail: an inline
+// header function): the version, the count labelled "std::set", then each ID;
+// a load refuses a set that is not empty.
+inline Xfer *xferObjectIDSet(Xfer *xfer, _STL::set<ObjectID> *objects)
+{
+	Xfer::Version version(1, 1);
+	*xfer == version;
+	UnsignedInt count = objects->size();
+	(*xfer == "std::set") == count;
+	if (xfer->IsStoring())
+	{
+		for (_STL::set<ObjectID>::iterator it = objects->begin(); it != objects->end(); ++it)
+			XferObjectID(xfer, const_cast<ObjectID *>(&*it));
+	}
+	else
+	{
+		if (objects->size() != 0)
+			throw XferException(4, "Set must be empty on load");
+		while (count--)
+		{
+			ObjectID id;
+			XferObjectID(xfer, &id);
+			objects->insert(id);
+		}
+	}
+	return xfer;
+}
+
+// The save helper for the wall layer heights (Pathfinder::xfer's CRC pass):
+// transfers the array length, refuses another length, then each height.
+Xfer *xferWallLayerHeights(Xfer *xfer, Real *heights);
+
 // Pathfinder. SIZE 0x1D200: AI's ctor 0x002FEA85 allocates 0x1D200 before
 // calling Pathfinder's ctor 0x002F6E22.
 //  - bases: PathfindServicesInterface (+0, table 0x00C05408) and Snapshot
@@ -247,6 +307,8 @@ struct ExamineCellsStruct			// cellCallback 0x002F5925; the neighbour examinatio
 //    (ctor 0x000D3A71), a vector at +0x1C1CC, zeroes +0x1C1D8/+0x1C1DC/
 //    +0x1C9E0/+0x1C9E4/+0x1D1E8/+0x1D1EC, builds the object at +0x1D1F0 (ctor
 //    0x001F81BF), clears 64 dwords at +0x1C0BC, then calls 0x002F462C.
+//    The member list below is the layout the ctor, the dtor (members destroyed
+//    in reverse), reset and xfer (the CRC and save field order) agree on.
 //  - getCell 0x002E6D62 bounds x/y by the extent at +0x14..+0x20 and reads the
 //    ground grid's column pointers at +0x10 (16-byte cells); NewMap 0x002E8DAA
 //    allocates the cell block at +0x0C and points each column into it.
@@ -258,6 +320,9 @@ class Pathfinder : public PathfindServicesInterface, public Snapshot
 public:
  void ProcessPathfindQueue(); // native 0x002F0F07, called by AI::update
  void reset(); // 0x002F462C (Zero Hour name; AI::reset calls it first)
+	Int releaseOpenList();					// empties the open list, clearing each cell's open bit; returns the count
+	PathfindCell *popOpenList();				// takes the cheapest cell off the open list (NULL when it is empty)
+	Int cleanOpenAndClosedLists();				// (Zero Hour name) releases both lists and adds their counts to the totals
  int GetGroundLayer(const Coord3D *);
  bool rva002EDFF9(Object *,Coord3D *);
 	Int moveToFirstGroundCellOffWall(Coord3D *position, const Coord3D *towards);	// 0x002EE96B: walks the ground cells from *position towards *towards (0x002EB675, GroundCellCenterStruct) and on success stores the first cell centre off the wall layers into position x and y; map row ?rva002EE96B@Pathfinder@@QAEHPAVCoord3D@@PBU2@@Z (an address spelling)
@@ -394,33 +459,43 @@ public:
 protected:
 	virtual void loadPostProcess() {}			// Snapshot slot 1 (folded 0x000B3FD0)
 	virtual const char *GetSnapshotName() const;		// Snapshot slot 2, 0x002F21EB
-	virtual void xfer(Xfer *xfer);				// Snapshot slot 3, 0x002F21F9
 
 public:
-	Bool m_isMapReady;					// +0x08 (donor name; methods return early on false)
-	PathfindCell *m_blockOfMapCells;			// +0x0C (donor name; NewMap's cell block)
+	virtual void xfer(Xfer *xfer);				// Snapshot slot 3, 0x002F21F9 (public: the ledger's name is UAE)
+
+public:
+	Bool m_isMapReady;					// +0x08 (donor name; reset clears it first, the queue waits for it)
+	PathfindCell *m_blockOfMapCells;			// +0x0C (donor name; NewMap's cell block, reset deletes it as an array of cells)
 	PathfindCell **m_map;					// +0x10 (donor name; column pointers into the block)
 	IRegion2D m_extent;					// +0x14 cell bounds, inclusive (getCell)
-	UnsignedByte m_unk0x24[0x10];				// +0x24
-	void *m_unk0x34;					// +0x34 zeroed by the ctor
-	UnsignedByte m_unk0x38[0x10];				// +0x38
-	ObjectID m_ignoreObstacleID;				// +0x48 (donor name; IsValidObjectMovement 0x002EE64A saves and restores it)
+	IRegion2D m_logicalExtent;				// +0x24 (Zero Hour name; reset zeroes it after m_extent, the save transfers it,
+								// ProcessPathfindQueue sets it from the terrain extent)
+	PathfindCellInfo *m_closedList;				// +0x34 (Zero Hour name; cleanOpenAndClosedLists releases it)
+	Bool m_isTunneling;					// +0x38 (Zero Hour name; the CRC transfers it after m_isMapReady, as Zero Hour's)
+	Int m_cumulativeCellsAllocated;				// +0x3C (Zero Hour name; the CRC's last word in Zero Hour; cleaning the lists adds both counts)
+	Int m_cumulativeOpenCellsReleased;			// +0x40 cleaning the lists adds the open list's count (ProcessPathfindQueue zeroes the three)
+	Int m_cumulativeClosedCellsReleased;			// +0x44 cleaning the lists adds the closed list's count
+	ObjectID m_ignoreObstacleID;				// +0x48 (donor name; IsValidObjectMovement saves and restores it)
 	Coord3D m_debugPathPosition;				// +0x4C (donor name; SetDebugPathPosition)
-	Path *m_debugPath;					// +0x58 (donor name; SetDebugPath 0x002EDEAB replaces it)
-	Bridge *m_bridgeList;					// +0x5C (provisional; IsPointOnRamp walks it)
+	Path *m_debugPath;					// +0x58 (donor name; SetDebugPath replaces it)
+	Bridge *m_bridgeList;					// +0x5C (provisional; IsPointOnRamp walks it, ClassifyWall pushes wall bridges on it, reset deletes it)
 	PathfindLayer m_layers[LAYER_LAST + 1];			// +0x60
-	PathfindZoneManager m_zoneManager;			// +0x460
-	UnsignedByte m_unk0x1BEA4[0x1BFBC - (0x460 + sizeof(PathfindZoneManager))];	// zone manager tail and gap
-	AsciiString m_unk0x1BFBC[64];				// +0x1BFBC
-	Int m_unk0x1C0BC[64];					// +0x1C0BC cleared by the ctor
-	UnsignedInt m_unk0x1C1BC;				// +0x1C1BC
-	UnsignedByte m_unk0x1C1C0[0xC];				// +0x1C1C0 _STL::set<AsciiString> (ctor 0x000D3A71)
-	UnsignedByte m_unk0x1C1CC[0xC];				// +0x1C1CC an STLport vector (ctor 0x00211E58)
-	Int m_unk0x1C1D8;					// +0x1C1D8
-	Int m_unk0x1C1DC;					// +0x1C1DC
+	PathfindZoneManager m_zoneManager;			// +0x460 (0x1BA54 bytes)
+	Bool m_layersChangedByAdd;				// +0x1BEB4 set when ClassifyWall or adding an object changes the layers; the queue then reclassifies them
+	Bool m_layersChangedByRemove;				// +0x1BEB5 set when removing an object changes the layers; cleared with the one above
+	Bool m_sidewaysAttackPath;				// +0x1BEB6 true while FindAttackPathSideways builds its path (BuildActualPath reads it)
+	Int m_numWallLayers;					// +0x1BEB8 (Zero Hour's m_numWallPieces role): ClassifyWall gives wall n the layer 17 + n
+	Real m_wallLayerHeights[MAX_WALL_LAYERS];		// +0x1BEBC each wall layer's height (Zero Hour's m_wallHeight, one per wall)
+	AsciiString m_wallLayerNames[MAX_WALL_LAYERS];		// +0x1BFBC the wall object's template name, one per wall layer
+	PolygonTrigger *m_wallLayerAreas[MAX_WALL_LAYERS];	// +0x1C0BC area lists linked through m_nextLayerArea; reset deletes them
+	Int m_unk0x1C1BC;					// +0x1C1BC saved after the set below, zeroed by reset
+	_STL::set<ObjectID> m_unk0x1C1C0;			// +0x1C1C0 saved as a set of object IDs, cleared by reset
+	_STL::vector<PathfindWaypointCell> m_waypointCells;	// +0x1C1CC the waypoints of the current search (CheckChangeLayers pops the last one when its waypoint is reached)
+	Int m_unk0x1C1D8;					// +0x1C1D8 zeroed by the ctor and by each path search
+	Int m_unk0x1C1DC;					// +0x1C1DC zeroed by the ctor and by each path search
 	PathfindRequestRing m_pathfindRequests;			// +0x1C1E0 (queueForPath)
-	PathfindRequestRing m_collisionResponseRequests;	// +0x1C9E8 (QueueForCollisionResponsePath)
-	UnsignedByte m_unk0x1D1F0[0x10];			// +0x1D1F0 an object built by ctor 0x001F81BF; the dtor frees an allocation it holds
+	PathfindRequestRing m_collisionResponseRequests;	// +0x1C9E8 (QueueForCollisionResponsePath; the queue serves it first)
+	_STL::priority_queue<PathfindCell *, _STL::vector<PathfindCell *>, PathfindCellCostCompare> m_openList;	// +0x1D1F0 (Zero Hour name; a heap on the info's total cost here)
 };
 // SIZE 0x1D200
 typedef char PathfinderSize[(sizeof(Pathfinder) == 0x1D200) ? 1 : -1];
@@ -429,5 +504,7 @@ typedef char PathfinderSize[(sizeof(Pathfinder) == 0x1D200) ? 1 : -1];
 
 typedef char PathfinderLayersOffset[(offsetof(Pathfinder, m_layers) == 0x60) ? 1 : -1];
 typedef char PathfinderZoneManagerOffset[(offsetof(Pathfinder, m_zoneManager) == 0x460) ? 1 : -1];
-typedef char PathfinderStringsOffset[(offsetof(Pathfinder, m_unk0x1BFBC) == 0x1BFBC) ? 1 : -1];
+typedef char PathfinderStringsOffset[(offsetof(Pathfinder, m_wallLayerNames) == 0x1BFBC) ? 1 : -1];
+typedef char PathfinderFlagsOffset[(offsetof(Pathfinder, m_layersChangedByAdd) == 0x1BEB4) ? 1 : -1];
+typedef char PathfinderOpenListOffset[(offsetof(Pathfinder, m_openList) == 0x1D1F0) ? 1 : -1];
 typedef char PathfinderRequestsOffset[(offsetof(Pathfinder, m_pathfindRequests) == 0x1C1E0) ? 1 : -1];

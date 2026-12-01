@@ -38,6 +38,7 @@ class PathfindLayer
 {
 public:
 	PathfindLayer();												// 0x003666C6
+	~PathfindLayer();												// resets the layer (Pathfinder's ctor and dtor build and destroy its array with it)
 	PathfindCell *getCell(Int x, Int y);							// 0x00366626
 	void releaseCells();											// 0x003667D4 (provisional name)
 	void reset();													// 0x00366DEC

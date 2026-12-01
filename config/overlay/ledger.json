@@ -3680,6 +3680,26 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
+    },
+    {
+      "id": "pathfinder-objectidset-tree-ctor",
+      "rva": "0x002F0BF4",
+      "op": "add_name",
+      "name": "??0?$_Rb_tree@W4ObjectID@@W41@U?$_Identity@W4ObjectID@@@_STL@@U?$less@W4ObjectID@@@3@V?$allocator@W4ObjectID@@@3@@_STL@@QAE@ABU?$less@W4ObjectID@@@1@ABV?$allocator@W4ObjectID@@@1@@Z",
+      "change": "add accepted name to ICF fold F002F0BF4 (a fold row in Pathfinder's own object): the shared _Rb_tree(const less &, const allocator &) body is also the tree constructor of Pathfinder's set<ObjectID> at +0x1C1C0, reached through the folded set constructor 0x000D3A71",
+      "pin": {
+        "size": 42,
+        "role": "icf_fold",
+        "name": "??0?$_Rb_tree@VAsciiString@@V1@U?$_Identity@VAsciiString@@@_STL@@U?$less@VAsciiString@@@3@V?$allocator@VAsciiString@@@3@@_STL@@QAE@ABU?$less@VAsciiString@@@1@ABV?$allocator@VAsciiString@@@1@@Z",
+        "fold_group": "F002F0BF4"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "Pathfinder's constructor 0x002F6E22 builds its set at +0x1C1C0 with 'lea ecx,[esi+0x1C1C0]; call 0x000D3A71', and the folded set constructor 0x000D3A71 pushes two empty function objects and calls 0x002F0BF4, which builds the empty header through _Rb_tree_base(const allocator &) and points its links at itself. The set holds object IDs: its save helper 0x002F1CDD transfers every element with XferObjectID 0x003060B2 and inserts loaded IDs. The judge otherwise places the compiled set<ObjectID> tree constructor on the byte-identical custom-allocator tree constructor 0x002F1C5F (whose own caller is the multiset constructor 0x002F3039) and reports an inconsistent binding",
+        "verified": "verify_tu mac/cr6 pathfinder.cpp --base edd828d85 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "pathfinder.cpp 0x002F6E22 WRONG_REFERENCE (inconsistent relocation binding for the set<ObjectID> tree constructor)",
+      "after": "pathfinder.cpp 0x002F6E22 MATCH"
     }
   ]
 }
