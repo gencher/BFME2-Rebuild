@@ -1324,7 +1324,7 @@ Bool Pathfinder::AdjustToNearestValidCell(Coord3D *pos)
 // FUNCTION: BFME2 0x002EDEAB size=153 name=?SetDebugPath@Pathfinder@@QAEXPAURva002EDEABArg@@@Z evidence=N:ledger tier=A
 void Pathfinder::SetDebugPath(Path *path)
 {
-	// A multiplayer query whose answer this build no longer uses.
+	// Retail asks whether the game is multiplayer here and drops the answer (the use was debug-only).
 	if (TheGameInfo && TheGameInfo->isMultiPlayer())
 	{
 	}

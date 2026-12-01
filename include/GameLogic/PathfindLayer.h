@@ -49,8 +49,8 @@ public:
 	Bool isInUse();													// the layer holds a bridge or wall areas (Zero Hour's isUnused, inverted)
 	Bool init(Bridge *theBridge, PathfindLayerEnum layer);			// (Zero Hour name) takes a bridge when the layer is free
 	Bool setDestroyed(Bool destroyed);								// (Zero Hour name) reclassifies the layer's cells when the state changes
-	void ClassifyBridgeCells();										// 0x00366E2E
-	void ClassifyWallCells();										// 0x00366B77
+	void ClassifyBridgeCells();										// the map's name
+	void ClassifyWallCells();										// the map's name
 	void AddArea(void *area);										// 0x003665BB (the map types the trigger as void *)
 	Bool DoBoundsOverlap(const IRegion2D *region);					// 0x003665CB
 

@@ -222,7 +222,7 @@ struct ApproachToTargetStruct			// cellCallback 0x002F4D8B; CanApproachToTarget 
 	Int cellCallback(PathfindCell *from, PathfindCell *to, Int toX, Int toY);
 };
 // TightenPath's walk block (the map names it Pathfinder_FuncTightenPath after its inline constructor; the
-// walk instantiation keeps this name; cellCallback 0x002F600C): along the
+// walk instantiation keeps this name): along the
 // walk, the last cell of the block's layer where the object fits (CheckForAdjust) becomes the new start.
 struct TightenPathStruct
 {
@@ -254,7 +254,7 @@ struct GroundPathPositionStruct			// cellCallback 0x002E7B29; AdjustGroundPathPo
 };
 // MoveAlliesAwayFromDestination's walk block (Zero Hour's MADStruct; the map's callback row calls it
 // Pathfinder_FuncMoveAlliesAwayFromDest).
-struct MADStruct	// cellCallback 0x002F3F7D; MoveAlliesAwayFromDestination 0x002F714B
+struct MADStruct				// cellCallback 0x002F3F7D; MoveAlliesAwayFromDestination 0x002F714B
 {
 	MADStruct *init(Object *obj, const Coord3D *dest, ObjectID ignoreID);	// fills the block and returns it for the walk
 	Int cellCallback(PathfindCell *from, PathfindCell *to, Int toX, Int toY);

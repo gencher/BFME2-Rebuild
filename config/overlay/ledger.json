@@ -3698,8 +3698,8 @@
         "detail": "Pathfinder's constructor 0x002F6E22 builds its set at +0x1C1C0 with 'lea ecx,[esi+0x1C1C0]; call 0x000D3A71', and the folded set constructor 0x000D3A71 pushes two empty function objects and calls 0x002F0BF4, which builds the empty header through _Rb_tree_base(const allocator &) and points its links at itself. The set holds object IDs: its save helper 0x002F1CDD transfers every element with XferObjectID 0x003060B2 and inserts loaded IDs. The judge otherwise places the compiled set<ObjectID> tree constructor on the byte-identical custom-allocator tree constructor 0x002F1C5F (whose own caller is the multiset constructor 0x002F3039) and reports an inconsistent binding",
         "verified": "verify_tu mac/cr6 pathfinder.cpp --base edd828d85 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
       },
-      "before": "pathfinder.cpp 0x002F6E22 WRONG_REFERENCE (inconsistent relocation binding for the set<ObjectID> tree constructor)",
-      "after": "pathfinder.cpp 0x002F6E22 MATCH"
+      "before": "pathfinder.cpp 0x002F6E22 WRONG_REFERENCE (inconsistent relocation binding for the set<ObjectID> tree constructor), with that constructor wrongly placed on 0x002F1C5F (MATCH)",
+      "after": "pathfinder.cpp 0x002F6E22 MATCH; 0x002F1C5F MISSING again (the custom-allocator multiset's tree constructor, which this unit does not write yet)"
     },
     {
       "id": "pathfinder-findclosesthierarchicalpath-class-coord3d",
@@ -3755,8 +3755,8 @@
         "detail": "0x002F3BB3 hands its second to fifth arguments to the test constructor 0x002ED7B6, which stores them at +0x14/+0x18/+0x1C/+0x10; the test 0x002F336A passes +0x1C as ecx to Weapon::isWithinAttackRange 0x002CB35C (so it is the Weapon), +0x14 and +0x18 as that call's victim Object and victim position, and CheckForTarget 0x002F2FA4 stores the found cell centre through +0x10 with three movsd (so the last parameter is a writable Coord3D *). The single caller is Weapon code at 0x002CB2AD. The 86-byte body compiles byte-identically with these types",
         "verified": "verify_tu mac/cr6 pathfinder.cpp --base edd828d85 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
       },
-      "before": "pathfinder.cpp 0x002F3BB3 MISNAMED (compiled with the real types)",
-      "after": "pathfinder.cpp 0x002F3BB3 MATCH"
+      "before": "pathfinder.cpp 0x002F3BB3 MISNAMED (compiled with the real types); its search 0x002F379E, the test 0x002F336A and CheckForTarget 0x002F2FA4 WRONG_REFERENCE (code target identity at 0x2F3BB3 through the chain)",
+      "after": "pathfinder.cpp 0x002F3BB3, 0x002F379E, 0x002F336A, 0x002F2FA4 MATCH"
     },
     {
       "id": "pathfinder-tightenpath-class-coord3d",
@@ -3774,8 +3774,84 @@
         "detail": "Coord3D's class key is V (retail exports ??0Matrix4D@@QAE@ABVCoord3D@@@Z, and this row's own third parameter is PAVCoord3D); one decorated name cannot spell a class with two keys. The 83-byte body (builds the Pathfinder_FuncTightenPath block with its inline constructor 0x002EE43A on the layer TerrainLogic::getLayerForDestination gives for the start, walks start to goal with the world-form walk 0x002F95B7 and copies the block's found position over the start) compiles byte-identically",
         "verified": "verify_tu mac/cr6 pathfinder.cpp --base edd828d85 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
       },
-      "before": "pathfinder.cpp 0x002FC95E MISNAMED (compiled ...PAVCoord3D@@PBV4@@Z)",
-      "after": "pathfinder.cpp 0x002FC95E MATCH"
+      "before": "pathfinder.cpp 0x002FC95E MISNAMED (compiled ...PAVCoord3D@@PBV4@@Z); its world-form walk 0x002F95B7 and the block's callback 0x002F600C WRONG_REFERENCE",
+      "after": "pathfinder.cpp 0x002FC95E, 0x002F95B7, 0x002F600C MATCH"
+    },
+    {
+      "id": "pathfindcell-getinfoflag1-copy",
+      "rva": "0x002E6C60",
+      "op": "add_name",
+      "name": "?getInfoFlag1@PathfindCell@@QBE_NXZ",
+      "change": "add accepted name: the uncalled out-of-line copy of PathfindCell's inline reader of the info block's flag bit 1 (0 without an info block), emitted by the pathfinder unit, whose crusher test expands it",
+      "pin": {
+        "size": 18,
+        "role": "owned",
+        "name": "?rva002E6C60@PathfindCell@@QBEIXZ"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x002E6C60 is 'mov eax,[ecx]; test eax,eax; je; mov eax,[eax+0x2C]; shr eax,1; and eax,1; ret; xor eax,eax; ret', the same 18 bytes the pathfinder unit emits for the header inline Bool PathfindCell::getInfoFlag1() const { return m_info ? m_info->m_flag1 : 0; }; the crusher test 0x002E76D3 expands the same body inline ('mov eax,[eax+0x2c]; shr eax,1; and eax,1' after the null test). Retail has no call to the copy (an uncalled select-any copy, docs: r1-inline-duplicates)",
+        "verified": "verify_tu mac/cr6 pathfinder.cpp --base edd828d85 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "pathfinder.cpp 0x002E6C60 MISSING (the copy is a select-any COMDAT nothing calls, placed only by name)",
+      "after": "pathfinder.cpp 0x002E6C60 MATCH"
+    },
+    {
+      "id": "pathfindcell-getpinched-copy",
+      "rva": "0x002E6C72",
+      "op": "add_name",
+      "name": "?getPinched@PathfindCell@@QBE_NXZ",
+      "change": "add accepted name: the uncalled out-of-line copy of PathfindCell::getPinched (Zero Hour's name), the inline reader of the cell's bit 16, emitted by the pathfinder unit",
+      "pin": {
+        "size": 7,
+        "role": "owned",
+        "name": "?rva002E6C72@Rva002E6C72@@QBEIXZ"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x002E6C72 is 'mov al,[ecx+0xE]; and eax,1; ret' (7 bytes), the body the pathfinder unit emits for the header inline Bool PathfindCell::getPinched() const { return m_pinched; } (bit 16 of the +0x0C word); IsNonPinchedCliffCell 0x002E9919 expands it ('shr ecx,0x10' and a test of bit 0). Retail has no call to the copy",
+        "verified": "verify_tu mac/cr6 pathfinder.cpp --base edd828d85 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "pathfinder.cpp 0x002E6C72 MISSING (uncalled select-any copy, placed only by name)",
+      "after": "pathfinder.cpp 0x002E6C72 MATCH"
+    },
+    {
+      "id": "celltype-surfaces-accessor-copy",
+      "rva": "0x002E6DB8",
+      "op": "add_name",
+      "name": "?validLocomotorSurfacesForCellType@@YAII@Z",
+      "change": "add accepted name: the uncalled out-of-line copy of the inline accessor that reads the cell-type surface table at 0x009BD33C (Zero Hour's validLocomotorSurfacesForCellType, a table here), emitted by the pathfinder unit",
+      "pin": {
+        "size": 12,
+        "role": "owned",
+        "name": "?Rva002E6DB8@@YAIH@Z"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x002E6DB8 is 'mov eax,[esp+4]; mov eax,[eax*4+0x00DBD33C]; ret', the 12 bytes the pathfinder unit emits for inline UnsignedInt validLocomotorSurfacesForCellType(UnsignedInt type) { return s_cellTypeSurfaces[type]; }; validMovementPosition 0x002E6DC4, IsValidMovementTerrain 0x002E7296 and ChooseBestLocomotorForPosition 0x002E74C6 expand it (the table operand [reg*4+0x00DBD33C]). Retail has no call to the copy",
+        "verified": "verify_tu mac/cr6 pathfinder.cpp --base edd828d85 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "pathfinder.cpp 0x002E6DB8 MISSING (uncalled select-any copy, placed only by name)",
+      "after": "pathfinder.cpp 0x002E6DB8 MATCH"
+    },
+    {
+      "id": "pathfindrequestring-clear-copy",
+      "rva": "0x002E7F2F",
+      "op": "add_name",
+      "name": "?clear@PathfindRequestRing@@QAEXXZ",
+      "change": "add accepted name: the uncalled out-of-line copy of PathfindRequestRing::clear, the inline that zeroes the ring's tail and head (the map's placeholder owner Rva002E7F1E is the ring: its constructor copy 0x002E7F1E zeroes the same +0x800/+0x804)",
+      "pin": {
+        "size": 15,
+        "role": "owned",
+        "name": "?clear@Rva002E7F1E@@QAEXXZ"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x002E7F2F is 'and dword [ecx+0x804],0; and dword [ecx+0x800],0; ret' (15 bytes), the body the pathfinder unit emits for inline void clear() { m_head = m_tail = 0; }; Pathfinder::reset 0x002F462C expands it for both rings (stores +0x1D1EC, +0x1D1E8, +0x1C9E4, +0x1C9E0). Retail has no call to the copy",
+        "verified": "verify_tu mac/cr6 pathfinder.cpp --base edd828d85 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "pathfinder.cpp 0x002E7F2F MISSING (uncalled select-any copy, placed only by name)",
+      "after": "pathfinder.cpp 0x002E7F2F MATCH"
     }
   ]
 }
