@@ -163,6 +163,16 @@ void Path::SpliceAndPrepend(Path *other)
 // FUNCTION: BFME2 0x0036655A size=7 name=?get@Rva0036655ALeaGetter@@QBEPAXXZ evidence=?:placeholder tier=B hypothesis:Z
 
 // FUNCTION: BFME2 0x00366561 size=42 name=?rva00366561@Rva00366561@@QAE_NHH@Z evidence=?:placeholder tier=B hypothesis:Z
+Bool PathfindLayer::init(Bridge *theBridge, PathfindLayerEnum layer)
+{
+	if (m_bridge != NULL || m_areas != NULL)
+		return false;
+	m_zone = -1;
+	m_bridge = theBridge;
+	m_layer = layer;
+	m_destroyed = false;
+	return true;
+}
 
 // FUNCTION: BFME2 0x0036658B size=48 name=?rva0036658B@Rva0036658B@@QAE_NPAX0@Z evidence=?:placeholder tier=B hypothesis:Z
 
@@ -206,6 +216,10 @@ PathfindCell *PathfindLayer::getCell(Int x, Int y)
 }
 
 // FUNCTION: BFME2 0x0036666B size=16 name=?rva0036666B@Rva0036666B@@QAE_NXZ evidence=?:placeholder tier=B hypothesis:Z
+Bool PathfindLayer::isInUse()
+{
+	return m_bridge != NULL || m_areas != NULL;
+}
 
 // FUNCTION: BFME2 0x0036667B size=75 name=?rva0036667B@Rva0036667B@@QAEXH@Z evidence=?:placeholder tier=B hypothesis:Z
 
@@ -222,9 +236,9 @@ PathfindLayer::PathfindLayer()
 	m_startCell.y = -1;
 	m_endCell.x = -1;
 	m_endCell.y = -1;
-	m_unk0x28 = 0;
+	m_layer = 0;
 	m_zone = -1;
-	m_unk0x30 = false;
+	m_destroyed = false;
 	m_bridge = NULL;
 	m_areas = NULL;
 	m_unk0x3C = -1;
@@ -246,10 +260,10 @@ void PathfindLayer::xfer(Xfer *xfer)
 	*xfer == m_yOrigin;
 	*xfer == m_startCell;
 	*xfer == m_endCell;
-	Int unk0x28 = m_unk0x28;
+	Int unk0x28 = m_layer;
 	*xfer == unk0x28;
 	*xfer == m_zone;
-	*xfer == m_unk0x30;
+	*xfer == m_destroyed;
 	*xfer == m_unk0x3C;
 }
 
@@ -349,7 +363,7 @@ void PathfindLayer::reset()
 {
 	m_bridge = NULL;
 	releaseCells();
-	m_unk0x28 = 1;
+	m_layer = 1;
 	if (m_areas)
 		::delete m_areas;
 	m_areas = NULL;

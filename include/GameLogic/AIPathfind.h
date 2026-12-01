@@ -3,8 +3,8 @@
 // with an evidenced (N:ledger) name and no placeholder types, with the
 // signature its decorated name states. Pathfinder also has virtuals (xfer
 // 0x002F21F9, FindCollisionFreeQuickPath 0x002F64DD) whose slots are not yet
-// placed, and its data layout is not recovered: TheAI->pathfinder() (AI +0x10)
-// is the only way callers reach it. Placeholder-typed rows (rvaXXXXXXXX) are
+// placed. Its data layout is recovered from the ctor, dtor, reset and xfer
+// (below); TheAI->pathfinder() (AI +0x10) is how callers reach it. Placeholder-typed rows (rvaXXXXXXXX) are
 // left out except the ones existing callers already use.
 #pragma once
 class Object;
@@ -32,6 +32,11 @@ class Xfer;
 #include "GameLogic/PathfindZoneManager.h"
 #include "GameLogic/PathfindCell.h"
 #include "Common/INI/FieldParse.h"
+#include "Common/Xfer.h"
+#include "Common/XferException.h"
+#include <set>
+#include <vector>
+#include <queue>
 
 // Layers: getCell 0x002E6D62 indexes m_layers only for 1 < layer <= 15 and
 // otherwise reads the ground grid.
@@ -83,6 +88,9 @@ class PathfindRequestRing
 public:
 	enum { QUEUE_LEN = 512 };
 
+	PathfindRequestRing() : m_head(0), m_tail(0) {}
+	void clear() { m_head = m_tail = 0; }
+
 	// Inline: retail emits out-of-line copies (0x002EABF3, 0x002EAC14,
 	// 0x002EAC41) and its callers reload ecx after each call, as for a COMDAT.
 	Bool hasRoom() const { return next(m_tail) != m_head; }
@@ -110,9 +118,11 @@ public:
 };
 typedef char PathfindRequestRingSize[(sizeof(PathfindRequestRing) == 0x808) ? 1 : -1];
 
-// Wall layers: 17..64 (0x002E6E8A; IsPointOnWall 0x002E940F treats any layer
-// above 16 as a wall and GetWallHeight 0x002EF68C calls this).
-Bool isWallLayer(Int layer);
+// Wall layers: 17..64 (IsPointOnWall treats any layer above 16 as a wall and GetWallHeight calls this).
+// A header inline: retail keeps its out-of-line copy at the front of the pathfinder's object and its
+// callers call that copy (a callback keeps its value in a saved register across the call, as across a
+// call to a select-any copy, not across a known local function).
+inline Bool isWallLayer(Int layer) { return layer >= 17 && layer <= 64; }
 
 // The Pathfinder block's INI definition (0x002E7D28): hands a scratch word and the
 // definition's field table to INI::initFromINI.
@@ -211,21 +221,46 @@ struct ApproachToTargetStruct			// cellCallback 0x002F4D8B; CanApproachToTarget 
 {
 	Int cellCallback(PathfindCell *from, PathfindCell *to, Int toX, Int toY);
 };
-struct TightenPathStruct			// cellCallback 0x002F600C; TightenPath 0x002FC95E
+// TightenPath's walk block (the map names it Pathfinder_FuncTightenPath after its inline constructor; the
+// walk instantiation keeps this name): along the
+// walk, the last cell of the block's layer where the object fits (CheckForAdjust) becomes the new start.
+struct TightenPathStruct
 {
+	TightenPathStruct(Pathfinder *pathfinder, Object *obj, const LocomotorSet &locomotorSet, PathfindLayerEnum layer, const Coord3D &goal);	// inline, after Pathfinder
 	Int cellCallback(PathfindCell *from, PathfindCell *to, Int toX, Int toY);
+	Pathfinder *m_pathfinder;			// +0x00
+	Object *m_obj;					// +0x04
+	const LocomotorSet *m_locomotorSet;		// +0x08
+	Int m_radius;					// +0x0C
+	Bool m_centerInCell;				// +0x10
+	PathfindLayerEnum m_layer;			// +0x14 cells of other layers are skipped
+	Bool m_found;					// +0x18
+	Coord3D m_goal;					// +0x1C CheckForAdjust's target (and its adjusted cell)
+	Coord3D m_destPos;				// +0x28 the last cell the object fits in
 };
 struct GroundPathPassableStruct			// cellCallback 0x002E93A7; IsGroundPathPassable 0x002EF663
 {
 	Int cellCallback(PathfindCell *from, PathfindCell *to, Int toX, Int toY);
+	Pathfinder *m_pathfinder;			// +0x00
+	Int m_pathDiameter;				// +0x04 the walk stops where fewer cells than this are clear
 };
 struct GroundPathPositionStruct			// cellCallback 0x002E7B29; AdjustGroundPathPosition 0x002EDFBD
 {
+	GroundPathPositionStruct(Pathfinder *pathfinder, Int pathDiameter, const Coord3D &pos);	// out of line
 	Int cellCallback(PathfindCell *from, PathfindCell *to, Int toX, Int toY);
+	Pathfinder *m_pathfinder;			// +0x00
+	Int m_pathDiameter;				// +0x04 the walk stops on the first cell not clear for this diameter
+	Coord3D m_pos;					// +0x08 the centre of the last clear cell
 };
+// MoveAlliesAwayFromDestination's walk block (Zero Hour's MADStruct; the map's callback row calls it
+// Pathfinder_FuncMoveAlliesAwayFromDest).
 struct MADStruct				// cellCallback 0x002F3F7D; MoveAlliesAwayFromDestination 0x002F714B
 {
+	MADStruct *init(Object *obj, const Coord3D *dest, ObjectID ignoreID);	// fills the block and returns it for the walk
 	Int cellCallback(PathfindCell *from, PathfindCell *to, Int toX, Int toY);
+	Object *m_obj;					// +0x00 (Zero Hour's MADStruct::obj)
+	ObjectID m_ignoreID;				// +0x04 (Zero Hour's MADStruct::ignoreID: the object's AI ignored obstacle)
+	Coord3D m_dest;					// +0x08
 };
 struct GroundCellsStruct			// cellCallback 0x002F4491; FindGroundPath 0x002F95F6
 {
@@ -235,6 +270,91 @@ struct ExamineCellsStruct			// cellCallback 0x002F5925; the neighbour examinatio
 {
 	Int cellCallback(PathfindCell *from, PathfindCell *to, Int toX, Int toY);
 };
+
+// The wall layers ClassifyWall hands out (layer 17 + index; the arrays below
+// hold one entry per wall layer and ClassifyWall stops adding at this count).
+enum { MAX_WALL_LAYERS = 64 };
+
+// One waypoint of a search's waypoint list (12 bytes: the hierarchical search
+// steps the list backwards 12 bytes at a time and costs the cells at +4/+8;
+// CheckChangeLayers compares +0 with the waypoint's ID).
+struct PathfindWaypointCell
+{
+	UnsignedInt m_waypointID;				// +0x00
+	ICoord2D m_cell;					// +0x04
+};
+
+// The open list's order (the heap helpers compare the two cells' info total
+// costs, so the cheapest cell is on top).
+struct PathfindCellCostCompare
+{
+	Bool operator()(const PathfindCell *a, const PathfindCell *b) const { return a->m_info->m_totalCost > b->m_info->m_totalCost; }
+};
+
+// The surfaces a locomotor needs to enter a cell of each type (a table in
+// retail's data; the accessor is inline and retail keeps its out-of-line copy).
+extern UnsignedInt s_cellTypeSurfaces[];
+inline UnsignedInt validLocomotorSurfacesForCellType(UnsignedInt type) { return s_cellTypeSurfaces[type]; }
+
+// iterateCircular1 tests (each takes the pathfinder and answers for one cell).
+struct NearestGroundCellTest			// AdjustToNearestGroundCell: a cell of the ground layer
+{
+	Bool test(Int x, Int y);
+	Pathfinder *m_pathfinder;
+};
+struct NearestValidCellTest			// AdjustToNearestValidCell: no cell, or a cell without bit 18 that is not cliff, impassable bridge, obstacle or water
+{
+	Bool test(Int x, Int y);
+	Pathfinder *m_pathfinder;
+};
+
+// AdjustTargetDestination's per-cell test (0x20 bytes; filled by its out-of-line init, which returns the block
+// for the search call, as the line-walk blocks' inits do).
+struct TargetDestinationTest
+{
+	TargetDestinationTest *init(Pathfinder *pathfinder, Object *obj, Object *victim, const Coord3D *victimPos, Weapon *weapon, Coord3D *dest);
+	Bool test(Int x, Int y);
+	Pathfinder *m_pathfinder;			// +0x00
+	Object *m_obj;					// +0x04
+	Bool m_centerInCell;				// +0x08
+	Int m_radius;					// +0x0C
+	Coord3D *m_dest;				// +0x10
+	Object *m_victim;				// +0x14
+	const Coord3D *m_victimPos;			// +0x18
+	Weapon *m_weapon;				// +0x1C
+};
+
+// The save helper for a set of object IDs (a COMDAT in retail: an inline
+// header function): the version, the count labelled "std::set", then each ID;
+// a load refuses a set that is not empty.
+inline Xfer *xferObjectIDSet(Xfer *xfer, _STL::set<ObjectID> *objects)
+{
+	Xfer::Version version(1, 1);
+	*xfer == version;
+	UnsignedInt count = objects->size();
+	(*xfer == "std::set") == count;
+	if (xfer->IsStoring())
+	{
+		for (_STL::set<ObjectID>::iterator it = objects->begin(); it != objects->end(); ++it)
+			XferObjectID(xfer, const_cast<ObjectID *>(&*it));
+	}
+	else
+	{
+		if (objects->size() != 0)
+			throw XferException(4, "Set must be empty on load");
+		while (count--)
+		{
+			ObjectID id;
+			XferObjectID(xfer, &id);
+			objects->insert(id);
+		}
+	}
+	return xfer;
+}
+
+// The save helper for the wall layer heights (Pathfinder::xfer's CRC pass):
+// transfers the array length, refuses another length, then each height.
+Xfer *xferWallLayerHeights(Xfer *xfer, Real *heights);
 
 // Pathfinder. SIZE 0x1D200: AI's ctor 0x002FEA85 allocates 0x1D200 before
 // calling Pathfinder's ctor 0x002F6E22.
@@ -247,6 +367,8 @@ struct ExamineCellsStruct			// cellCallback 0x002F5925; the neighbour examinatio
 //    (ctor 0x000D3A71), a vector at +0x1C1CC, zeroes +0x1C1D8/+0x1C1DC/
 //    +0x1C9E0/+0x1C9E4/+0x1D1E8/+0x1D1EC, builds the object at +0x1D1F0 (ctor
 //    0x001F81BF), clears 64 dwords at +0x1C0BC, then calls 0x002F462C.
+//    The member list below is the layout the ctor, the dtor (members destroyed
+//    in reverse), reset and xfer (the CRC and save field order) agree on.
 //  - getCell 0x002E6D62 bounds x/y by the extent at +0x14..+0x20 and reads the
 //    ground grid's column pointers at +0x10 (16-byte cells); NewMap 0x002E8DAA
 //    allocates the cell block at +0x0C and points each column into it.
@@ -258,6 +380,9 @@ class Pathfinder : public PathfindServicesInterface, public Snapshot
 public:
  void ProcessPathfindQueue(); // native 0x002F0F07, called by AI::update
  void reset(); // 0x002F462C (Zero Hour name; AI::reset calls it first)
+	Int releaseOpenList();					// empties the open list, clearing each cell's open bit; returns the count
+	PathfindCell *popOpenList();				// takes the cheapest cell off the open list (NULL when it is empty)
+	Int cleanOpenAndClosedLists();				// (Zero Hour name) releases both lists and adds their counts to the totals
  int GetGroundLayer(const Coord3D *);
  bool rva002EDFF9(Object *,Coord3D *);
 	Int moveToFirstGroundCellOffWall(Coord3D *position, const Coord3D *towards);	// 0x002EE96B: walks the ground cells from *position towards *towards (0x002EB675, GroundCellCenterStruct) and on success stores the first cell centre off the wall layers into position x and y; map row ?rva002EE96B@Pathfinder@@QAEHPAVCoord3D@@PBU2@@Z (an address spelling)
@@ -336,7 +461,13 @@ public:
 	Path * GetAircraftPath(const Object *, const Coord3D *);	// 0x002f3971 N:ledger
 	Bool isViewBlockedByObstacle(const Object *, const Object *);	// 0x002f3b6b N:ledger
 	Bool isAttackViewBlockedByObstacle(const Object *, const Coord3D *);	// 0x002f3b9c N:ledger
-	Bool AdjustTargetDestination(Object *, Int, Int, Int, const Coord3D *);	// 0x002f3bb3 N:ledger
+	// (Zero Hour's adjustTargetDestination) the cell nearest the object's own from which the weapon reaches the
+	// victim (iterateCircular2 over TargetDestinationTest); the map spells the victim, its position and the
+	// weapon as int and the result position as const.
+	Bool AdjustTargetDestination(Object *obj, Object *victim, const Coord3D *victimPos, Weapon *weapon, Coord3D *dest);
+	// The test the target search runs per cell: a destination the object fits in whose cell centre is within
+	// the weapon's range of the victim (then stored in dest).
+	Bool CheckForTarget(Object *obj, Int cellX, Int cellY, Weapon *weapon, Object *victim, const Coord3D *victimPos, Int radius, Bool centerInCell, Coord3D *dest);
 	Bool MoveAllies(Object *, Path *, Bool);	// 0x002f3c09 N:ledger
 	void AddToOpenList(PathfindCell *);	// 0x002f436f N:ledger
 	Bool QuickDoesPathExistToStructure(Object *, const Coord3D *, Object *, Int);	// 0x002f4b33 N:ledger
@@ -379,6 +510,28 @@ public:
 	// World position to grid cell (0x002E7875, cdecl: every line walk's
 	// Coord3D form calls it with centerInCell true and passes the result on).
 	static ICoord2D *worldToCell(ICoord2D *cell, Bool centerInCell, const Coord3D *pos);
+	ICoord2D worldToCellClamped(Bool centerInCell, const Coord3D *pos);	// the cell under pos, clamped to m_extent
+	ICoord2D worldToCellInExtent(Bool centerInCell, const Coord3D *pos);	// the cell under pos; x is -1 when it lies outside m_extent
+	Locomotor *ChooseBestLocomotorForPosition(PathfindLayerEnum layer, LocomotorSet *locomotorSet, const Coord3D *pos);	// (Zero Hour's chooseBestLocomotorForPosition) the set's first locomotor that can enter the cell's type
+	PathfindCell *getClampedCell(PathfindLayerEnum layer, const Coord3D *pos);	// the cell under pos, clamped to m_extent
+	PathfindCell *peekOpenList();				// the cheapest open cell without taking it off (NULL when the list is empty)
+	Int getOverlapUnits(Object *obj, Int *units);	// _GetOverlapUnits at the object's own position
+	Int getAdjacentUnits(Object *obj, Int *units);	// _GetAdjacentUnits at the object's own position
+	// (Zero Hour's clearCellForDiameter) the diameter of clear cells around the cell, or 0: a square of
+	// the diameter (corners cut above a radius of 1) must hold only cells the crusher level may enter;
+	// unless exact, a smaller square is tried in turn.
+	Int clearCellForDiameter(UnsignedInt crusher, Int cellX, Int cellY, PathfindLayerEnum layer, Int pathDiameter, Bool exact);
+	// An object's footprint in cells (Zero Hour's getRadiusAndCenter family; static, cdecl in retail).
+	static Int getObjectPathDiameter(const Object *obj);	// 1 to 2*max+1 cells (max 4 for monsters, hordes and ships, else 2); the template's PathfindDiameter overrides the geometry
+	static Bool isOddPathDiameter(const Object *obj);		// the footprint has a centre cell
+	static void getRadiusAndCenter(const Object *obj, Int &iRadius, Bool &center);	// (Zero Hour name) half the diameter and whether it is odd
+	static void getRadiusLowAndHigh(const Object *obj, Int &radiusLow, Int &radiusHigh);	// the diameter split into its lower and upper halves
+	static ICoord2D *worldToCellForObject(ICoord2D *cell, const Object *obj, const Coord3D *pos);	// worldToCell centred for the object's footprint
+	ICoord2D worldToCellInExtentForObject(const Object *obj, const Coord3D *pos);
+	static Coord3D cellToWorldForObject(const Object *obj, Int cellX, Int cellY, PathfindLayerEnum layer);
+	static Coord3D cellToWorldForObject(const Object *obj, const ICoord2D &cell, PathfindLayerEnum layer);
+	void updateZones();					// reclassifies changed layers first, then lets the zone manager recalculate
+	void rva0052F294();					// (map placeholder name) reclassifies the bridge and wall layers and clears both layer-change flags
 	Bool validMovementPosition(const PathfindMoveCheck *check, PathfindCell *cell);	// 0x002E6DC4 (Zero Hour's role; the map files it under a placeholder class, but every caller passes the Pathfinder in ecx)
 
 	// Line walks (Zero Hour names; see the callback structs above). The
@@ -391,37 +544,63 @@ public:
 	template <class Callback>
 	Int iterateCellsAlongLine(const ICoord2D *start, const ICoord2D *end, PathfindLayerEnum layer, Callback *callback);
 
+	// Spiral search (retail logs it as "IterateCircular1"): tests the centre, then square rings around it
+	// until maxCells cells were visited, keeping the passing cell nearest the centre; the test object's
+	// test(x, y) decides. Each instantiation is a 700-byte COMDAT calling its test out of line.
+	template <class Func>
+	Bool iterateCircular1(const ICoord2D *center, Int maxCells, ICoord2D *found, Func *func);
+	// The same spiral without the found cell or the per-cell log lines ("IterateCircular2"): only whether a cell passed.
+	template <class Func>
+	Bool iterateCircular2(const ICoord2D *center, Int maxCells, Func *func);
+
 protected:
 	virtual void loadPostProcess() {}			// Snapshot slot 1 (folded 0x000B3FD0)
 	virtual const char *GetSnapshotName() const;		// Snapshot slot 2, 0x002F21EB
-	virtual void xfer(Xfer *xfer);				// Snapshot slot 3, 0x002F21F9
 
 public:
-	Bool m_isMapReady;					// +0x08 (donor name; methods return early on false)
-	PathfindCell *m_blockOfMapCells;			// +0x0C (donor name; NewMap's cell block)
+	virtual void xfer(Xfer *xfer);				// Snapshot slot 3, 0x002F21F9 (public: the ledger's name is UAE)
+
+public:
+	Bool m_isMapReady;					// +0x08 (donor name; reset clears it first, the queue waits for it)
+	PathfindCell *m_blockOfMapCells;			// +0x0C (donor name; NewMap's cell block, reset deletes it as an array of cells)
 	PathfindCell **m_map;					// +0x10 (donor name; column pointers into the block)
 	IRegion2D m_extent;					// +0x14 cell bounds, inclusive (getCell)
-	UnsignedByte m_unk0x24[0x10];				// +0x24
-	void *m_unk0x34;					// +0x34 zeroed by the ctor
-	UnsignedByte m_unk0x38[0x10];				// +0x38
-	ObjectID m_ignoreObstacleID;				// +0x48 (donor name; IsValidObjectMovement 0x002EE64A saves and restores it)
+	IRegion2D m_logicalExtent;				// +0x24 (Zero Hour name; reset zeroes it after m_extent, the save transfers it,
+								// ProcessPathfindQueue sets it from the terrain extent)
+	PathfindCellInfo *m_closedList;				// +0x34 (Zero Hour name; cleanOpenAndClosedLists releases it)
+	Bool m_isTunneling;					// +0x38 (Zero Hour name; the CRC transfers it after m_isMapReady, as Zero Hour's)
+	Int m_cumulativeCellsAllocated;				// +0x3C (Zero Hour name; the CRC's last word in Zero Hour; cleaning the lists adds both counts)
+	Int m_cumulativeOpenCellsReleased;			// +0x40 cleaning the lists adds the open list's count (ProcessPathfindQueue zeroes the three)
+	Int m_cumulativeClosedCellsReleased;			// +0x44 cleaning the lists adds the closed list's count
+	ObjectID m_ignoreObstacleID;				// +0x48 (donor name; IsValidObjectMovement saves and restores it)
 	Coord3D m_debugPathPosition;				// +0x4C (donor name; SetDebugPathPosition)
-	Path *m_debugPath;					// +0x58 (donor name; SetDebugPath 0x002EDEAB replaces it)
-	Bridge *m_bridgeList;					// +0x5C (provisional; IsPointOnRamp walks it)
+	Path *m_debugPath;					// +0x58 (donor name; SetDebugPath replaces it)
+	Bridge *m_bridgeList;					// +0x5C (provisional; IsPointOnRamp walks it, ClassifyWall pushes wall bridges on it, reset deletes it)
 	PathfindLayer m_layers[LAYER_LAST + 1];			// +0x60
-	PathfindZoneManager m_zoneManager;			// +0x460
-	UnsignedByte m_unk0x1BEA4[0x1BFBC - (0x460 + sizeof(PathfindZoneManager))];	// zone manager tail and gap
-	AsciiString m_unk0x1BFBC[64];				// +0x1BFBC
-	Int m_unk0x1C0BC[64];					// +0x1C0BC cleared by the ctor
-	UnsignedInt m_unk0x1C1BC;				// +0x1C1BC
-	UnsignedByte m_unk0x1C1C0[0xC];				// +0x1C1C0 _STL::set<AsciiString> (ctor 0x000D3A71)
-	UnsignedByte m_unk0x1C1CC[0xC];				// +0x1C1CC an STLport vector (ctor 0x00211E58)
-	Int m_unk0x1C1D8;					// +0x1C1D8
-	Int m_unk0x1C1DC;					// +0x1C1DC
+	PathfindZoneManager m_zoneManager;			// +0x460 (0x1BA54 bytes)
+	Bool m_layersChangedByAdd;				// +0x1BEB4 set when ClassifyWall or adding an object changes the layers; the queue then reclassifies them
+	Bool m_layersChangedByRemove;				// +0x1BEB5 set when removing an object changes the layers; cleared with the one above
+	Bool m_sidewaysAttackPath;				// +0x1BEB6 true while FindAttackPathSideways builds its path (BuildActualPath reads it)
+	Int m_numWallLayers;					// +0x1BEB8 (Zero Hour's m_numWallPieces role): ClassifyWall gives wall n the layer 17 + n
+	Real m_wallLayerHeights[MAX_WALL_LAYERS];		// +0x1BEBC each wall layer's height (Zero Hour's m_wallHeight, one per wall)
+	AsciiString m_wallLayerNames[MAX_WALL_LAYERS];		// +0x1BFBC the wall object's template name, one per wall layer
+	PolygonTrigger *m_wallLayerAreas[MAX_WALL_LAYERS];	// +0x1C0BC area lists linked through m_nextLayerArea; reset deletes them
+	Int m_unk0x1C1BC;					// +0x1C1BC saved after the set below, zeroed by reset
+	_STL::set<ObjectID> m_unk0x1C1C0;			// +0x1C1C0 saved as a set of object IDs, cleared by reset
+	_STL::vector<PathfindWaypointCell> m_waypointCells;	// +0x1C1CC the waypoints of the current search (CheckChangeLayers pops the last one when its waypoint is reached)
+	Int m_unk0x1C1D8;					// +0x1C1D8 zeroed by the ctor and by each path search
+	Int m_unk0x1C1DC;					// +0x1C1DC zeroed by the ctor and by each path search
 	PathfindRequestRing m_pathfindRequests;			// +0x1C1E0 (queueForPath)
-	PathfindRequestRing m_collisionResponseRequests;	// +0x1C9E8 (QueueForCollisionResponsePath)
-	UnsignedByte m_unk0x1D1F0[0x10];			// +0x1D1F0 an object built by ctor 0x001F81BF; the dtor frees an allocation it holds
+	PathfindRequestRing m_collisionResponseRequests;	// +0x1C9E8 (QueueForCollisionResponsePath; the queue serves it first)
+	_STL::priority_queue<PathfindCell *, _STL::vector<PathfindCell *>, PathfindCellCostCompare> m_openList;	// +0x1D1F0 (Zero Hour name; a heap on the info's total cost here)
 };
+inline TightenPathStruct::TightenPathStruct(Pathfinder *pathfinder, Object *obj, const LocomotorSet &locomotorSet, PathfindLayerEnum layer, const Coord3D &goal) :
+	m_pathfinder(pathfinder), m_obj(obj), m_locomotorSet(&locomotorSet), m_layer(layer), m_goal(goal), m_destPos(0.0f, 0.0f, 0.0f)
+{
+	Pathfinder::getRadiusAndCenter(m_obj, m_radius, m_centerInCell);
+	m_found = false;
+}
+
 // SIZE 0x1D200
 typedef char PathfinderSize[(sizeof(Pathfinder) == 0x1D200) ? 1 : -1];
 
@@ -429,5 +608,7 @@ typedef char PathfinderSize[(sizeof(Pathfinder) == 0x1D200) ? 1 : -1];
 
 typedef char PathfinderLayersOffset[(offsetof(Pathfinder, m_layers) == 0x60) ? 1 : -1];
 typedef char PathfinderZoneManagerOffset[(offsetof(Pathfinder, m_zoneManager) == 0x460) ? 1 : -1];
-typedef char PathfinderStringsOffset[(offsetof(Pathfinder, m_unk0x1BFBC) == 0x1BFBC) ? 1 : -1];
+typedef char PathfinderStringsOffset[(offsetof(Pathfinder, m_wallLayerNames) == 0x1BFBC) ? 1 : -1];
+typedef char PathfinderFlagsOffset[(offsetof(Pathfinder, m_layersChangedByAdd) == 0x1BEB4) ? 1 : -1];
+typedef char PathfinderOpenListOffset[(offsetof(Pathfinder, m_openList) == 0x1D1F0) ? 1 : -1];
 typedef char PathfinderRequestsOffset[(offsetof(Pathfinder, m_pathfindRequests) == 0x1C1E0) ? 1 : -1];
