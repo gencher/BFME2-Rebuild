@@ -50,6 +50,7 @@ class CommandButton;
 class GameInfo;
 class Rva0023E928;
 struct CreateMask;
+struct Region3D;
 
 // The object table: retail's instantiation is
 // hashtable<pair<const ObjectID, Object *>, ObjectID, rts::hash<ObjectID>, ...,
