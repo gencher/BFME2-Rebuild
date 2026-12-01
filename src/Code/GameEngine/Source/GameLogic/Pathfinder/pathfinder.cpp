@@ -966,6 +966,23 @@ Coord3D cellToWorld(Bool centerInCell, const ICoord2D &cell, PathfindLayerEnum l
 // FUNCTION: BFME2 0x002E9042 size=93 name=?rva002E9042@Rva002E9042@@QAEXPAX@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002E909F size=203 name=?IsValidMovementPositionForObject@Pathfinder@@QAE_NPBVCoord3D@@HHPBVObject@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+// Whether obj may stand at pos on the layer: the cell must exist, a wall layer's cell must be on that layer, and the
+// cell must pass the object's movement check for the surfaces.
+Bool Pathfinder::IsValidMovementPositionForObject(const Coord3D *pos, Int layer, Int acceptableSurfaces, const Object *obj)
+{
+	Int x = (Int)(pos->x * 0.1f);
+	Int y = (Int)(pos->y * 0.1f);
+	PathfindCell *cell = getCell((PathfindLayerEnum)layer, x, y);
+	if (cell == NULL)
+		return false;
+	if (isWallLayer(layer) && cell->getLayer() != (UnsignedInt)layer)
+		return false;
+	Int slopeLimit = obj->getTemplate()->m_slopeLimitIndex;
+	Bool canPathThroughGates = obj->getTemplate()->m_canPathThroughGates;
+	PathfindMoveCheck check;
+	check.set(acceptableSurfaces, !canPathThroughGates, slopeLimit - 1, obj->rva0028AFBB(), obj->rva0028AC62());
+	return validMovementPosition(&check, getCell((PathfindLayerEnum)layer, x, y));
+}
 
 // FUNCTION: BFME2 0x002E916A size=437 name=?rva002E916A@Rva002E7388Owner@@QAE_NHH@Z evidence=?:placeholder tier=A
 
