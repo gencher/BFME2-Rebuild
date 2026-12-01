@@ -4453,6 +4453,25 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
+    },
+    {
+      "id": "pathfinder-is-ground-or-bridge-layer-bool",
+      "rva": "0x002E6E6C",
+      "op": "add_name",
+      "name": "?isGroundOrBridgeLayer@@YA_NH@Z",
+      "change": "add accepted name: the function returns Bool, not int; it is an inline the compiler keeps calling through this out-of-line copy",
+      "pin": {
+        "size": 19,
+        "role": "owned",
+        "name": "?isGroundOrBridgeLayer@@YAHH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "all twelve retail callers (0x002E92D7, 0x002EC531, 0x002EC901, 0x002ECA1F, 0x002ECB4C, 0x002F0840, 0x002F137A, 0x002F155C, 0x002F32A4, 0x002F4E80, 0x002F5A72, 0x002F7606) test al after the call and pop the argument, the shape of a Bool select-any copy; an int result is tested with test eax,eax. The 19-byte body (xor eax,eax; inc eax; ...; ret) compiles identically as Bool. The name is not listed at any other RVA",
+        "verified": "verify_tu mac/cr6c pathfinder.cpp --base c79a5dd76 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "pathfinder.cpp 0x002E6E6C MISNAMED (compiled ?isGroundOrBridgeLayer@@YA_NH@Z); 0x002ECAFF WRONG_REFERENCE through it",
+      "after": "pathfinder.cpp 0x002E6E6C MATCH; 0x002ECAFF MATCH"
     }
   ]
 }

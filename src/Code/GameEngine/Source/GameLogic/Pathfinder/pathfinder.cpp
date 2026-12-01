@@ -413,9 +413,11 @@ Bool Pathfinder::validMovementPosition(const PathfindMoveCheck *check, PathfindC
 }
 
 // FUNCTION: BFME2 0x002E6E6C size=19 name=?isGroundOrBridgeLayer@@YAHH@Z evidence=N:ledger tier=A
-int isGroundOrBridgeLayer(int layer)
+// Inline, with a Bool result: VC7.1 keeps a call to its out-of-line copy (a select-any copy), and all twelve
+// retail callers test al after it, popping the argument as a cdecl call.
+inline Bool isGroundOrBridgeLayer(Int layer)
 {
-	return layer == 1 || layer >= 16;
+	return layer == LAYER_GROUND || layer >= 16;
 }
 
 // FUNCTION: BFME2 0x002E6E7F size=11 name=?isGroundLayer@@YAII@Z evidence=N:ledger tier=A
@@ -1661,6 +1663,50 @@ Bool Pathfinder::QueueForCollisionResponsePath(ObjectID requester)
 // FUNCTION: BFME2 0x002EC9E1 size=286 name=?GetOverlapGoalUnits@Pathfinder@@QAEHPAVObject@@PBVCoord3D@@PAH@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
 // FUNCTION: BFME2 0x002ECAFF size=270 name=?CountOverlapHordeGoalUnits@Pathfinder@@QAEHPAVObject@@PBVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+// How crowded the object's footprint at pos is with goals of hordes: nothing for an object outside a horde;
+// otherwise each other unit with its goal in the footprint (on the object's layer, and on the ground too where the
+// object meets a bridge end) counts 1 when it is in the same horde and 2 when not.
+Int Pathfinder::CountOverlapHordeGoalUnits(Object *obj, const Coord3D *pos)
+{
+	if (obj->getContainedBy() == NULL)
+		return 0;
+	ICoord2D cell;
+	worldToCellForObject(&cell, obj, pos);
+	Int radiusLow, radiusHigh;
+	getRadiusLowAndHigh(obj, radiusLow, radiusHigh);
+	Int layers[2];
+	layers[0] = obj->rva0028B511();
+	Int numLayers = 1;
+	if (!isGroundOrBridgeLayer(layers[0]) && TheTerrainLogic->objectInteractsWithBridgeEnd(obj, layers[0]))
+	{
+		layers[1] = LAYER_GROUND;
+		numLayers = 2;
+	}
+	Int count = 0;
+	for (Int i = cell.x - radiusLow; i < cell.x + radiusHigh; i++)
+	{
+		for (Int j = cell.y - radiusLow; j < cell.y + radiusHigh; j++)
+		{
+			for (Int k = 0; k < numLayers; k++)
+			{
+				PathfindCell *c = getCell((PathfindLayerEnum)layers[k], i, j);
+				if (c == NULL || c->m_info == NULL)
+					continue;
+				for (PathfindCellObjectLink *link = c->m_info->m_objectLists[1]; link; link = link->m_next)
+				{
+					Object *unit = link->m_object;
+					if (unit == obj)
+						continue;
+					if (unit->getContainedBy() == obj->getContainedBy())
+						count++;
+					else
+						count += 2;
+				}
+			}
+		}
+	}
+	return count;
+}
 
 // FUNCTION: BFME2 0x002ECC0D size=342 name=?rva002ECC0D@Pathfinder@@QAE_NPAVObject@@PBVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
