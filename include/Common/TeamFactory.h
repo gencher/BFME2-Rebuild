@@ -56,6 +56,7 @@ public:
 	TeamPrototype *findTeamPrototype(const AsciiString &owner, const AsciiString &name);	// 0x0039FE6C
 	void removeTeamPrototypeFromList(TeamPrototype *team);			// 0x0039FE11
 	void addTeamPrototypeToList(TeamPrototype *team);				// 0x003A2B78
+	TeamPrototype *initTeamForTacticalAI(const AsciiString &name, const AsciiString &owner, Int unused, UnsignedInt tacticID);	// 0x003A2FD4
 	Team *createEmptyTeam(Player *owner);	// 0x003A3CD9
 	Team *createTeam(const AsciiString &owner, const AsciiString &name);	// creates the inactive team, then makes it active
 	Team *createInactiveTeam(const AsciiString &owner, const AsciiString &name);	// 0x003A3B7E

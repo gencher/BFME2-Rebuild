@@ -52,6 +52,7 @@ public:
 	virtual void update() = 0;						// slot 7 (pure)
 
 	unsigned char rva004ED169();		// 0x008ED169 (the map name; the base test the update uses)
+	Bool start(Player *owner);			// 0x004ED955
 	void end(Bool first, Bool second);	// 0x008ED748
 	Bool anyTeamMembersInCombat();		// 0x004ECF41: true when a member of any of the tactic's teams has a victim
 	void cohereTeams();				// 0x004ED08A: runs each team through a temporary AI group
@@ -80,6 +81,8 @@ public:
 	Bool m_flag50;								// +0x50
 	Bool m_flag51;								// +0x51
 	unsigned int m_field54;						// +0x54
+
+	static unsigned int s_nextTacticID;			// the id the next tactic takes (a process-wide counter)
 };
 // SIZE 0x58
 

@@ -28,6 +28,7 @@
 #include <stddef.h>
 #include <map>
 #include <vector>
+#include "Common/ICoord2D.h"
 #include "Common/GameType.h"
 #include "Common/AsciiString.h"
 #include "Common/Coord3D.h"
@@ -200,9 +201,11 @@ public:
 	AreaSet<RiverArea> *getRiverAreas() const { return m_riverAreas; }
 	AreaSet<StandingWaveArea> *getStandingWaveAreas() const { return m_unk0x5C; }
 
-	Int m_unk0x18[3];							// +0x18 (W3DTerrainLogic's ctor clears +0x18 again)
+	Int m_unk0x18;								// +0x18 (W3DTerrainLogic's ctor clears +0x18 again)
+	Int m_mapDX;								// +0x1C the loaded height map's width
+	Int m_mapDY;								// +0x20 the loaded height map's height
 	Int m_unk0x24[3];							// +0x24
-	unsigned char m_unk0x30[0xC];				// +0x30 a vector
+	std::vector<ICoord2D> m_boundaries;			// +0x30 copied from the height map
 	Int m_unk0x3C;								// +0x3C
 	Bridge *m_bridgeListHead;					// +0x40 (Zero Hour name; getFirstBridge, slot 40)
 	Bool m_bridgeDamageStatesChanged;			// +0x44

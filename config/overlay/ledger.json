@@ -601,6 +601,26 @@
       "after": "the inline copies pair with the shared stub by name"
     },
     {
+      "id": "bfme2set-texture-textureasset",
+      "rva": "0x0011F4B0",
+      "op": "set_name",
+      "replace": true,
+      "name": "?BFME2Set_Texture@@YAXIABVTextureAsset@@@Z",
+      "change": "set name: the second argument is the texture handle (TextureAsset, one factory pointer) that render_state.Textures[stage] holds; the ledger spells it as an invented BFME2TextureRef struct",
+      "pin": {
+        "size": 73,
+        "role": "owned",
+        "name": "?BFME2Set_Texture@@YAXIABUBFME2TextureRef@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the function compares the handle's pointer with render_state.Textures[stage], adds a reference to the new factory, releases the old one, stores the pointer and sets dirty bit 0x40<<stage: TextureAsset's assignment in place",
+        "verified": "verify_tu laptop/t5 dxwrapper.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "dxwrapper.cpp 0x0011F4B0 MISNAMED",
+      "after": "dxwrapper.cpp 0x0011F4B0 MATCH"
+    },
+    {
       "id": "textureasset-get-surface-level-int",
       "rva": "0x0013289D",
       "op": "add_name",
@@ -3485,6 +3505,26 @@
       },
       "before": "0x004AEC9B MISNAMED; 0x004AE883 WRONG_REFERENCE (code target identity at 0x4AEC9B)",
       "after": "0x004AEC9B MATCH; 0x004AE883 MATCH"
+    },
+    {
+      "id": "aitactic-start-player",
+      "rva": "0x004ED955",
+      "op": "set_name",
+      "replace": true,
+      "name": "?start@AITactic@@QAE_NPAVPlayer@@@Z",
+      "change": "set name: the argument is the owning Player (its name string at +0x4C is the team owner passed to TeamFactory::initTeamForTacticalAI, and the tactic stores it at +0x24 where the header types a Player pointer); the ledger spells it void *",
+      "pin": {
+        "size": 267,
+        "role": "owned",
+        "name": "?start@AITactic@@QAE_NPAX@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "start stores its argument at this+0x24 (AITactic::m_player) and passes argument+0x4C (Player::m_playerName) to the factory row 0x003A2FD4",
+        "verified": "verify_tu laptop/t5 AITactic.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "AITactic.cpp 0x004ED955 MISNAMED",
+      "after": "AITactic.cpp 0x004ED955 MATCH"
     },
     {
       "id": "livingworldautoresolvebattle-enumeratecurrentunits",

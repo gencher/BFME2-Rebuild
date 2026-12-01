@@ -15,6 +15,8 @@
 
 class Object;
 
+extern const char *AITargetTypeNames[];
+
 class AITarget
 {
 public:
