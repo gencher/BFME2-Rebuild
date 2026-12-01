@@ -44,4 +44,8 @@ public:
 	_STL::vector<float> m_graphFocus;							// +0x2B8 (begin, end and capacity of the graph focus values)
 };
 
+// 0x00520F7D (map placeholder, in AptTimeLine's unit): opens the end-of-game screen and says whether it did;
+// GameLogic::clearGameData falls back to the shell map when it did not.
+Bool rva00520F7D();
+
 #endif
