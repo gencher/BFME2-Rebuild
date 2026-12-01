@@ -439,6 +439,23 @@ unsigned isGroundLayer(unsigned value)
 // FUNCTION: BFME2 0x002E6F8B size=7 name=?rva002E6F8B@Rva002E6F8B@@QAEPAV1@XZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002E6F92 size=77 name=?cellCallback@Rva002E6F92Info@@QAEHPAVPathfindCell@@0HH@Z evidence=?:placeholder tier=A
+// Inline: the walk 0x002E8348 calls this copy as a select-any one (it keeps nothing in edx across the call).
+inline Int ObstacleRunStruct::cellCallback(PathfindCell *from, PathfindCell *to, Int toX, Int toY)
+{
+	Int type = to->getType();
+	if (type == PathfindCell::CELL_WATER_7 || type == PathfindCell::CELL_WATER)
+	{
+		Coord3D pos;
+		pos.x = toX * 10;
+		pos.y = toY * 10;
+		pos.z = 0.0f;
+		m_pos.set(&pos);
+		return 0;
+	}
+	if (type == PathfindCell::CELL_CLEAR)
+		m_foundClear = true;
+	return 1;
+}
 
 // FUNCTION: BFME2 0x002E6FDF size=59 name=?rva002E6FDF@Rva002E6FDF@@QAEPAV1@XZ evidence=?:placeholder tier=A
 TCheckMovementInfo::TCheckMovementInfo() :

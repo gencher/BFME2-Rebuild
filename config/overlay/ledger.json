@@ -4529,6 +4529,25 @@
       },
       "before": "MISSING",
       "after": "MATCH"
+    },
+    {
+      "id": "pathfinder-iteratecells-coord3d-obstaclerun",
+      "rva": "0x002EAE20",
+      "op": "add_name",
+      "name": "??$iterateCellsAlongLine@UObstacleRunStruct@@@Pathfinder@@QAEHPBVCoord3D@@0W4PathfindLayerEnum@@PAUObstacleRunStruct@@@Z",
+      "change": "add accepted name: the Coord3D overload of the cell walk is the same member template as its ICoord2D overload, instantiated for ObstacleRunStruct; the ledger spells it as a non-template member over Rva002E6F92Info",
+      "pin": {
+        "size": 63,
+        "role": "owned",
+        "name": "?rva002EAE20@Pathfinder@@QAEHPBVCoord3D@@0W4PathfindLayerEnum@@PAURva002E6F92Info@@@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "the 63-byte body converts both ends with worldToCell (0x002E7875) and calls the ICoord2D walk of the same block type at 0x002E8348, whose overlay entry names it the ObstacleRunStruct instance; the compiled template instance is byte-identical. The name is not listed at any other RVA",
+        "verified": "verify_tu mac/cr6c pathfinder.cpp --base c79a5dd76 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "MISSING",
+      "after": "MATCH"
     }
   ]
 }
