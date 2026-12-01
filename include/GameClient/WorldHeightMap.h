@@ -18,6 +18,7 @@
 
 struct DataChunkInfo;
 class DataChunkInput;
+class TileData;
 
 // One terrain texture class: the run of tiles it owns and its name (retail record stride 0x28).
 struct TXTextureClass
@@ -43,6 +44,8 @@ public:
 	Bool getFlipState(Int xIndex, Int yIndex) const;
 	Bool setDrawOrg(Int xOrg, Int yOrg);	// 0x000AC40D
 	AsciiString getTerrainNameAt(Real x, Real y);	// 0x000AEC4E
+	void getUVForNdx(Int tileNdx, Real *minU, Real *minV, Real *maxU, Real *maxV, Bool fullTile);
+	static Bool ParseWorldDictDataChunk(DataChunkInput &file, DataChunkInfo *info, void *userData);
 
 	Int getXExtent() const { return m_width; }
 	Int getYExtent() const { return m_height; }
@@ -74,11 +77,15 @@ public:
 	Int m_flipStateWidth;
 	unsigned char m_unk0x38[0x60];
 	Short *m_tileNdxes;				// +0x98 tile index of every height cell (four cells pack into one tile)
-	unsigned char m_unk0x9C[0x802C];
+	unsigned char m_unk0x9C[0x14];
+	TileData *m_sourceTiles[1024];	// +0xB0 the tile bitmap of every texture-class tile
+	unsigned char m_unk0x10B0[0x7018];
 	Int m_numTextureClasses;		// +0x80C8
 	unsigned char m_unk0x80CC[4];
 	TXTextureClass m_textureClasses[256];	// +0x80D0
-	unsigned char m_unk0xA8D0[0x7810];
+	unsigned char m_unk0xA8D0[0x7804];
+	Int m_terrainTexHeight;			// +0x120D4 height of the terrain texture
+	unsigned char m_unk0x120D8[8];
 	Int m_drawOriginX;				// +0x120E0
 	Int m_drawOriginY;				// +0x120E4
 	Int m_drawWidthX;				// +0x120E8
@@ -91,6 +98,8 @@ typedef char WorldHeightMapDataSizeOffset[(offsetof(WorldHeightMap, m_dataSize) 
 typedef char WorldHeightMapDataOffset[(offsetof(WorldHeightMap, m_data) == 0x24) ? 1 : -1];
 typedef char WorldHeightMapDrawOriginOffset[(offsetof(WorldHeightMap, m_drawOriginX) == 0x120E0) ? 1 : -1];
 typedef char WorldHeightMapTileNdxOffset[(offsetof(WorldHeightMap, m_tileNdxes) == 0x98) ? 1 : -1];
+typedef char WorldHeightMapSourceTilesOffset[(offsetof(WorldHeightMap, m_sourceTiles) == 0xB0) ? 1 : -1];
+typedef char WorldHeightMapTexHeightOffset[(offsetof(WorldHeightMap, m_terrainTexHeight) == 0x120D4) ? 1 : -1];
 typedef char WorldHeightMapTexClassOffset[(offsetof(WorldHeightMap, m_textureClasses) == 0x80D0) ? 1 : -1];
 typedef char WorldHeightMapFlipWidthOffset[(offsetof(WorldHeightMap, m_flipStateWidth) == 0x34) ? 1 : -1];
 

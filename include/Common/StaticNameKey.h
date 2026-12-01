@@ -28,6 +28,7 @@ extern StaticNameKey TheKey_playerIsHuman;				// 0x00DBDE2C
 extern StaticNameKey TheKey_playerEnemies;				// 0x00DBDE4C
 extern StaticNameKey TheKey_playerAllies;				// 0x00DBDE54
 extern const StaticNameKey TheKey_multiplayerIsLocal;	// 0x00DBDE8C
+extern StaticNameKey TheKey_weather;					// 0x00DBDEB4 (WorldHeightMap::ParseWorldDictDataChunk)
 extern const StaticNameKey TheKey_playerColor;			// 0x00DBDE64 (Player::setColorsFromDict 0x002A9ACC)
 extern const StaticNameKey TheKey_playerNightColor;		// 0x00DBDE6C
 // Named by the name pointers of their static records (Zero Hour's WellKnownKeys); the observer side 0x0023E0C7 uses them.

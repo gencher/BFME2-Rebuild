@@ -9,6 +9,10 @@
 #include "GameClient/WorldHeightMap.h"
 #include "Common/TerrainType.h"
 #include "Common/GlobalData.h"
+#include "Common/DataChunk.h"
+#include "Common/MapObject.h"
+#include "Common/NameKeyGenerator.h"
+#include "GameClient/TileData.h"
 #include <math.h>
 #include "WWMath/FloatToLong.h"
 // FUNCTION: BFME2 0x000ABD00 size=25 name=?rva000ABD00@Rva000ABD00@@QAEHI@Z evidence=?:placeholder tier=B hypothesis:K
@@ -22,6 +26,16 @@
 // FUNCTION: BFME2 0x000ABD70 size=42 name=?Rva000ABD70Clear@@YAXXZ evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x000ABD9A size=112 name=?ParseWorldDictDataChunk@WorldHeightMap@@SA_NAAVDataChunkInput@@PAUDataChunkInfo@@PAX@Z evidence=N:ledger tier=B hypothesis:K
+Bool WorldHeightMap::ParseWorldDictDataChunk(DataChunkInput &file, DataChunkInfo *info, void *userData)
+{
+	Dict d = file.readDict();
+	MapObject::TheWorldDict = d;
+	Bool exists;
+	Int theWeather = MapObject::TheWorldDict.getInt(TheKey_weather.key(), &exists);
+	if (exists)
+		TheWritableGlobalData->m_weather = theWeather;
+	return true;
+}
 
 // FUNCTION: BFME2 0x000ABE0A size=150 name=?countTiles@WorldHeightMap@@SAHPAVInputStream@@PA_N@Z evidence=N:ledger tier=B hypothesis:K
 
@@ -30,6 +44,40 @@
 // FUNCTION: BFME2 0x000AC296 size=96 name=?rva000AC296@Rva000AC296@@QAEHH@Z evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x000AC2F6 size=279 name=?getUVForNdx@WorldHeightMap@@QAEXHPAM000_N@Z evidence=N:ledger tier=B hypothesis:K
+void WorldHeightMap::getUVForNdx(Int tileNdx, Real *minU, Real *minV, Real *maxU, Real *maxV, Bool fullTile)
+{
+	Short baseNdx = tileNdx >> 2;
+	if (m_sourceTiles[baseNdx] == 0) {
+		// Missing texture.
+		*minU = *minV = *maxU = *maxV = 0.0f;
+		return;
+	}
+	ICoord2D pos = m_sourceTiles[baseNdx]->m_tileLocationInTexture;
+	*minU = pos.x;
+	*minV = pos.y;
+	*maxU = *minU + 64;
+	*maxV = *minV + 64;
+	*minU /= 2048;
+	*minV /= m_terrainTexHeight;
+	*maxU /= 2048;
+	*maxV /= m_terrainTexHeight;
+	if (!fullTile) {
+		// Tiles are 64x64 pixels, height grids map to 32x32.
+		// So get the proper quadrant of the tile.
+		float midX = (*minU + *maxU) / 2;
+		float midY = (*minV + *maxV) / 2;
+		if (tileNdx & 2) {
+			*maxV = midY;
+		} else {
+			*minV = midY;
+		}
+		if (tileNdx & 1) {
+			*minU = midX;
+		} else {
+			*maxU = midX;
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x000AC40D size=185 name=?setDrawOrg@WorldHeightMap@@QAE_NHH@Z evidence=N:ledger tier=B hypothesis:K
 #define STRETCH_DRAW_WIDTH 65
