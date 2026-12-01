@@ -14,7 +14,7 @@
 #include "Common/GameType.h"
 #include "Common/AsciiString.h"
 #include "Common/Vector.h"
-#include "GameClient/OrnamentData.h"
+#include "Common/OrnamentData.h"
 #include "GameLogic/Module/ModuleData.h"
 
 class MultiIniFieldParse;
@@ -47,7 +47,7 @@ public:
 	Real SegmentOverlapRatio;													// 0x40
 	Real TilingScalar;															// 0x44
 	Real FanWidth;																// 0x48
-	OrnamentData Envelope;														// 0x4C INI token Envelope: initialised by 0x000C9251, parsed by 0x00338E52 (layout not recovered)
+	OrnamentData Envelope;														// 0x4C INI token Envelope: initialised by 0x000C9251, parsed by 0x00338E52
 };
 // SIZE 0x74
 typedef char W3DLaserDrawModuleData_size[(sizeof(W3DLaserDrawModuleData) == 0x74) ? 1 : -1];

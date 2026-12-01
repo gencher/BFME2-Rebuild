@@ -55,6 +55,9 @@ void rva000C48DB(void*,void*,void*,void*);
 #include "Common/ThingTemplate.h"
 #include "GameLogic/GameLogic.h"
 #include "Common/GameState.h"
+
+#define PI 3.14159265359f
+#define TWO_PI 6.28318530718f
 static const char *ParticleBoneTriggerNames[] = { "NONE", "CATAPULT_ROCK", "TREBUCHET_ROCK", 0 };
 static const char *ParticleBonePersistNames[] = { "NONE", "HOLD", "KILL", "SPAWN", 0 };
 
@@ -65,13 +68,25 @@ static const FieldParse s_attachModelFieldParse[] =
 	{ "Model", W3DModelDrawModuleData::AttachModelStruct::parseModel, 0, 0 },
 	{ 0, 0, 0, 0 }
 };
-
 // FUNCTION: BFME2 0x000B2B3B size=7 name=?get@LivingWorldBuildPlotIconSubObject@@UBEHXZ evidence=X:proven (vtable) tier=B hypothesis:mm1-neighbour-pointers-mixed
 // FUNCTION: BFME2 0x000B2B42 size=58 name=?Rva000B2B42Clamp@@YAXPAH0H@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
-// FUNCTION: BFME2 0x000B2B7C size=11 name=?millisecondsToSeconds@@YAMM@Z evidence=N:ledger tier=B hypothesis:mm1-contiguity-callers
-float millisecondsToSeconds(float value)
+void Rva000B2B42Clamp(Int *start, Int *count, Int limit)
 {
-	return value * 0.001f;
+	Int end = *count + *start;
+	if (*start < 0)
+		*start = 0;
+	else if (*start > limit)
+		*start = limit;
+	if (end < *start)
+		end = *start;
+	else if (end > limit)
+		end = limit;
+	*count = end - *start;
+}
+// FUNCTION: BFME2 0x000B2B7C size=11 name=?millisecondsToSeconds@@YAMM@Z evidence=N:ledger tier=B hypothesis:mm1-contiguity-callers
+Real millisecondsToSeconds(Real milliseconds)
+{
+	return milliseconds * 0.001f;
 }
 // FUNCTION: BFME2 0x000B2B87 size=14 name=?Rva000B2B87FloatMin@@YAMMM@Z evidence=?:placeholder tier=B hypothesis:mm1-contiguity-callers
 // FUNCTION: BFME2 0x000B2B95 size=14 name=?Rva000B2B95FloatMax@@YAMMM@Z evidence=?:placeholder tier=B hypothesis:mm1-contiguity-callers
@@ -117,7 +132,7 @@ void Rva000B2BFFClamp(Real *angle, Real target)
 	if (*angle > target)
 	{
 		Real diff = *angle - target;
-		if (diff > WWMATH_PI)
+		if (diff > PI)
 			*angle += 0.1f;
 		else if (diff > 0.1f)
 			*angle -= 0.1f;
@@ -127,17 +142,17 @@ void Rva000B2BFFClamp(Real *angle, Real target)
 	else if (target > *angle)
 	{
 		Real diff = target - *angle;
-		if (diff > WWMATH_PI)
+		if (diff > PI)
 			*angle -= 0.1f;
 		else if (diff > 0.1f)
 			*angle += 0.1f;
 		else
 			*angle = target;
 	}
-	if (*angle > WWMATH_PI)
-		*angle -= 2.0f * WWMATH_PI;
-	if (*angle < -WWMATH_PI)
-		*angle += 2.0f * WWMATH_PI;
+	if (*angle > PI)
+		*angle -= TWO_PI;
+	if (-PI > *angle)
+		*angle += TWO_PI;
 }
 // FUNCTION: BFME2 0x000B2CBD size=40 name=?Rva000B2CBDGet@@YAHXZ evidence=?:placeholder tier=A
 
@@ -405,8 +420,8 @@ BfmeFixedObject60 &BfmeFixedObject60::operator=(const BfmeFixedObject60 &src)
 Real Object::GetRelativeAngle(const Coord3D *pos) const
 {
 	Coord3D delta;
-	delta.x = pos->x - m_cachedPos.x;
-	delta.y = pos->y - m_cachedPos.y;
+	delta.x = pos->x - getPosition()->x;
+	delta.y = pos->y - getPosition()->y;
 	Real distance = sqrt(delta.x * delta.x + delta.y * delta.y);
 	if (distance == 0.0f)
 		return 0.0f;
@@ -682,8 +697,23 @@ AsciiString ModuleData::getBestModelNameForWB(const ModelConditionFlags &) const
 // FUNCTION: BFME2 0x000B69D8 size=18 name=?rva000B69D8@Rva000B69D8@@QAEXH@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000B69EA size=125 name=?Rva000B69EAGet@@YA?AVAsciiString@@ABV1@H@Z evidence=?:placeholder tier=A
-// The model name for a level of detail (defined here; the name is the map's).
-AsciiString Rva000B69EAGet(const AsciiString &modelName, Int level);
+// The model name for a level of detail (the name is the map's).
+AsciiString Rva000B69EAGet(const AsciiString &name, Int variant)
+{
+	if (variant < 0)
+		return name;
+	AsciiString result(name);
+	switch (variant)
+	{
+	case 1:
+		result.concat("M");
+		break;
+	case 2:
+		result.concat("L");
+		break;
+	}
+	return result;
+}
 
 // FUNCTION: BFME2 0x000B6AA9 size=76 name=?Rva000B6AA9Build@@YAPAURva000B6AA9Rec@@PAU1@PAPAXH@Z evidence=?:placeholder tier=A
 
@@ -990,10 +1020,33 @@ AsciiString *Rva000B9596Fill(AsciiString *first, UnsignedInt count, const AsciiS
 // FUNCTION: BFME2 0x000B980E size=44 name=?rva000B980E@Rva000B980E@@QAEXPADHH@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000B9856 size=16 name=?NAMEKEY@@YA?AW4NameKeyType@@ABVAsciiString@@@Z evidence=N:ledger tier=A
+NameKeyType NAMEKEY(const AsciiString &name)
+{
+	return TheNameKeyGenerator->nameToKey(name);
+}
 
 // FUNCTION: BFME2 0x000B9887 size=165 name=?Rva000B9887Init@@YAXPAXPAUBfmePod32@@@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000B992C size=198 name=?Rva000B992CBuild@@YA?AVAsciiString@@ABV1@0H_NH@Z evidence=?:placeholder tier=A
+AsciiString Rva000B992CBuild(const AsciiString &prefix, const AsciiString &name, Int, Bool appendNumber, Int number)
+{
+	AsciiString result("");
+	char buffer[64];
+	if (!prefix.isEmpty())
+	{
+		result.set(prefix);
+		sprintf(buffer, "%d", number);
+		if (appendNumber)
+			result.concat(buffer);
+		result.concat('.');
+		result.concat(name);
+		if (appendNumber)
+			result.concat(buffer);
+	}
+	else
+		result.set(name);
+	return result;
+}
 
 // FUNCTION: BFME2 0x000B9A0E size=144 name=?rva000B9A0E@Rva000B9A0E@@QAEXPAXHH@Z evidence=?:placeholder tier=A
 

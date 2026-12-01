@@ -56,7 +56,8 @@ public:
     int m_audioLevel;				// +0x1770 set by rva00202790 (0 or 1), which tells the audio system
     int m_modelDetailLevel;			// +0x1774 the model detail setting W3DScriptedModelDraw maps to a model level (0 gives 2, 1 gives 1, others 0; 3 keeps a drawable's status from forcing level 2)
     int m_aptDetailLevel;			// +0x1778 the Palantir sidebar's PalantirMinLOD query compares it with 1
-    unsigned char m_unk0x177C[0x178C-0x177C];
+    unsigned char m_unk0x177C[0x1788-0x177C];
+    int m_unk0x1788;				// +0x1788 GetLODIndex reads it as a one-based level
     int m_currentMinFPS;			// +0x178C zeroed by rva00202633
     int m_currentParticleSkipMask;	// +0x1790 the level record ParticleSkipMask
     int m_unk0x1794;				// +0x1794 zeroed by rva00202633

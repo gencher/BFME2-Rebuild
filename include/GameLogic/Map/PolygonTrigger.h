@@ -55,6 +55,11 @@ public:
 };
 
 // The map's trigger list: the pointer it holds locates the first trigger, which chains through m_nextLayerArea.
-extern PolygonTrigger **ThePolygonTriggerList;
+struct Rva002E373CHolder
+{
+	PolygonTrigger *m_first;
+	UnsignedByte m_unk0x04[0x28];
+};
+extern Rva002E373CHolder *g_Va00DBD0F4;
 
 #endif

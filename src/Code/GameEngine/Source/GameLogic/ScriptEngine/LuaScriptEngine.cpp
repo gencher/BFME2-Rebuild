@@ -37,6 +37,7 @@ extern FileSystem *TheFileSystem;
 #include "GameLogic/GameLogic.h"
 #include "Common/ThingTemplate.h"
 #include "Common/BitFlagsIO.h"
+#include "Common/NameKeyGenerator.h"
 
 Real normalizeAngle(Real angle);
 extern "C" {
