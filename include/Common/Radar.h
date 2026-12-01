@@ -147,7 +147,7 @@ public:
 	// Radar's own virtuals, in retail slot order.
 	virtual void refreshTerrain(TerrainLogic *terrain);		// slot 4: 0x002D7AA6
 	virtual void queueTerrainRefresh();						// slot 5: 0x002D7AB0
-	virtual void slot6(void *arg);							// slot 6: 0x002D7E68 (name not evidenced)
+	virtual void slot6(TerrainLogic *terrain);				// slot 6: 0x002D7E68 (name not evidenced; GameLogic's map load passes TheTerrainLogic)
 	virtual void draw(int a, int b, int c, int d, int e) = 0;	// slot 7 (W3DRadar 0x0005053E)
 	virtual void slot8() = 0;								// slot 8 (W3DRadar 0x0004F580; name not evidenced)
 	virtual void setShroudLevel(int x, int y, int status) = 0;	// slot 9 (W3DRadar 0x0004EB00; status is a CellShroudStatus)

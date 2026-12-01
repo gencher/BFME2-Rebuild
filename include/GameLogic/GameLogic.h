@@ -113,6 +113,7 @@ public:
 	virtual ~TerrainResourceManager();
 	virtual void loadPostProcess();
 	void enumerateRegisteredClaimants(Int playerMask, TerrainClaimantCallback *callback);	// 0x00359D42
+	void newMap(Region3D *extent, Real cellSize);	// sizes the claim grid to the map extent
 
 protected:
 	virtual const char *GetSnapshotName() const;
@@ -204,6 +205,13 @@ public:
 	void DoExitMap(Bool selfDestruct);	// 0x0023D0E3
 	void TransitionFromLivingWorldTacticalBattle();	// 0x0023D0CD
 	void CreateWOTRMPPlayers();		// 0x0023E99A
+	void CreateMPPlayers(Bool isSkirmish, Int progressCount);	// names every slot's player and adds its side and singleton team
+	void updateLoadProgress(Int progress);	// Zero Hour's: forwards to the load screen when there is one
+	void startNewGame_LoadMap(Bool loadingSaveGame, Int *progress);	// loads the map, its sides, players and teams, and every subsystem's new-map state
+	void loadAmbientLightmap(AsciiString mapName);	// the map folder's ambientlightmap.tga, when the map is not a save
+	void startNewGame_LoadObjects(Bool loadingSaveGame);	// creates the map objects
+	Bool isCampaignGame();	// the single-player campaign query startNewGame_LoadMap tests before SetUpCampaignPlayers
+	void SetUpCampaignPlayers();
 	void friend_awakenUpdateModule(Object *obj, UpdateModule *module, UnsignedInt whenToWakeUp);	// 0x0024297F
 
 	// Map identities without a recovered name yet (spelled as the map has them).

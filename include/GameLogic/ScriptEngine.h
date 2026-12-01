@@ -106,6 +106,7 @@ class ScriptEngine : public SubsystemInterface, public Snapshot
 {
 public:
 	ScriptEngine();				// 0x00208343
+	void newMap();					// Zero Hour's: resets the script state for a new map
 	void transferObjectName(const AsciiString &name, Object *unit);	// 0x00357960 (VeterancyCrateCollide::executeCrateBehavior 0x004BCFF0 needs it)
 	virtual ~ScriptEngine();		// deleting 0x0020C0C7
 
@@ -390,5 +391,6 @@ void parseScriptAction(INI *ini);		// 0x00206DFF (INI block ScriptAction: parses
 void parseScriptCondition(INI *ini);	// 0x00206E63
 
 extern ScriptEngine *TheScriptEngine;
+extern int st_DebugDLL;	// the debug window DLL's module handle (ScriptEngine.cpp)
 
 #endif
