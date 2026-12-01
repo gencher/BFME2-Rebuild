@@ -587,6 +587,12 @@ Bool NearestValidCellTest::test(Int x, Int y)
 }
 
 // FUNCTION: BFME2 0x002E7482 size=42 name=?rva002E7482@Rva002E7482@@QAEMH@Z evidence=?:placeholder tier=A
+Real Pathfinder::rva002E7482(Int layer)
+{
+	if (!Rva001E3679(layer))
+		return 0.0f;
+	return (Real)m_layers[layer].m_unk0x3C;
+}
 
 // FUNCTION: BFME2 0x002E74AC size=9 name=?rva002E74AC@Rva002E74ACFlags@@QAEXXZ evidence=?:placeholder tier=A
 

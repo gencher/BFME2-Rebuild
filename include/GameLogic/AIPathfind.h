@@ -561,6 +561,8 @@ public:
 	// (map placeholder name) checkForMovement for a footprint moved from prevCell; the cells both cover get only the
 	// terrain tests.
 	Bool rva002EA658(Object *obj, TCheckMovementInfo &info, const ICoord2D *prevCell);
+	// (map placeholder name) a bridge layer's +0x3C value as a Real, 0 for any other layer (GetWallHeight asks it).
+	Real rva002E7482(Int layer);
 	Bool queueForPath(ObjectID);	// 0x002ebd31 N:ledger
 	Bool QueueForCollisionResponsePath(ObjectID);	// 0x002ebd65 N:ledger
 	Int _GetOverlapUnits(Object *, const Coord3D *, Int *);	// 0x002ec8c3 N:ledger
