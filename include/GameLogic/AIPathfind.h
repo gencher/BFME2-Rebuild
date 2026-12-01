@@ -563,6 +563,10 @@ public:
 	Bool rva002EA658(Object *obj, TCheckMovementInfo &info, const ICoord2D *prevCell);
 	// (map placeholder name) a bridge layer's +0x3C value as a Real, 0 for any other layer (GetWallHeight asks it).
 	Real rva002E7482(Int layer);
+	// (map placeholder name) whether obj's footprint at its position is free for it: on the map, no bridge-impassable
+	// or obstacle cell, and no other unit present or with its goal there (for a heavy melee hitter, no other heavy
+	// melee hitter that is both).
+	Bool rva002ED313(Object *obj);
 	Bool queueForPath(ObjectID);	// 0x002ebd31 N:ledger
 	Bool QueueForCollisionResponsePath(ObjectID);	// 0x002ebd65 N:ledger
 	Int _GetOverlapUnits(Object *, const Coord3D *, Int *);	// 0x002ec8c3 N:ledger

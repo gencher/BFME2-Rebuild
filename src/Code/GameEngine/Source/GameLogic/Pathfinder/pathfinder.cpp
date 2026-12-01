@@ -1740,6 +1740,57 @@ Bool Pathfinder::IsGroundLineOnly(const Coord3D *start, const Coord3D *end)
 // FUNCTION: BFME2 0x002ED236 size=221 name=?rva002ED236@Pathfinder@@QAE?AW4PathfindLayerEnum@@PAVObject@@URva002ED236Pos@@@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002ED313 size=369 name=?rva002ED313@Pathfinder@@QAE_NPAVObject@@@Z evidence=?:placeholder tier=A
+Bool Pathfinder::rva002ED313(Object *obj)
+{
+	ICoord2D cell = worldToCellInExtentForObject(obj, obj->getPosition());
+	if (cell.x < 0)
+		return false;
+	PathfindLayerEnum layer = TheTerrainLogic->getLayerForDestination(obj, obj->getPosition());
+	Int radiusLow, radiusHigh;
+	getRadiusLowAndHigh(obj, radiusLow, radiusHigh);
+	ObjectID id = obj->getID();
+	for (Int i = cell.x - radiusLow; i < cell.x + radiusHigh; i++)
+	{
+		for (Int j = cell.y - radiusLow; j < cell.y + radiusHigh; j++)
+		{
+			PathfindCell *c = getCell(layer, i, j);
+			if (c == NULL || c->getType() == PathfindCell::CELL_BRIDGE_IMPASSABLE)
+				return false;
+			if (c->getUnkBit18() && obj->rva0028AFBB())
+				return false;
+			if (c->getType() == PathfindCell::CELL_OBSTACLE)
+				return false;
+			if (c->hasPresentUnits() || c->hasGoalUnits())
+			{
+				if (obj->isKindOf(KINDOF_HEAVY_MELEE_HITTER))
+				{
+					if (c->m_info == NULL)
+						continue;
+					for (PathfindCellObjectLink *link = c->m_info->m_objectLists[3]; link; link = link->m_next)
+					{
+						Object *unit = link->m_object;
+						if (unit->getID() == id)
+							continue;
+						for (PathfindCellObjectLink *goal = c->m_info->m_objectLists[0]; goal; goal = goal->m_next)
+						{
+							if (goal->m_object == unit)
+							{
+								if (goal->m_object->isKindOf(KINDOF_HEAVY_MELEE_HITTER))
+									return false;
+								break;
+							}
+						}
+					}
+				}
+				else if (c->rva0052DB11(id))
+				{
+					return false;
+				}
+			}
+		}
+	}
+	return true;
+}
 
 // FUNCTION: BFME2 0x002ED535 size=502 name=?rva002ED535@Pathfinder@@QAE_NPAVObject@@PAVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
