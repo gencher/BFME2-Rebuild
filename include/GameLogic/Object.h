@@ -264,6 +264,9 @@ public:
 	// (the counterpart of 0x0028DCC4); DozerAIUpdate::makePhantomStructureInert 0x00489DE3 calls it
 	// when +0x454 is set.
 	void rva0028BAC0();
+	// Map placeholder name: forwards the player index to the shroud data unless the template is
+	// ALWAYS_VISIBLE; CastleBehavior::mapLoadPostProcess calls it for the local player when the castle is fogged.
+	void rva0028D282(Int playerIndex);
 	ObjectID getID() const { return m_id; }
 	ObjectID getProducerID() const { return m_producerID; }
 	Team *getTeam() { return m_team; }
@@ -733,6 +736,9 @@ public:
 	int m_indicatorColor;							// 0x30C
 	Coord3D m_healthBoxOffset;						// 0x310
 	Real m_31c[2];									// 0x31C
+	// Inline: CastleBehavior::unpack loads the cost into a register before truncating it, as an accessor's
+	// return value is (a field read straight into the conversion is folded into its memory operand).
+	Real getPaidBuildCost() const { return m_paidBuildCost; }
 	Real m_paidBuildCost;	// 0x324. DozerAIUpdate records this cost on the phantom and refunds it on destruction. RebuildHoleBehavior saves it for rebuilding.
 	Object *m_prevTeamMember;						// 0x328 the TeamMemberList DLINK pair (0x0028A6E7 prependTo, 0x0028A704 removeFrom)
 	Object *m_nextTeamMember;						// 0x32C

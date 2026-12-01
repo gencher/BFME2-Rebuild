@@ -2867,6 +2867,25 @@
       "after": "HordeContain.cpp 0x00474EA8 MATCH, 0x0046E455 MATCH with map<int, HordeBackAwayGoal>'s _M_insert"
     },
     {
+      "id": "castlebehavior-maploadpostprocess-dict",
+      "rva": "0x0039585A",
+      "op": "add_name",
+      "name": "?mapLoadPostProcess@CastleBehavior@@UAEXPBVDict@@@Z",
+      "change": "add accepted name: the row is BehaviorModuleInterface slot 45, mapLoadPostProcess(const Dict *), as BehaviorModule.h declares it and as the ledger already names CastleMemberBehavior's override at the same slot; the ledger's int parameter is a placeholder (the body does not read it)",
+      "pin": {
+        "size": 156,
+        "role": "owned",
+        "name": "?mapLoadPostProcess@CastleBehavior@@UAEXH@Z"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "CastleBehavior's BehaviorModuleInterface table at VA 0x00C1A6C0 (stored at +0xC by the constructor 0x003983D4) has 0x0039585A in slot 45 (VA 0x00C1A774, its only reference); CastleMemberBehavior's table at VA 0x00C1A170 has 0x00399165 ?mapLoadPostProcess@CastleMemberBehavior@@UAEXPBVDict@@@Z (N:ledger) in the same slot. The body (in a multiplayer or mode-2 game, under ScopedGameFPModeRelease, Object 0x0028D282 for the local player when the castle position is fogged) compiles to all 156 bytes",
+        "verified": "verify_tu.py mac/cr8b src/Code/GameEngine/Source/GameLogic/System/CastleSystem.cpp --base 778214c7f --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "CastleSystem.cpp 0x0039585A MISNAMED (compiled ?mapLoadPostProcess@CastleBehavior@@UAEXPBVDict@@@Z, all 156 bytes equal)",
+      "after": "CastleSystem.cpp 0x0039585A MATCH"
+    },
+    {
       "id": "castle-lastdamageframes-merase",
       "rva": "0x00395CEB",
       "op": "add_name",

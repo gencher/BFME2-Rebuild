@@ -186,6 +186,7 @@ public:
 	Object *rva00283D70(const Coord3D *position);	// 0x00283D70 (FireSpreadUpdate::update 0x0048B7FD: the object a forest-fire position belongs to)
 	void rva0027F28E(const Coord3D *pos, float radius, int arg);	// 0x0027F28E (ElvenWoodSpecialPower::rva004C3B17, TaintSpecialPower::rva004C49AE)
 	void rva0027D1A4(const Coord3D *pos, float radius, int arg);	// 0x0027D1A4
+	void rva00283262(const Coord3D *pos, float radius);	// CastleBehavior::unpack passes the castle position and MaxCastleRadius
 	PathfindLayerEnum getHighestLayerForDestination(const Coord3D *, bool = false);
 	PathfindLayerEnum getLayerForDestination(Object *obj, const Coord3D *pos);
 	void deleteBridges();							// 0x0027D5AD (frees the bridge list; Zero Hour's name)

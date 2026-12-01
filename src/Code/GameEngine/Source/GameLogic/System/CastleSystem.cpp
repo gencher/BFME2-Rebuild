@@ -60,6 +60,8 @@
 #include "Common/XferException.h"
 #include "GameLogic/LivingWorldXfer.h"
 #include "Common/Team.h"
+#include "Common/ScoreKeeper.h"
+#include "GameLogic/TerrainLogic.h"
 
 extern KindOfMaskType KINDOFMASK_NONE;
 extern const StaticNameKey TheKey_objectBaseName;
@@ -181,6 +183,21 @@ void CastleMemberBehavior::xfer(Xfer *xfer)
 }
 
 // FUNCTION: BFME2 0x0039585A size=156 name=?mapLoadPostProcess@Rva0039585A@@QAEXH@Z evidence=?:placeholder
+void CastleBehavior::mapLoadPostProcess(const Dict *)
+{
+	GameLogic *logic = TheGameLogic;
+	if (logic && (logic->isInMultiplayerGame() || logic->getGameMode() == 2))
+	{
+		Object *castle = getObject();
+		if (TheShroudManager && castle && ThePlayerList && ThePlayerList->getLocalPlayer())
+		{
+			ScopedGameFPModeRelease releaseFPMode;
+			Int playerIndex = ThePlayerList->getLocalPlayer()->getPlayerIndex();
+			if (TheShroudManager->getShroudStatusForPlayer(playerIndex, castle->getPosition()) == CELLSHROUD_FOGGED)
+				castle->rva0028D282(playerIndex);
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x003958F6 size=50 name=?set@Rva0036BDD0@@QAEAAV1@PBURva0036BDD0Vec@@0@Z evidence=?:placeholder
 
@@ -396,6 +413,23 @@ Bool CastleBehavior::isPartOfCastle(ObjectID id)
 // FUNCTION: BFME2 0x003967A5 size=297 name=?rva003967A5@@YAXPAVRva003967A5Owner@@HH@Z evidence=?:placeholder
 
 // FUNCTION: BFME2 0x00396943 size=27 name=?Rva00396943Construct@@YA?AURva0039627D@@PAPAXABUBfmeStringRecord004071F7@@@Z evidence=?:placeholder
+
+// Points the CastleMemberBehavior of every object in one owned list at the keep (a cdecl COMDAT: unpack
+// calls it for the foundations, the structures and the defense foundations).
+inline void setCastleKeepOnMembers(_STL::vector<ObjectID> *ids, ObjectID keepID)
+{
+	static NameKeyType memberKey = TheNameKeyGenerator->nameToKey("CastleMemberBehavior");
+	for (ObjectID *it = ids->begin(); it != ids->end(); ++it)
+	{
+		Object *object = TheGameLogic->findObjectByID(*it);
+		if (object)
+		{
+			CastleMemberBehavior *member = (CastleMemberBehavior *)object->findUpdateModule(memberKey);
+			if (member)
+				member->m_14 = keepID;
+		}
+	}
+}
 
 // Moves the objects of one owned list from the old owner's skirmish AI to the new one's and onto its default team
 // (COMDAT 0x00396999; the list arrives in eax).
@@ -1480,6 +1514,85 @@ void CastleBehavior::xfer(Xfer *xfer)
 // FUNCTION: BFME2 0x0039981E size=315 name=?rva0039981E@CastleBehaviorModuleData@@SAXPAVINI@@PAX1PBX@Z evidence=?:placeholder
 
 // FUNCTION: BFME2 0x00399959 size=787 name=?unpack@Rva00399959@@QAEX_N@Z evidence=?:placeholder
+void CastleBehavior::unpack(Bool instant)
+{
+	Object *castle = getObject();
+	if (!castle)
+		return;
+	TheAI->pathfinder()->RemoveObjectFromPathfindMap(castle);
+	m_livingWorldArmyID = (Int)GetArmyIDFromClosestObject();
+	m_44 = false;
+	if (!m_unpackTemplateName.isEmpty())
+	{
+		const ThingTemplate *tmpl = TheThingFactory->findTemplate(m_unpackTemplateName);
+		if (tmpl)
+			createOwnedObject(tmpl);
+		m_unpackTemplateName.set(AsciiString::TheEmptyString);
+	}
+	else
+	{
+		ScoreKeeper *scoreKeeper = castle->getControllingPlayer()->getScoreKeeper();
+		Bool wasEnabled = scoreKeeper->m_enabled;
+		if (castle->getProducerID() == INVALID_ID)
+			scoreKeeper->setEnabled(false);
+		buildStructuresFromBuildList(instant);
+		scoreKeeper->setEnabled(wasEnabled);
+		createPackTriggers();
+	}
+	if (TheTerrainLogic)
+		TheTerrainLogic->rva00283262(castle->getPosition(), getMaxCastleRadius());
+	setCastleKeepOnMembers(&m_foundationIDs, m_castleKeepID);
+	setCastleKeepOnMembers(&m_structureIDs, m_castleKeepID);
+	setCastleKeepOnMembers(&m_defenseFoundationIDs, m_castleKeepID);
+	m_unpackFrame = TheGameLogic->getFrame();
+	ObjectID *it;
+	for (it = m_foundationIDs.begin(); it != m_foundationIDs.end(); ++it)
+	{
+		Object *object = TheGameLogic->findObjectByID(*it);
+		if (object)
+		{
+			static NameKeyType memberKey = TheNameKeyGenerator->nameToKey("CastleMemberBehavior");
+			CastleMemberBehavior *member = (CastleMemberBehavior *)object->findUpdateModule(memberKey);
+			if (member)
+			{
+				member->m_14 = m_castleKeepID;
+				member->m_castleID = getObject()->getID();
+			}
+		}
+	}
+	for (it = m_defenseFoundationIDs.begin(); it != m_defenseFoundationIDs.end(); ++it)
+	{
+		Object *object = TheGameLogic->findObjectByID(*it);
+		if (object)
+		{
+			static NameKeyType memberKey = TheNameKeyGenerator->nameToKey("CastleMemberBehavior");
+			CastleMemberBehavior *member = (CastleMemberBehavior *)object->findUpdateModule(memberKey);
+			if (member)
+			{
+				member->m_14 = m_castleKeepID;
+				member->m_castleID = getObject()->getID();
+			}
+		}
+	}
+	castle->clearAndSetCondition(MODELCONDITION_PACKING, MODELCONDITION_UNPACKING);
+	castle->setStatus(OBJECT_STATUS_UNSELECTABLE, true);
+	castle->getDrawable()->rva00274176(false);
+	rva0039792B();
+	if (TheGameLogic->m_unk0x1B4 > 0 && theLogicRandomLogFile)
+	{
+		theLogicRandomLogFile->addLine("CAMP: Frame %d: Castle %s(%d) ::unpack() called by %s",
+			TheGameLogic->getFrame(), castle->getTemplate()->getName().str(), castle->getID(),
+			castle->getControllingPlayer()->getPlayerName().str());
+	}
+	Object *keep = TheGameLogic->findObjectByID(m_castleKeepID);
+	if (keep && getObject())
+	{
+		Object *object = getObject();
+		keep->m_paidBuildCost = (Real)(Int)object->getPaidBuildCost();
+		TheScriptEngine->transferObjectName(object->m_name, keep);
+		object->m_name.set(AsciiString("No Name"));
+	}
+}
 
 // FUNCTION: BFME2 0x00399C6C size=232 name=?initiateUnpack@CastleBehavior@@QAEX_NPBVThingTemplate@@@Z evidence=N:ledger
 void CastleBehavior::initiateUnpack(Bool instant, const ThingTemplate *tmpl)
