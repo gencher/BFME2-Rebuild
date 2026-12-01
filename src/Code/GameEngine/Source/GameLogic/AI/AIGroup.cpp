@@ -552,6 +552,34 @@ void AIGroup::setWeaponSetFlag(WeaponSetType wst)
 }
 
 // FUNCTION: BFME2 0x0036DE89 size=139 name=?queueUpgrade@AIGroup@@QAEXPBVUpgradeTemplate@@@Z evidence=N:ledger tier=A
+// Zero Hour's queueUpgrade without the canProduceUpgrade test; the affordability test also names the member.
+void AIGroup::queueUpgrade(const UpgradeTemplate *upgrade)
+{
+	if (!upgrade)
+		return;
+
+	_STL::list<Object *>::iterator i;
+	for (i = m_memberList.begin(); i != m_memberList.end(); ++i)
+	{
+		Object *thisMember = (*i);
+		if (!TheUpgradeCenter->canAffordUpgrade(thisMember->getControllingPlayer(), upgrade, thisMember, FALSE))
+			continue;
+		if (upgrade->getUpgradeType() == UPGRADE_TYPE_OBJECT)
+		{
+			if (thisMember->hasUpgrade(upgrade) || !thisMember->affectedByUpgrade(upgrade))
+				continue;
+		}
+
+		ProductionUpdateInterface *pu = thisMember->getProductionUpdateInterface(false);
+		if (pu == NULL)
+			continue;
+
+		if (pu->canQueueUpgrade(upgrade) == CANMAKE_QUEUE_FULL)
+			continue;
+
+		pu->queueUpgrade(upgrade);
+	}
+}
 
 // FUNCTION: BFME2 0x0036DF14 size=57 name=?rva0036DF14@AIGroup@@QAEXPBVUpgradeTemplate@@@Z evidence=?:placeholder tier=A
 void AIGroup::cancelUpgrade(const UpgradeTemplate *upgrade)
@@ -584,6 +612,37 @@ Bool AIGroup::isIdle() const
 }
 
 // FUNCTION: BFME2 0x0036DF92 size=223 name=?cohereMoveSpeed@AIGroup@@QAEXXZ evidence=N:ledger tier=A
+void AIGroup::cohereMoveSpeed()
+{
+	Real speed = -1.0f;
+	_STL::list<Object *>::iterator end = m_memberList.end();
+	_STL::list<Object *>::iterator i;
+	for (i = m_memberList.begin(); i != end; ++i)
+	{
+		Object *obj = *i;
+		Locomotor *locomotor = obj->getCurLocomotor();
+		if (locomotor && locomotor->getCurrentSpeed() > 0.0f)
+		{
+			locomotor->m_unk0x2C = -1.0f;
+			Real maxSpeed = locomotor->getMaxSpeed(obj);
+			if (maxSpeed > 0.0f && (speed > maxSpeed || speed == -1.0f))
+				speed = maxSpeed;
+		}
+	}
+	for (i = m_memberList.begin(); i != end; ++i)
+	{
+		Object *obj = *i;
+		Locomotor *locomotor = obj->getCurLocomotor();
+		if (locomotor)
+		{
+			AIUpdateInterface *ai = obj->getAI();
+			if (ai && ai->getCurrentVictim() == NULL)
+				locomotor->m_unk0x2C = speed;
+			else
+				locomotor->m_unk0x2C = -1.0f;
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x0036E071 size=69 name=?rva0036E071@AIGroup@@QBE_NXZ evidence=?:placeholder tier=A
 Bool AIGroup::rva0036E071() const
