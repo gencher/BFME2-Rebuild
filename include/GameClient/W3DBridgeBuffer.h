@@ -23,6 +23,7 @@
 
 class CameraClass;
 class W3DTerrainLogic;
+class Dict;
 class DX8IndexBufferClass;
 class BfmeDynamicNativeVB;
 
@@ -84,6 +85,7 @@ public:
 	W3DBridgeBuffer(void);													// 0x000DE52E
 	~W3DBridgeBuffer(void);
 	void clearAllBridges(void);
+	void addBridge(Vector3 from, Vector3 to, AsciiString name, W3DTerrainLogic *terrainLogic, Dict *props);
 	void loadBridges(W3DTerrainLogic *terrainLogic, Bool saveGame);
 	enum { MAX_BRIDGE_VERTEX = 8000,MAX_BRIDGE_INDEX = 2 * MAX_BRIDGE_VERTEX, MAX_BRIDGES = 200 };
 

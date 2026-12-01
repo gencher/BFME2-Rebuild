@@ -14,6 +14,11 @@ class LivingWorldCampaign;
 class LivingWorldPlayer;
 class SpawnArmy;
 class Xfer;
+class ArmySummaryEntry;
+class LivingWorldBuilding;
+class LivingWorldBuildPlot;
+class LivingWorldArmy;
+class LivingWorldRegion;
 class LivingWorldTutorial;
 
 class LivingWorldCampaignManager : public SubsystemInterface, public Snapshot
@@ -33,10 +38,20 @@ public:
 	Bool m_evilCampaign;					// +0x2C, the current campaign is played on the evil side
 };
 
-// The tutorial of a campaign: a list of tasks with a running flag.
+// The tutorial of a campaign: a list of tasks with a running flag. While a tutorial runs, LivingWorldLogic asks it
+// (through its table) before an army or one of its troops may act.
 class LivingWorldTutorial
 {
 public:
+	virtual ~LivingWorldTutorial();
+	virtual Bool isArmySelectable(LivingWorldArmy *army);
+	virtual Bool canDisbandArmyMember(ArmySummaryEntry *entry);
+	virtual Bool canExchangeArmyMembers(LivingWorldArmy *army, LivingWorldArmy *other);
+	virtual Bool canArmyEnterRegion(LivingWorldArmy *army, LivingWorldRegion *region);
+	virtual Bool canOrderArmy(LivingWorldArmy *army);
+	virtual Bool canBuildOnPlot(LivingWorldBuildPlot *plot);
+	virtual Bool canOrderBuilding(LivingWorldBuilding *building);
+
 	void resetTasks();
 	Bool canEndPhase();
 };

@@ -6,6 +6,7 @@
 #define BFME2_STRATEGICHUD_H
 
 #include "Common/OwnedPtr.h"
+#include "Common/UnicodeString.h"
 #include "GameClient/AptCallbackAdders.h"
 #include "GameClient/AptCommandMap.h"
 
@@ -38,15 +39,39 @@ namespace StrategicHUD
 		class Impl;
 
 		virtual void notifyClicked();	// slot 1
+		virtual void notifyRollOver();	// slot 2
+		virtual void notifyRollOut();	// slot 3
+		virtual void notifyUnitIconRollOver(int index);	// slot 4
+		virtual void notifyUnitIconRollOut(int index);	// slot 5
 	};
 }
 
-class StrategicHUD::BattlePromptArmyPanelMovieClip::Impl
+class StrategicHUD::BattlePromptArmyPanelMovieClip::Impl : public DelegateTarget
 {
 public:
 	void OnClicked(const char *path);
+	void SetArmyNameString(const UnicodeString &text);
+	void SetUnitIconString(int index, const char *kind, const UnicodeString &text);
+	void OnUnitIconRollOver(const char *indexText);
+	void OnUnitIconRollOut(const char *indexText);
+
+	struct UnitIcon
+	{
+		int m_image;
+		int m_count;
+	};
 
 	BattlePromptArmyPanelMovieClip *m_owner;	// +0x00
+	int m_level;
+	AsciiString m_name;
+	AptCommandMapAdder m_commandMaps;
+	AptCallbackAdders m_assets;
+	int m_state;
+	int m_portrait;
+	UnicodeString m_armyName;
+	_STL::vector<UnitIcon> m_icons;				// +0x30
+	bool m_selected;
+	bool m_mouseOver;
 };
 
 class StrategicHUD::HUD::Impl : public DelegateTarget

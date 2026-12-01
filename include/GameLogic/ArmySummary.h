@@ -34,6 +34,7 @@ public:
 	virtual ~ArmySummary();
 	virtual const char *GetSnapshotName() const;
 	ArmySummaryEntryRef GetEntry(Int id);	// 0x0040CBD7, an empty reference when the id is unknown
+	ArmySummaryEntry *findEntry(Int id) const;	// the entry with the id, NULL when the id is unknown
 
 	// The reinforcement and engagement timers (the names are the ledger's placeholders).
 	void rva0040C985(Int frame);			// 0x0040C985: start engaging at the frame, due after the reinforcement delay
