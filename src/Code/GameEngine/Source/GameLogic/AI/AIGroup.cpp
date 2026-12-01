@@ -97,6 +97,76 @@ void AIGroup::rotateOffset(const Coord3D *from, const Coord3D *to, Coord2D *offs
 // FUNCTION: BFME2 0x0036CC89 size=11 name=?get@Rva0036CC89CmpBoolField@@QBE_NXZ evidence=?:placeholder tier=B hypothesis:Z
 
 // FUNCTION: BFME2 0x0036CC94 size=499 name=?computeIndividualDestination@AIGroup@@SAXPAVCoord3D@@PBU2@PAVObject@@1PBMH@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+// Zero Hour's computeIndividualDestination with BFME 2's modes: 0 keeps the member's offset from the group center,
+// 1 its formation offset, 2 its formation offset unclamped (with the given facing); a horde off the ground layer
+// goes to the group destination itself.
+void AIGroup::computeIndividualDestination(Coord3D *dest, const Coord3D *groupDest, Object *obj, const Coord3D *center, const Real *facing, Int mode)
+{
+	Coord2D offset;
+	Bool isHorde = obj->getTemplate()->isKindOf(KINDOF_HORDE);
+	PathfindLayerEnum layer = TheTerrainLogic->getLayerForDestination(obj, groupDest);
+	if (isHorde && layer != LAYER_GROUND)
+	{
+		*dest = *groupDest;
+		return;
+	}
+	if (mode)
+	{
+		offset = obj->m_formationOffset;
+	}
+	else
+	{
+		offset.x = obj->getPosition()->x - center->x;
+		offset.y = obj->getPosition()->y - center->y;
+	}
+	Real offsetX, offsetY;
+	if (mode != 2)
+	{
+		Real length = offset.length();
+		Real maxLength = obj->getMajorRadius() * 6.0f;
+		if (length > maxLength)
+			length = maxLength;
+		offset.normalize();
+		offsetX = length * offset.x;
+		offsetY = length * offset.y;
+	}
+	else
+	{
+		offsetX = offset.x;
+		offsetY = offset.y;
+	}
+	dest->x = groupDest->x + offsetX;
+	dest->y = groupDest->y + offsetY;
+	dest->z = TheTerrainLogic->getLayerHeight(dest->x, dest->y, layer, NULL, true);
+
+	AIUpdateInterface *ai = obj->getAI();
+	if (ai && ai->isDoingGroundMovement())
+	{
+		Real angle = 0.0f;
+		Bool adjusted;
+		switch (mode)
+		{
+			case 0:
+				if (obj->getTemplate()->isKindOf(KINDOF_LARGE_RECTANGLE_PATHFIND))
+					angle = obj->getOrientation() + obj->GetRelativeAngle(dest);
+				adjusted = TheAI->pathfinder()->AdjustDestination(obj, ai->m_locomotorSet, dest, groupDest);
+				break;
+			case 1:
+				if (obj->getTemplate()->isKindOf(KINDOF_LARGE_RECTANGLE_PATHFIND))
+					angle = obj->getOrientation() + obj->GetRelativeAngle(dest);
+				adjusted = TheAI->pathfinder()->AdjustDestination(obj, ai->m_locomotorSet, dest);
+				break;
+			case 2:
+				if (facing && obj->getTemplate()->isKindOf(KINDOF_LARGE_RECTANGLE_PATHFIND))
+					angle = *facing;
+				adjusted = TheAI->pathfinder()->AdjustDestination(obj, ai->m_locomotorSet, dest);
+				break;
+		}
+		if (!adjusted)
+			*dest = *groupDest;
+		obj->rva0028AD00((Int)dest, angle, 1);
+	}
+}
 
 // FUNCTION: BFME2 0x0036CE87 size=73 name=?rva0036CE87@AIGroup@@QAEXXZ evidence=?:placeholder tier=A
 // Placeholder row: AIGroup.h names it clearGroundPath (the map's rva0036CE87 on AIGroup): delete the ground path
@@ -365,6 +435,123 @@ void AIGroup::recompute()
 }
 
 // FUNCTION: BFME2 0x0036D3A3 size=785 name=?computeGroundPath@AIGroup@@QAE_NPBVCoord3D@@W4CommandSourceType@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+// Zero Hour's friend_computeGroundPath reworked: no path onto a bridge or blocked ground, the member nearest the
+// center anchors it, a monster (else a cavalry or machine, else an infantry) member finds it, and no path near an
+// enemy. The path's first leg (or the group center and the goal) is kept at +0x18 and +0x24.
+Bool AIGroup::computeGroundPath(const Coord3D *pos, CommandSourceType cmdSource)
+{
+	Bool cannotPath = TheTerrainLogic->getLayerForDestination(NULL, pos) != LAYER_GROUND || TheTerrainLogic->rva00063082(pos);
+	if (cannotPath)
+		return false;
+
+	if (m_dirty)
+		recompute();
+
+	_STL::list<Object *>::iterator i;
+	// compute current centroid of the team
+	Coord3D center;
+	Coord2D min;
+	Coord2D max;
+	Real dx, dy;
+
+	getMinMaxAndCenter(&min, &max, &center);
+	Real groupDist = TheAI->getAiData()->m_minDistanceForGroup * 4.0f;
+	Real distSqr = groupDist * groupDist;
+	m_position = center;
+	m_spacing = *pos;
+
+	Real distSqrCenter = distSqr * 10;
+	Object *infantry = NULL;
+	Object *cavalry = NULL;
+	Object *monster = NULL;
+	Object *centerObj = NULL;
+	for (i = m_memberList.begin(); i != m_memberList.end(); ++i)
+	{
+		Object *obj = (*i);
+		obj->rva0028AD32();
+		if (obj->isDisabledByType(DISABLED_HELD))
+			continue;
+		if (obj->getAI() == NULL)
+			continue;
+		if (obj->getTemplate()->isKindOf(KINDOF_AIRCRAFT))
+			continue;
+		if (obj->getTemplate()->isKindOf(KINDOF_INFANTRY))
+			infantry = obj;
+		else if (obj->getTemplate()->isKindOf(KINDOF_MONSTER))
+			monster = obj;
+		else if (obj->getTemplate()->isKindOf(KINDOF_CAVALRY) || obj->getTemplate()->isKindOf(KINDOF_MACHINE))
+			cavalry = obj;
+
+		const Coord3D *unitPos = (*i)->getPosition();
+		Real ux = unitPos->x;
+		Real uy = unitPos->y;
+
+		dx = ux - pos->x;
+		dy = uy - pos->y;
+		if (dx * dx + dy * dy < distSqr)
+			distSqr = dx * dx + dy * dy;
+
+		// find object closest to the center.
+		dx = ux - center.x;
+		dy = uy - center.y;
+		if (centerObj == NULL || dx * dx + dy * dy < distSqrCenter)
+		{
+			centerObj = (*i);
+			distSqrCenter = dx * dx + dy * dy;
+		}
+	}
+
+	if (centerObj == NULL)
+		return false;
+	if (TheAI->pathfinder()->IsLineBlocked(centerObj, centerObj->getAI()->m_locomotorSet.getValidSurfaces(),
+			centerObj->getEffectiveLayer(), centerObj->getPosition(), &center))
+		center = *centerObj->getPosition();
+
+	dx = max.x - min.x;
+	dy = max.y - min.y;
+	groupDist = TheAI->getAiData()->m_minDistanceForGroup * 4.0f;
+	if (dx * dx + dy * dy > groupDist * groupDist)
+		distSqr = dx * dx + dy * dy;
+	Real minDist = TheAI->getAiData()->m_minDistanceForGroup;
+	if (distSqr < minDist * minDist)
+		return false;
+
+	Object *obj = infantry;
+	if (cavalry)
+		obj = cavalry;
+	if (monster)
+		obj = monster;
+	if (obj == NULL)
+		return false;
+	if (TheAI->findClosestEnemy(obj, TheAI->getAiData()->m_formationEnemyDistance, 0xE4, NULL, NULL, 0))
+		return false;
+
+	clearGroundPath();
+	m_groundPath = TheAI->pathfinder()->FindGroundPath(obj, &center, pos, 4);
+	m_position = center;
+	m_spacing = *pos;
+	if (m_groundPath)
+	{
+		PathNode *node = m_groundPath->m_path;
+		if (node)
+		{
+			if (node->m_next)
+			{
+				m_position = *node->getPosition();
+				m_spacing = *node->m_next->getPosition();
+			}
+			for (; node; node = node->m_next)
+			{
+				if (TheTerrainLogic->rva00063082(node->getPosition()))
+				{
+					clearGroundPath();
+					return false;
+				}
+			}
+		}
+	}
+	return m_groundPath != NULL;
+}
 
 // FUNCTION: BFME2 0x0036D6B4 size=64 name=?rva0036D6B4@Rva0036ListOwner@@QAEXXZ evidence=?:placeholder tier=A
 // Placeholder row (the map's class Rva0036ListOwner is the group: groupSetPositionInFormation 0x0036D6F4 calls it with its this).
