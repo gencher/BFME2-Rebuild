@@ -221,9 +221,22 @@ struct ApproachToTargetStruct			// cellCallback 0x002F4D8B; CanApproachToTarget 
 {
 	Int cellCallback(PathfindCell *from, PathfindCell *to, Int toX, Int toY);
 };
-struct TightenPathStruct			// cellCallback 0x002F600C; TightenPath 0x002FC95E
+// TightenPath's walk block (the map names it Pathfinder_FuncTightenPath after its inline constructor; the
+// walk instantiation keeps this name; cellCallback 0x002F600C): along the
+// walk, the last cell of the block's layer where the object fits (CheckForAdjust) becomes the new start.
+struct TightenPathStruct
 {
+	TightenPathStruct(Pathfinder *pathfinder, Object *obj, const LocomotorSet &locomotorSet, PathfindLayerEnum layer, const Coord3D &goal);	// inline, after Pathfinder
 	Int cellCallback(PathfindCell *from, PathfindCell *to, Int toX, Int toY);
+	Pathfinder *m_pathfinder;			// +0x00
+	Object *m_obj;					// +0x04
+	const LocomotorSet *m_locomotorSet;		// +0x08
+	Int m_radius;					// +0x0C
+	Bool m_centerInCell;				// +0x10
+	PathfindLayerEnum m_layer;			// +0x14 cells of other layers are skipped
+	Bool m_found;					// +0x18
+	Coord3D m_goal;					// +0x1C CheckForAdjust's target (and its adjusted cell)
+	Coord3D m_destPos;				// +0x28 the last cell the object fits in
 };
 struct GroundPathPassableStruct			// cellCallback 0x002E93A7; IsGroundPathPassable 0x002EF663
 {
@@ -239,9 +252,15 @@ struct GroundPathPositionStruct			// cellCallback 0x002E7B29; AdjustGroundPathPo
 	Int m_pathDiameter;				// +0x04 the walk stops on the first cell not clear for this diameter
 	Coord3D m_pos;					// +0x08 the centre of the last clear cell
 };
-struct MADStruct				// cellCallback 0x002F3F7D; MoveAlliesAwayFromDestination 0x002F714B
+// MoveAlliesAwayFromDestination's walk block (Zero Hour's MADStruct; the map's callback row calls it
+// Pathfinder_FuncMoveAlliesAwayFromDest).
+struct MADStruct	// cellCallback 0x002F3F7D; MoveAlliesAwayFromDestination 0x002F714B
 {
+	MADStruct *init(Object *obj, const Coord3D *dest, ObjectID ignoreID);	// fills the block and returns it for the walk
 	Int cellCallback(PathfindCell *from, PathfindCell *to, Int toX, Int toY);
+	Object *m_obj;					// +0x00 (Zero Hour's MADStruct::obj)
+	ObjectID m_ignoreID;				// +0x04 (Zero Hour's MADStruct::ignoreID: the object's AI ignored obstacle)
+	Coord3D m_dest;					// +0x08
 };
 struct GroundCellsStruct			// cellCallback 0x002F4491; FindGroundPath 0x002F95F6
 {
@@ -287,6 +306,22 @@ struct NearestValidCellTest			// AdjustToNearestValidCell: no cell, or a cell wi
 {
 	Bool test(Int x, Int y);
 	Pathfinder *m_pathfinder;
+};
+
+// AdjustTargetDestination's per-cell test (0x20 bytes; filled by its out-of-line init, which returns the block
+// for the search call, as the line-walk blocks' inits do).
+struct TargetDestinationTest
+{
+	TargetDestinationTest *init(Pathfinder *pathfinder, Object *obj, Object *victim, const Coord3D *victimPos, Weapon *weapon, Coord3D *dest);
+	Bool test(Int x, Int y);
+	Pathfinder *m_pathfinder;			// +0x00
+	Object *m_obj;					// +0x04
+	Bool m_centerInCell;				// +0x08
+	Int m_radius;					// +0x0C
+	Coord3D *m_dest;				// +0x10
+	Object *m_victim;				// +0x14
+	const Coord3D *m_victimPos;			// +0x18
+	Weapon *m_weapon;				// +0x1C
 };
 
 // The save helper for a set of object IDs (a COMDAT in retail: an inline
@@ -426,7 +461,13 @@ public:
 	Path * GetAircraftPath(const Object *, const Coord3D *);	// 0x002f3971 N:ledger
 	Bool isViewBlockedByObstacle(const Object *, const Object *);	// 0x002f3b6b N:ledger
 	Bool isAttackViewBlockedByObstacle(const Object *, const Coord3D *);	// 0x002f3b9c N:ledger
-	Bool AdjustTargetDestination(Object *, Int, Int, Int, const Coord3D *);	// 0x002f3bb3 N:ledger
+	// (Zero Hour's adjustTargetDestination) the cell nearest the object's own from which the weapon reaches the
+	// victim (iterateCircular2 over TargetDestinationTest); the map spells the victim, its position and the
+	// weapon as int and the result position as const.
+	Bool AdjustTargetDestination(Object *obj, Object *victim, const Coord3D *victimPos, Weapon *weapon, Coord3D *dest);
+	// The test the target search runs per cell: a destination the object fits in whose cell centre is within
+	// the weapon's range of the victim (then stored in dest).
+	Bool CheckForTarget(Object *obj, Int cellX, Int cellY, Weapon *weapon, Object *victim, const Coord3D *victimPos, Int radius, Bool centerInCell, Coord3D *dest);
 	Bool MoveAllies(Object *, Path *, Bool);	// 0x002f3c09 N:ledger
 	void AddToOpenList(PathfindCell *);	// 0x002f436f N:ledger
 	Bool QuickDoesPathExistToStructure(Object *, const Coord3D *, Object *, Int);	// 0x002f4b33 N:ledger
@@ -508,6 +549,9 @@ public:
 	// test(x, y) decides. Each instantiation is a 700-byte COMDAT calling its test out of line.
 	template <class Func>
 	Bool iterateCircular1(const ICoord2D *center, Int maxCells, ICoord2D *found, Func *func);
+	// The same spiral without the found cell or the per-cell log lines ("IterateCircular2"): only whether a cell passed.
+	template <class Func>
+	Bool iterateCircular2(const ICoord2D *center, Int maxCells, Func *func);
 
 protected:
 	virtual void loadPostProcess() {}			// Snapshot slot 1 (folded 0x000B3FD0)
@@ -550,6 +594,13 @@ public:
 	PathfindRequestRing m_collisionResponseRequests;	// +0x1C9E8 (QueueForCollisionResponsePath; the queue serves it first)
 	_STL::priority_queue<PathfindCell *, _STL::vector<PathfindCell *>, PathfindCellCostCompare> m_openList;	// +0x1D1F0 (Zero Hour name; a heap on the info's total cost here)
 };
+inline TightenPathStruct::TightenPathStruct(Pathfinder *pathfinder, Object *obj, const LocomotorSet &locomotorSet, PathfindLayerEnum layer, const Coord3D &goal) :
+	m_pathfinder(pathfinder), m_obj(obj), m_locomotorSet(&locomotorSet), m_layer(layer), m_goal(goal), m_destPos(0.0f, 0.0f, 0.0f)
+{
+	Pathfinder::getRadiusAndCenter(m_obj, m_radius, m_centerInCell);
+	m_found = false;
+}
+
 // SIZE 0x1D200
 typedef char PathfinderSize[(sizeof(Pathfinder) == 0x1D200) ? 1 : -1];
 

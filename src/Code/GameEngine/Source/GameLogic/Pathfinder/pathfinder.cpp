@@ -26,6 +26,8 @@
 #include "GameNetwork/GameInfo.h"
 #include "Common/GlobalData.h"
 #include "Common/KindOf.h"
+#include "GameLogic/Weapon.h"
+#include "GameLogic/Module/AIUpdate.h"
 #include "Common/ThingTemplate.h"
 #include "GameLogic/DockingDesyncLog.h"
 
@@ -287,6 +289,66 @@ Bool Pathfinder::iterateCircular1(const ICoord2D *center, Int maxCells, ICoord2D
 	return false;
 }
 
+// Pathfinder::iterateCircular2: iterateCircular1 without the found cell.
+template <class Func>
+Bool Pathfinder::iterateCircular2(const ICoord2D *center, Int maxCells, Func *func)
+{
+	if (g_bfmeCritterDesyncLog && theLogicRandomLogFile)
+		theLogicRandomLogFile->addLine("\t\tIterateCircular2 called with center=%d,%d, maxCells=%d", center->x, center->y, maxCells);
+	if (func->test(center->x, center->y))
+		return true;
+
+	Int bestDistSqr = 0;
+	Int sideLength = 1;
+	Int dx = 0;
+	Int dy = 0;
+	Int i;
+	while (maxCells > 0)
+	{
+		maxCells -= 4 * sideLength + 2;
+		for (i = 0; i < sideLength; i++)
+		{
+			dx++;
+			if (bestDistSqr == 0 || dy * dy + dx * dx < bestDistSqr)
+			{
+				if (func->test(center->x + dx, center->y + dy))
+					bestDistSqr = dy * dy + dx * dx;
+			}
+		}
+		for (i = 0; i < sideLength; i++)
+		{
+			dy++;
+			if (bestDistSqr == 0 || dy * dy + dx * dx < bestDistSqr)
+			{
+				if (func->test(center->x + dx, center->y + dy))
+					bestDistSqr = dy * dy + dx * dx;
+			}
+		}
+		for (i = 0; i <= sideLength; i++)
+		{
+			dx--;
+			if (bestDistSqr == 0 || dy * dy + dx * dx < bestDistSqr)
+			{
+				if (func->test(center->x + dx, center->y + dy))
+					bestDistSqr = dy * dy + dx * dx;
+			}
+		}
+		for (i = 0; i <= sideLength; i++)
+		{
+			dy--;
+			if (bestDistSqr == 0 || dy * dy + dx * dx < bestDistSqr)
+			{
+				if (func->test(center->x + dx, center->y + dy))
+					bestDistSqr = dy * dy + dx * dx;
+			}
+		}
+		if (bestDistSqr)
+			return true;
+		sideLength += 2;
+	}
+	return false;
+}
+
 // Each walk is instantiated here, before any callback body, in retail's order
 // (the copies are byte-identical, so their order is what places them).
 template Int Pathfinder::iterateCellsAlongLine<ZoneChangeStruct>(const ICoord2D *, const ICoord2D *, PathfindLayerEnum, ZoneChangeStruct *);
@@ -528,6 +590,13 @@ Locomotor *Pathfinder::ChooseBestLocomotorForPosition(PathfindLayerEnum layer, L
 }
 
 // FUNCTION: BFME2 0x002E7542 size=39 name=?rva002E7542@Rva002E7542@@QAEPAXHPBVCoord3D@@H@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+MADStruct *MADStruct::init(Object *obj, const Coord3D *dest, ObjectID ignoreID)
+{
+	m_obj = obj;
+	m_ignoreID = ignoreID;
+	m_dest.set(dest);
+	return this;
+}
 
 // FUNCTION: BFME2 0x002E7569 size=20 name=?IS_IMPASSABLE@@YA_NW4CellType@PathfindCell@@@Z evidence=N:ledger tier=A
 
@@ -1194,6 +1263,17 @@ Bool Pathfinder::IsGroundLineOnly(const Coord3D *start, const Coord3D *end)
 // FUNCTION: BFME2 0x002ED535 size=502 name=?rva002ED535@Pathfinder@@QAE_NPAVObject@@PAVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
 // FUNCTION: BFME2 0x002ED7B6 size=65 name=?rva002ED7B6@Rva002ED7B6@@QAEPAV1@HPAXHHHH@Z evidence=?:placeholder tier=A
+TargetDestinationTest *TargetDestinationTest::init(Pathfinder *pathfinder, Object *obj, Object *victim, const Coord3D *victimPos, Weapon *weapon, Coord3D *dest)
+{
+	m_pathfinder = pathfinder;
+	m_obj = obj;
+	m_dest = dest;
+	m_victim = victim;
+	m_victimPos = victimPos;
+	m_weapon = weapon;
+	Pathfinder::getRadiusAndCenter(obj, m_radius, m_centerInCell);
+	return this;
+}
 
 // FUNCTION: BFME2 0x002ED7F7 size=1280 name=?adjustToMeleeDestination@Pathfinder@@QAE_NPAVObject@@ABVLocomotorSet@@PAVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
@@ -1550,6 +1630,20 @@ Int Pathfinder::getAdjacentUnits(Object *obj, Int *units)
 // FUNCTION: BFME2 0x002F2B88 size=1052 name=?SnapClosestGoalPosition@Pathfinder@@QAEXPAVObject@@PAVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
 // FUNCTION: BFME2 0x002F2FA4 size=123 name=?CheckForTarget@Pathfinder@@QAE_NPAX00PAVRva002CB35CObj@@0000PAVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+Bool Pathfinder::CheckForTarget(Object *obj, Int cellX, Int cellY, Weapon *weapon, Object *victim, const Coord3D *victimPos, Int radius, Bool centerInCell, Coord3D *dest)
+{
+	if (checkDestination(obj, cellX, cellY, LAYER_GROUND, radius, centerInCell))
+	{
+		Coord3D pos;
+		pos = cellToWorldForObject(obj, cellX, cellY, LAYER_GROUND);
+		if (weapon->isWithinAttackRange(obj, &pos, victim, victimPos, 10.0f, 1))
+		{
+			*dest = pos;
+			return true;
+		}
+	}
+	return false;
+}
 
 // FUNCTION: BFME2 0x002F30B0 size=63 name=?iterateCellsAlongLine@Pathfinder@@QAEHPBVCoord3D@@0W4PathfindLayerEnum@@PAURva002F18D4Info@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 template Int Pathfinder::iterateCellsAlongLine<ViewAttackBlockedStruct>(const Coord3D *, const Coord3D *, PathfindLayerEnum, ViewAttackBlockedStruct *);
@@ -1560,6 +1654,10 @@ template Int Pathfinder::iterateCellsAlongLine<segmentIntersectsStruct>(const Co
 // FUNCTION: BFME2 0x002F314A size=544 name=?isAttackViewBlockedByObstacle@Pathfinder@@QAE_NPBVObject@@ABVCoord3D@@01@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
 // FUNCTION: BFME2 0x002F336A size=40 name=?rva002F336A@Rva002F336AOwner@@QAE_NHH@Z evidence=?:placeholder tier=A
+Bool TargetDestinationTest::test(Int x, Int y)
+{
+	return m_pathfinder->CheckForTarget(m_obj, x, y, m_weapon, m_victim, m_victimPos, m_radius, m_centerInCell, m_dest);
+}
 
 // FUNCTION: BFME2 0x002F3392 size=541 name=?rva002F3392@Pathfinder@@QAE_NPAVPathNode@@0IPAVCoord3D@@11@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
@@ -1612,6 +1710,14 @@ bool Pathfinder::isAttackViewBlockedByObstacle(const Object *source, const Coord
 }
 
 // FUNCTION: BFME2 0x002F3BB3 size=86 name=?AdjustTargetDestination@Pathfinder@@QAE_NPAVObject@@HHHPBVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+Bool Pathfinder::AdjustTargetDestination(Object *obj, Object *victim, const Coord3D *victimPos, Weapon *weapon, Coord3D *dest)
+{
+	ICoord2D cell = worldToCellInExtentForObject(obj, dest);
+	if (cell.x < 0)
+		return false;
+	TargetDestinationTest test;
+	return iterateCircular2(&cell, TheWritableGlobalData->m_maxCellsAdjustTargetDestination, test.init(this, obj, victim, victimPos, weapon, dest));
+}
 
 // FUNCTION: BFME2 0x002F3C09 size=884 name=?MoveAllies@Pathfinder@@QAE_NPAVObject@@PAVPath@@_N@Z evidence=N:ledger tier=A
 
@@ -1724,6 +1830,23 @@ void Pathfinder::reset()
 // FUNCTION: BFME2 0x002F5C7A size=914 name=?CheckPathCost@Pathfinder@@QAEHPAVObject@@ABVLocomotorSet@@PBVCoord3D@@2@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
 // FUNCTION: BFME2 0x002F600C size=105 name=?cellCallback@Rva002F600CInfo@@QAEHPAVPathfindCell@@0HH@Z evidence=?:placeholder tier=A
+Int TightenPathStruct::cellCallback(PathfindCell *from, PathfindCell *to, Int toX, Int toY)
+{
+	if (from)
+	{
+		Int layer = to->getLayer();
+		if (m_layer == layer)
+		{
+			Int blocked;
+			if (m_pathfinder->CheckForAdjust(m_obj, *m_locomotorSet, true, toX, toY, (PathfindLayerEnum)layer, m_radius, m_centerInCell, &m_goal, NULL, 0.0f, &blocked, 0) && blocked == 0)
+			{
+				m_found = true;
+				m_destPos = m_goal;
+			}
+		}
+	}
+	return 0;
+}
 
 // FUNCTION: BFME2 0x002F6075 size=1128 name=?GetHordeUnitPath@Pathfinder@@QAEPAVPath@@PAVObject@@PBVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
@@ -1764,6 +1887,15 @@ Pathfinder::Pathfinder() :
 // FUNCTION: BFME2 0x002F70E5 size=102 name=?rva002F70E5@Rva002F70E5Context@@QAE_NIH@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002F714B size=91 name=?MoveAlliesAwayFromDestination@Pathfinder@@QAEHPAVObject@@PBVCoord3D@@1@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+// (Zero Hour's moveAlliesAwayFromDestination) walks from the start to the destination asking the allies in the way to move.
+Int Pathfinder::MoveAlliesAwayFromDestination(Object *obj, const Coord3D *from, const Coord3D *dest)
+{
+	PathfindLayerEnum layer = obj->getEffectiveLayer();
+	if (layer == LAYER_GROUND)
+		layer = TheTerrainLogic->getLayerForDestination(obj, dest);
+	MADStruct info;
+	return iterateCellsAlongLine(from, dest, layer, info.init(obj, dest, obj->getAI()->getIgnoredObstacleID()));
+}
 
 // FUNCTION: BFME2 0x002F71A6 size=4605 name=?internal_findHierarchicalPath@Pathfinder@@IAEPAVPath@@_NHPAVObject@@PBVCoord3D@@200PAU4@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
@@ -1816,6 +1948,14 @@ template Int Pathfinder::iterateCellsAlongLine<TightenPathStruct>(const Coord3D 
 // FUNCTION: BFME2 0x002FBBEB size=3443 name=?InternalFindPath@Pathfinder@@QAEPAVPath@@PAVObject@@ABVLocomotorSet@@PBVCoord3D@@2PAVHierarchicalPath@@PA_N@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
 // FUNCTION: BFME2 0x002FC95E size=83 name=?TightenPath@Pathfinder@@QAEXPAVObject@@ABVLocomotorSet@@PAVCoord3D@@PBU4@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+// (Zero Hour's tightenPath) moves the start along the line to the goal as far as the object still fits.
+void Pathfinder::TightenPath(Object *obj, const LocomotorSet &locomotorSet, Coord3D *from, const Coord3D *to)
+{
+	TightenPathStruct info(this, obj, locomotorSet, TheTerrainLogic->getLayerForDestination(obj, from), *to);
+	iterateCellsAlongLine(from, to, info.m_layer, &info);
+	if (info.m_found)
+		*from = info.m_destPos;
+}
 
 // FUNCTION: BFME2 0x002FC9B1 size=1566 name=?FindAttackPathSideways@Pathfinder@@QAEPAVPath@@PAVObject@@ABVLocomotorSet@@PBVCoord3D@@02PAVRva002C9B80Owner@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 

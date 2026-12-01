@@ -3738,6 +3738,44 @@
       },
       "before": "pathfinder.cpp 0x002EDFBD MISNAMED (compiled ...PBVCoord3D@@PAV2@@Z); 0x002EF908 WRONG_REFERENCE (code target identity at 0x2EDFBD)",
       "after": "pathfinder.cpp 0x002EDFBD MATCH; 0x002EF908 MATCH"
+    },
+    {
+      "id": "pathfinder-adjusttargetdestination-typed",
+      "rva": "0x002F3BB3",
+      "op": "add_name",
+      "name": "?AdjustTargetDestination@Pathfinder@@QAE_NPAVObject@@0PBVCoord3D@@PAVWeapon@@PAV3@@Z",
+      "change": "add accepted name with the parameters' real types (Zero Hour's adjustTargetDestination(obj, target, targetPos, weapon, dest)): the ledger spells the victim, its position and the weapon as int and the written result position as const Coord3D *",
+      "pin": {
+        "size": 86,
+        "role": "owned",
+        "name": "?AdjustTargetDestination@Pathfinder@@QAE_NPAVObject@@HHHPBVCoord3D@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x002F3BB3 hands its second to fifth arguments to the test constructor 0x002ED7B6, which stores them at +0x14/+0x18/+0x1C/+0x10; the test 0x002F336A passes +0x1C as ecx to Weapon::isWithinAttackRange 0x002CB35C (so it is the Weapon), +0x14 and +0x18 as that call's victim Object and victim position, and CheckForTarget 0x002F2FA4 stores the found cell centre through +0x10 with three movsd (so the last parameter is a writable Coord3D *). The single caller is Weapon code at 0x002CB2AD. The 86-byte body compiles byte-identically with these types",
+        "verified": "verify_tu mac/cr6 pathfinder.cpp --base edd828d85 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "pathfinder.cpp 0x002F3BB3 MISNAMED (compiled with the real types)",
+      "after": "pathfinder.cpp 0x002F3BB3 MATCH"
+    },
+    {
+      "id": "pathfinder-tightenpath-class-coord3d",
+      "rva": "0x002FC95E",
+      "op": "add_name",
+      "name": "?TightenPath@Pathfinder@@QAEXPAVObject@@ABVLocomotorSet@@PAVCoord3D@@PBV4@@Z",
+      "change": "add accepted name: the last parameter is a const Coord3D pointer and Coord3D is a class, so its back-reference is PBV4 like the PAVCoord3D before it; the ledger's names spell it PBU4",
+      "pin": {
+        "size": 83,
+        "role": "owned",
+        "name": "?TightenPath@Pathfinder@@QAEXPAVObject@@ABVLocomotorSet@@PAVCoord3D@@PBU4@@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "Coord3D's class key is V (retail exports ??0Matrix4D@@QAE@ABVCoord3D@@@Z, and this row's own third parameter is PAVCoord3D); one decorated name cannot spell a class with two keys. The 83-byte body (builds the Pathfinder_FuncTightenPath block with its inline constructor 0x002EE43A on the layer TerrainLogic::getLayerForDestination gives for the start, walks start to goal with the world-form walk 0x002F95B7 and copies the block's found position over the start) compiles byte-identically",
+        "verified": "verify_tu mac/cr6 pathfinder.cpp --base edd828d85 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "pathfinder.cpp 0x002FC95E MISNAMED (compiled ...PAVCoord3D@@PBV4@@Z)",
+      "after": "pathfinder.cpp 0x002FC95E MATCH"
     }
   ]
 }
