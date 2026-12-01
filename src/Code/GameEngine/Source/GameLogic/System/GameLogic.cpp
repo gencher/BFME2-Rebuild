@@ -83,15 +83,47 @@
 #include "Common/StatsCollector.h"
 #include "GameClient/Water.h"
 #include "GameClient/GameWindowTransitionsHandler.h"
+#include "GameLogic/LinearCampaignManager.h"
+#include "GameLogic/CreateAHeroManager.h"
+#include "Common/Watchdog.h"
+#include "Common/GameLOD.h"
+#include "Common/MessageStream.h"
+#include "profile/Profile.h"
+#include "WW3D2/AssetInit.h"
+#include "Win32Device/Win32GameEngine.h"
+#include <string.h>
 
 extern LivingWorldLogic *TheLivingWorldLogic;
 
 // The game logic singleton (retail VA 0x00DFE78C).
 GameLogic *TheGameLogic = NULL;
 
+// Disables the close item of the application window's system menu while a game starts: the constructor
+// greys SC_CLOSE out and the destructor enables it again. Retail keeps both as out-of-line copies
+// (0x0023C83B, 0x0023C85E) and calls them from startNewGame.
+class CloseButtonDisabler
+{
+public:
+	CloseButtonDisabler()
+	{
+		EnableMenuItem(GetSystemMenu((HWND)ApplicationHWnd, FALSE), SC_CLOSE, MF_GRAYED);
+	}
+	~CloseButtonDisabler()
+	{
+		EnableMenuItem(GetSystemMenu((HWND)ApplicationHWnd, FALSE), SC_CLOSE, MF_ENABLED);
+	}
+};
+
 // FUNCTION: BFME2 0x0023D494 size=371 name=?rva0023D494@Rva0023C641@@QAEXXZ evidence=?:placeholder tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x0023D607 size=13 name=?Rva0023D607Get@@YAEXZ evidence=?:placeholder tier=B hypothesis:cohesion
+Bool isLinearCampaignRunning()
+{
+	if (TheLinearCampaignManager->hasCurrentCampaign())
+		return TRUE;
+	return FALSE;
+}
+
 
 // FUNCTION: BFME2 0x0023D661 size=45 name=?rva0023D661@Rva0023D661@@QAEXH@Z evidence=?:placeholder tier=A
 void GameLogic::onPolygonTriggerDeleted(PolygonTrigger *trigger)
@@ -120,6 +152,12 @@ void GameLogic::rva0023D68E(Bool on)
 
 
 // FUNCTION: BFME2 0x0023D6D5 size=27 name=?rva0023D6D5@Rva0023D6D5@@QAEX_N@Z evidence=?:placeholder tier=A
+void GameLogic::addCampaignCarryover(Bool loadingSaveGame)
+{
+	if (isLinearCampaignRunning() && !loadingSaveGame)
+		TheLinearCampaignManager->thru();
+}
+
 
 // FUNCTION: BFME2 0x0023D6F0 size=10 name=?get@Rva0023D6F0SarAvgField@@QBEHXZ evidence=?:placeholder tier=A
 
@@ -741,6 +779,17 @@ void GameLogic::CreateMPPlayers(Bool isSkirmish, Int progressCount)
 // FUNCTION: BFME2 0x0023F52C size=864 name=?rva0023F52C@GameLogic@@QAEX_N@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0023F88C size=78 name=?rva0023F88C@Rva0023E7D9@@QAEX_N@Z evidence=?:placeholder tier=A
+void GameLogic::resetCRCTracking(Bool loadingSaveGame)
+{
+	TheCommandHistory->reset();
+	rva0023E7D9();
+	m_unk0x71 = FALSE;
+	if (TheDeepCRC)
+		TheWritableGlobalData->m_networkRunAheadSlack = 2;
+	else if (TheLiteCRC)
+		TheWritableGlobalData->m_networkRunAheadSlack = 5;
+}
+
 
 // FUNCTION: BFME2 0x0023F8DA size=484 name=?rva0023F8DA@GameLogic@@QAEXXZ evidence=?:placeholder tier=A
 void GameLogic::rva0023F8DA()
@@ -2041,6 +2090,74 @@ void GameLogic::formatPlayerStartWaypointName(AsciiString *out)
 // FUNCTION: BFME2 0x00248278 size=736 name=?rva00248278@GameLogic@@QAEX_N@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x00248558 size=546 name=?startNewGame@GameLogic@@QAEX_N@Z evidence=N:ledger tier=A
+void GameLogic::startNewGame(Bool loadingSaveGame)
+{
+	if (TheWritableGlobalData->m_unk0x123D)
+		TheAssetLoadLogName[0] = '\0';
+
+	CloseButtonDisabler closeButton;
+	TheAudio->destroySubtitleWindow();
+	m_unk0x9C = TRUE;
+	WatchdogPauseScope watchdog(theBfmeDfe6e4);
+	LongOperationScope longOperation;
+
+	if (m_gameMode == 4)
+		TheGameInfo = NULL;
+	bfmeClearReceiverFlag(0);
+
+	Int progress = 3;
+	startNewGame_Init(loadingSaveGame);
+	startNewGame_OpenLoadScreen(loadingSaveGame, TheGameInfo);
+
+	FPModeScope fpMode;
+	startNewGame_LoadMap(loadingSaveGame, &progress);
+	rva00246422(loadingSaveGame);
+	progress = 41;
+	startNewGame_PlaceMPBuildings(loadingSaveGame, &progress);
+	updateLoadProgress(50);
+	rva00248278(loadingSaveGame);
+	Profile::StopRange("newgame");
+	rva0023F52C(loadingSaveGame);
+	m_unk0x6D = FALSE;
+	isLoadingMap = FALSE;
+	rva0024004D(loadingSaveGame);
+	m_hasMissionName = FALSE;
+	m_unk0x44 = TRUE;
+	m_unk0x9D = FALSE;
+	rva0023C8DA(loadingSaveGame);
+	addCampaignCarryover(loadingSaveGame);
+	resetCRCTracking(loadingSaveGame);
+	SavedClientFrame = 0;
+	TheCreateAHeroManager->rva0021B3FA();
+
+	if (TheWritableGlobalData->m_unk0x123D)
+	{
+		strcpy(TheAssetLoadLogName, "assetload ");
+		const char *mapName = TheWritableGlobalData->m_mapName.str();
+		const char *leaf = strrchr(mapName, '\\');
+		strcat(TheAssetLoadLogName, leaf ? leaf + 1 : mapName);
+		if (TheGameLODManager)
+		{
+			switch (TheGameLODManager->m_staticLevel)
+			{
+				case STATIC_GAME_LOD_VERY_LOW:
+				case STATIC_GAME_LOD_LOW:
+					strcat(TheAssetLoadLogName, " (low)");
+					break;
+				case STATIC_GAME_LOD_MEDIUM:
+					strcat(TheAssetLoadLogName, " (medium)");
+					break;
+				case STATIC_GAME_LOD_HIGH:
+				case STATIC_GAME_LOD_ULTRA_HIGH:
+					strcat(TheAssetLoadLogName, " (high)");
+					break;
+			}
+		}
+		strcat(TheAssetLoadLogName, ".csv");
+		TheAssetLoadLogFrame = 0;
+	}
+}
+
 
 // FUNCTION: BFME2 0x0024877A size=1349 name=?rva0024877A@GameLogic@@QAE_NXZ evidence=?:placeholder tier=A
 

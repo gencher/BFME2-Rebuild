@@ -240,6 +240,13 @@ public:
 	Bool isCampaignGame();	// the single-player campaign query startNewGame_LoadMap tests before SetUpCampaignPlayers
 	void SetUpCampaignPlayers();
 	void friend_awakenUpdateModule(Object *obj, UpdateModule *module, UnsignedInt whenToWakeUp);	// 0x0024297F
+	void addCampaignCarryover(Bool loadingSaveGame);	// 0x0023D6D5: a fresh linear campaign mission brings the carried-over units in
+	void resetCRCTracking(Bool loadingSaveGame);	// 0x0023F88C: empties the command history and the CRC records; deep or lite CRC sets the run-ahead slack
+	void rva0023C8DA(Bool loadingSaveGame);	// 0x0023C8DA: the army summary's start when TheLivingWorldManager's query holds and the game is not loaded
+	void rva00246422(Bool loadingSaveGame);	// 0x00246422
+	void rva00248278(Bool loadingSaveGame);	// 0x00248278
+	void rva0023F52C(Bool loadingSaveGame);	// 0x0023F52C
+	void rva0024004D(Bool loadingSaveGame);	// 0x0024004D
 
 	// Map identities without a recovered name yet (spelled as the map has them).
 	Bool rva0042219();			// 0x00042219, mode gate
@@ -368,6 +375,16 @@ public:
 // SIZE 0x2A8
 
 extern GameLogic *TheGameLogic;
+
+// True while TheLinearCampaignManager runs a campaign (0x0023D607; isCampaignGame 0x00200084 calls it).
+Bool isLinearCampaignRunning();
+
+// The asset-load timing log: when GlobalData +0x123D is set, startNewGame names the log file
+// "assetload <map>[ (low|medium|high)].csv" here (VA 0x00E09B08), the logic update stores the frame in
+// TheAssetLoadLogFrame (VA 0x00E09A00), and AssetManagerImpl::LoadAsset 0x00623600 times loads while the
+// name is set.
+extern char TheAssetLoadLogName[];
+extern Int TheAssetLoadLogFrame;
 
 // True once the game has run long enough for players to give each other money.
 Bool canPlayersTransferMoneyYet();

@@ -119,6 +119,7 @@ public:
 	Rva0040A3F9 *rva0021F797();						// 0x0021F797: loads the heroes, then returns the list
 	Bool GetAvailableHeroesForFaction(_STL::vector<UnsignedInt> *available, Int faction);	// 0x0021D548
 	void rva0021A428(const CreateAHeroData &hero);	// 0x0021A428 (AptSkirmish::InitCreateAHeroOnStartGame 0x005218AF calls it for the host slot's hero)
+	void rva0021B3FA();	// 0x0021B3FA: gives every player whose slot has a hero the unbind upgrade (+0x190); GameLogic::startNewGame calls it
 
 	// One sub-class record of a create-a-hero class (0xD8 bytes, retail's element of the class's
 	// sub-class array). Members are the ones the class getters read (0x00219B9E..0x00219D38).
