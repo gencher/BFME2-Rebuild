@@ -2097,6 +2097,86 @@ Bool Pathfinder::IsGroundPathPassable(const Coord3D *startWorld, PathfindLayerEn
 }
 
 // FUNCTION: BFME2 0x002EF68C size=636 name=?GetWallHeight@Pathfinder@@QAEMW4PathfindLayerEnum@@PBVCoord3D@@PAU3@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+// The height of the layer's surface at pos: the cell's own layer when it differs (layer 16 only over a ramp), the
+// terrain for the ground, the wall's height for a wall layer (normal straight up), and for the ramps the bridge
+// under pos (or under a corner of the cell around it), raised to the wall height when its layer is a wall layer;
+// pos's own height otherwise.
+Real Pathfinder::GetWallHeight(PathfindLayerEnum layer, const Coord3D *pos, Coord3D *normal)
+{
+	PathfindCell *cell = getCell(layer, pos);
+	if (cell && layer != LAYER_GROUND && cell->getLayer() != (UnsignedInt)layer)
+	{
+		PathfindLayerEnum cellLayer = (PathfindLayerEnum)cell->getLayer();
+		if (cellLayer == 16)
+		{
+			if (IsPointOnRamp(pos))
+				layer = (PathfindLayerEnum)16;
+		}
+		else
+		{
+			layer = cellLayer;
+		}
+	}
+	if (layer == LAYER_GROUND)
+		return TheTerrainLogic->getGroundHeight(pos->x, pos->y, normal);
+	if (isWallLayer(layer))
+	{
+		Real height = m_wallLayerHeights[layer - 17];
+		if (normal)
+		{
+			normal->x = 0.0f;
+			normal->y = 0.0f;
+			normal->z = 1.0f;
+		}
+		return height;
+	}
+	if (layer == 16)
+	{
+		Bridge *bridge;
+		for (bridge = m_bridgeList; bridge; bridge = bridge->getNext())
+		{
+			if (bridge->isPointOnBridge(pos))
+			{
+				PathfindLayerEnum wallLayer = rva002ED236(NULL, *pos);
+				Real height = bridge->getBridgeHeight(pos, normal);
+				Real result;
+				if (isWallLayer(wallLayer))
+					result = rva002E7482(wallLayer) > height ? rva002E7482(wallLayer) : height;
+				else
+					result = height;
+				return result;
+			}
+		}
+		Coord3D corner0;
+		corner0 = *pos;
+		corner0.x -= 10.0f;
+		corner0.y -= 10.0f;
+		Coord3D corner1;
+		corner1 = corner0;
+		corner1.x += 20.0f;
+		Coord3D corner2;
+		corner2 = corner1;
+		corner2.y += 20.0f;
+		Coord3D corner3;
+		corner3 = corner0;
+		corner3.y += 20.0f;
+		for (bridge = m_bridgeList; bridge; bridge = bridge->getNext())
+		{
+			if (bridge->isPointOnBridge(&corner0) || bridge->isPointOnBridge(&corner1) || bridge->isPointOnBridge(&corner2) || bridge->isPointOnBridge(&corner3))
+			{
+				PathfindLayerEnum wallLayer = rva002ED236(NULL, *pos);
+				Real height = bridge->getBridgeHeight(pos, normal);
+				Real result;
+				if (isWallLayer(wallLayer))
+					result = rva002E7482(wallLayer) > height ? rva002E7482(wallLayer) : height;
+				else
+					result = height;
+				return result;
+			}
+		}
+	}
+	return pos->z;
+}
 
 // FUNCTION: BFME2 0x002EF908 size=562 name=?BuildGroundPath@Pathfinder@@QAEPAVPath@@PBVCoord3D@@PAVPathfindCell@@_NH@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 Path *Pathfinder::BuildGroundPath(const Coord3D *fromPos, PathfindCell *goalCell, Bool center, Int pathDiameter)

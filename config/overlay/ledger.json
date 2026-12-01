@@ -4548,6 +4548,25 @@
       },
       "before": "MISSING",
       "after": "MATCH"
+    },
+    {
+      "id": "pathfinder-getwallheight-class-coord3d",
+      "rva": "0x002EF68C",
+      "op": "add_name",
+      "name": "?GetWallHeight@Pathfinder@@QAEMW4PathfindLayerEnum@@PBVCoord3D@@PAV3@@Z",
+      "change": "add accepted name: the last parameter is a Coord3D pointer, and Coord3D is a class, so its back-reference is PAV3 like the PBVCoord3D before it; the ledger's name spells that occurrence PAU3",
+      "pin": {
+        "size": 636,
+        "role": "owned",
+        "name": "?GetWallHeight@Pathfinder@@QAEMW4PathfindLayerEnum@@PBVCoord3D@@PAU3@@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "Coord3D's class key is V (retail exports ??0Matrix4D@@QAE@ABVCoord3D@@@Z, and this row's own first Coord3D parameter is PBVCoord3D); a decorated name cannot spell one class with two keys, so PAU3 is a generator artifact (the same case as the existing entry pathfinder-findclosesthierarchicalpath-class-coord3d). The 636-byte body compiles byte-identically",
+        "verified": "verify_tu mac/cr6c pathfinder.cpp --base c79a5dd76 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "pathfinder.cpp 0x002EF68C MISNAMED (compiled ...PBVCoord3D@@PAV3@@Z); 0x002F11A1 WRONG_REFERENCE through it",
+      "after": "pathfinder.cpp 0x002EF68C MATCH; 0x002F11A1 MATCH"
     }
   ]
 }
