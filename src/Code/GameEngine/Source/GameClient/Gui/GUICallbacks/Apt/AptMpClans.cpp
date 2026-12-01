@@ -33,7 +33,7 @@ void AptMpClans::Delete(const char *)
 {
 	if (m_clanCombo)
 	{
-		AsciiString clan(GadgetComboBoxGetText(m_clanCombo));
+		AsciiString clan = GadgetComboBoxGetText(m_clanCombo);
 		m_preferences.deleteClan(m_loginName, clan);
 		m_preferences.write();
 		PopulateMyClans(UnicodeString::TheEmptyString);

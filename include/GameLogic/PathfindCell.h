@@ -51,6 +51,8 @@ public:
 	UnsignedShort m_costSoFar;						// +0x12
 	PathfindCellObjectLink *m_objectLists[5];		// +0x14 five object lists (Zero Hour keeps unit IDs here)
 	ObjectID m_obstacleID;							// +0x28
+	// The flag word after the obstacle ID: SetOpen sets and clears bit 3; PutOnClosedList tests and
+	// sets bit 4 and RemoveFromClosedList clears it. Zero Hour has the same pair one bit higher.
 	UnsignedInt m_flag0 : 1;						// +0x2C bit 0
 	UnsignedInt m_flag1 : 1;						// +0x2C bit 1
 	UnsignedInt m_flag2 : 1;						// +0x2C bit 2

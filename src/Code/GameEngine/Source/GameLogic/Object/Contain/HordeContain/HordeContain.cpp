@@ -10,6 +10,7 @@
 #include "GameLogic/Object.h"
 #include "GameLogic/GameLogic.h"
 #include "GameLogic/Module/AIUpdate.h"
+#include "GameLogic/Module/BodyModule.h"
 #include "GameLogic/Module/HordeContainModuleData.h"
 #include "Common/NameKeyGenerator.h"
 #include "Common/ThingFactory.h"
@@ -691,6 +692,23 @@ void HordeContain::rva0046A712(const Coord3D *)
 }
 
 // FUNCTION: BFME2 0x0046A78F size=260 name=?rva0046A78F@HordeContain@@UAEXPBVMatrix3D@@@Z evidence=?:placeholder tier=A
+void HordeContain::rva0046A78F(const Matrix3D *matrix)
+{
+	performReform();
+	ContainmentListView riders = getContainList();
+	Matrix3D transform = *matrix;
+	for (ContainmentList::const_iterator it = riders.objects().begin(); it != riders.objects().end(); ++it)
+	{
+		Object *member = *it;
+		Real angle;
+		Coord3D position;
+		position = getUnitsIntendedPosition(member, &angle);
+		transform.Row[0].W = position.x;
+		transform.Row[1].W = position.y;
+		transform.Row[2].W = position.z;
+		member->rva0028D412(&transform);
+	}
+}
 
 // FUNCTION: BFME2 0x0046A893 size=130 name=?rva0046A893@HordeContain@@QAEXPAVObject@@@Z evidence=?:placeholder tier=A
 void HordeContain::rva0046A893(Object *unit)
@@ -791,12 +809,13 @@ Real HordeContain::rva0046B850()
 	Real total = 0.0f;
 	Real count = 0.0f;
 	ContainmentListView riders = getContainList();
-	for (_STL::list<Object *>::const_iterator it = riders.objects().begin(); it != riders.objects().end(); ++it)
+	const ContainmentList &members = riders.objects();
+	for (ContainmentList::const_iterator it = members.begin(); it != members.end(); ++it)
 	{
-		Object *rider = *it;
-		if (rider)
+		Object *member = *it;
+		if (member)
 		{
-			total += rider->getBodyModule()->getHealthRatio();
+			total += member->getBodyModule()->getHealthRatio();
 			count += 1.0f;
 		}
 	}
@@ -1037,32 +1056,34 @@ Bool HordeContain::rva0046C6E7()
 // FUNCTION: BFME2 0x0046C71E size=134 name=?rva0046C71E@HordeContain@@UAE_NXZ evidence=?:placeholder tier=A
 Bool HordeContain::rva0046C71E()
 {
-	Bool anyMember = false;
+	Bool found = false;
 	ContainmentListView riders = getContainList();
-	ContainedItemsList::const_iterator end = riders.objects().end();
-	for (ContainedItemsList::const_iterator it = riders.objects().begin(); it != end; ++it)
+	const ContainmentList &members = riders.objects();
+	ContainmentList::const_iterator it = members.begin();
+	ContainmentList::const_iterator last = members.end();
+	for (; it != last; ++it)
 	{
-		Object *rider = *it;
-		if (rider)
-		{
-			anyMember = true;
-			if (rider->testStatus(OBJECT_STATUS_IS_LEAVING_FACTORY))
-				return true;
-		}
-	}
-	// Retail stops this walk at begin(), so it never visits a member.
-	_STL::set<Int>::const_iterator last = m_memberIDs.begin();
-	for (_STL::set<Int>::const_iterator it2 = m_memberIDs.begin(); it2 != last; ++it2)
-	{
-		Object *member = TheGameLogic->findObjectByID((ObjectID)*it2);
+		Object *member = *it;
 		if (member)
 		{
-			anyMember = true;
+			found = true;
 			if (member->testStatus(OBJECT_STATUS_IS_LEAVING_FACTORY))
 				return true;
 		}
 	}
-	return !anyMember;
+	// Retail uses the first recorded member as the stopping point.
+	_STL::set<Int>::const_iterator first = m_memberIDs.begin();
+	for (_STL::set<Int>::const_iterator it = m_memberIDs.begin(); it != first; ++it)
+	{
+		Object *member = TheGameLogic->findObjectByID((ObjectID)*it);
+		if (member)
+		{
+			found = true;
+			if (member->testStatus(OBJECT_STATUS_IS_LEAVING_FACTORY))
+				return true;
+		}
+	}
+	return !found;
 }
 
 // FUNCTION: BFME2 0x0046C7A4 size=904 name=?rva0046C7A4@HordeContain@@UAEPAVObject@@_NPBVCoord3D@@MPAV2@H@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
@@ -1481,6 +1502,10 @@ const char *HordeContain::GetSnapshotName() const
 // FUNCTION: BFME2 0x0046F7B9 size=16 name=?rva0046F7B9@HordeContain@@UAEPAVRva00469626HordeIface@@XZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0046F7C9 size=14 name=?rva0046F7C9@HordeContain@@UAEXPAVObject@@@Z evidence=?:placeholder tier=A
+void HordeContain::regatherUnit(Object *unit)
+{
+	gatherUnitBack(unit);
+}
 
 // FUNCTION: BFME2 0x0046F7D7 size=13 name=?set@Rva0046F7D7DwordSlot@@QAEXH@Z evidence=?:placeholder tier=A
 void HordeContain::hordeSlot93(Int value)

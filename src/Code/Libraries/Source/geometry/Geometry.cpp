@@ -290,7 +290,6 @@ void GeometryInfo::calcPitches(const Coord3D &thisPos, const GeometryInfo &that,
 }
 
 // FUNCTION: BFME2 0x006BEA00 size=81 name=?parseGeometryHeight@GeometryInfo@@SAXPAVINI@@PAX1PBX@Z evidence=N:ledger tier=A
-
 /*static*/ void GeometryInfo::parseGeometryHeight(INI *ini, void * /*instance*/, void *store, const void * /*userData*/)
 {
 	GeometryInfo *self = static_cast<GeometryInfo *>(store);

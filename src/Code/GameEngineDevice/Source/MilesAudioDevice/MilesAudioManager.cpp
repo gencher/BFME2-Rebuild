@@ -183,11 +183,6 @@ bool AtomicRefCounted::tryAddRef()
 
 // FUNCTION: BFME2 0x00050F29 size=24 name=?worldToScreen@View@@QAE_NPBVCoord3D@@PAUICoord2D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=B hypothesis:cohesion
 
-Bool View::worldToScreen(const Coord3D *w, ICoord2D *s)
-{
-	return worldToScreenTriReturn(w, s) == WTS_INSIDE_FRUSTUM;
-}
-
 // FUNCTION: BFME2 0x00050F41 size=16 name=?rva00050F41@Rva00050F41@@QBE_NI@Z evidence=?:placeholder tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x00050F51 size=16 name=?rva00050F51@Rva00050F41@@QBE_NI@Z evidence=?:placeholder tier=B hypothesis:cohesion
@@ -314,6 +309,25 @@ void MilesAudioManager::setMaxAmbientStreams()
 // FUNCTION: BFME2 0x0005168C size=99 name=?rva0005168C@MilesAudioManager@@UAEXEE@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000516EF size=85 name=?rva000516EF@MilesAudioManager@@UAE_NPBVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+// Zero Hour's AudioManager::isOnScreen, asked of the view the audio follows (0 the tactical view, 1 the living world).
+Bool MilesAudioManager::rva000516EF(const Coord3D *position)
+{
+	ICoord2D screen;
+	switch (m_unk0x678)
+	{
+		case 0:
+			if (TheTacticalView)
+				return TheTacticalView->worldToScreen(position, &screen);
+			break;
+		case 1:
+			if (TheLivingWorld)
+				return TheLivingWorld->worldToScreen(position, &screen);
+			break;
+		default:
+			return true;
+	}
+	return false;
+}
 
 // FUNCTION: BFME2 0x00051744 size=73 name=?buildProviderList@MilesAudioManager@@AAEXXZ evidence=N:ledger tier=A
 

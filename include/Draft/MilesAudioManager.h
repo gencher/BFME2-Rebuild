@@ -167,7 +167,7 @@ public:
   virtual void vfunc_0x1A0(); // slot=0x1A0 target=0x000B3FD0 mangled=??1Region2D@@QAE@XZ
   virtual void vfunc_0x1A4(); // slot=0x1A4 target=0x000511C3 mangled=?rva000511C3@MilesAudioManager@@UAEXPAUCoord3D@@@Z
   virtual void getScreenToTerrainPositions(ScreenToTerrainSet *); // slot=0x1A8 target=0x0005294A mangled=?getScreenToTerrainPositions@MilesAudioManager@@UAEXPAVScreenToTerrainSet@@@Z
-  virtual void vfunc_0x1AC(); // slot=0x1AC target=0x000516EF mangled=?rva000516EF@MilesAudioManager@@UAE_NPBUCoord3D@@@Z
+  virtual Bool rva000516EF(const Coord3D *position); // slot=0x1AC target=0x000516EF: whether the position shows in the current view (Zero Hour's AudioManager::isOnScreen)
   virtual void vfunc_0x1B0(); // slot=0x1B0 target=0x000527FB mangled=?slot108@MilesAudioManager@@UAEEPAUBfmeAudioEventPrefix136@@@Z
   virtual void vfunc_0x1B4(); // slot=0x1B4 target=0x0005121F mangled=?rva0005121F@MilesAudioManager@@UAEMXZ
   virtual void vfunc_0x1B8(); // slot=0x1B8 target=0x000541DB mangled=?rva000541DB@MilesAudioManager@@UAEXXZ
