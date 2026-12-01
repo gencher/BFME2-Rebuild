@@ -1907,6 +1907,59 @@ void LivingWorldLogic::xferCampaignState(Xfer *xfer)
 }
 
 // FUNCTION: BFME2 0x002BB49C size=321 name=?rva002BB49C@Rva002BB49C@@QAEXPAVXfer@@PAURecVec@@@Z evidence=?:placeholder tier=A
+void LivingWorldLogic::xferDelayedEvents(Xfer *xfer, _STL::vector<DelayedEventModule *> *events)
+{
+	Int count = events->size();
+	*xfer == count;
+	if (xfer->IsLoading())
+	{
+		for (Int i = 0; i < count; ++i)
+		{
+			Int type;
+			XferDelayedEventType(xfer, &type);
+			switch (type)
+			{
+				case 1:
+				{
+					DelayedAudioEventModule *event = new DelayedAudioEventModule;
+					event->xfer(xfer);
+					events->push_back(event);
+					break;
+				}
+				case 2:
+				{
+					DelayedWorldTextEventModule *event = new DelayedWorldTextEventModule;
+					event->xfer(xfer);
+					events->push_back(event);
+					break;
+				}
+				case 4:
+				{
+					DelayedCameraEventModule *event = new DelayedCameraEventModule;
+					event->xfer(xfer);
+					events->push_back(event);
+					break;
+				}
+				case 8:
+				{
+					DelayedSplineCameraEventModule *event = new DelayedSplineCameraEventModule;
+					event->xfer(xfer);
+					events->push_back(event);
+					break;
+				}
+			}
+		}
+	}
+	else
+	{
+		for (Int i = 0; i < count; ++i)
+		{
+			Int type = (*events)[i]->getType();
+			XferDelayedEventType(xfer, &type);
+			(*events)[i]->xfer(xfer);
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x002BB5DD size=169 name=?rva002BB5DD@Rva002BB5DD@@QAEXPAVXfer@@@Z evidence=?:placeholder tier=A
 void LivingWorldLogic::saveCampaignState(Xfer *xfer)

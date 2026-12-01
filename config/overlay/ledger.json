@@ -4738,6 +4738,63 @@
       },
       "before": "LivingWorldLogic.cpp 0x002B2375 MISSING (placeholder name)",
       "after": "LivingWorldLogic.cpp 0x002B2375 MATCH"
+    },
+    {
+      "id": "delayedworldtexteventmodule-gettype-fold",
+      "rva": "0x0022C4CB",
+      "op": "add_name",
+      "name": "?getType@DelayedWorldTextEventModule@@UBEHXZ",
+      "change": "add accepted name: DelayedWorldTextEventModule's inline getType ('push 2; pop eax; ret', the world text event is type 2) was folded into this identical body; its table points here",
+      "pin": {
+        "size": 4,
+        "role": "owned",
+        "name": "?getUpdatePhase@UpdateModule@@MBE?AW4SleepyUpdatePhase@@XZ"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "table 0x007FE1B0 (DelayedWorldTextEventModule: slot 0 its ??_G 0x002B5972, slot 2 its GetSnapshotName 0x002B596C 'DelayedWorldTextEventModule', slot 3 its xfer 0x003FD219) has slot 6 -> 0x0022C4CB; LivingWorldLogic::xferDelayedEvents 0x002BB49C creates this event for DelayedEventType 2 and stores the table; the compiled inline getType is byte-identical. Without the name the judge reports the table's slot 6 as a wrong identity for every function that reaches it",
+        "verified": "verify_tu mac/cr1c LivingWorldLogic.cpp --base c79a5dd76 --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "LivingWorldLogic.cpp 0x0022C4CB LivingWorldLogic.cpp 0x002BB49C, 0x002B93B3, 0x002BB5DD, 0x002BBA45, 0x002BC653 WRONG_REFERENCE (code target identity at 0x22C4CB)",
+      "after": "LivingWorldLogic.cpp 0x002BB49C MATCH; 0x002B93B3, 0x002BB5DD, 0x002BBA45, 0x002BC653 MATCH"
+    },
+    {
+      "id": "livingworldlogic-xferdelayedevents",
+      "rva": "0x002BB49C",
+      "op": "add_name",
+      "name": "?xferDelayedEvents@LivingWorldLogic@@QAEXPAVXfer@@PAV?$vector@PAVDelayedEventModule@@V?$allocator@PAVDelayedEventModule@@@_STL@@@_STL@@@Z",
+      "change": "add accepted name: LivingWorldLogic's transfer of a delayed event list (the vector it receives holds DelayedEventModule pointers: +0x0 begin, +0x4 end; saveCampaignState and loadCampaignState pass the running and the queued list)",
+      "pin": {
+        "size": 321,
+        "role": "owned",
+        "name": "?rva002BB49C@Rva002BB49C@@QAEXPAVXfer@@PAURecVec@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the count as an int (slot 31), then on load per event XferDelayedEventType 0x002B2275, a new event of that type (1 audio 0x10 bytes table 0x007FE024, 2 world text 0x10 bytes table 0x007FE1B0, 4 camera 0x20 bytes table 0x007FE058, 8 spline camera 0x1C bytes through ??0DelayedSplineCameraEventModule 0x002BAE57), the event's own xfer (slot 3) and push_back; on save each event's getType (slot 6), its type and its xfer",
+        "verified": "verify_tu mac/cr1c LivingWorldLogic.cpp --base c79a5dd76 --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "LivingWorldLogic.cpp 0x002BB49C MATCH by bytes only (placeholder name with RecVec)",
+      "after": "LivingWorldLogic.cpp 0x002BB49C MATCH"
+    },
+    {
+      "id": "delayedworldtexteventmodule-getsnapshotname",
+      "rva": "0x002B596C",
+      "op": "add_name",
+      "name": "?GetSnapshotName@DelayedWorldTextEventModule@@MBEPBDXZ",
+      "change": "add accepted name: the inline GetSnapshotName in slot 2 of DelayedWorldTextEventModule's table (returns 'DelayedWorldTextEventModule'), emitted here with the table",
+      "pin": {
+        "size": 6,
+        "role": "owned",
+        "name": "?name@Rva002B596CNamed@@QBEPBDXZ"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "table 0x007FE1B0 slot 2 -> 0x002B596C 'mov eax,0x00BFE1CC; ret' (the string 'DelayedWorldTextEventModule'); the siblings 0x002B30A8 and 0x002B30D3 are already named GetSnapshotName of DelayedAudioEventModule and DelayedCameraEventModule",
+        "verified": "verify_tu mac/cr1c LivingWorldLogic.cpp --base c79a5dd76 --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B596C MATCH by bytes only (placeholder name)",
+      "after": "LivingWorldLogic.cpp 0x002B596C MATCH"
     }
   ]
 }
