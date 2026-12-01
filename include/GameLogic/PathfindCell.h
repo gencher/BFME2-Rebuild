@@ -26,15 +26,21 @@ class PathfindCell;
 class Object;
 class Waypoint;
 
+template <class T, int BLOCK_SIZE> class ObjectPoolClass;
+
 // The per-search block a cell borrows (Zero Hour's PathfindCellInfo). Only the
 // obstacle ID is placed so far: IsObstaclePresent 0x002E6C23 and the zone-change
 // walk callback 0x002E7261 read +0x28, which is Zero Hour's m_obstacleID offset.
 // One entry of a per-cell object list: next link at +0x00, the object at +0x08 (DoXfer 0x0052D84C walks them).
+// 16 bytes from a pool of 1024-link blocks (its allocator takes 0x4004-byte blocks). The goal manager's cell
+// visitor fills a link: the owner's earlier cell at +0x04 and the cell at +0x0C.
 struct PathfindCellObjectLink
 {
 	PathfindCellObjectLink *m_next;					// +0x00
-	UnsignedInt m_unk0x04;							// +0x04
+	PathfindCell *m_ownerNextCell;					// +0x04 the cell the owner registered before this one
 	Object *m_object;								// +0x08
+	PathfindCell *m_cell;							// +0x0C the cell whose list holds the link
+	static ObjectPoolClass<PathfindCellObjectLink, 1024> s_pool;	// the links' pool (zeroed .bss beside the info free list)
 };
 
 class PathfindCellInfo
