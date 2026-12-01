@@ -2,13 +2,11 @@
 // DRAFT: X:vptr-store and retail slot targets
 #pragma once
 #include <stddef.h>
+#include "Draft/StrategicHUD/BuildQueueDetailsMovieClip/Impl.h"
 class Drawable;
 class TeamInQueue;
-namespace StrategicHUD {
-namespace BuildQueueDetailsMovieClip {
-namespace Impl {
 #pragma pack(push,1) // DRAFT layout policy; all known offsets asserted below
-class QueuedIconSlot {
+class StrategicHUD::BuildQueueDetailsMovieClip::Impl::QueuedIconSlot {
 public:
   virtual void vfunc_0x00(); // slot=0x0 target=0x004C9990 mangled=?get@Rva004C9990ByteField@@QBEEXZ
   virtual void setMaxDuration(unsigned int); // slot=0x4 target=0x002B230F mangled=?setMaxDuration@ProcessAnimateWindowSlideFromBottomTimed@@UAEXI@Z
@@ -22,11 +20,16 @@ public:
   virtual void DoSetState(int); // slot=0x24 target=0x005F7559 mangled=?DoSetState@QueuedIconSlot@Impl@BuildQueueDetailsMovieClip@StrategicHUD@@UAEXH@Z
   virtual unsigned int getDataOffset(void); // slot=0x28 target=0x00091A56 mangled=?getDataOffset@NetWrapperCommandMsg@@QAEIXZ
   virtual void vfunc_0x2C(); // slot=0x2C target=0x005F75AE mangled=?rva005F75AE@QueuedIconSlot@Impl@BuildQueueDetailsMovieClip@StrategicHUD@@QAEXH@Z
+
+  void SetNumTurnsString(int turns);
+
+  unsigned char m_unk0x04[0x18]; // +0x04..+0x1B: not typed
+  Impl *m_owner;                 // +0x1C: the movie implementation that owns the slot
+  int m_index;                   // +0x20: the slot's position in its queue
 };
 #pragma pack(pop)
-}
-}
-}
+typedef char QueuedIconSlot_off_m_owner[(offsetof(StrategicHUD::BuildQueueDetailsMovieClip::Impl::QueuedIconSlot, m_owner) == 0x1C) ? 1 : -1];
+typedef char QueuedIconSlot_off_m_index[(offsetof(StrategicHUD::BuildQueueDetailsMovieClip::Impl::QueuedIconSlot, m_index) == 0x20) ? 1 : -1];
 // DRAFT STILL NEEDS:
 // - binary allocation size unknown
 // - namespace versus nested-class scope requires confirmation
