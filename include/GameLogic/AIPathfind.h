@@ -277,6 +277,18 @@ struct PathfindCellCostCompare
 extern UnsignedInt s_cellTypeSurfaces[];
 inline UnsignedInt validLocomotorSurfacesForCellType(UnsignedInt type) { return s_cellTypeSurfaces[type]; }
 
+// iterateCircular1 tests (each takes the pathfinder and answers for one cell).
+struct NearestGroundCellTest			// AdjustToNearestGroundCell: a cell of the ground layer
+{
+	Bool test(Int x, Int y);
+	Pathfinder *m_pathfinder;
+};
+struct NearestValidCellTest			// AdjustToNearestValidCell: no cell, or a cell without bit 18 that is not cliff, impassable bridge, obstacle or water
+{
+	Bool test(Int x, Int y);
+	Pathfinder *m_pathfinder;
+};
+
 // The save helper for a set of object IDs (a COMDAT in retail: an inline
 // header function): the version, the count labelled "std::set", then each ID;
 // a load refuses a set that is not empty.
@@ -468,6 +480,15 @@ public:
 	// the diameter (corners cut above a radius of 1) must hold only cells the crusher level may enter;
 	// unless exact, a smaller square is tried in turn.
 	Int clearCellForDiameter(UnsignedInt crusher, Int cellX, Int cellY, PathfindLayerEnum layer, Int pathDiameter, Bool exact);
+	// An object's footprint in cells (Zero Hour's getRadiusAndCenter family; static, cdecl in retail).
+	static Int getObjectPathDiameter(const Object *obj);	// 1 to 2*max+1 cells (max 4 for monsters, hordes and ships, else 2); the template's PathfindDiameter overrides the geometry
+	static Bool isOddPathDiameter(const Object *obj);		// the footprint has a centre cell
+	static void getRadiusAndCenter(const Object *obj, Int &iRadius, Bool &center);	// (Zero Hour name) half the diameter and whether it is odd
+	static void getRadiusLowAndHigh(const Object *obj, Int &radiusLow, Int &radiusHigh);	// the diameter split into its lower and upper halves
+	static ICoord2D *worldToCellForObject(ICoord2D *cell, const Object *obj, const Coord3D *pos);	// worldToCell centred for the object's footprint
+	ICoord2D worldToCellInExtentForObject(const Object *obj, const Coord3D *pos);
+	static Coord3D cellToWorldForObject(const Object *obj, Int cellX, Int cellY, PathfindLayerEnum layer);
+	static Coord3D cellToWorldForObject(const Object *obj, const ICoord2D &cell, PathfindLayerEnum layer);
 	void updateZones();					// reclassifies changed layers first, then lets the zone manager recalculate
 	void rva0052F294();					// (map placeholder name) reclassifies the bridge and wall layers and clears both layer-change flags
 	Bool validMovementPosition(const PathfindMoveCheck *check, PathfindCell *cell);	// 0x002E6DC4 (Zero Hour's role; the map files it under a placeholder class, but every caller passes the Pathfinder in ecx)
@@ -481,6 +502,12 @@ public:
 	Int iterateCellsAlongLine(const Coord3D *startWorld, const Coord3D *endWorld, PathfindLayerEnum layer, Callback *callback);
 	template <class Callback>
 	Int iterateCellsAlongLine(const ICoord2D *start, const ICoord2D *end, PathfindLayerEnum layer, Callback *callback);
+
+	// Spiral search (retail logs it as "IterateCircular1"): tests the centre, then square rings around it
+	// until maxCells cells were visited, keeping the passing cell nearest the centre; the test object's
+	// test(x, y) decides. Each instantiation is a 700-byte COMDAT calling its test out of line.
+	template <class Func>
+	Bool iterateCircular1(const ICoord2D *center, Int maxCells, ICoord2D *found, Func *func);
 
 protected:
 	virtual void loadPostProcess() {}			// Snapshot slot 1 (folded 0x000B3FD0)
