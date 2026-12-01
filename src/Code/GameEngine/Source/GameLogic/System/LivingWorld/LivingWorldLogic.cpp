@@ -17,6 +17,7 @@
 #include "GameLogic/GameLogic.h"
 #include "Common/GlobalData.h"
 #include "Common/MessageStream.h"
+#include "Common/Xfer.h"
 #include "GameClient/AptPlayer.h"
 #include "GameLogic/ArmySummary.h"
 #include "GameLogic/LivingWorldRegion.h"
@@ -62,6 +63,10 @@ void OwnedPtr<T>::clear()
 	delete ptr;
 }
 // FUNCTION: BFME2 0x002B2275 size=24 name=?Rva002B2275Get@@YAHPAURva002B2275Obj@@PAX@Z evidence=?:placeholder tier=B hypothesis:cohesion
+void XferDelayedEventType(Xfer *xfer, Int *type)
+{
+	xfer->XferEnum("DelayedEventType", type, 4);
+}
 
 // FUNCTION: BFME2 0x002B229B size=10 name=?rva002B229B@Rva002B2221@@QAEXH@Z evidence=?:placeholder tier=B hypothesis:cohesion
 
@@ -128,6 +133,10 @@ void OwnedPtr<T>::clear()
 // FUNCTION: BFME2 0x002B2431 size=4 name=?get@Rva002B2431Const@@SAHXZ evidence=?:placeholder tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x002B2435 size=24 name=?Rva002B2435Get@@YAHPAURva002B2435Obj@@PAX@Z evidence=?:placeholder tier=B hypothesis:cohesion
+void XferLivingWorldTurnPhase(Xfer *xfer, Int *phase)
+{
+	xfer->XferEnum("LivingWorldTurnPhase", phase, 4);
+}
 
 // FUNCTION: BFME2 0x002B244D size=14 name=?rva002B244D@Rva002B244D@@QAEPAHH@Z evidence=?:placeholder tier=B hypothesis:cohesion
 
@@ -138,6 +147,10 @@ void OwnedPtr<T>::clear()
 // FUNCTION: BFME2 0x002B2466 size=138 name=?rva002B2466@Display@@QAEXMMMM@Z evidence=?:placeholder tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x002B24F0 size=24 name=?Rva002B24F0Get@@YAHPAURva002B24F0Obj@@PAX@Z evidence=?:placeholder tier=B hypothesis:cohesion
+void XferLivingWorldRegionVictoryFlags(Xfer *xfer, UnsignedInt *flags)
+{
+	xfer->XferEnum("LivingWorldRegionVictoryFlags", flags, 4);
+}
 
 // FUNCTION: BFME2 0x002B252C size=9 name=?rva002B252C@Rva002B252CAbstractBase@@QAEPAV1@XZ evidence=?:placeholder tier=B hypothesis:cohesion
 
@@ -1353,8 +1366,21 @@ void LivingWorldLogic::deleteDelayedEvents()
 }
 
 // FUNCTION: BFME2 0x002B7D03 size=77 name=?rva002B7D03@Glo012F1028Type@@QAEXXZ evidence=?:placeholder tier=A
+void LivingWorldLogic::activateQueuedDelayedEvents()
+{
+	m_delayedEvents.swap(m_queuedDelayedEvents);
+	for (DelayedEventModule **it = m_queuedDelayedEvents.begin(); it != m_queuedDelayedEvents.end(); ++it)
+		::delete *it;
+	m_queuedDelayedEvents.clear();
+}
 
 // FUNCTION: BFME2 0x002B7D50 size=65 name=?j_00008c0b@Glo012F1028Type@@QAEXXZ evidence=N:ledger tier=A
+void LivingWorldLogic::deleteQueuedDelayedEvents()
+{
+	for (DelayedEventModule **it = m_queuedDelayedEvents.begin(); it != m_queuedDelayedEvents.end(); ++it)
+		::delete *it;
+	m_queuedDelayedEvents.clear();
+}
 
 // FUNCTION: BFME2 0x002B7D91 size=85 name=?rva002B7D91@Glo012F1028Type@@QAEXXZ evidence=?:placeholder tier=A
 void LivingWorldLogic::deleteAllPlayers()

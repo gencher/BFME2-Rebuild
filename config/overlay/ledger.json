@@ -1245,6 +1245,25 @@
       "after": "LivingWorldLogic.cpp 0x002B93B3 MATCH"
     },
     {
+      "id": "livingworldlogic-deletequeueddelayedevents",
+      "rva": "0x002B7D50",
+      "op": "add_name",
+      "name": "?deleteQueuedDelayedEvents@LivingWorldLogic@@QAEXXZ",
+      "change": "add accepted name: the 65-byte member deletes every entry of LivingWorldLogic's queued delayed-event vector (+0xD8) and clears it; the ledger's spelling is a disassembler thunk label (j_00008c0b) on an invented owner",
+      "pin": {
+        "size": 65,
+        "role": "owned",
+        "name": "?j_00008c0b@Glo012F1028Type@@QAEXXZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x002B7D50 walks [this+0xD8]..[this+0xDC], destroys each non-null DelayedEventModule through its slot-0 destructor with flag 0 and ::operator delete, then erases the range (vector erase fold 0x0031BD55); +0xD8 is the queued delayed-event vector of LivingWorldLogic (constructor 0x002B93B3, deleteDelayedEvents 0x002B7C74 frees the same vector after +0xCC). Its twin 0x002B7D03 first swaps +0xCC with +0xD8; LivingWorldLogic::xfer 0x002BC653 calls that one on this. Caller 0x00565511 passes TheLivingWorldLogic",
+        "verified": "verify_tu mac/cr1b LivingWorldLogic.cpp --base efde9be72 --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B7D50 MISNAMED",
+      "after": "LivingWorldLogic.cpp 0x002B7D50 MATCH"
+    },
+    {
       "id": "livingworldlogic-actresult-list-dtor-thunk",
       "rva": "0x002B905D",
       "op": "add_name",

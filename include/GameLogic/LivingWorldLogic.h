@@ -212,6 +212,8 @@ public:
 	void deleteCityArmies();
 	void clearArmies();
 	void deleteDelayedEvents();
+	void deleteQueuedDelayedEvents();
+	void activateQueuedDelayedEvents();		// the queued delayed events replace the running ones, which are deleted
 	void removeMovieBeacons();
 	void deleteRegionAwardDisputes();
 
@@ -279,6 +281,11 @@ typedef char LivingWorldLogicTurnOffset[offsetof(LivingWorldLogic, m_turn) == 0x
 typedef char LivingWorldLogicAutoResolveOffset[offsetof(LivingWorldLogic, m_autoResolveSession) == 0x178 ? 1 : -1];
 
 extern LivingWorldLogic *TheLivingWorldLogic;
+
+// Save-game transfers of the logic's enumerated values: each hands the value to Xfer::XferEnum under its type name.
+void XferDelayedEventType(Xfer *xfer, Int *type);
+void XferLivingWorldTurnPhase(Xfer *xfer, Int *phase);
+void XferLivingWorldRegionVictoryFlags(Xfer *xfer, UnsignedInt *flags);
 
 // Advances the campaign to its next act once the movie that requested it has played.
 void continueCampaignAfterMovie();
