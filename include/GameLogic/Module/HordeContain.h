@@ -140,6 +140,8 @@ public:
 	UpdateModule *findBannerCarrierUpdate(Object *unit);	// non-virtual, `this` unused: the unit's BannerCarrierUpdate
 	void checkSpecialUnitDeath(Object *unit);
 	Object *rva0046D946(Object *unit);	// non-virtual: the rider or member nearest the unit (2D)
+	void rva00468E79(Object *unit, const ThingTemplate *carrierTemplate, Bool flag);	// non-virtual: hands the template to the unit's BannerCarrierUpdate
+	void rva00473197(Object *carrier, const Object *source, Bool sameLevel, Bool flag);	// non-virtual: takes a new banner carrier into the horde
 	void rva00473125(Object *unit, ObjectID *unitID, Int slotIndex);	// non-virtual: records the unit in a formation slot, contains it and applies the horde's formation state to it
 	Coord2D rotate(Coord2D point);	// non-virtual: the point turned by the horde's orientation
 	Int rva00474431(const Coord2D &pos, Int rank);	// non-virtual: appends a formation slot at pos for the rank; returns its index
@@ -148,6 +150,7 @@ public:
 	void rva0046A024();	// non-virtual: after five calls with no rider in conditions 0x1BB, 0x67 or 0x69, clears the wall-scaling state (slot 143 with 0)
 	HordeContainComboHorde *findComboHorde(AsciiString target);	// non-virtual: the module data's ComboHorde line for the target
 	Bool rva004693AD(Object *unit);	// non-virtual: the unit is one of the two special members (+0x264, +0x26C) or a KINDOF_MACHINE
+	Bool isGoalSpotFree(Object *unit);	// non-virtual: no other unit but the horde's own riders (or the +0x115 KindOf) overlaps the unit's pathfinding goal
 	void refreshWhenObjectHasAI();	// 0x0046E7C2 (calls 0x0046E740 with 0)
 	// HordeContain's own primary slots 31..38 (retail table 0x00C45050, after TransportContain's 31 slots)
 	virtual Bool dissolveComboHordeIfNeeded();	// 31 0x0046AD8B (the ledger spells it QAE)

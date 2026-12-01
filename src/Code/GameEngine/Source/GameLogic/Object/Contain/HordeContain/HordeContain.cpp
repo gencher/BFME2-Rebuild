@@ -219,6 +219,13 @@ UpdateModule *HordeContain::findBannerCarrierUpdate(Object *unit)
 }
 
 // FUNCTION: BFME2 0x00468E79 size=31 name=?rva00468E79@HordeContain@@QAEXHH_N@Z evidence=?:placeholder tier=A
+// Hands the carrier template to the unit's BannerCarrierUpdate, if it has one.
+void HordeContain::rva00468E79(Object *unit, const ThingTemplate *carrierTemplate, Bool flag)
+{
+	BannerCarrierUpdate *update = (BannerCarrierUpdate *)findBannerCarrierUpdate(unit);
+	if (update)
+		update->rva00496E05(carrierTemplate, flag);
+}
 
 // FUNCTION: BFME2 0x00468E98 size=119 name=?rotate@Rva00468E98@@QAE?AVRva00468E98Point@@V2@@Z evidence=?:placeholder tier=A
 
@@ -973,6 +980,29 @@ void HordeContain::rva0046AF85()
 }
 
 // FUNCTION: BFME2 0x0046AFDE size=125 name=?rva0046AFDE@Rva0046AFDEReceiver@@QAE_NPAVObject@@@Z evidence=?:placeholder tier=A
+// Whether the unit may take its goal: a machine always may; otherwise every unit the pathfinder finds overlapping the
+// unit's goal must be the horde itself, one of its riders or of the +0x115 KindOf.
+Bool HordeContain::isGoalSpotFree(Object *unit)
+{
+	if (unit->getTemplate()->isKindOf(KINDOF_MACHINE))
+		return true;
+	Object *horde = getObject();
+	Int overlapping[16];
+	Int count = TheAI->pathfinder()->GetOverlapGoalUnits(unit, unit->getPosition(), overlapping);
+	for (Int i = 0; i < count; ++i)
+	{
+		if (overlapping[i] == horde->getID())
+			continue;
+		Object *other = TheGameLogic->findObjectByID((ObjectID)overlapping[i]);
+		if (other == NULL)
+			return false;
+		if (other->m_containedBy == horde)
+			continue;
+		if (!other->getTemplate()->isKindOf0x115())
+			return false;
+	}
+	return true;
+}
 
 // FUNCTION: BFME2 0x0046B05B size=2037 name=?rva0046B05B@HordeContain@@QAEXPAVObject@@PAVCoord3D@@0@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
@@ -2382,6 +2412,21 @@ void HordeContain::rva00473125(Object *unit, ObjectID *unitID, Int slotIndex)
 }
 
 // FUNCTION: BFME2 0x00473197 size=123 name=?rva00473197@HordeContain@@QAEXPAVObject@@PBV2@_N2@Z evidence=?:placeholder tier=A
+// Takes a new banner carrier into the horde: the slot and template the source's banner carrier index gives, the
+// carrier's look, and (unless sameLevel) a level for the horde; the carrier then catches up to the horde's level.
+void HordeContain::rva00473197(Object *carrier, const Object *source, Bool sameLevel, Bool flag)
+{
+	const ThingTemplate *carrierTemplate = NULL;
+	Int index = getBannerCarrierIndexToUse(source, &carrierTemplate);
+	if (index == -1)
+		return;
+	rva00473125(carrier, &m_unk0x26C, index);
+	rva00468E79(carrier, carrierTemplate, flag);
+	if (!sameLevel)
+		getObject()->getExperienceTracker()->rva0039B4EC(1, true, false);
+	Int levels = getObject()->getExperienceTracker()->m_unk0x24 - carrier->getExperienceTracker()->m_unk0x24;
+	carrier->getExperienceTracker()->rva0039B2C7(levels, false);
+}
 
 // FUNCTION: BFME2 0x00473212 size=1415 name=?rva00473212@HordeContain@@UAEPAVObject@@PAV2@PBV2@_N@Z evidence=?:placeholder tier=A
 
