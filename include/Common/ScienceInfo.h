@@ -9,6 +9,8 @@
 class ScienceInfo : public Overridable
 {
 public:
+	ScienceInfo() : m_science(SCIENCE_INVALID), m_sciencePurchasePointCost(0), m_multiplayerPurchasePointCost(0), m_grantable(true) {}
+
 	ScienceType m_science;
 	UnicodeString m_displayName;
 	UnicodeString m_description;
