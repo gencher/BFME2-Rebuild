@@ -594,6 +594,9 @@ public:
 	// second also returns the cell's coordinates.
 	PathfindCell *getCellForObject(Object *obj);
 	PathfindCell *getCellForObject(Object *obj, ICoord2D *cell);
+	// (map placeholder name) the layer an object at pos stands on: a bridge layer with areas whose height is within
+	// 25 of pos, else the ground cell's layer.
+	PathfindLayerEnum rva002ED236(Object *obj, Coord3D pos);
 	Bool queueForPath(ObjectID);	// 0x002ebd31 N:ledger
 	Bool QueueForCollisionResponsePath(ObjectID);	// 0x002ebd65 N:ledger
 	Int _GetOverlapUnits(Object *, const Coord3D *, Int *);	// 0x002ec8c3 N:ledger

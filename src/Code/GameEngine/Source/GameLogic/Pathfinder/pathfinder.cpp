@@ -2303,6 +2303,71 @@ void Pathfinder::ProcessPathfindQueue()
 }
 
 // FUNCTION: BFME2 0x002F11A1 size=411 name=?UpdateLayer@Pathfinder@@QAEXPAVObject@@W4PathfindLayerEnum@@@Z evidence=N:ledger tier=A
+// (Zero Hour's updateLayer, much extended) the layer an object moving onto `layer` ends on: a bridge layer only
+// when the object is on it (by its areas, or TerrainLogic's bridge test), a wall layer only within 10 of the
+// wall's height, layer 16 (the ramps) wherever a ramp is under the object; then AdjustLayer.
+void Pathfinder::UpdateLayer(Object *obj, PathfindLayerEnum layer)
+{
+	PathfindLayerEnum oldLayer = (PathfindLayerEnum)obj->rva0028B511();
+	PathfindLayerEnum newLayer = oldLayer;
+	Int mode = 3;
+	if (Rva001E3679(layer))
+		mode = 0;
+	if (layer == 16)
+		mode = 1;
+	if (layer == LAYER_GROUND)
+	{
+		mode = 3;
+		if (isWallLayer(oldLayer))
+			mode = 1;
+	}
+	if (isWallLayer(layer))
+	{
+		mode = 2;
+		if (fabs(obj->getPosition()->z - GetWallHeight(layer, obj->getPosition(), NULL)) > 10.0f)
+			mode = 1;
+		if (oldLayer == LAYER_GROUND)
+			mode = 1;
+	}
+
+	if (mode == 3)
+	{
+		if (oldLayer == 16 && IsPointOnRamp(obj->getPosition()))
+			return;
+		newLayer = LAYER_GROUND;
+	}
+	else if (mode == 0)
+	{
+		if (oldLayer == 16 && IsPointOnRamp(obj->getPosition()))
+			return;
+		Bool onLayer;
+		if (m_layers[layer].m_areas != NULL)
+			onLayer = rva002ED236(obj, *obj->getPosition()) == layer;
+		else
+			onLayer = TheTerrainLogic->objectInteractsWithBridgeLayer(obj, layer, true);
+		if (onLayer)
+			newLayer = layer;
+		else
+			newLayer = oldLayer;
+	}
+	else if (mode == 1)
+	{
+		newLayer = oldLayer;
+		if (IsPointOnRamp(obj->getPosition()))
+			newLayer = (PathfindLayerEnum)16;
+		else if (oldLayer == 16)
+			newLayer = LAYER_GROUND;
+	}
+	else if (mode == 2)
+	{
+		if (IsPointOnRamp(obj->getPosition()))
+			newLayer = (PathfindLayerEnum)16;
+		else
+			newLayer = layer;
+	}
+	obj->setLayer(newLayer);
+	AdjustLayer(obj);
+}
 
 // FUNCTION: BFME2 0x002F133C size=445 name=?_GetAdjacentUnits@Pathfinder@@QAEHPAVObject@@PBVCoord3D@@PAH@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
