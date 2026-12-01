@@ -4628,6 +4628,26 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
+    },
+    {
+      "id": "fontdesc-dtor-fold",
+      "rva": "0x0048BA39",
+      "op": "add_name",
+      "name": "??1FontDesc@@QAE@XZ",
+      "change": "add accepted name to the 5-byte ICF fold of the AsciiString-only destructors: FontDesc's implicit destructor releases its single AsciiString member, and the GlobalLanguage constructor's unwind funclets call this fold for each FontDesc member",
+      "pin": {
+        "size": 5,
+        "role": "icf_fold",
+        "name": "??1?$pair@VAsciiString@@VCoord3D@@@_STL@@QAE@XZ",
+        "fold_group": "F0048BA39"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "FontDesc (name AsciiString, int, bool) has no user destructor; the fold already carries the same-shaped HelpBoxFontDesc and other AsciiString-holder destructors; the GlobalLanguage constructor's unwind funclets for the 22 FontDesc members jump to it",
+        "verified": "verify_tu --overlay-effect GlobalLanguage.cpp"
+      },
+      "before": "WRONG_REFERENCE (compiled ??1FontDesc@@QAE@XZ not accepted)",
+      "after": "MATCH"
     }
   ]
 }
