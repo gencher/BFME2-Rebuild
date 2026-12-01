@@ -55,6 +55,7 @@ public:
 	Int GetConflictResolveType();
 	void setConflictResolveType(Int type) { m_conflictResolveType = type; }
 	Bool isEliminated() const { return m_isEliminated; }
+	_STL::vector<LivingWorldArmy *> &getArmies() { return m_armies; }
 
 protected:
 	virtual const char *GetSnapshotName() const;

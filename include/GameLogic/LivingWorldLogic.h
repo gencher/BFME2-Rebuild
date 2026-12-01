@@ -128,7 +128,11 @@ public:
 	int getNumHumanPlayers(bool includeEliminated);
 	void setLocalPlayer(LivingWorldPlayer *player);
 	void cycleLocalPlayer();
-	bool rva002B5A5F(LivingWorldArmy *army);
+	bool isArmySelectable(LivingWorldArmy *army);	// the local player may select and order the army now
+	Bool canExchangeArmyMembers(LivingWorldArmy *army, LivingWorldArmy *other);	// two of a player's armies in the first phase, as the tutorial allows
+	Bool getAlliesShareControl() const { return m_alliesShareControl; }
+	Bool isCampaignAdvancePending() const { return m_campaignAdvancePending; }
+	void setCampaignAdvancePending(Bool pending) { m_campaignAdvancePending = pending; }
 	void refreshLocalArmies();
 	void destroyArmy(LivingWorldArmy *army);
 	void processArmyDestroyList();

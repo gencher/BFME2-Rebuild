@@ -4567,6 +4567,177 @@
       },
       "before": "LivingWorldLogic.cpp 0x002B2419 MISSING (placeholder name)",
       "after": "LivingWorldLogic.cpp 0x002B2419 MATCH"
+    },
+    {
+      "id": "livingworldlogic-canexchangearmymembers",
+      "rva": "0x002B2C40",
+      "op": "add_name",
+      "name": "?canExchangeArmyMembers@LivingWorldLogic@@QAE_NPAVLivingWorldArmy@@0@Z",
+      "change": "add accepted name: the two arguments are LivingWorldArmy pointers (owner id at +0x54); 0x002B8019 calls it before moving a troop back to the army it came from",
+      "pin": {
+        "size": 75,
+        "role": "owned",
+        "name": "?rva002B2C40@LivingWorldLogic@@QAE_NPAUArg54@@0@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "false unless both armies have the same owner (+0x54), differ and the turn phase (+0xF4) is 0; while a tutorial runs the tutorial's slot 3 (table 0x0086D160) decides; 0x002B8019 passes (army, target) and then calls CanMoveArmyMember_internal 0x002B6B5B with the same armies",
+        "verified": "verify_tu mac/cr1c LivingWorldLogic.cpp --base c79a5dd76 --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B2C40 MISSING (placeholder spelling with Arg54)",
+      "after": "LivingWorldLogic.cpp 0x002B2C40 MATCH"
+    },
+    {
+      "id": "livingworldlogic-isarmyselectable",
+      "rva": "0x002B5A5F",
+      "op": "add_name",
+      "name": "?isArmySelectable@LivingWorldLogic@@QAE_NPAVLivingWorldArmy@@@Z",
+      "change": "add accepted name: the argument is a LivingWorldArmy (refreshLocalArmies 0x002B5AF7 passes each of the local player's armies and hands the result to LivingWorldArmy 0x00318C05)",
+      "pin": {
+        "size": 152,
+        "role": "owned",
+        "name": "?rva002B5A5F@LivingWorldLogic@@QAE_NPAVLivingWorldArmy@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "needs a local player and canIssueOrders 0x002B59FF, the tutorial's slot 1 while a tutorial runs, the army's player-control flag (+0x58) and ownership by the local player (isOwnedBy 0x00318D05 with the player's +0x14 id); true in phase 0, or in phase 4 for a hero army (+0x18 name not empty) that is retreating (isArmyRetreating 0x002B4BC9)",
+        "verified": "verify_tu mac/cr1c LivingWorldLogic.cpp --base c79a5dd76 --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B5A5F MISSING (placeholder spelling with Parent00575E4E)",
+      "after": "LivingWorldLogic.cpp 0x002B5A5F MATCH"
+    },
+    {
+      "id": "livingworldarmy-isplayercontrolled-copy",
+      "rva": "0x002B2366",
+      "op": "add_name",
+      "name": "?isPlayerControlled@LivingWorldArmy@@QBE_NXZ",
+      "change": "add accepted name: the uncalled copy of LivingWorldArmy's inline isPlayerControlled, which LivingWorldLogic::isArmySelectable 0x002B5A5F expands twice; retail kept it among the unit's inline copies (0x002B22F3..0x002B245F)",
+      "pin": {
+        "size": 4,
+        "role": "owned",
+        "name": "?get@Rva002B2366ByteField@@QBEEXZ"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "reads +0x58, the flag LivingWorldArmy::setPlayerControl writes (spawnArmy sets it, spawnCity clears it); the compiled header inline's select-any copy is byte-identical",
+        "verified": "verify_tu mac/cr1c LivingWorldLogic.cpp --base c79a5dd76 --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B2366 MISSING (placeholder name)",
+      "after": "LivingWorldLogic.cpp 0x002B2366 MATCH"
+    },
+    {
+      "id": "livingworldarmy-isdestroypending-copy",
+      "rva": "0x002B235D",
+      "op": "add_name",
+      "name": "?isDestroyPending@LivingWorldArmy@@QBE_NXZ",
+      "change": "add accepted name: the uncalled copy of LivingWorldArmy's inline isDestroyPending, which LivingWorldLogic::queueArmyForDestruction expands; retail kept it among the unit's inline copies (0x002B22F3..0x002B245F)",
+      "pin": {
+        "size": 4,
+        "role": "owned",
+        "name": "?get@Rva002B235DByteField@@QBEEXZ"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "reads +0x75, set once the army is queued for destruction; the compiled header inline's select-any copy is byte-identical",
+        "verified": "verify_tu mac/cr1c LivingWorldLogic.cpp --base c79a5dd76 --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B235D MISSING (placeholder name)",
+      "after": "LivingWorldLogic.cpp 0x002B235D MATCH"
+    },
+    {
+      "id": "livingworldarmy-markfordestruction-copy",
+      "rva": "0x002B2361",
+      "op": "add_name",
+      "name": "?markForDestruction@LivingWorldArmy@@QAEXXZ",
+      "change": "add accepted name: the uncalled copy of LivingWorldArmy's inline markForDestruction, which LivingWorldLogic::queueArmyForDestruction expands; retail kept it among the unit's inline copies (0x002B22F3..0x002B245F)",
+      "pin": {
+        "size": 5,
+        "role": "owned",
+        "name": "?enable@Rva002B2361OneSetter@@QAEXXZ"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "'mov byte [ecx+0x75],1': sets the +0x75 flag before the army joins the destroy list; the compiled header inline's select-any copy is byte-identical",
+        "verified": "verify_tu mac/cr1c LivingWorldLogic.cpp --base c79a5dd76 --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B2361 MISSING (placeholder name)",
+      "after": "LivingWorldLogic.cpp 0x002B2361 MATCH"
+    },
+    {
+      "id": "livingworldlogic-getalliessharecontrol-copy",
+      "rva": "0x002B22F3",
+      "op": "add_name",
+      "name": "?getAlliesShareControl@LivingWorldLogic@@QBE_NXZ",
+      "change": "add accepted name: the uncalled copy of LivingWorldLogic's inline getAlliesShareControl, which canLocalPlayerControl 0x002B269E expands; retail kept it among the unit's inline copies (0x002B22F3..0x002B245F)",
+      "pin": {
+        "size": 7,
+        "role": "owned",
+        "name": "?get@Rva002B22F3ByteField@@QBEEXZ"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "reads +0x10B, whether the local player may control an ally's armies (init and the constructor set it); the compiled header inline's select-any copy is byte-identical",
+        "verified": "verify_tu mac/cr1c LivingWorldLogic.cpp --base c79a5dd76 --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B22F3 MISSING (placeholder name)",
+      "after": "LivingWorldLogic.cpp 0x002B22F3 MATCH"
+    },
+    {
+      "id": "livingworldlogic-iscampaignadvancepending-copy",
+      "rva": "0x002B2319",
+      "op": "add_name",
+      "name": "?isCampaignAdvancePending@LivingWorldLogic@@QBE_NXZ",
+      "change": "add accepted name: the uncalled copy of LivingWorldLogic's inline isCampaignAdvancePending, which continueCampaignAfterMovie 0x002B2997 expands; retail kept it among the unit's inline copies (0x002B22F3..0x002B245F)",
+      "pin": {
+        "size": 7,
+        "role": "owned",
+        "name": "?get@Rva002B2319ByteField@@QBEEXZ"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "reads +0xC8, set by playMovieBeacon from the beacon's next-act flag; the compiled header inline's select-any copy is byte-identical",
+        "verified": "verify_tu mac/cr1c LivingWorldLogic.cpp --base c79a5dd76 --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B2319 MISSING (placeholder name)",
+      "after": "LivingWorldLogic.cpp 0x002B2319 MATCH"
+    },
+    {
+      "id": "livingworldlogic-setcampaignadvancepending-copy",
+      "rva": "0x002B2320",
+      "op": "add_name",
+      "name": "?setCampaignAdvancePending@LivingWorldLogic@@QAEX_N@Z",
+      "change": "add accepted name: the uncalled copy of LivingWorldLogic's inline setCampaignAdvancePending, which continueCampaignAfterMovie 0x002B2997 expands; retail kept it among the unit's inline copies (0x002B22F3..0x002B245F)",
+      "pin": {
+        "size": 13,
+        "role": "owned",
+        "name": "?set@Rva002B2320ByteSlot@@QAEXE@Z"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "stores +0xC8 (cleared once the next act has been entered); the compiled header inline's select-any copy is byte-identical",
+        "verified": "verify_tu mac/cr1c LivingWorldLogic.cpp --base c79a5dd76 --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B2320 MISSING (placeholder name)",
+      "after": "LivingWorldLogic.cpp 0x002B2320 MATCH"
+    },
+    {
+      "id": "livingworldplayer-getarmies-copy",
+      "rva": "0x002B2375",
+      "op": "add_name",
+      "name": "?getArmies@LivingWorldPlayer@@QAEAAV?$vector@PAVLivingWorldArmy@@V?$allocator@PAVLivingWorldArmy@@@_STL@@@_STL@@XZ",
+      "change": "add accepted name: the uncalled copy of LivingWorldPlayer's inline getArmies, which LivingWorldLogic::refreshLocalArmies 0x002B5AF7 expands; retail kept it among the unit's inline copies (0x002B22F3..0x002B245F)",
+      "pin": {
+        "size": 7,
+        "role": "owned",
+        "name": "?get@Rva002B2375LeaGetter@@QBEPAXXZ"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "'lea eax,[ecx+0x1B8]': the player's army vector (findArmy 0x002E0A9F and removeArmy 0x002E10BD use it); the compiled header inline's select-any copy is byte-identical",
+        "verified": "verify_tu mac/cr1c LivingWorldLogic.cpp --base c79a5dd76 --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B2375 MISSING (placeholder name)",
+      "after": "LivingWorldLogic.cpp 0x002B2375 MATCH"
     }
   ]
 }

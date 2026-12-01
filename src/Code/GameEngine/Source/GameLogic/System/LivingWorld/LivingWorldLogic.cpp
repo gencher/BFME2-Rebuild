@@ -203,7 +203,7 @@ Bool LivingWorldLogic::canLocalPlayerControl(Int playerID)
 		if (playerID == m_localPlayer->m_id)
 			return true;
 		if (m_localPlayer->isAlliedWith(playerID))
-			return m_alliesShareControl;
+			return getAlliesShareControl();
 	}
 	return false;
 }
@@ -312,10 +312,10 @@ Bool startNextCampaignAct()
 // FUNCTION: BFME2 0x002B2997 size=38 name=?Rva002B2997@@YAXXZ evidence=?:placeholder tier=A
 void continueCampaignAfterMovie()
 {
-	if (TheLivingWorldLogic->m_campaignAdvancePending)
+	if (TheLivingWorldLogic->isCampaignAdvancePending())
 	{
 		TheCampaignManager->advanceCampaignAct();
-		TheLivingWorldLogic->m_campaignAdvancePending = false;
+		TheLivingWorldLogic->setCampaignAdvancePending(false);
 	}
 }
 
@@ -390,6 +390,21 @@ Int LivingWorldLogic::validateArmyMoveToArmy(LivingWorldArmy *army, LivingWorldA
 }
 
 // FUNCTION: BFME2 0x002B2C40 size=75 name=?rva002B2C40@Rva002B2C40@@QAE_NPAUArg54@@0@Z evidence=?:placeholder tier=A
+Bool LivingWorldLogic::canExchangeArmyMembers(LivingWorldArmy *army, LivingWorldArmy *other)
+{
+	if (army->getOwnerPlayerID() != other->getOwnerPlayerID())
+		return false;
+	if (army == other)
+		return false;
+	if (m_turnPhase != 0)
+		return false;
+	if (isTutorialRunning())
+	{
+		if (!TheCampaignManager->getTutorial()->canExchangeArmyMembers(army, other))
+			return false;
+	}
+	return true;
+}
 
 // FUNCTION: BFME2 0x002B2C8B size=20 name=?validateMessageArgumentIndex@@YA_NPBVGameMessage@@H@Z evidence=N:ledger tier=A
 
@@ -1087,6 +1102,26 @@ Bool LivingWorldLogic::canIssueOrders()
 }
 
 // FUNCTION: BFME2 0x002B5A5F size=152 name=?rva002B5A5F@LivingWorldLogic@@QAE_NPAUParent00575E4E@@@Z evidence=?:placeholder tier=A
+bool LivingWorldLogic::isArmySelectable(LivingWorldArmy *army)
+{
+	if (m_localPlayer == NULL)
+		return false;
+	if (!canIssueOrders())
+		return false;
+	if (isTutorialRunning() && !TheCampaignManager->getTutorial()->isArmySelectable(army))
+		return false;
+	if (!army->isPlayerControlled())
+		return false;
+	if (army->isOwnedBy(m_localPlayer->getID()) && army->isPlayerControlled())
+	{
+		Int phase = m_turnPhase;
+		if (phase == 0)
+			return true;
+		if (!army->m_heroTemplateName.isEmpty() && phase == 4 && isArmyRetreating(army))
+			return true;
+	}
+	return false;
+}
 
 // FUNCTION: BFME2 0x002B5AF7 size=94 name=?rva002B5AF7@LivingWorldLogic@@QAEXXZ evidence=?:placeholder tier=A
 void LivingWorldLogic::refreshLocalArmies()
@@ -1094,10 +1129,10 @@ void LivingWorldLogic::refreshLocalArmies()
 	LivingWorldPlayer *player = m_localPlayer;
 	if (player)
 	{
-		for (unsigned int i = 0; i < (unsigned int)(player->m_armies.end() - player->m_armies.begin()); ++i)
+		for (unsigned int i = 0; i < (unsigned int)(player->getArmies().end() - player->getArmies().begin()); ++i)
 		{
-			LivingWorldArmy *army = player->m_armies[i];
-			bool flag = rva002B5A5F(army);
+			LivingWorldArmy *army = player->getArmies()[i];
+			bool flag = isArmySelectable(army);
 			army->rva00318C05(flag);
 		}
 	}
@@ -1546,9 +1581,9 @@ void LivingWorldLogic::rva002B8984(int team)
 // FUNCTION: BFME2 0x002B8A9F size=33 name=?rva002B8A9F@Rva002B8A9F@@QAEXPAVModuleData@@@Z evidence=?:placeholder tier=A
 void LivingWorldLogic::queueArmyForDestruction(LivingWorldArmy *army)
 {
-	if (army->m_destroyPending)
+	if (army->isDestroyPending())
 		return;
-	army->m_destroyPending = true;
+	army->markForDestruction();
 	m_armyDestroyList.push_back(army);
 }
 

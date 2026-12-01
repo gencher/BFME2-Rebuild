@@ -42,9 +42,9 @@ class LivingWorldTutorial
 {
 public:
 	virtual ~LivingWorldTutorial();
-	virtual Bool unknownSlot1(LivingWorldArmy *army);
+	virtual Bool isArmySelectable(LivingWorldArmy *army);
 	virtual Bool canDisbandArmyMember(ArmySummaryEntry *entry);
-	virtual Bool unknownSlot3(LivingWorldArmy *army, LivingWorldArmy *other);
+	virtual Bool canExchangeArmyMembers(LivingWorldArmy *army, LivingWorldArmy *other);
 	virtual Bool canArmyEnterRegion(LivingWorldArmy *army, LivingWorldRegion *region);
 	virtual Bool canOrderArmy(LivingWorldArmy *army);
 
