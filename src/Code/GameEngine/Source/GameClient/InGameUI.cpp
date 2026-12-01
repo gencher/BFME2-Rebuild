@@ -173,8 +173,16 @@ void InGameUI::setMouseCursor(Mouse::MouseCursor cursor)
 }
 
 // FUNCTION: BFME2 0x0029A60C size=14 name=?rva0029A60C@Rva0029A60C@@QAEX_N@Z evidence=?:placeholder tier=B hypothesis:Z
+void InGameUI::setSuperweaponDisplayEnabledByScript(Bool enable)
+{
+	m_superweaponHiddenByScript = !enable;
+}
 
 // FUNCTION: BFME2 0x0029A61A size=13 name=?set@Rva0029A61AByteSlot@@QAEXE@Z evidence=?:placeholder tier=B hypothesis:Z
+void InGameUI::showNamedTimerDisplay(Bool show)
+{
+	m_showNamedTimers = show;
+}
 
 // FUNCTION: BFME2 0x0029A627 size=35 name=?parseInGameUIDefinition@INI@@SAXPAV1@@Z evidence=N:ledger tier=B hypothesis:Z
 void INI::parseInGameUIDefinition(INI *ini)
@@ -205,6 +213,10 @@ void InGameUI::updateOrderDisplayMode(){
 }
 
 // FUNCTION: BFME2 0x0029A767 size=17 name=?set@Rva0029A767FloatField@@QAEXM@Z evidence=?:placeholder tier=B hypothesis:Z
+void InGameUI::setNamedTimerOffsetY(Real offset)
+{
+	m_namedTimerOffsetY = offset;
+}
 
 // FUNCTION: BFME2 0x0029A79F size=37 name=?beginAreaSelectHint@InGameUI@@UAEXPBVGameMessage@@@Z evidence=N:ledger tier=B hypothesis:Z
 void InGameUI::beginAreaSelectHint(const GameMessage *message)
@@ -625,9 +637,6 @@ void SuperweaponInfo::setText(const UnicodeString &name, const UnicodeString &ti
 }
 
 // FUNCTION: BFME2 0x0029B8B0 size=17 name=??0NamedTimerInfo@@QAE@XZ evidence=N:ledger tier=A
-NamedTimerInfo::NamedTimerInfo()
-{
-}
 
 // FUNCTION: BFME2 0x0029B8DD size=60 name=??1NamedTimerInfo@@UAE@XZ evidence=N:ledger tier=A
 NamedTimerInfo::~NamedTimerInfo()
@@ -1854,6 +1863,17 @@ void InGameUI::objectChangedTeam(const Object *obj, int oldPlayerIndex, int newP
 }
 
 // FUNCTION: BFME2 0x002A44D5 size=78 name=?rva002A44D5@Rva002A44D5@@QAEXABVAsciiString@@@Z evidence=?:placeholder tier=A
+void InGameUI::removeNamedTimer(const AsciiString &timerName)
+{
+	_STL::map<AsciiString, NamedTimerInfo *>::iterator mapIt = m_namedTimers.find(timerName);
+	if (mapIt != m_namedTimers.end())
+	{
+		TheDisplayStringManager->freeDisplayString(mapIt->second->m_displayString);
+		::delete mapIt->second;
+		m_namedTimers.erase(mapIt);
+		return;
+	}
+}
 
 // FUNCTION: BFME2 0x002A4523 size=270 name=?parseNamedRadiusDecalTemplate@InGameUI@@SAXPAVINI@@PAX1PBX@Z evidence=N:ledger tier=A
 
@@ -1895,6 +1915,23 @@ bool InGameUI::removeSuperweapon(int playerIndex, const AsciiString &powerName, 
 // FUNCTION: BFME2 0x002A4E1F size=2462 name=?updateFormationPreview@InGameUI@@UAEXXZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x002A5A50 size=219 name=?addNamedTimer@InGameUI@@QAEXABVAsciiString@@ABVUnicodeString@@_N@Z evidence=N:ledger tier=A
+void InGameUI::addNamedTimer(const AsciiString &timerName, const UnicodeString &text, bool isCountdown)
+{
+	NamedTimerInfo *timerInfo = new NamedTimerInfo;
+	timerInfo->m_timerName = timerName;
+	timerInfo->m_color = m_namedTimerNormalColor;
+	timerInfo->m_timerText = text;
+	timerInfo->m_displayString = TheDisplayStringManager->newDisplayString();
+	timerInfo->m_displayString->reset();
+	timerInfo->m_displayString->setFont(TheFontLibrary->getFont(&m_namedTimerNormalFont,
+		TheGlobalLanguageData->adjustFontSize(m_namedTimerNormalPointSize), m_namedTimerNormalBold));
+	timerInfo->m_displayString->setText(UnicodeString::TheEmptyString);
+	timerInfo->m_timestamp = 0xFFFFFFFF;
+	timerInfo->m_isCountdown = isCountdown;
+
+	removeNamedTimer(timerName);
+	m_namedTimers[timerName] = timerInfo;
+}
 
 // FUNCTION: BFME2 0x002A5B30 size=942 name=??1InGameUI@@UAE@XZ evidence=N:ledger tier=A
 

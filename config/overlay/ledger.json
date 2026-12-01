@@ -2739,6 +2739,44 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
+    },
+    {
+      "id": "ingameui-namedtimermap-construct",
+      "rva": "0x0029FC87",
+      "op": "add_name",
+      "name": "??$_Construct@U?$pair@$$CBVAsciiString@@PAVNamedTimerInfo@@@_STL@@U12@@_STL@@YAXPAU?$pair@$$CBVAsciiString@@PAVNamedTimerInfo@@@0@ABU10@@Z",
+      "change": "add accepted name: TreeHintPayload002A1D9D is the stand-in for the mapped NamedTimerInfo pointer of InGameUI's named timer map (map<AsciiString, NamedTimerInfo *>); this is that map's node-value _Construct",
+      "pin": {
+        "size": 45,
+        "role": "comdat",
+        "name": "??$_Construct@U?$pair@$$CBVAsciiString@@UTreeHintPayload002A1D9D@@@_STL@@U12@@_STL@@YAXPAU?$pair@$$CBVAsciiString@@UTreeHintPayload002A1D9D@@@0@ABU10@@Z"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "InGameUI::addNamedTimer 0x002A5A50 ends with m_namedTimers[timerName] = info: 0x002A57BD (map::operator[]) -> insert 0x002A47C4 -> insert_unique 0x002A40C6 -> _M_insert 0x002A1D9D -> _M_create_node 0x002A1516, which allocates a 0x18-byte node (0x10 header, AsciiString key, 4-byte value) and calls 0x0029FC87. removeNamedTimer 0x002A44D5 reads the value at node+0x14 as a NamedTimerInfo pointer (frees its display string at +0xC, deletes it through its virtual destructor). The compiled instance is byte-identical apart from its pair copy constructor reference.",
+        "verified": "verify_tu InGameUI.cpp --base 9889aec72 --overlay=config/overlay/ledger.json --overlay-effect at the named timer commit, before the particle cursor's burst _Construct claims 0x0029FB9C"
+      },
+      "before": "InGameUI.cpp 0x002A5A50 WRONG_REFERENCE (inconsistent relocation binding for the pair _Construct)",
+      "after": "InGameUI.cpp 0x002A5A50 MATCH"
+    },
+    {
+      "id": "ingameui-setnamedtimeroffsety",
+      "rva": "0x0029A767",
+      "op": "add_name",
+      "name": "?setNamedTimerOffsetY@InGameUI@@QAEXM@Z",
+      "change": "add accepted name: the ledger's ?set@InGameUI@@QAEXM@Z stores its float at InGameUI +0x764, the vertical offset of the named timer display (the constructor places it between the named timer position and the centered flag); the spell book interface passes a height from its table",
+      "pin": {
+        "size": 17,
+        "role": "owned",
+        "name": "?set@InGameUI@@QAEXM@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x0029A767: movss xmm0,[esp+4]; movss [ecx+0x764],xmm0; ret 4. Callers 0x0052A347 and 0x0052AB89 (AptInGameSpellBookInterface) load TheInGameUI (0x00DFEDF0) into ecx and push a float picked from the table at 0x00C6847C by the row count. The InGameUI constructor 0x002A61A9 writes +0x75C/+0x760 (named timer position 0.5, 0.01), then 0 to +0x764, then the centered flag at +0x768.",
+        "verified": "verify_tu mac/cr4 InGameUI.cpp --base 9889aec72 --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "InGameUI.cpp 0x0029A767 MISNAMED (compiled ?setNamedTimerOffsetY@InGameUI@@QAEXM@Z)",
+      "after": "InGameUI.cpp 0x0029A767 MATCH"
     }
   ]
 }
