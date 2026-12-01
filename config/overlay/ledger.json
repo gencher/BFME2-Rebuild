@@ -2886,25 +2886,6 @@
       "after": "0x00395CEB MATCH by name"
     },
     {
-      "id": "castle-playerset-merase",
-      "rva": "0x00395D18",
-      "op": "add_name",
-      "name": "?_M_erase@?$_Rb_tree@PAVPlayer@@PAV1@U?$_Identity@PAVPlayer@@@_STL@@U?$less@PAVPlayer@@@3@V?$allocator@PAVPlayer@@@3@@_STL@@AAEXPAU?$_Rb_tree_node@PAVPlayer@@@2@@Z",
-      "change": "add accepted name: 0x00395D18 is the recursive _M_erase of rva00398E9A's local set<Player *>, called by its clear 0x00396147",
-      "pin": {
-        "size": 45,
-        "role": "owned",
-        "name": "?rva00395D18@Rva00395D18@@QAEXPAX@Z"
-      },
-      "evidence": {
-        "kind": "retail-bytes",
-        "detail": "0x00396147 calls 0x00395D18 on the root; byte-identical to 0x00395CEB (the +0xA0 map's), so the name decides the placement.",
-        "verified": "verify_tu.py mac/cr8 src/Code/GameEngine/Source/GameLogic/System/CastleSystem.cpp --base f07ee359a --overlay=config/overlay/ledger.json --overlay-effect"
-      },
-      "before": "byte order placement",
-      "after": "placed by name when rva00398E9A is written"
-    },
-    {
       "id": "castlebehavior-canunpack",
       "rva": "0x00395F57",
       "op": "add_name",
@@ -2941,25 +2922,6 @@
       },
       "before": "CastleSystem.cpp 0x003983D4 WRONG_REFERENCE (inconsistent relocation binding for set<ObjectID>::clear)",
       "after": "0x0039611E MATCH by name"
-    },
-    {
-      "id": "castle-playerset-clear",
-      "rva": "0x00396147",
-      "op": "add_name",
-      "name": "?clear@?$_Rb_tree@PAVPlayer@@PAV1@U?$_Identity@PAVPlayer@@@_STL@@U?$less@PAVPlayer@@@3@V?$allocator@PAVPlayer@@@3@@_STL@@QAEXXZ",
-      "change": "add accepted name: 0x00396147 is the clear of the set<Player *> CastleBehavior::rva00398E9A keeps on its stack (the players owning objects near the castle); the ledger's Rva00395D18 is a placeholder for that tree",
-      "pin": {
-        "size": 41,
-        "role": "owned",
-        "name": "?rva00396147@Rva00395D18@@QAEXXZ"
-      },
-      "evidence": {
-        "kind": "retail-bytes",
-        "detail": "rva00398E9A 0x00398E9A constructs the local at [ebp-0x40], inserts each nearby object's controlling player through the pointer-set insert 0x00480691, reads Player +0x2EC from the node values (+0x10) and destroys the local through 0x0039690B, which calls 0x00396147, which calls 0x00395D18. Without the name the judge places the byte-identical set<ObjectID>::clear here, which CastleBehavior's constructor 0x003983D4 reaches at 0x002EE9B7.",
-        "verified": "verify_tu.py mac/cr8 src/Code/GameEngine/Source/GameLogic/System/CastleSystem.cpp --base f07ee359a --overlay=config/overlay/ledger.json --overlay-effect"
-      },
-      "before": "CastleSystem.cpp 0x003983D4 WRONG_REFERENCE (inconsistent relocation binding for set<ObjectID>::clear)",
-      "after": "0x003983D4 MATCH"
     },
     {
       "id": "copyptrs-castlefactiondecal",
