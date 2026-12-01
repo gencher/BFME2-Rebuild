@@ -2090,6 +2090,25 @@
       "after": "pathfinder.cpp 0x002F6E22 MATCH; 0x002F1C5F MISSING again (the custom-allocator multiset's tree constructor, which this unit does not write yet)"
     },
     {
+      "id": "pathfinder-islinepassable-typed",
+      "rva": "0x002F1AF4",
+      "op": "add_name",
+      "name": "?IsLinePassable@Pathfinder@@QAE_NPAVObject@@HW4PathfindLayerEnum@@PBVCoord3D@@2_N33@Z",
+      "change": "add accepted name with Zero Hour's isLinePassable types: the object, a LocomotorSurfaceTypeMask (Int), and three Bools (the ledger spells the object and surfaces void * and returns int)",
+      "pin": {
+        "size": 62,
+        "role": "owned",
+        "name": "?IsLinePassable@Pathfinder@@QAEHPAX0W4PathfindLayerEnum@@PBVCoord3D@@20HH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x002F1AF4 passes its first argument to the walk block's inline constructor (copy 0x002ECD63), which stores it at +0x04, hands it to checkForMovement 0x002EA34A (Object *) and reads its template's KindOf, SlopeLimitIndex and CanPathThroughGates; the second becomes the movement check's surfaces (+0x4C); the last three are byte arguments stored as bytes (+0x1D considerTransient, +0x08, and the machine test). The result is (walk == 0). AIUpdate.cpp calls it with (getObject(), the locomotor set's valid surfaces, the layer, the position, the destination, false, true, false). The 62-byte body compiles byte-identically",
+        "verified": "verify_tu mac/cr6b pathfinder.cpp --base 7decfbf32 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "pathfinder.cpp 0x002F1AF4 MISNAMED (compiled ...PAVObject@@HW4PathfindLayerEnum@@PBVCoord3D@@2_N33@Z)",
+      "after": "pathfinder.cpp 0x002F1AF4 MATCH"
+    },
+    {
       "id": "pathfinder-islineblocked-typed",
       "rva": "0x002F1B32",
       "op": "add_name",
@@ -2107,6 +2126,25 @@
       },
       "before": "pathfinder.cpp 0x002F1B32 MISNAMED (compiled ...PAVObject@@HW4PathfindLayerEnum@@...)",
       "after": "pathfinder.cpp 0x002F1B32 MATCH"
+    },
+    {
+      "id": "pathfinder-islinepassableforoptimize-typed",
+      "rva": "0x002F1B66",
+      "op": "add_name",
+      "name": "?IsLinePassableForOptimize@Pathfinder@@QAE_NPAVObject@@HW4PathfindLayerEnum@@PBVCoord3D@@2_N@Z",
+      "change": "add accepted name with the types IsLinePassable has: the object, the surfaces (Int) and considerTransient (Bool) (the ledger spells them void * and returns int)",
+      "pin": {
+        "size": 60,
+        "role": "owned",
+        "name": "?IsLinePassableForOptimize@Pathfinder@@QAEHPAX0W4PathfindLayerEnum@@PBVCoord3D@@20@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x002F1B66 builds the same walk block as IsLinePassable 0x002F1AF4 with the same first two arguments, its sixth as the block's considerTransient byte and the constants false, true, true for the other three, and returns (walk == 0). The 60-byte body compiles byte-identically",
+        "verified": "verify_tu mac/cr6b pathfinder.cpp --base 7decfbf32 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "pathfinder.cpp 0x002F1B66 MISNAMED (compiled ...PAVObject@@HW4PathfindLayerEnum@@PBVCoord3D@@2_N@Z)",
+      "after": "pathfinder.cpp 0x002F1B66 MATCH"
     },
     {
       "id": "pathfinder-ishordemeleelinepassable-typed",

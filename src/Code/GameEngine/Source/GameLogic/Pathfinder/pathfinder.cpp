@@ -1917,7 +1917,34 @@ template Int Pathfinder::iterateCellsAlongLine<HordeMeleeLinePassableStruct>(con
 
 // FUNCTION: BFME2 0x002F18D4 size=544 name=?cellCallback@Rva002F18D4Info@@QAEHPAVPathfindCell@@0HH@Z evidence=?:placeholder tier=A
 
+inline LinePassableStruct::LinePassableStruct(Pathfinder *pathfinder, Object *obj, Int acceptableSurfaces, Bool considerTransient, Bool allowPinched, Bool machineFlag, Bool optimizing) :
+	m_pathfinder(pathfinder), m_obj(obj), m_allowPinched(allowPinched)
+{
+	Int slopeLimit = obj->getTemplate()->m_slopeLimitIndex;
+	Bool canPathThroughGates = obj->getTemplate()->m_canPathThroughGates;
+	m_moveCheck.set(acceptableSurfaces, !canPathThroughGates, slopeLimit - 1, obj->rva0028AFBB(), obj->rva0028AC62());
+	m_inBit21Cells = false;
+	m_info.moveCheck = m_moveCheck;
+	m_optimizing = optimizing;
+	m_info.considerTransient = considerTransient;
+	m_info.flags = 0xC | (obj->isKindOf(KINDOF_HERO) ? 1 : 0x10);
+	if (!machineFlag || !obj->isKindOf(KINDOF_MACHINE))
+		m_info.flags |= 2;
+	m_info.ignoreID = m_obj->getAI() ? m_obj->getAI()->getIgnoredObstacleID() : INVALID_ID;
+	if (m_obj->isKindOf(KINDOF_HORDE) || m_obj->isKindOf(KINDOF_SHIP))
+	{
+		m_info.radius = 1;
+		m_info.centerInCell = true;
+	}
+	else
+		Pathfinder::getRadiusAndCenter(m_obj, m_info.radius, m_info.centerInCell);
+}
+
 // FUNCTION: BFME2 0x002F1AF4 size=62 name=?IsLinePassable@Pathfinder@@QAEHPAX0W4PathfindLayerEnum@@PBVCoord3D@@20HH@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+Bool Pathfinder::IsLinePassable(Object *obj, Int acceptableSurfaces, PathfindLayerEnum layer, const Coord3D *startWorld, const Coord3D *endWorld, Bool considerTransient, Bool allowPinched, Bool machineFlag)
+{
+	return iterateCellsAlongLine(startWorld, endWorld, layer, &LinePassableStruct(this, obj, acceptableSurfaces, considerTransient, allowPinched, machineFlag, false)) == 0;
+}
 
 // FUNCTION: BFME2 0x002F1B32 size=52 name=?IsLineBlocked@Pathfinder@@QAE_NPAX0W4PathfindLayerEnum@@PBVCoord3D@@2@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 Bool Pathfinder::IsLineBlocked(Object *obj, Int acceptableSurfaces, PathfindLayerEnum layer, const Coord3D *startWorld, const Coord3D *endWorld)
@@ -1926,6 +1953,10 @@ Bool Pathfinder::IsLineBlocked(Object *obj, Int acceptableSurfaces, PathfindLaye
 }
 
 // FUNCTION: BFME2 0x002F1B66 size=60 name=?IsLinePassableForOptimize@Pathfinder@@QAEHPAX0W4PathfindLayerEnum@@PBVCoord3D@@20@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+Bool Pathfinder::IsLinePassableForOptimize(Object *obj, Int acceptableSurfaces, PathfindLayerEnum layer, const Coord3D *startWorld, const Coord3D *endWorld, Bool considerTransient)
+{
+	return iterateCellsAlongLine(startWorld, endWorld, layer, &LinePassableStruct(this, obj, acceptableSurfaces, considerTransient, false, true, true)) == 0;
+}
 
 // FUNCTION: BFME2 0x002F1BA2 size=51 name=?IsHordeMeleeLinePassable@Pathfinder@@QAE_NPAX0W4PathfindLayerEnum@@PBVCoord3D@@2@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 Bool Pathfinder::IsHordeMeleeLinePassable(Object *obj, Int acceptableSurfaces, PathfindLayerEnum layer, const Coord3D *startWorld, const Coord3D *endWorld)

@@ -251,10 +251,23 @@ struct FlingStruct
 	Int cellCallback(PathfindCell *from, PathfindCell *to, Int toX, Int toY);	// 0x002E7D6D (out of line, and inlined into the walk 0x002E85AD)
 };
 
+// IsLinePassable's walk block (0x60 bytes; its inline constructor's copy is 0x002ECE6A's neighbour 0x002ECD63): when
+// optimizing, a cell may not leave the bit-21 cells once in them, nor hold another unit's goal; then no fire on the
+// cell, the movement test of LineBlockedStruct, no pinched or bit-23 cell unless allowed, and the cell's own check.
 struct LinePassableStruct			// cellCallback 0x002ECE6A; IsLinePassable 0x002F1AF4, IsLinePassableForOptimize 0x002F1B66
 {
+	LinePassableStruct(Pathfinder *pathfinder, Object *obj, Int acceptableSurfaces, Bool considerTransient, Bool allowPinched, Bool machineFlag, Bool optimizing);	// inline
 	Int cellCallback(PathfindCell *from, PathfindCell *to, Int toX, Int toY);
+	Pathfinder *m_pathfinder;			// +0x00
+	Object *m_obj;					// +0x04
+	Bool m_allowPinched;				// +0x08
+	TCheckMovementInfo m_info;			// +0x0C the object's footprint
+	ICoord2D m_prevCell;				// +0x44
+	PathfindMoveCheck m_moveCheck;			// +0x4C
+	Bool m_optimizing;				// +0x5C (IsLinePassableForOptimize)
+	Bool m_inBit21Cells;				// +0x5D the walk has entered a bit-21 cell
 };
+typedef char LinePassableStructSize[(sizeof(LinePassableStruct) == 0x60) ? 1 : -1];
 // IsLineBlocked's walk block (0x58 bytes): each cell along the line must pass the movement test for the object's
 // footprint (checkForMovement, or rva002EA658 after the first cell) with no cell refused, and then the cell's own
 // movement check, except on a clear cell of the bridge layer the walk came from.
@@ -570,9 +583,11 @@ public:
 	Bool IsValidHordeMemberRegularMovement(Object *, const Coord3D *, const Coord3D *, const Coord3D *);	// 0x002f06a3 N:ledger
 	void UpdateLayer(Object *, PathfindLayerEnum);	// 0x002f11a1 N:ledger
 	Int _GetAdjacentUnits(Object *, const Coord3D *, Int *);	// 0x002f133c N:ledger
-	Bool IsLinePassable(const Object *obj, Int acceptableSurfaces, PathfindLayerEnum layer, const Coord3D *startWorld, const Coord3D *endWorld, Bool blocked, Bool allowPinched, Bool flag);	// 0x002f1af4 (Zero Hour's isLinePassable; the ledger spells the object and surfaces void *)
+	// (Zero Hour's isLinePassable; the ledger spells the object and surfaces void *) machineFlag keeps machines off the
+	// test's 0x02 flag.
+	Bool IsLinePassable(Object *obj, Int acceptableSurfaces, PathfindLayerEnum layer, const Coord3D *startWorld, const Coord3D *endWorld, Bool considerTransient, Bool allowPinched, Bool machineFlag);	// 0x002f1af4
 	Bool IsLineBlocked(Object *obj, Int acceptableSurfaces, PathfindLayerEnum layer, const Coord3D *startWorld, const Coord3D *endWorld);	// 0x002f1b32 (the ledger spells the object and surfaces void *)
-	Int IsLinePassableForOptimize(void *, void *, PathfindLayerEnum, const Coord3D *, const Coord3D *, void *);	// 0x002f1b66 N:ledger
+	Bool IsLinePassableForOptimize(Object *obj, Int acceptableSurfaces, PathfindLayerEnum layer, const Coord3D *startWorld, const Coord3D *endWorld, Bool considerTransient);	// 0x002f1b66 (the ledger spells the object, surfaces and flag void *)
 	Bool IsHordeMeleeLinePassable(Object *obj, Int acceptableSurfaces, PathfindLayerEnum layer, const Coord3D *startWorld, const Coord3D *endWorld);	// 0x002f1ba2 (the ledger spells the object and surfaces void *)
 	unsigned char bfmeWrapE6E90(void *, void *, void *, void *, void *, void *);	// 0x002f1c25 N:ledger
 	Bool adjustToPossibleDestination(Object *, const LocomotorSet &, Coord3D *);	// 0x002f287a N:ledger
