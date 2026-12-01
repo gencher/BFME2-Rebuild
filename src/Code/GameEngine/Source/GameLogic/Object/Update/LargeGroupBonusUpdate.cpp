@@ -46,6 +46,10 @@ const char *LargeGroupBonusUpdate::GetSnapshotName() const
 }
 
 // FUNCTION: BFME2 0x0049001F size=14 name=?isTrueHordeMember@HordeUpdate@@UBE_NXZ evidence=N:ledger tier=B hypothesis:cohesion
+Bool HordeUpdate::isTrueHordeMember() const
+{
+	return m_unk0x29 && m_unk0x28;
+}
 
 // FUNCTION: BFME2 0x0049002D size=4 name=?get@Rva0049002DByteField@@QBEEXZ evidence=?:placeholder tier=B hypothesis:cohesion
 

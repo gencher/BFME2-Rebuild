@@ -26,6 +26,11 @@ bool rva005B2295(const CommandButton *, const char *, int, int);
 // FUNCTION: BFME2 0x005B022A size=8 name=?enable@Rva005B022AByteOneSetter@@QAEXXZ evidence=?:placeholder tier=B hypothesis:mm1-contiguity-callers
 // FUNCTION: BFME2 0x005B0232 size=8 name=?disable@Rva005B0232ByteZeroSetter@@QAEXXZ evidence=?:placeholder tier=B hypothesis:mm1-contiguity-callers
 // FUNCTION: BFME2 0x005B023A size=15 name=?slot14@AptMyHero@@UAEXXZ evidence=N:ledger tier=B hypothesis:mm1-neighbour-class+pointers-mixed
+void AptMyHero::slot14()
+{
+	m_flag150 = true;
+	Update(0);
+}
 // FUNCTION: BFME2 0x005B0249 size=54 name=?rva005B0249@AptMyHero@@QAEXXZ evidence=X:proven (caller-this) tier=B hypothesis:mm1-contiguity-class+pointers-mixed
 // FUNCTION: BFME2 0x005B027F size=54 name=?rva005B027F@AptMyHero@@QAEXXZ evidence=X:proven (caller-this) tier=B hypothesis:mm1-contiguity-class+pointers-mixed
 // FUNCTION: BFME2 0x005B02B5 size=72 name=?rva005B02B5@AptMyHero@@QAEXXZ evidence=X:proven (caller-this) tier=B hypothesis:mm1-contiguity-class+pointers-mixed

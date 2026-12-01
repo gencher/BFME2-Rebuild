@@ -1864,6 +1864,26 @@
       "after": "Scripts.cpp 0x003B31A7 MATCH"
     },
     {
+      "id": "livingworldcampaignmanager-getcampaign-type",
+      "rva": "0x003B8BF9",
+      "op": "set_name",
+      "replace": true,
+      "name": "?GetCampaign@LivingWorldCampaignManager@@QAEPAVLivingWorldCampaign@@H@Z",
+      "change": "set name: the ledger spells the return as void*; the elements of the manager's campaign vector (+0x14) are LivingWorldCampaign objects",
+      "pin": {
+        "size": 13,
+        "role": "owned",
+        "name": "?GetCampaign@LivingWorldCampaignManager@@QAEPAXH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "ParseLivingWorldCampaignBlock 0x0052D04E constructs a LivingWorldCampaign (0x0052CF0F) and hands it to the manager held in the global at 0x00E02D6C (call 0x00689218 with that global in ecx); StartNewCampaign 0x003B8C06 loads the same +0x14 vector elements and passes them as this to the campaign's own members; 0x00522434 calls GetCampaign on the same global",
+        "verified": "verify_tu laptop/t3 LivingWorldCampaignManager.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "LivingWorldCampaignManager.cpp 0x003B8BF9 MISNAMED once GetCampaign returns LivingWorldCampaign*",
+      "after": "0x003B8BF9 MATCH"
+    },
+    {
       "id": "livingworldregion-canbuildbuilding-plot",
       "rva": "0x003F07E5",
       "op": "add_name",
