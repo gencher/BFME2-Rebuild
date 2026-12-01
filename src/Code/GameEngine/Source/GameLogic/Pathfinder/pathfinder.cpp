@@ -2052,6 +2052,32 @@ template Int Pathfinder::iterateCellsAlongLine<GroundPathPassableStruct>(const C
 // FUNCTION: BFME2 0x002EF116 size=256 name=?iterateCellsAlongLine@Pathfinder@@AAEHPBUICoord2D@@0W4PathfindLayerEnum@@PAURva002ED15AInfo@@@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x002EF2A6 size=307 name=?AdjustLayer@Pathfinder@@QAEXPAVObject@@@Z evidence=N:ledger tier=A
+// Puts the object on the layer under it: the layer of its footprint cell when that layer's surface is more than 10
+// above the object, then the first bridge layer in use whose cell there is passable and whose surface is within
+// 10 of the object's height.
+void Pathfinder::AdjustLayer(Object *obj)
+{
+	PathfindLayerEnum layer = (PathfindLayerEnum)obj->rva0028B511();
+	PathfindCell *cell = getCellForObject(obj);
+	Coord3D pos = *obj->getPosition();
+	if (cell == NULL || cell->getLayer() == (UnsignedInt)layer)
+		return;
+	if (pos.z + 10.0f < TheTerrainLogic->getLayerHeight(pos.x, pos.y, (PathfindLayerEnum)cell->getLayer()))
+		obj->setLayer((PathfindLayerEnum)cell->getLayer());
+	for (Int i = 2; i <= LAYER_LAST; i++)
+	{
+		if (!m_layers[i].isInUse())
+			continue;
+		PathfindCell *layerCell = getCell((PathfindLayerEnum)i, &pos);
+		if (layerCell == NULL || layerCell->getLayer() != (UnsignedInt)i || layerCell->getType() == PathfindCell::CELL_BRIDGE_IMPASSABLE)
+			continue;
+		if (fabs(TheTerrainLogic->getLayerHeight(pos.x, pos.y, (PathfindLayerEnum)i) - pos.z) < 10.0f)
+		{
+			obj->setLayer((PathfindLayerEnum)i);
+			return;
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x002EF3D9 size=21 name=?rva002EF3D9@Rva002EF3D9Host@@QAEHPADH@Z evidence=?:placeholder tier=A
 Int Pathfinder::getOverlapUnits(Object *obj, Int *units)
