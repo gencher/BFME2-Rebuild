@@ -20,6 +20,7 @@
 #include "Common/GameLOD.h"
 #include "Common/GameAudio.h"
 #include "Common/AudioEventInfo.h"
+#include "GameClient/ProjectedShadowManager.h"
 extern "C" __declspec(dllimport) long __stdcall InterlockedDecrement(volatile long *);
 
 // Set when the audio events were reloaded; read and cleared by vslot05.
@@ -362,6 +363,10 @@ unsigned __stdcall streamingFileOpen(const char *fileName, unsigned *fileHandle)
 }
 
 // FUNCTION: BFME2 0x000518E0 size=12 name=?Rva000518E0Thunk@@YGXPAX@Z evidence=?:placeholder tier=A
+void W3DShadowManager::removeShadow(Shadow *shadow)
+{
+	shadow->release();
+}
 
 // FUNCTION: BFME2 0x000518EC size=20 name=?rva006963B0ForwardSlot5@@YGHPAURva006963B0Receiver@@HH@Z evidence=?:placeholder tier=A
 

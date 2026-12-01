@@ -703,6 +703,5 @@ bool isValidMap(AsciiString mapName, bool isMultiplayer)
 		if (isMultiplayer == it->second.m_isMultiplayer)
 			return true;
 	}
-
 	return false;
 }
