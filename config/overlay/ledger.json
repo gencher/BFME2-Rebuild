@@ -4472,6 +4472,63 @@
       },
       "before": "pathfinder.cpp 0x002E6E6C MISNAMED (compiled ?isGroundOrBridgeLayer@@YA_NH@Z); 0x002ECAFF WRONG_REFERENCE through it",
       "after": "pathfinder.cpp 0x002E6E6C MATCH; 0x002ECAFF MATCH"
+    },
+    {
+      "id": "pathfinder-iteratecells-coord3d-viewattackblocked",
+      "rva": "0x002F30B0",
+      "op": "add_name",
+      "name": "??$iterateCellsAlongLine@UViewAttackBlockedStruct@@@Pathfinder@@QAEHPBVCoord3D@@0W4PathfindLayerEnum@@PAUViewAttackBlockedStruct@@@Z",
+      "change": "add accepted name: the Coord3D overload of the cell walk is the same member template as its ICoord2D overload, instantiated for ViewAttackBlockedStruct; the ledger spells it as a non-template member over the placeholder type Rva002F18D4Info",
+      "pin": {
+        "size": 63,
+        "role": "owned",
+        "name": "?iterateCellsAlongLine@Pathfinder@@QAEHPBVCoord3D@@0W4PathfindLayerEnum@@PAURva002F18D4Info@@@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "the 63-byte body converts both ends with worldToCell (0x002E7875) and calls the ICoord2D walk of the same block type at 0x002F1F3F, whose overlay entry names it the ViewAttackBlockedStruct instance; the compiled template instance is byte-identical and its call resolves to that row. The name is not listed at any other RVA",
+        "verified": "verify_tu mac/cr6c pathfinder.cpp --base c79a5dd76 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "MISSING",
+      "after": "MATCH"
+    },
+    {
+      "id": "pathfinder-iteratecells-coord3d-segmentintersects",
+      "rva": "0x002F30EF",
+      "op": "add_name",
+      "name": "??$iterateCellsAlongLine@UsegmentIntersectsStruct@@@Pathfinder@@QAEHPBVCoord3D@@0W4PathfindLayerEnum@@PAUsegmentIntersectsStruct@@@Z",
+      "change": "add accepted name: the Coord3D overload of the cell walk is the same member template as its ICoord2D overload, instantiated for segmentIntersectsStruct; the ledger spells it as a non-template member over the placeholder type Rva002F1BD5Info",
+      "pin": {
+        "size": 63,
+        "role": "owned",
+        "name": "?iterateCellsAlongLine@Pathfinder@@QAEHPBVCoord3D@@0W4PathfindLayerEnum@@PAURva002F1BD5Info@@@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "the 63-byte body converts both ends with worldToCell (0x002E7875) and calls the ICoord2D walk of the same block type at 0x002F203F, whose overlay entry names it the segmentIntersectsStruct instance; the compiled template instance is byte-identical and its call resolves to that row. The name is not listed at any other RVA",
+        "verified": "verify_tu mac/cr6c pathfinder.cpp --base c79a5dd76 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "MISSING",
+      "after": "MATCH"
+    },
+    {
+      "id": "pathfinder-iteratecells-coord3d-approachtotarget",
+      "rva": "0x002F9578",
+      "op": "add_name",
+      "name": "??$iterateCellsAlongLine@UApproachToTargetStruct@@@Pathfinder@@QAEHPBVCoord3D@@0W4PathfindLayerEnum@@PAUApproachToTargetStruct@@@Z",
+      "change": "add accepted name: the Coord3D overload of the cell walk is the same member template as its ICoord2D overload, instantiated for ApproachToTargetStruct; the ledger spells it as a non-template member over the placeholder type Rva002F4D8BInfo",
+      "pin": {
+        "size": 63,
+        "role": "owned",
+        "name": "?iterateCellsAlongLine@Pathfinder@@QAEHPBVCoord3D@@0W4PathfindLayerEnum@@PAURva002F4D8BInfo@@@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "the 63-byte body converts both ends with worldToCell (0x002E7875) and calls the ICoord2D walk of the same block type at 0x002F6C22, whose overlay entry names it the ApproachToTargetStruct instance; the compiled template instance is byte-identical and its call resolves to that row. The name is not listed at any other RVA",
+        "verified": "verify_tu mac/cr6c pathfinder.cpp --base c79a5dd76 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "MISSING",
+      "after": "MATCH"
     }
   ]
 }

@@ -2254,6 +2254,20 @@ Bool Pathfinder::IsHordeMeleeLinePassable(Object *obj, Int acceptableSurfaces, P
 }
 
 // FUNCTION: BFME2 0x002F1BD5 size=80 name=?cellCallback@Rva002F1BD5Info@@QAEHPAVPathfindCell@@0HH@Z evidence=?:placeholder tier=A
+// (Zero Hour's segmentIntersectsBuildingCallback) without Zero Hour's test of the cell itself.
+Int segmentIntersectsStruct::cellCallback(PathfindCell *from, PathfindCell *to, Int toX, Int toY)
+{
+	if (to->getType() == PathfindCell::CELL_OBSTACLE)
+	{
+		Object *obj = TheGameLogic->findObjectByID(to->getObstacleID());
+		if (obj && obj->isKindOf(KINDOF_AIRCRAFT_PATH_AROUND) && obj->getID() != ignoreBuilding)
+		{
+			theTallBuilding = obj;
+			return 1;
+		}
+	}
+	return 0;
+}
 
 // FUNCTION: BFME2 0x002F1C25 size=48 name=?bfmeWrapE6E90@Pathfinder@@QAEEPAX00000@Z evidence=N:ledger tier=A
 Bool Pathfinder::checkDestination(Object *obj, Int cellX, Int cellY, PathfindLayerEnum layer, Int radius, Bool centerInCell)

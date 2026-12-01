@@ -300,9 +300,13 @@ struct ViewAttackBlockedStruct			// cellCallback 0x002F18D4; isAttackViewBlocked
 {
 	Int cellCallback(PathfindCell *from, PathfindCell *to, Int toX, Int toY);
 };
+// The tall-building segment test's walk block (Zero Hour's segmentIntersectsStruct): the walk stops on an obstacle
+// cell whose object paths aircraft around it, other than the ignored one, and records it.
 struct segmentIntersectsStruct			// cellCallback 0x002F1BD5; the tall-building segment test 0x002F3392
 {
 	Int cellCallback(PathfindCell *from, PathfindCell *to, Int toX, Int toY);
+	Object *theTallBuilding;			// +0x00 (Zero Hour name) the building found
+	ObjectID ignoreBuilding;			// +0x04 (Zero Hour name)
 };
 struct ApproachToTargetStruct			// cellCallback 0x002F4D8B; CanApproachToTarget 0x002FA2DC
 {
