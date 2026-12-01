@@ -389,8 +389,26 @@ void AIGroup::rva0036D6B4()
 // FUNCTION: BFME2 0x0036D7A6 size=95 name=?removeInvalidObjectsFromGroup@AIGroup@@QAE_NPAURva0036D7A6Outer@@@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x0036D805 size=50 name=?rva0036D805@AIGroup@@QAEXH@Z evidence=?:placeholder tier=A
+void AIGroup::rva0036D805(CommandSourceType cmdSource)
+{
+	for (_STL::list<Object *>::iterator i = m_memberList.begin(); i != m_memberList.end(); ++i)
+	{
+		ContainModuleInterface *contain = (*i)->getContain();
+		if (contain)
+			contain->containSlot34(cmdSource);
+	}
+}
 
 // FUNCTION: BFME2 0x0036D837 size=50 name=?rva0036D837@AIGroup@@QAEXH@Z evidence=?:placeholder tier=A
+void AIGroup::rva0036D837(CommandSourceType cmdSource)
+{
+	for (_STL::list<Object *>::iterator i = m_memberList.begin(); i != m_memberList.end(); ++i)
+	{
+		ContainModuleInterface *contain = (*i)->getContain();
+		if (contain)
+			contain->containSlot35(cmdSource);
+	}
+}
 
 // FUNCTION: BFME2 0x0036D869 size=409 name=?groupDoSpecialPower@AIGroup@@QAE_NIIH@Z evidence=N:ledger tier=A
 
@@ -424,10 +442,29 @@ void AIGroup::rva0036DBBA(Int unused, Int command, UnsignedInt frames)
 }
 
 // FUNCTION: BFME2 0x0036DC1D size=41 name=?rva0036DC1D@AIGroup@@QAEXW4ModelConditionFlagType@@I@Z evidence=?:placeholder tier=A
+void AIGroup::rva0036DC1D(ModelConditionFlagType flag, UnsignedInt frames)
+{
+	for (_STL::list<Object *>::iterator i = m_memberList.begin(); i != m_memberList.end(); ++i)
+		(*i)->setSpecialModelConditionState(flag, frames);
+}
 
 // FUNCTION: BFME2 0x0036DC46 size=41 name=?rva0036DC46@Rva0036ListOwner@@QAEXH@Z evidence=?:placeholder tier=A
+// Zero Hour's groupSell: the iterator moves on before the call, because selling removes the object from the group.
+void AIGroup::groupSell(CommandSourceType cmdSource)
+{
+	for (_STL::list<Object *>::iterator i = m_memberList.begin(); i != m_memberList.end(); /* empty */)
+		TheBuildAssistant->sellObject(*i++);
+}
 
 // FUNCTION: BFME2 0x0036DC6F size=30 name=?rva0036DC6F@AIGroup@@QAEXHH@Z evidence=?:placeholder tier=A
+void AIGroup::rva0036DC6F(Object *victim, CommandSourceType cmdSource)
+{
+	if (m_memberList.empty())
+		return;
+	BloodthirstyUpdateInterface *bloodthirsty = m_memberList.front()->rva0028C1A9();
+	if (bloodthirsty)
+		bloodthirsty->sacrificeHorde(victim, cmdSource);
+}
 
 // FUNCTION: BFME2 0x0036DC8D size=43 name=?groupDoCommandButton@AIGroup@@QAEXPBVCommandButton@@W4CommandSourceType@@@Z evidence=N:ledger tier=A
 void AIGroup::groupDoCommandButton(const CommandButton *button, CommandSourceType cmdSource)
@@ -487,6 +524,11 @@ Bool AIGroup::setWeaponLockForGroup(WeaponSlotType weaponSlot, WeaponLockType lo
 }
 
 // FUNCTION: BFME2 0x0036DDCD size=37 name=?rva0036DDCD@AIGroup@@QAEXH@Z evidence=?:placeholder tier=A
+void AIGroup::rva0036DDCD(Int value)
+{
+	for (_STL::list<Object *>::iterator i = m_memberList.begin(); i != m_memberList.end(); ++i)
+		(*i)->rva0028C20F(value);
+}
 
 // FUNCTION: BFME2 0x0036DDF2 size=37 name=?releaseWeaponLockForGroup@AIGroup@@QAEXW4WeaponLockType@@@Z evidence=N:ledger tier=A
 void AIGroup::releaseWeaponLockForGroup(WeaponLockType lock)
@@ -512,6 +554,17 @@ void AIGroup::setWeaponSetFlag(WeaponSetType wst)
 // FUNCTION: BFME2 0x0036DE89 size=139 name=?queueUpgrade@AIGroup@@QAEXPBVUpgradeTemplate@@@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x0036DF14 size=57 name=?rva0036DF14@AIGroup@@QAEXPBVUpgradeTemplate@@@Z evidence=?:placeholder tier=A
+void AIGroup::cancelUpgrade(const UpgradeTemplate *upgrade)
+{
+	if (!upgrade)
+		return;
+	for (_STL::list<Object *>::iterator i = m_memberList.begin(); i != m_memberList.end(); ++i)
+	{
+		ProductionUpdateInterface *pu = (*i)->getProductionUpdateInterface(false);
+		if (pu)
+			pu->cancelUpgrade(upgrade);
+	}
+}
 
 // FUNCTION: BFME2 0x0036DF4D size=69 name=?isIdle@AIGroup@@QBE_NXZ evidence=N:ledger tier=A
 Bool AIGroup::isIdle() const
@@ -619,8 +672,34 @@ Object *AIGroup::getCommandButtonSourceObject(GUICommandType type)
 }
 
 // FUNCTION: BFME2 0x0036E1F7 size=56 name=?groupOverrideSpecialPowerDestination@Rva0036E1F7@@QAEXHHH@Z evidence=?:placeholder tier=A
+void AIGroup::groupOverrideSpecialPowerDestination(SpecialPowerType spType, const Coord3D *loc, CommandSourceType cmdSource)
+{
+	for (_STL::list<Object *>::iterator i = m_memberList.begin(); i != m_memberList.end(); ++i)
+	{
+		Object *obj = (*i);
+		if (obj)
+		{
+			SpecialPowerUpdateInterface *spuInterface = obj->rva0028BD5D(spType);
+			if (spuInterface)
+				spuInterface->setSpecialPowerOverridableDestination(loc);
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x0036E22F size=58 name=?bfmeVisitABG@BfmeHostABG@@QAEXPAX0@Z evidence=N:ledger tier=A
+// The first member with a controlling player does the index-th REVIVE button of its command set.
+void AIGroup::doReviveCommandButton(Int index, CommandSourceType cmdSource)
+{
+	for (_STL::list<Object *>::iterator i = m_memberList.begin(); i != m_memberList.end(); ++i)
+	{
+		Object *obj = *i;
+		if (obj->getControllingPlayer())
+		{
+			obj->doReviveCommandButton(index, cmdSource);
+			return;
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x0036E269 size=62 name=?groupChangeStance@AIGroup@@QAEXH@Z evidence=N:ledger tier=A
 void AIGroup::groupChangeStance(Int stance)
@@ -649,6 +728,15 @@ void AIGroup::setSequentialScriptOnMembers(SequentialScript *script, Int flag)
 }
 
 // FUNCTION: BFME2 0x0036E2E2 size=44 name=?rva0036E2E2@AIGroup@@QAEX_N@Z evidence=?:placeholder tier=A
+void AIGroup::setMembersWaiting(Bool waiting)
+{
+	for (_STL::list<Object *>::iterator i = m_memberList.begin(); i != m_memberList.end(); ++i)
+	{
+		AIUpdateInterface *ai = (*i)->getAI();
+		if (ai)
+			ai->m_scriptTracker.setWaiting(waiting);
+	}
+}
 
 // FUNCTION: BFME2 0x0036E333 size=19 name=?getSpeed@AIGroup@@QAEMXZ evidence=N:ledger tier=A
 Real AIGroup::getSpeed()
@@ -659,6 +747,10 @@ Real AIGroup::getSpeed()
 }
 
 // FUNCTION: BFME2 0x0036E346 size=17 name=?rva0036E346@Rva0036E346@@QAEHXZ evidence=?:placeholder tier=A
+Int AIGroup::getCount()
+{
+	return m_memberList.size();
+}
 
 // FUNCTION: BFME2 0x0036E357 size=111 name=?rva0036E357@AIGroup@@QAE_NXZ evidence=?:placeholder tier=A
 
@@ -1606,6 +1698,14 @@ void AIGroup::groupOneRing()
 // FUNCTION: BFME2 0x00372BB9 size=76 name=?rva00372BB9@AIGroup@@QAEXPBXH@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x00372C05 size=29 name=?rva00372C05@AIGroup@@QAEXXZ evidence=?:placeholder tier=A
+void AIGroup::rva00372C05()
+{
+	if (!isIdle())
+	{
+		cohereMoveSpeed();
+		cohereAttackState();
+	}
+}
 
 // FUNCTION: BFME2 0x00372C22 size=82 name=?groupGatherAndMoveInFormationToPosition@BfmeC986@@QAEXHHHH@Z evidence=N:ledger tier=A
 
