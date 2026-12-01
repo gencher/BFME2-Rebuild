@@ -187,6 +187,7 @@ public:
 	// 0x0023DCCE (placeholder row): inline in retail (a COMDAT in GameLogic's unit, expanded by its caller 0x002423E3;
 	// defined in GameLogic.cpp until GameLogic.h can include GlobalData.h); LinearCampaign's mission start and LivingWorldLogic 0x002B36F3 call it on TheGameLogic.
 	void setMissionOpening(const AsciiString &opening, const OpaqueRefElement4 &ref, const OpaqueRefElement4 &voice);
+	Bool isLivingWorldBattle();	// a War of the Ring battle runs (+0x114 is 3 while the living world logic is active)
 	void rva0023DA4E();	// 0x0023DA4E: clearGameData(false, true) when the living-world query 0x002B3669 holds, else LivingWorldTacticalBattleComplete
 	void startNewGame(Bool fromSave);	// 0x00248558
 	void loadMapINI(AsciiString mapName);	// 0x0023E3CE

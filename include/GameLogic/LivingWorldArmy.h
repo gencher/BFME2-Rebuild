@@ -3,17 +3,21 @@
 // constructor call in 0x0031A953.
 #pragma once
 
+#include "Common/AsciiString.h"
 #include "Common/GameAudio.h"
 #include "Common/Snapshot.h"
 #include "GameLogic/LivingWorldTurnObserver.h"
 
 class ArmySummary;
+class SpawnArmy;
+class Coord2D;
 class LivingWorldRegion;
 class LivingWorldPlayer;
 
 class LivingWorldArmy : public Snapshot, public LivingWorldTurnObserver
 {
 public:
+	LivingWorldArmy(Int id, SpawnArmy *spawnArmy, LivingWorldPlayer *player);
 	virtual ~LivingWorldArmy();						// deleting slot 0x0031A00E
 	virtual void loadPostProcess();
 	virtual const char *GetSnapshotName() const;
@@ -29,8 +33,15 @@ public:
 	bool isOwnedBy(const LivingWorldPlayer *player);				// 0x00318CEB
 	bool isOwnedBy(Int playerID);						// 0x00318D05
 	void rva00318C05(bool flag);
+	void setPlayerControl(Bool controlled);				// the +0x58 flag: LivingWorldLogic::spawnArmy sets it, spawnCity clears it
+	void endTurn();							// end-of-turn refresh of the army and its icon
+	void initiateMove(const Coord2D &position, LivingWorldRegion *region, Int flags);
+	void startMoveToTarget();						// starts moving when the target position differs from the position
+	void registerInRegion();						// adds the army to its region's list of present armies
 
-	unsigned char m_unk0x08[0x20 - 0x08];					// +0x08 begins with the 0x330757 listener member
+	unsigned char m_unk0x08[0x18 - 0x08];					// +0x08 begins with the 0x330757 listener member
+	AsciiString m_heroTemplateName;						// +0x18, SpawnArmy's HeroTemplateName
+	AsciiString m_scriptingName;						// +0x1C, SpawnArmy's ScriptingName
 	Int m_id;								// +0x20, LivingWorldLogic::findCityArmy 0x002B3187
 	unsigned char m_unk0x24[0x44 - 0x24];
 	Real m_posX;								// +0x44, getRegion 0x00318C32
@@ -39,7 +50,9 @@ public:
 	Int m_ownerPlayerID;							// +0x54, isOwnedBy 0x00318CEB and setter 0x0031911F
 	unsigned char m_unk0x58[0x60 - 0x58];
 	AudioHandle m_soundHandle;						// +0x60, removed by stopSound 0x00318BEB
-	unsigned char m_unk0x64[0x78 - 0x64];
+	unsigned char m_unk0x64[0x75 - 0x64];
+	Bool m_destroyPending;							// +0x75, set once LivingWorldLogic queues the army for destruction
+	unsigned char m_unk0x76[0x78 - 0x76];
 	ArmySummary *m_summary;							// +0x78, passed to 0x0023D007 by removeArmy; GetEntry receiver
 	unsigned char m_unk0x7C[0x8C - 0x7C];
 	LivingWorldRegion *m_region;						// +0x8C, cached by getRegion 0x00318C32

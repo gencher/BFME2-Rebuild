@@ -8,6 +8,7 @@
 
 struct ICoord2D;
 class LivingWorldListener;
+class LivingWorldRegion;
 class Vector2;
 class Vector3;
 
@@ -66,6 +67,8 @@ public:
 	virtual Int unknownSlot42() const = 0;	// leaf 0x003F3FD2
 
 	void rva002BED10();	// LivingWorldLogic::reset calls it
+	void zoomToRegion(LivingWorldRegion *region);
+	Bool isCameraMoving();	// the camera transition runs, or the manager's flag at +0x2C0 is set
 
 	struct Pair
 	{

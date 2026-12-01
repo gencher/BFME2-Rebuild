@@ -25,6 +25,9 @@ public:
     static void ParseLivingWorldCampaignBlock(INI *ini);
     virtual const char *GetSnapshotName() const;
 
+    UnsignedInt getStartingCashRTS() const { return m_startingCashRTS; }
+    UnsignedInt getStartingCashRTSWithFort() const { return m_startingCashRTSWithFort; }
+
 protected:
     virtual void loadPostProcess() {} // slot 1, native 0x000B3FD0
     virtual void xfer(Xfer *xfer);
