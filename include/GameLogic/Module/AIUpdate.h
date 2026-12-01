@@ -47,6 +47,7 @@
 #include "GameLogic/TurretAI.h"
 #include "Common/AsciiString.h"
 #include <stddef.h>
+#include <float.h>
 #include <map>
 #include <vector>
 
@@ -68,6 +69,11 @@ class TurretAI;
 class AIStateMachine;
 class Rva00263404Source;
 class AttackPriorityInfo;
+class Thing;
+
+// Free helpers of AIUpdate.cpp (the ledger's placeholder names); the collision response asks them.
+Bool Rva002629EACheck(const Thing *a, const Thing *b);
+Bool Rva00264237Check(const Coord3D *pos, const Coord3D *goal);	// pos lies within a short distance of goal in x and y
 class PathfindServicesInterface;
 class DozerAIInterface;
 class WorkerAIInterface;
@@ -236,6 +242,9 @@ public:
 	Int rva00265143();						// the goal path's point count in two particular machine states, else 0
 	void setLocomotorUpgrade(Bool set);	// 0x00262804 (Zero Hour's name; placeholder row): stores m_upgradedLocomotors and re-chooses the normal set (slot 142) when the normal or upgraded set is current
 	Bool isMoving() const;					// 0x00264688
+	UnsignedInt rva0026417F(Bool flag);	// the collision priority: 100 for infantry, ten per rank, five for one more kind
+	Bool rva002641BA();
+	Bool rva0026CF11(Object *other);		// the collision response with another AI unit; true when blocked too long
 	void restartWaypointPath();				// 0x0026293E
 	void setDesiredSpeed(Real speed);	// 0x002628F9 (+0x44 m_desiredSpeed; role name on a placeholder-class row)
 	ObjectID getIgnoredObstacleID() const;	// 0x0006E009 (+0x164 m_ignoreObstacleID; role name on a placeholder row)
@@ -253,7 +262,7 @@ public:
 
 	// The map's other evidenced non-virtual members, with their decorated signatures.
 	static Module *friend_newModuleInstance(Thing *, const ModuleData *);	// 0x0024bdb7 N:ledger
-	void setFinalPosition(const Coord3D *);	// 0x002622e9 N:ledger
+	void setFinalPosition(const Coord3D *pos) { m_unk0x180 = *pos; m_unk0x3B0 = false; }	// Zero Hour's inline (computePath expands it)
 	void setIgnoreCollisionTime(Int);	// 0x00262318 N:ledger
 	void setTurretTargetObject(WhichTurretType, Object *, Bool);	// 0x002625e6 N:ledger
 	Object *getTurretTargetObject(WhichTurretType);	// 0x00262605 N:ledger
@@ -374,6 +383,9 @@ protected:
 
 	// Primary slots 13-153.
 protected:
+	// Zero Hour's aiDoCommand targets; BFME 2's virtuals take an extra Real, which these forwarders fill with FLT_MAX.
+	void privateMoveToPosition(const Coord3D *pos, CommandSourceType cmdSource) { privateMoveToPosition(pos, FLT_MAX, cmdSource); }
+	void privateAttackMoveToPosition(const Coord3D *pos, Int maxShotsToFire, CommandSourceType cmdSource) { privateAttackMoveToPositionAndOrientation(pos, FLT_MAX, maxShotsToFire, cmdSource); }
 	virtual void privateMoveToPosition(const Coord3D *, Real, CommandSourceType);	// slot 13, N:ledger ?privateMoveToPosition@AIUpdateInterface@@MAEXPBUCoord3D@@MW4CommandSourceType@@@Z
 	virtual void privateAttackMoveToPositionAndOrientation(const Coord3D *, Real, Int, CommandSourceType);	// slot 14, N:ledger ?privateAttackMoveToPositionAndOrientation@AIUpdateInterface@@MAEXPBUCoord3D@@MHW4CommandSourceType@@@Z
 	virtual void bfmePrivateCommand01(Object *, CommandSourceType);	// slot 15, N:ledger ?bfmePrivateCommand01@AIUpdateInterface@@MAEXPAVObject@@W4CommandSourceType@@@Z
@@ -585,7 +597,7 @@ public:
 	UnsignedInt m_unk0x160;						// +0x160, constructor zero, not xfer'd
 	ObjectID m_ignoreObstacleID;				// +0x164
 	Real m_pathExtraDistance;					// +0x168
-	UnsignedInt m_unk0x16C;						// +0x16C
+	Int m_unk0x16C;								// +0x16C, Zero Hour's m_blockedFrames (signed: the collision response divides and compares it signed)
 	Real m_unk0x170;							// +0x170
 	Real m_unk0x174;							// +0x174, constant 0x00BF9060
 	UnsignedInt m_unk0x178;						// +0x178

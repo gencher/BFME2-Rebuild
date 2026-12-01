@@ -42,6 +42,12 @@ enum PathfindLayerEnum
 	LAYER_LAST = 15
 };
 
+class Object;
+class Coord3D;
+// Free pathfinding helpers (the ledger's placeholder names).
+Bool Rva001E3679(Int layer);					// the layer is one of the bridge layers (2 to 15)
+Int Rva002EDE5B(Object *obj, Coord3D *pos);	// snaps pos for obj (Zero Hour's Pathfinder::snapPosition, without the pathfinder)
+
 // PathfindServicesInterface: Pathfinder's primary base. The table at VA
 // 0x00C05408 (ctor 0x002F6E22 stores it at +0) has seven slots, in order
 // 0x002FD344 FindPath, 0x002FA3F1 FindClosestPath, 0x002FAD13 FindAttackPath,
@@ -315,7 +321,7 @@ public:
 	Bool IsValidHordeMemberRegularMovement(Object *, const Coord3D *, const Coord3D *, const Coord3D *);	// 0x002f06a3 N:ledger
 	void UpdateLayer(Object *, PathfindLayerEnum);	// 0x002f11a1 N:ledger
 	Int _GetAdjacentUnits(Object *, const Coord3D *, Int *);	// 0x002f133c N:ledger
-	Int IsLinePassable(void *, void *, PathfindLayerEnum, const Coord3D *, const Coord3D *, void *, Int, Int);	// 0x002f1af4 N:ledger
+	Bool IsLinePassable(const Object *obj, Int acceptableSurfaces, PathfindLayerEnum layer, const Coord3D *startWorld, const Coord3D *endWorld, Bool blocked, Bool allowPinched, Bool flag);	// 0x002f1af4 (Zero Hour's isLinePassable; the ledger spells the object and surfaces void *)
 	Bool IsLineBlocked(void *, void *, PathfindLayerEnum, const Coord3D *, const Coord3D *);	// 0x002f1b32 N:ledger
 	Int IsLinePassableForOptimize(void *, void *, PathfindLayerEnum, const Coord3D *, const Coord3D *, void *);	// 0x002f1b66 N:ledger
 	Bool IsHordeMeleeLinePassable(void *, void *, PathfindLayerEnum, const Coord3D *, const Coord3D *);	// 0x002f1ba2 N:ledger

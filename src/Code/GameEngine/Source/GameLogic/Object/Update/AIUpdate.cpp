@@ -50,6 +50,7 @@
 #include "GameLogic/Weapon.h"
 #include "GameLogic/TerrainLogic.h"
 #include "GameLogic/Path.h"
+#include "GameLogic/PathNode.h"
 #include "GameLogic/AI.h"
 #include "GameLogic/AIPathfind.h"
 #include "GameLogic/Module/ContainModule.h"
@@ -73,6 +74,9 @@
 #include "GameClient/PickAndPlayInfo.h"
 #include "GameClient/CommandXlat.h"
 #include "GameLogic/TurretAI.h"
+#include "GameLogic/Module/StancesBehavior.h"
+#include "GameLogic/Module/BloodthirstyUpdate.h"
+#include "GameLogic/TimingLog.h"
 
 // AIStateMachine state IDs the command handlers set (the numbers retail passes to setState).
 enum
@@ -102,11 +106,7 @@ extern GameLogic *TheGameLogic;
 // Edges: left=unknown-rows right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:Z, hypothesis:name:invented
 // FUNCTION: BFME2 0x002622E9 size=27 name=?setFinalPosition@AIUpdateInterface@@QAEXPBVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=B hypothesis:name:invented
-void AIUpdateInterface::setFinalPosition(const Coord3D *pos)
-{
-	m_unk0x180 = *pos;
-	m_unk0x3B0 = false;
-}
+// setFinalPosition is a header inline (Module/AIUpdate.h); this row is its out-of-line copy.
 
 // FUNCTION: BFME2 0x00262304 size=7 name=?get@Rva00262304ByteField@@QBEEXZ evidence=?:placeholder tier=B hypothesis:Z
 
@@ -2035,9 +2035,449 @@ void AIUpdateInterface::moveThroughPortalWithMicropath(const Coord3D *start, con
 
 // FUNCTION: BFME2 0x00265C5B size=432 name=?computeQuickPath@AIUpdateInterface@@QAE_NPBVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
+// The critter desync traces: a line to the logic random log while the trace is on, and the path state after it.
+#define CRITTER_TRACE(text) \
+	if (g_bfmeCritterDesyncLog && theLogicRandomLogFile) { theLogicRandomLogFile->addLine(text); }
+#define CRITTER_DETAIL() \
+	if (theLogicRandomLogFile) { theLogicRandomLogFile->addLine("m_path=%s, m_locomotorSet=%s, destination=%g,%g,%g", \
+		m_path ? "VALID" : "NULL", m_locomotorSet.m_unk0x18.str(), destination->x, destination->y, destination->z); }
+#define CRITTER_NEWDETAIL() \
+	if (theLogicRandomLogFile) { theLogicRandomLogFile->addLine("m_path=%s, theNewPath=%s, m_locomotorSet=%s, destination=%g,%g,%g", \
+		m_path ? "VALID" : "NULL", theNewPath ? "VALID" : "NULL", m_locomotorSet.m_unk0x18.str(), destination->x, destination->y, destination->z); }
+#define CRITTER_TRACEDETAIL(text) \
+	if (g_bfmeCritterDesyncLog && theLogicRandomLogFile) { theLogicRandomLogFile->addLine(text); CRITTER_DETAIL(); }
+#define CRITTER_TRACENEW(text) \
+	if (g_bfmeCritterDesyncLog && theLogicRandomLogFile) { theLogicRandomLogFile->addLine(text); CRITTER_NEWDETAIL(); }
+
 // FUNCTION: BFME2 0x00265E0B size=3223 name=?computePath@AIUpdateInterface@@QAE_NPAVPathfindServicesInterface@@PAVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+// Zero Hour's computePath with BFME 2's portal check, critter desync traces and ally pushing.
+Bool AIUpdateInterface::computePath(PathfindServicesInterface *pathServices, Coord3D *destination)
+{
+	CRITTER_TRACE("CritterDesync: ComputePath43");
+	{
+		Object *obj = getObject();
+		if (g_bfmeCritterDesyncLog)
+		{
+			if (theLogicRandomLogFile)
+				theLogicRandomLogFile->addLine("CritterDesync:  Object %s(%d) called AIUpdateInterface::computePath()",
+					obj->getTemplate()->getName().str(), obj->getID());
+			CRITTER_DETAIL();
+		}
+	}
+
+	if (m_path)
+	{
+		Rva003642DFResult ahead = m_path->rva00364521(m_curLocomotor);
+		if (ahead.rva001E3511() != 0x7FFFFFFF)
+		{
+			m_unk0x160 = TheGameLogic->getFrame();
+			m_unk0x16C = 0;
+			m_unk0x3B8 = false;
+			CRITTER_TRACEDETAIL("CritterDesync:  return true because of portal.");
+			return true;
+		}
+	}
+
+	if (m_unk0x16C <= 0)
+	{
+		CRITTER_TRACEDETAIL("CritterDesync:  path destroyed.");
+		destroyPath();
+	}
+
+	if (canComputeQuickPath())
+	{
+		if (computeQuickPath(destination))
+		{
+			CRITTER_TRACEDETAIL("CritterDesync:  computeQuickPath1 returned TRUE.");
+			return true;
+		}
+		else
+		{
+			CRITTER_TRACEDETAIL("CritterDesync:  computeQuickPath1 returned FALSE.");
+			return false;
+		}
+	}
+
+	CRITTER_TRACEDETAIL("CritterDesync:  m_retryPath cleared.");
+	m_unk0x3C0 = false;
+
+	// If the destination is outside the map, don't pathfind.
+	Region3D extent;
+	TheTerrainLogic->getMaximumPathfindExtent(&extent);
+	if (!extent.isInRegionNoZ(destination))
+	{
+		// If we're also off the map, we can just quickpath.
+		Coord3D pos = *getObject()->getPosition();
+		if (!extent.isInRegionNoZ(&pos))
+		{
+			if (computeQuickPath(destination))
+			{
+				CRITTER_TRACEDETAIL("CritterDesync:  computeQuickPath2 returned TRUE.");
+				return true;
+			}
+			else
+			{
+				CRITTER_TRACEDETAIL("CritterDesync:  computeQuickPath2 returned FALSE.");
+				return false;
+			}
+		}
+	}
+
+	if (getStateMachine()->getCurrentStateID() == 7 && m_canPathThroughUnits)
+	{
+		Bool ok = computeQuickPath(destination);
+		if (ok)
+		{
+			m_canPathThroughUnits = false;
+			rva00265667(destination, CMD_FROM_AI);
+			CRITTER_TRACEDETAIL("CritterDesync:  computeQuickPath3 returned TRUE.");
+			return ok;
+		}
+	}
+
+	Path *theNewPath = NULL;
+	CRITTER_NEWDETAIL();
+
+	Coord3D originalDestination = *destination;
+	Int surfaces = m_locomotorSet.getValidSurfaces();
+	Bool bridgeLayer = Rva001E3679(getObject()->rva0028B511());
+	if (!m_unk0x3B3 && !bridgeLayer
+		&& TheAI->pathfinder()->IsLinePassable(getObject(), surfaces, (PathfindLayerEnum)getObject()->rva0028B511(),
+			getObject()->getPosition(), &originalDestination, false, true, false))
+	{
+		if (computeQuickPath(destination))
+		{
+			CRITTER_TRACENEW("CritterDesync:  computeQuickPath4 returned TRUE.");
+			return true;
+		}
+		else
+		{
+			CRITTER_TRACENEW("CritterDesync:  computeQuickPath4 returned FALSE.");
+			return false;
+		}
+	}
+
+	Bool tryClosest = true;
+	PathfindLayerEnum destinationLayer = TheTerrainLogic->getLayerForDestination(getObject(), destination);
+	if (!TheAI->pathfinder()->IsValidMovementPositionForObject(destination, destinationLayer, m_locomotorSet.getValidSurfaces(), getObject()))
+	{
+		theNewPath = NULL;
+		CRITTER_TRACE("CritterDesync:  theNewPath = NULL;");
+		if (g_bfmeCritterDesyncLog)
+		{
+			CRITTER_NEWDETAIL();
+		}
+	}
+	else if (m_unk0x16C > 0)
+	{
+		Path *originalPath = m_path;
+		Object *obj = getObject();
+		theNewPath = pathServices->PatchPath(obj, m_locomotorSet, originalPath, m_unk0x16C > 0);
+		CRITTER_TRACENEW("CritterDesync:  m_isBlockedAndStuck check.");
+	}
+	else
+	{
+		Bool retry;
+		tryClosest = false;
+		retry = false;
+		theNewPath = pathServices->FindPath(getObject(), m_locomotorSet, getObject()->getPosition(), destination, &retry);
+		if (retry)
+			m_unk0x3C0 = true;
+		CRITTER_TRACENEW("CritterDesync:  m_isBlockedAndStuck failed check.");
+	}
+
+	if (theNewPath == NULL && m_path == NULL && tryClosest)
+	{
+		theNewPath = pathServices->FindClosestPath(getObject(), m_locomotorSet, getObject()->getPosition(), destination,
+			m_unk0x16C > 0, 0.0f, false);
+		CRITTER_TRACENEW("CritterDesync:  m_retryPath set.");
+		m_unk0x3C0 = true;
+	}
+
+	if (theNewPath)
+	{
+		CRITTER_TRACE("CritterDesync:  There is a theNewPath");
+		destroyPath();
+		m_path = theNewPath;
+		if (m_curLocomotor && m_curLocomotor->isUltraAccurate())
+		{
+			theNewPath->rva003638FD(&originalDestination);
+			CRITTER_TRACE("CritterDesync:  bblah1");
+		}
+		setLocomotorGoalPositionOnPath();
+		Bool moveAllies = m_path->m_unk0x0D && !getObject()->isKindOf(KINDOF_NO_COLLIDE);
+		if (getObject()->isKindOf(KINDOF_HORDE))
+		{
+			CRITTER_TRACE("CritterDesync:  bblah2");
+			if (!TheAI->getAiData()->m_hordesWaitForHordes)
+			{
+				CRITTER_TRACE("CritterDesync:  bblah3");
+				moveAllies = false;
+			}
+		}
+		if (getObject()->getTemplate()->m_crushAllies || getObject()->isKindOf(KINDOF_PATH_THROUGH_INFANTRY))
+		{
+			CRITTER_TRACE("CritterDesync:  bblah4");
+			moveAllies = true;
+		}
+		if (getObject()->isKindOf(KINDOF_SIEGE_LADDER))
+		{
+			CRITTER_TRACE("CritterDesync:  bblah5");
+			moveAllies = false;
+		}
+		Object *obj = getObject();
+		if (obj->testStatus(OBJECT_STATUS_RAMPAGING) || obj->testStatus(OBJECT_STATUS_FLEE_OFF_MAP)
+			|| obj->testModelConditionState((ModelConditionFlagType)0x84))
+			moveAllies = false;
+		if (moveAllies)
+		{
+			CRITTER_TRACE("CritterDesync:  bblah6");
+			Object *mover = getObject();
+			TheAI->pathfinder()->MoveAllies(mover, m_path, mover->rva0028CE7B() >= 4);
+		}
+	}
+	else
+	{
+		CRITTER_TRACE("CritterDesync:  There isn't a theNewPath");
+		if (m_path && m_unk0x16C > 0)
+		{
+			CRITTER_TRACE("CritterDesync:  bblah7");
+			destroyPath();
+			setQueueForPathTime(BfmeLogicFramesPerSecond);
+			Coord3D goalPos;
+			goalPos = *getObject()->getPosition();
+			Rva002EDE5B(getObject(), &goalPos);
+			setFinalPosition(&goalPos);
+			setLocomotorGoalNone();
+			m_unk0x16C = 0;
+			m_unk0x3B8 = false;
+		}
+	}
+
+	// timestamp when the path was created
+	m_unk0x160 = TheGameLogic->getFrame();
+	m_unk0x16C = 0;
+	m_unk0x3B8 = false;
+	if (m_path)
+	{
+		CRITTER_TRACE("CritterDesync:  Returning true because m_path");
+		return true;
+	}
+	CRITTER_TRACE("CritterDesync:  Returning false because !m_path");
+	return false;
+}
 
 // FUNCTION: BFME2 0x00266AA2 size=1753 name=?computeAttackPath@AIUpdateInterface@@QAE_NPAVPathfindServicesInterface@@PBVObject@@PBVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+// Zero Hour's computeAttackPath: BFME 2 keeps a path that still leads somewhere, finds bridge attack
+// points through the object, and asks the pathfinder for sideways paths for ships.
+Bool AIUpdateInterface::computeAttackPath(PathfindServicesInterface *pathServices, const Object *victim, const Coord3D *victimPos)
+{
+	if (m_path)
+	{
+		Rva003642DFResult ahead = m_path->rva00364521(m_curLocomotor);
+		if (ahead.rva001E3511() != 0x7FFFFFFF)
+		{
+			m_unk0x160 = TheGameLogic->getFrame();
+			m_unk0x16C = 0;
+			m_unk0x3B8 = false;
+			return true;
+		}
+	}
+
+	Bool landBound = false;
+	if (!(m_locomotorSet.getValidSurfaces() & 8))
+		landBound = true;
+
+	Object *source = getObject();
+	if (!victim && !victimPos)
+		return false;
+
+	PathfindLayerEnum victimLayer = LAYER_GROUND;
+	if (victim)
+		victimLayer = (PathfindLayerEnum)victim->rva0028B511();
+
+	Weapon *weapon = const_cast<Weapon *>(source->getCurrentWeapon());
+	if (!weapon)
+		return false;
+
+	// is our weapon within attack range?
+	if (victim != NULL)
+	{
+		if (weapon->isWithinAttackRange(source, victim, 0.0f, 1))
+		{
+			Bool viewBlocked = false;
+			if (isDoingGroundMovement() && !victim->isSignificantlyAboveTerrain())
+				viewBlocked = TheAI->pathfinder()->isAttackViewBlockedByObstacle(source, *source->getPosition(), victim, *victim->getPosition());
+			if (!viewBlocked)
+			{
+				destroyPath();
+				return true;
+			}
+		}
+	}
+	else if (victimPos != NULL)
+	{
+		if (weapon->isWithinAttackRange(source, source->getPosition(), NULL, victimPos, 0.0f, 1))
+		{
+			destroyPath();
+			return true;
+		}
+	}
+
+	// Contact weapon
+	if (weapon->getTemplate()->isContactWeapon())
+	{
+		Coord3D tmp = *victimPos;
+		destroyPath();
+		if (m_curLocomotor)
+			m_curLocomotor->m_flags |= (1 << Locomotor::NO_SLOW_DOWN_AS_APPROACHING_DEST);
+		CRITTER_TRACE("CritterDesync: ComputePath44");
+		Bool ok = computePath(pathServices, &tmp);
+		if (m_path == NULL)
+			return false;
+		Real dx, dy;
+		dx = victimPos->x - m_path->getLastNode()->getPosition()->x;
+		dy = victimPos->y - m_path->getLastNode()->getPosition()->y;
+		if (dx * dx + dy * dy < 400.0f)
+			m_path->rva003638FD(victimPos);
+		dx = source->getPosition()->x - m_path->getLastNode()->getPosition()->x;
+		dy = source->getPosition()->y - m_path->getLastNode()->getPosition()->y;
+		if (dx * dx + dy * dy < 100.0f)
+		{
+			destroyPath();
+			return false;
+		}
+		return ok;
+	}
+
+	Coord3D localVictimPos;
+	if (victim != NULL)
+	{
+		if (victim->isKindOf(KINDOF_BRIDGE))
+		{
+			TBridgeAttackInfo info;
+			TheTerrainLogic->getBridgeAttackPoints(victim, &info);
+			Real distSqr1 = source->rva002637E2(source->getPosition(), &info.attackPoint1);
+			Real distSqr2 = source->rva002637E2(source->getPosition(), &info.attackPoint2);
+			if (distSqr2 < distSqr1)
+				localVictimPos = info.attackPoint2;
+			else
+				localVictimPos = info.attackPoint1;
+		}
+		else
+		{
+			localVictimPos = *victim->getPosition();
+		}
+	}
+	else
+	{
+		localVictimPos = *victimPos;
+	}
+
+	localVictimPos.z = TheTerrainLogic->getLayerHeight(localVictimPos.x, localVictimPos.y, victimLayer);
+
+	if (getObject()->isAboveTerrain() && !landBound)
+	{
+		// for now, airborne objects don't pathfind
+		weapon->computeApproachTarget(getObject(), victim, &localVictimPos, 0.0f, localVictimPos);
+
+		// First, see if our path already goes to the destination.
+		if (m_path)
+		{
+			PathNode *closeNode = m_path->m_path->m_next;
+			if (closeNode && closeNode->m_next == NULL)
+			{
+				Real dxSqr = localVictimPos.x - closeNode->getPosition()->x;
+				dxSqr *= dxSqr;
+				Real dySqr = localVictimPos.y - closeNode->getPosition()->y;
+				dySqr *= dySqr;
+				if (dxSqr + dySqr < 0.25f)
+					return true;
+			}
+		}
+		// destroy previous path
+		destroyPath();
+		m_path = new Path;
+		m_path->prependNode(&localVictimPos, LAYER_GROUND, 0x7FFFFFFF);
+		Coord3D pos = *getObject()->getPosition();
+		pos.z = localVictimPos.z;
+		m_path->prependNode(&pos, LAYER_GROUND, 0x7FFFFFFF);
+		if (TheWritableGlobalData->m_debugAI == 1)
+			TheAI->pathfinder()->SetDebugPath(m_path);
+	}
+	else
+	{
+		// destroy previous path
+		destroyPath();
+		getObject()->rva0028AD32();
+
+		TheAI->pathfinder()->setIgnoreObstacleID(m_ignoreObstacleID);
+
+		Bool attackFlag = false;
+		if (getStateMachine() && getStateMachine()->getCurrentStateID() == 16)
+			attackFlag = m_unk0x3CD;
+
+		// compute a ground-based path
+		Bool shortPath = false;
+		if (getObject()->isKindOf(KINDOF_SHIP))
+			m_path = pathServices->FindAttackPathSideways(getObject(), m_locomotorSet, getObject()->getPosition(),
+				const_cast<Object *>(victim), &localVictimPos, weapon);
+		else
+			m_path = pathServices->FindAttackPath(getObject(), m_locomotorSet, getObject()->getPosition(),
+				const_cast<Object *>(victim), &localVictimPos, weapon, attackFlag, &shortPath);
+		if (m_path)
+		{
+			Coord3D goal = *m_path->getLastNode()->getPosition();
+			if (!shortPath && !weapon->isWithinAttackRange(getObject(), &goal, const_cast<Object *>(victim), &localVictimPos, 0.0f, 1) && !attackFlag)
+			{
+				// We didn't actually find a path we can attack from. If the move is a short distance,
+				// just do a find closest path to our current position.
+				Coord3D objPos = *getObject()->getPosition();
+				goal.sub(&objPos);
+				if (goal.length() < 30.0f)
+				{
+					destroyPath();
+					TheAI->pathfinder()->AdjustDestination(getObject(), m_locomotorSet, &objPos);
+					m_path = pathServices->FindClosestPath(getObject(), m_locomotorSet, getObject()->getPosition(),
+						&objPos, false, 0.2f, true);
+				}
+				if (m_path == NULL)
+				{
+					TheAI->pathfinder()->setIgnoreObstacleID(INVALID_ID);
+					return false;
+				}
+			}
+			goal = *m_path->getLastNode()->getPosition();
+			getObject()->rva0028ACDC((Int)&goal);
+		}
+		TheAI->pathfinder()->setIgnoreObstacleID(INVALID_ID);
+		if (attackFlag)
+			return true;
+		if (m_path)
+		{
+			Bool moveAllies = m_path->m_unk0x0D && !getObject()->isKindOf(KINDOF_NO_COLLIDE);
+			Object *obj = getObject();
+			AI *ai = TheAI;
+			if (obj->isKindOf(KINDOF_HORDE) && !ai->getAiData()->m_hordesWaitForHordes)
+				moveAllies = false;
+			if (obj->getTemplate()->m_crushAllies || obj->isKindOf(KINDOF_PATH_THROUGH_INFANTRY))
+				moveAllies = true;
+			if (obj->testStatus(OBJECT_STATUS_RAMPAGING) || obj->testStatus(OBJECT_STATUS_FLEE_OFF_MAP)
+				|| obj->testModelConditionState((ModelConditionFlagType)0x84))
+				moveAllies = false;
+			if (moveAllies)
+				ai->pathfinder()->MoveAllies(obj, m_path, obj->rva0028CE7B() >= 4);
+		}
+	}
+
+	// timestamp when the path was created
+	m_unk0x160 = TheGameLogic->getFrame();
+	m_unk0x16C = 0;
+	m_unk0x3B8 = false;
+	if (m_path)
+		return true;
+	return false;
+}
 
 // FUNCTION: BFME2 0x0026717B size=235 name=?rva0026717B@AIUpdateInterface@@QAEXXZ evidence=?:placeholder tier=A
 
@@ -2107,6 +2547,304 @@ Bool AIUpdateInterface::isAllowedToRespondToAiCommands(const AICommandParms *par
 }
 
 // FUNCTION: BFME2 0x002673F6 size=1968 name=?aiDoCommand@AIUpdateInterface@@UAEXPBUAICommandParms@@@Z evidence=N:ledger tier=A
+// Zero Hour's aiDoCommand with BFME 2's command deferral, stance reset, horde redirect and sacrifice cancel.
+void AIUpdateInterface::aiDoCommand(const AICommandParms *parms)
+{
+	CommandSourceType cmdSource = parms->m_cmdSource;
+	m_unk0x1A4 = 0;
+	if (TheTimingLog.m_enabled)
+		return;
+	if (!isAllowedToRespondToAiCommands(parms))
+		return;
+
+	Bool deferCommand = false;
+	if (m_path && m_unk0x1FC && m_path->rva001E3591())
+		deferCommand = true;
+	Object *obj = getObject();
+	if (obj->isDisabledByType(DISABLED_TEMPORARILY_BUSY) || deferCommand)
+	{
+		m_mostRecentCommand.store(*parms);
+		return;
+	}
+	if (obj->testStatus(OBJECT_STATUS_IGNORE_AI_COMMAND) && cmdSource != CMD_FROM_AI)
+	{
+		m_mostRecentCommand.store(*parms);
+		return;
+	}
+	if (m_unk0x34 && cmdSource != CMD_FROM_AI)
+		rva0026331C();
+	if (cmdSource != CMD_FROM_AI)
+	{
+		StancesBehavior *stances = (StancesBehavior *)obj->findUpdateModule(Rva0045EE2CGet());
+		if (stances)
+			stances->rva0045F21C();
+	}
+	if (obj->testStatus(OBJECT_STATUS_HORDE_MEMBER) && obj->getContainedBy() && obj->getContainedBy()->getAI()
+		&& cmdSource != CMD_FROM_AI
+		&& (parms->m_type == 0x1C || parms->m_type == 0x3B || parms->m_type == 0x43))
+	{
+		getObject()->getContainedBy()->getAI()->aiDoCommand(parms);
+		return;
+	}
+	if (obj->testStatus(OBJECT_STATUS_BLOODTHIRSTY))
+	{
+		BloodthirstyUpdateInterface *bloodthirsty = obj->rva0028C1A9();
+		if (bloodthirsty)
+		{
+			if ((parms->m_type != AICMD_FORCE_ATTACK_OBJECT && parms->m_type != AICMD_MOVE_TO_POSITION_EVEN_IF_SLEEPING)
+				|| (parms->m_object && !bloodthirsty->isValidSacrifice(parms->m_object)))
+				bloodthirsty->cancelSacrifice();
+		}
+	}
+	m_unk0x3C7 = false;
+	if (parms->m_type != AICMD_IDLE && cmdSource == CMD_FROM_PLAYER && m_unk0x3CC)
+		m_unk0x3CC = false;
+
+	switch (parms->m_type)
+	{
+		case AICMD_MOVE_TO_POSITION:
+		case AICMD_MOVE_TO_POSITION_EVEN_IF_SLEEPING:
+			privateMoveToPosition(&parms->m_pos, cmdSource);
+			break;
+		case AICMD_MOVE_TO_POSITION_AND_FACE_DIRECTION:
+			privateMoveToPosition(&parms->m_pos, parms->m_facing, cmdSource);
+			break;
+		case AICMD_ATTACK_MOVE_TO_POSITION_AND_FACE_DIRECTION:
+			privateAttackMoveToPositionAndOrientation(&parms->m_pos, parms->m_facing, parms->m_extraInt, cmdSource);
+			break;
+		case AICMD_MOVE_TO_POSITION_SA:
+			privateMoveToPositionSA(&parms->m_pos, cmdSource);
+			break;
+		case AICMD_MOVE_TO_POSITION_AMPHIBIOUS:
+			privateMoveToPositionAmphibious(&parms->m_pos, parms->m_extraInt, cmdSource);
+			break;
+		case 0x01:
+			bfmePrivateCommand01(parms->m_object, cmdSource);
+			break;
+		case 0x48:
+			bfmePrivateCommand48(parms->m_object, cmdSource);
+			break;
+		case 0x49:
+			bfmePrivateCommand49(parms->m_object, cmdSource);
+			break;
+		case AICMD_TIGHTEN_TO_POSITION:
+			privateTightenToPosition(&parms->m_pos, cmdSource);
+			break;
+		case AICMD_MOVE_TO_AND_EVACUATE:
+			privateMoveToAndEvacuate(&parms->m_pos, cmdSource);
+			break;
+		case AICMD_MOVE_TO_AND_EVACUATE_AND_EXIT:
+			privateMoveToAndEvacuateAndExit(&parms->m_pos, cmdSource);
+			break;
+		case AICMD_MOVE_TO_AND_DELETE:
+			bfmePrivateCommand38(&parms->m_pos, cmdSource);
+			break;
+		case AICMD_MOVE_TO_AND_DIE:
+			bfmePrivateCommand41(&parms->m_pos, cmdSource);
+			break;
+		case 0x42:
+			bfmePrivateCommand42(parms->m_object, cmdSource);
+			break;
+		case AICMD_IDLE:
+			privateIdle(cmdSource);
+			break;
+		case AICMD_FOLLOW_WAYPOINT_PATH:
+			privateFollowWaypointPath(parms->m_waypoint, cmdSource);
+			break;
+		case AICMD_FOLLOW_WAYPOINT_PATH_AS_TEAM:
+			privateFollowWaypointPathAsTeam(parms->m_waypoint, cmdSource);
+			break;
+		case AICMD_FOLLOW_WAYPOINT_PATH_EXACT:
+			privateFollowWaypointPathExact(parms->m_waypoint, cmdSource);
+			break;
+		case 0x33:
+			privateFollowWaypointPathAsTeamExact(parms->m_waypoint, cmdSource);
+			break;
+		case 0x09:
+			privateFollowPath(&parms->m_coords, parms->m_object, cmdSource, false);
+			break;
+		case 0x24:
+			bfmePrivateCommand24(&parms->m_coords, parms->m_object, parms->m_pos.x, cmdSource);
+			break;
+		case 0x25:
+			bfmePrivateCommand25(&parms->m_coords, parms->m_object, parms->m_pos.x, cmdSource);
+			break;
+		case AICMD_FOLLOW_PATH_APPEND:
+			privateFollowPathAppend(&parms->m_pos, cmdSource);
+			break;
+		case 0x0A:
+			privateFollowPath(&parms->m_coords, parms->m_object, cmdSource, true);
+			break;
+		case 0x0B:
+			privateAttackObject(parms->m_object, parms->m_extraInt, cmdSource);
+			break;
+		case AICMD_FORCE_ATTACK_OBJECT:
+			privateForceAttackObject(parms->m_object, parms->m_extraInt, cmdSource);
+			break;
+		case 0x39:
+			bfmePrivateCommand39(parms->m_object, cmdSource);
+			break;
+		case 0x3F:
+			vslot036(parms->m_object, (void *)cmdSource);
+			break;
+		case AICMD_ATTACK_LEVEL_POSITION:
+			vslot037((void *)&parms->m_pos, (void *)cmdSource);
+			break;
+		case AICMD_ATTACK_TEAM:
+			privateAttackTeam(parms->m_team, parms->m_extraInt, cmdSource);
+			break;
+		case AICMD_ATTACK_POSITION:
+			privateAttackPosition(&parms->m_pos, parms->m_extraInt, cmdSource);
+			break;
+		case 0x0F:
+			privateAttackMoveToPosition(&parms->m_pos, parms->m_extraInt, cmdSource);
+			break;
+		case 0x10:
+			privateAttackFollowWaypointPath(parms->m_waypoint, parms->m_extraInt, false, cmdSource);
+			break;
+		case 0x11:
+			privateAttackFollowWaypointPath(parms->m_waypoint, parms->m_extraInt, true, cmdSource);
+			break;
+		case AICMD_HUNT:
+			privateHunt(cmdSource);
+			break;
+		case AICMD_ATTACK_AREA:
+			privateAttackArea(parms->m_area, cmdSource);
+			break;
+		case 0x13:
+			privateRepair(parms->m_object, cmdSource);
+			break;
+		case AICMD_RESUME_CONSTRUCTION:
+			privateResumeConstruction(parms->m_object, cmdSource);
+			break;
+		case AICMD_GET_HEALED:
+			privateGetHealed(parms->m_object, cmdSource);
+			break;
+		case AICMD_GET_REPAIRED:
+			privateGetRepaired(parms->m_object, cmdSource);
+			break;
+		case 0x45:
+			privateMoveToObject(parms->m_object, cmdSource);
+			break;
+		case 0x17:
+			privateEnter(parms->m_object, cmdSource);
+			break;
+		case 0x3D:
+			bfmePrivateCommand3D(parms->m_object, cmdSource);
+			break;
+		case AICMD_DOCK:
+			privateDock(parms->m_object, cmdSource);
+			break;
+		case AICMD_HARVEST:
+			privateHarvest(&parms->m_pos, cmdSource);
+			break;
+		case AICMD_EXIT:
+			privateExitInstantly(parms->m_object, cmdSource);
+			break;
+		case 0x4B:
+			bfmePrivateCommand4B(parms->m_object, &parms->m_pos, cmdSource);
+			break;
+		case 0x4D:
+			bfmePrivateCommand4D(parms->m_object, &parms->m_coords, cmdSource);
+			break;
+		case 0x3E:
+			bfmePrivateCommand3E(parms->m_object, cmdSource);
+			break;
+		case 0x4A:
+			bfmePrivateCommand4A(parms->m_object, &parms->m_pos, cmdSource);
+			break;
+		case 0x4C:
+			bfmePrivateCommand4C(parms->m_object, &parms->m_coords, cmdSource);
+			break;
+		case 0x54:
+			bfmePrivateCommand54(parms->m_object, &parms->m_pos, cmdSource);
+			break;
+		case AICMD_EVACUATE:
+			rva0026DDED(parms->m_extraInt, cmdSource);
+			break;
+		case AICMD_GO_PRONE:
+			privateGoProne(&parms->m_damage, cmdSource);
+			break;
+		case AICMD_GUARD_POSITION:
+			privateGuardPosition(&parms->m_pos, (GuardMode)parms->m_extraInt, cmdSource);
+			break;
+		case AICMD_GUARD_OBJECT:
+			privateGuardObject(parms->m_object, (GuardMode)parms->m_extraInt, cmdSource);
+			break;
+		case 0x20:
+			bfmePrivateCommand20(parms->m_team, (GuardMode)parms->m_extraInt, cmdSource);
+			break;
+		case 0x37:
+			privateGuardTunnelNetwork(parms->m_extraInt, cmdSource);
+			break;
+		case AICMD_GUARD_AREA:
+			privateGuardAreaFromPosition(parms->m_area, (GuardMode)parms->m_extraInt, cmdSource, NULL);
+			break;
+		case AICMD_GUARD_AREA_FROM_POSITION:
+			privateGuardAreaFromPosition(parms->m_area, (GuardMode)parms->m_extraInt, cmdSource, &parms->m_pos);
+			break;
+		case 0x46:
+			privateGuardRetaliate(parms->m_object, &parms->m_pos, parms->m_extraInt, cmdSource);
+			break;
+		case AICMD_FACE_OBJECT:
+			privateFaceObject(parms->m_object, cmdSource);
+			break;
+		case AICMD_FACE_POSITION:
+			privateFacePosition(&parms->m_pos, cmdSource);
+			break;
+		case 0x2A:
+			privateCommandButton(parms->m_commandButton, cmdSource);
+			break;
+		case 0x29:
+			vslot074((void *)parms->m_commandButton, parms->m_object, (void *)cmdSource);
+			break;
+		case 0x28:
+			privateCommandButtonPosition(parms->m_commandButton, &parms->m_pos, cmdSource);
+			break;
+		case 0x2B:
+			bfmeGoCSG((void *)parms->m_waypoint, (void *)cmdSource);
+			break;
+		case AICMD_WANDER_IN_PLACE:
+			bfmeGoCSA((void *)cmdSource);
+			break;
+		case 0x53:
+			bfmePrivateCommand53(cmdSource);
+			break;
+		case 0x2D:
+			bfmeGoCSH((void *)parms->m_waypoint, (void *)cmdSource);
+			break;
+		case 0x2E:
+			bfmeGoCSD(parms->m_object, (void *)cmdSource);
+			break;
+		case 0x2F:
+			bfmeGoCSE(parms->m_object, (void *)cmdSource);
+			break;
+		case 0x31:
+			bfmePrivateCommand31(parms->m_extraInt, cmdSource);
+			break;
+		case AICMD_MOVE_AWAY_FROM_UNIT:
+			privateMoveAwayFromUnit(parms->m_object, &parms->m_pos, cmdSource);
+			break;
+		case 0x3A:
+			rva002630FD(cmdSource);
+			break;
+		case 0x43:
+			bfmeGoCSF(parms->m_object, (void *)cmdSource);
+			break;
+		case 0x3C:
+			bfmePrivateCommand3C(parms->m_object, cmdSource);
+			break;
+		case 0x4F:
+			rva0026316B(parms->m_object, cmdSource);
+			break;
+		case 0x50:
+			rva002631A6(parms->m_facing, cmdSource);
+			break;
+	}
+
+	if (obj->testStatus(OBJECT_STATUS_SPECIAL_ABILITY_PACKING_UNPACKING_OR_USING) && cmdSource != CMD_FROM_AI)
+		obj->rva00293105();
+}
 
 // FUNCTION: BFME2 0x00267CFA size=107 name=?privateMoveToPositionSA@AIUpdateInterface@@MAEXPBVCoord3D@@W4CommandSourceType@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 void AIUpdateInterface::privateMoveToPositionSA(const Coord3D *pos, CommandSourceType cmdSource)
@@ -3335,6 +4073,151 @@ void AICommandInterface::rva0026C486(Object *obj, CommandSourceType cmdSource)
 // FUNCTION: BFME2 0x0026C4EB size=2598 name=?quickHordeUpdate@AIUpdateInterface@@QAE?AW4UpdateSleepTime@@XZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x0026CF11 size=1258 name=?rva0026CF11@AIUpdateInterface@@QAE_NPAVObject@@@Z evidence=?:placeholder tier=A
+// The collision response with another AI unit (Zero Hour's processCollision, reworked): returns true when the unit
+// has been blocked too long and should ignore collisions for a while.
+Bool AIUpdateInterface::rva0026CF11(Object *other)
+{
+	AIUpdateInterface *aiOther = other->getAI();
+	if (aiOther == NULL)
+		return false;
+
+	Object *obj = getObject();
+	Relationship relationship = obj->getRelationship(other);
+	if (relationship == ENEMIES && obj->rva0029493F(other, 2))
+		return false;
+	if (m_curLocomotor && m_curLocomotor->isMovingBackwards())
+		return false;
+	if (obj->isKindOf(KINDOF_HORDE) && relationship == ALLIES)
+	{
+		if (obj->rva0028B511() != LAYER_GROUND)
+			return false;
+		if (TheTerrainLogic->rva00063082(obj->getPosition()))
+			return false;
+	}
+	if (aiOther->getEnterTarget() == obj)
+		return false;
+	if (!isDoingGroundMovement())
+		return false;
+	if (!aiOther->isDoingGroundMovement())
+		return false;
+	// Panic bounces around.
+	if (obj->isKindOf(KINDOF_INFANTRY) && getStateMachine()->getCurrentStateID() == 19)
+		return false;
+
+	Bool selfMoving = isMoving();
+	Bool otherMoving = aiOther->isMoving();
+	if (selfMoving && m_path && Rva00264237Check(obj->getPosition(), m_path->getLastNode()->getPosition()))
+		return false;
+	if (otherMoving && aiOther->m_path && Rva00264237Check(other->getPosition(), aiOther->m_path->getLastNode()->getPosition()))
+		return false;
+	if (m_path)
+	{
+		Rva003642DFResult ahead = m_path->rva00364521(m_curLocomotor);
+		if (ahead.rva001E3511() != 0x7FFFFFFF)
+			return false;
+	}
+	if (aiOther->m_path)
+	{
+		Rva003642DFResult otherAhead = aiOther->m_path->rva00364521(aiOther->m_curLocomotor);
+		if (otherAhead.rva001E3511() != 0x7FFFFFFF)
+			return false;
+	}
+
+	if (!selfMoving)
+	{
+		// Dead infantry get pushed around by crushers.
+		if (m_isAiDead && obj->isKindOf(KINDOF_INFANTRY) && other->rva0029493F(obj, 1))
+			return false;
+		if (otherMoving)
+			return false;
+		if (rva00260DED() == 0x2A)
+			return false;
+		if (obj->testStatus(OBJECT_STATUS_SPECIAL_ABILITY_PACKING_UNPACKING_OR_USING))
+			return false;
+		if (obj->isOffMap())
+			return false;
+		if (obj->isKindOf((KindOfType)186))
+			return false;
+		if (!isIdle())
+			return false;
+		Coord3D safePosition = *obj->getPosition();
+		Coord3D oldPosition = safePosition;
+		TheAI->pathfinder()->adjustToPossibleDestination(obj, m_locomotorSet, &safePosition);
+		if (!(safePosition == oldPosition))
+			aiMoveToPosition(&safePosition, CMD_FROM_AI);
+		return false;
+	}
+
+	if (obj->getFormationID() == other->getFormationID() && obj->getFormationID())
+	{
+		Coord2D myOffset, otherOffset;
+		getObject()->getFormationOffset(&myOffset);
+		other->getFormationOffset(&otherOffset);
+		if (myOffset.x > otherOffset.x)
+			return false;
+	}
+	else if (!otherMoving)
+	{
+		if (rva0026417F(relationship == ENEMIES) > aiOther->rva0026417F(relationship == ENEMIES))
+			return false;
+	}
+	else
+	{
+		Coord3D myDir, otherDir;
+		obj->getUnitDirectionVector2D(myDir);
+		other->getUnitDirectionVector2D(otherDir);
+		if (myDir.x * otherDir.x + myDir.y * otherDir.y + myDir.z * otherDir.z > 0.9f)
+		{
+			if (Rva002629EACheck(obj, other))
+			{
+				if (obj->getLocomotorSpeed() > other->getLocomotorSpeed() * 0.95f)
+					return false;
+			}
+			else
+			{
+				Real otherSpeed = other->getLocomotorSpeed();
+				Real mySpeed = obj->getLocomotorSpeed();
+				if (otherSpeed >= mySpeed * 0.95f)
+					return false;
+			}
+		}
+		else
+		{
+			Int myPriority = rva0026417F(relationship == ENEMIES);
+			Int otherPriority = aiOther->rva0026417F(relationship == ENEMIES);
+			if (myPriority > otherPriority)
+				return false;
+			if (myPriority == otherPriority && obj->getID() > other->getID())
+				return false;
+		}
+	}
+
+	m_unk0x3B8 = true;	// we are blocked.
+	if (m_unk0x16C == 0)
+		m_unk0x16C = 1;
+	if (otherMoving && aiOther->m_waitingForPath)
+		return false;	// let them get their path
+	if (m_unk0x16C % BfmeLogicFramesPerSecond != obj->getID() % BfmeLogicFramesPerSecond)
+		return false;
+	if (m_unk0x3DC == INVALID_ID)
+	{
+		m_unk0x3DC = other->getID();
+		TheAI->pathfinder()->QueueForCollisionResponsePath(obj->getID());
+	}
+	if (m_unk0x16C > 2 * BfmeLogicFramesPerSecond + 1)
+	{
+		m_unk0x3B8 = false;
+		m_unk0x16C = 0;
+		m_unk0x178 = TheGameLogic->getFrame() + 2 * BfmeLogicFramesPerSecond;
+		return true;
+	}
+	if (!rva002641BA())
+	{
+		obj->clearModelConditionState((UnsignedInt)61);
+		obj->clearModelConditionState((UnsignedInt)156);
+	}
+	return false;
+}
 
 // FUNCTION: BFME2 0x0026D3FB size=125 name=?rva0026D3FB@AIUpdateInterface@@QAEXPAVObject@@@Z evidence=?:placeholder tier=A
 void AIUpdateInterface::rva0026D3FB(Object *victim)

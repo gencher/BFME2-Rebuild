@@ -48,6 +48,8 @@ public:
 	{
 		PRECISE_Z_POS = 3,						// setUsePreciseZPos 0x002638E4 (Zero Hour's order: the flag before NO_SLOW_DOWN_AS_APPROACHING_DEST)
 		NO_SLOW_DOWN_AS_APPROACHING_DEST = 4,	// maintainCurrentPositionWings 0x001E7CDF sets it (Zero Hour's order)
+		ULTRA_ACCURATE = 6,						// Zero Hour's order
+		MOVING_BACKWARDS = 7,					// Zero Hour's order
 		CLOSE_ENOUGH_DIST_3D = 10	// the ctor sets it from the template's CloseEnoughDist3D
 	};
 	enum AirborneState {};
@@ -58,6 +60,10 @@ public:
 	virtual ~Locomotor();									// 0x001E3E43
 
 	static Int GetInstanceCount() { return m_instanceCount; }
+	// Zero Hour's flag readers; BFME 2 tests the shifted flag word (AIUpdateInterface's collision response).
+	Bool getFlag(LocoFlag f) const { return ((m_flags >> f) & 1) != 0; }
+	Bool isUltraAccurate() const { return getFlag(ULTRA_ACCURATE); }
+	Bool isMovingBackwards() const { return getFlag(MOVING_BACKWARDS); }
 
 	AsciiString getTemplateName() const;					// 0x001E4A63
 	void rva001E4147(Object *obj);							// 0x001E4147: copies the object's position (+0x38) into +0x14 (AIUpdateInterface::bfmePrivateCommand48 0x00264558 calls it; the map files it under placeholder class Rva001E4147)
