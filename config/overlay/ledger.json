@@ -3599,6 +3599,26 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
+    },
+    {
+      "id": "textureclass-dtor-bfmemappicturetexture",
+      "rva": "0x0017098D",
+      "op": "add_name",
+      "name": "??1MapPictureTexture@@QAE@XZ",
+      "change": "add accepted name to ICF fold F0017098D: the texture handle destructor (release the factory reference when set) as the destructor of the map picture handle temporary",
+      "pin": {
+        "size": 12,
+        "role": "icf_fold",
+        "name": "??1?$RefCountPtr@VTextureClass@@@@QAE@XZ",
+        "fold_group": "F0017098D"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "bfmeCreateMapPictureImage destroys its MapPictureTexture temporary with a call to this fold; the class is a TextureBaseClass handle with no members of its own",
+        "verified": "verify_tu --overlay-effect AptMapPreview.cpp"
+      },
+      "before": "0x0057CDC3 WRONG_REFERENCE",
+      "after": "0x0057CDC3 MATCH"
     }
   ]
 }
