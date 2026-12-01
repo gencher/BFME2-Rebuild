@@ -587,6 +587,12 @@ Real Object::GetRelativeAngle(const Coord3D *pos) const
 // FUNCTION: BFME2 0x000B4926 size=21 name=?rva000B4926@Rva000B4926@@QBEABVAsciiString@@XZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000B495B size=30 name=?rva000B495B@AnimConditionInfo@@QAEHXZ evidence=?:placeholder tier=A
+Int AnimConditionInfo::rva000B495B()
+{
+	if (!m_animations.empty() && m_unk0x70 >= 0)
+		return m_animations[m_unk0x70].m_animationMode;
+	return RenderObjClass::ANIM_MODE_LOOP;
+}
 
 // FUNCTION: BFME2 0x000B498C size=21 name=?bfmeValue@Gen_006D7C80@@QBEHE@Z evidence=N:ledger tier=A
 
@@ -638,6 +644,11 @@ Int AnimConditionInfo::pickRandomAnimation(Int avoid, Int maximum)
 // FUNCTION: BFME2 0x000B4AB5 size=47 name=?rva000B4AB5@Rva000B4AB5@@QAEPBVAsciiString@@I@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000B4AE4 size=23 name=?rva000B4AE4@Rva000B4BED@@QAEXXZ evidence=?:placeholder tier=A
+void W3DModelDrawModuleData::invalidateAnimStates()
+{
+	for (std::vector<BfmePod248>::iterator it = m_unk0x24.begin(); it != m_unk0x24.end(); ++it)
+		it->m_validStuff = 0;
+}
 
 // FUNCTION: BFME2 0x000B4AFB size=40 name=?Rva000B4AFB@@YA_NPBURva000B4AFBRange@@PBX@Z evidence=?:placeholder tier=A
 
@@ -646,8 +657,31 @@ Int AnimConditionInfo::pickRandomAnimation(Int avoid, Int maximum)
 // FUNCTION: BFME2 0x000B4BED size=176 name=?rva000B4BED@Rva000B4BED@@QAEPAXPBX@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000B4C9D size=33 name=?rva000B4C9D@Rva000B4BED@@QAEPAXPBX@Z evidence=?:placeholder tier=A
+const BfmePod248 *W3DModelDrawModuleData::getPrevAnimState(const BfmePod248 *state) const
+{
+	const BfmePod248 *prev = NULL;
+	for (std::vector<BfmePod248>::const_iterator it = m_unk0x24.begin(); it != m_unk0x24.end(); ++it)
+	{
+		if (&(*it) == state)
+			return prev;
+		prev = &(*it);
+	}
+	return NULL;
+}
 
 // FUNCTION: BFME2 0x000B4CBE size=36 name=?rva000B4CBE@Rva000B4BED@@QAEPAXPBX@Z evidence=?:placeholder tier=A
+const BfmePod248 *W3DModelDrawModuleData::getNextAnimState(const BfmePod248 *state) const
+{
+	Bool found = false;
+	for (std::vector<BfmePod248>::const_iterator it = m_unk0x24.begin(); it != m_unk0x24.end(); ++it)
+	{
+		if (found)
+			return &(*it);
+		if (&(*it) == state)
+			found = true;
+	}
+	return NULL;
+}
 
 // FUNCTION: BFME2 0x000B4CE2 size=321 name=?rva000B4CE2@W3DScriptedModelDraw@@QAE_NPAM@Z evidence=?:placeholder tier=A
 Bool W3DScriptedModelDraw::rva000B4CE2(Real *angle)
@@ -766,6 +800,13 @@ Int W3DScriptedModelDraw::getCurrentBonePositions(const char *boneNamePrefix, In
 // FUNCTION: BFME2 0x000B575E size=8 name=?rva000B575E@Rva000B5746@@QAEPAXPBX@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000B5766 size=65 name=?rva000B5766@W3DScriptedModelDraw@@QAEHH@Z evidence=?:placeholder tier=A
+Int W3DScriptedModelDraw::getBarrelCount(Int wslot) const
+{
+	const BfmePod248 *state = m_unk0x1CB ? m_unk0x1CC : m_curAnimState;
+	if (state && (state->m_validStuff & 8))
+		return state->m_fixedObjects[wslot].size();
+	return 0;
+}
 
 // FUNCTION: BFME2 0x000B57A7 size=367 name=?handleWeaponFireFX@W3DScriptedModelDraw@@QAE_NHHPBVFXList@@MPBVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
@@ -1534,14 +1575,73 @@ void ParseScriptedModelParticleSysBone(INI *ini, void *instance, void *, const v
 // FUNCTION: BFME2 0x000BDD6C size=281 name=?Rva000BDD6CReplace@@YA?AVAsciiString@@ABV1@00@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000BDE85 size=146 name=??0BfmeVectorRecord000BDF17@@QAE@ABVAsciiString@@M@Z evidence=N:ledger tier=A
+AnimConditionAnimation::AnimConditionAnimation(const AsciiString &name, Real distance)
+	: m_name(name)
+	, m_distance(distance)
+	, m_unk0x18(-1.0f)
+	, m_animationMode(RenderObjClass::ANIM_MODE_LOOP)
+	, m_animationBlendTime(5.0f)
+	, m_animSpeedFactorMin(1.0f)
+	, m_animSpeedFactorMax(1.0f)
+	, m_animationMustCompleteBlend(false)
+	, m_useWeaponTiming(false)
+	, m_animationPriority(1)
+	, m_fadeBeginFrame(-1.0f)
+	, m_fadeEndFrame(-1.0f)
+	, m_fadingIn(false)
+{
+}
 
 // FUNCTION: BFME2 0x000BDF17 size=149 name=??0BfmeVectorRecord000BDF17@@QAE@ABU0@@Z evidence=N:ledger tier=A
+AnimConditionAnimation::AnimConditionAnimation(const AnimConditionAnimation &src)
+	: m_animationNames(src.m_animationNames)
+	, m_name(src.m_name)
+	, m_unk0x10(src.m_unk0x10)
+	, m_distance(src.m_distance)
+	, m_unk0x18(src.m_unk0x18)
+	, m_animationMode(src.m_animationMode)
+	, m_animationBlendTime(src.m_animationBlendTime)
+	, m_animSpeedFactorMin(src.m_animSpeedFactorMin)
+	, m_animSpeedFactorMax(src.m_animSpeedFactorMax)
+	, m_animationMustCompleteBlend(src.m_animationMustCompleteBlend)
+	, m_useWeaponTiming(src.m_useWeaponTiming)
+	, m_animationPriority(src.m_animationPriority)
+	, m_fadeBeginFrame(src.m_fadeBeginFrame)
+	, m_fadeEndFrame(src.m_fadeEndFrame)
+	, m_fadingIn(src.m_fadingIn)
+{
+}
 
 // FUNCTION: BFME2 0x000BDFAC size=123 name=??4BfmeVectorRecord000BDF17@@QAEAAU0@ABU0@@Z evidence=N:ledger tier=A
+AnimConditionAnimation &AnimConditionAnimation::operator=(const AnimConditionAnimation &src)
+{
+	if (this != &src)
+	{
+		m_name = src.m_name;
+		m_unk0x10 = src.m_unk0x10;
+		m_animationNames = src.m_animationNames;
+		m_distance = src.m_distance;
+		m_unk0x18 = src.m_unk0x18;
+		m_animationMode = src.m_animationMode;
+		m_animationBlendTime = src.m_animationBlendTime;
+		m_animSpeedFactorMin = src.m_animSpeedFactorMin;
+		m_animSpeedFactorMax = src.m_animSpeedFactorMax;
+		m_animationMustCompleteBlend = src.m_animationMustCompleteBlend;
+		m_useWeaponTiming = src.m_useWeaponTiming;
+		m_animationPriority = src.m_animationPriority;
+		m_fadeBeginFrame = src.m_fadeBeginFrame;
+		m_fadeEndFrame = src.m_fadeEndFrame;
+		m_fadingIn = src.m_fadingIn;
+	}
+	return *this;
+}
 
 // FUNCTION: BFME2 0x000BE027 size=474 name=?rva000BE027@Rva000BE027Anim@@QAEPAVHTreeClass@@ABVAsciiString@@0_NH@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000BE201 size=68 name=??1BfmeVectorRecord000BDF17@@QAE@XZ evidence=N:ledger tier=A
+AnimConditionAnimation::~AnimConditionAnimation()
+{
+}
 
 // FUNCTION: BFME2 0x000BE245 size=1328 name=?rva000BE245@Rva000C3886@@QAEXPAXMPAURva000C3886Obj@@0@Z evidence=?:placeholder tier=A
 
@@ -1591,8 +1691,26 @@ void W3DScriptedModelDraw::rva000BFB51(Real frame)
 // FUNCTION: BFME2 0x000BFB76 size=513 name=?rva000BFB76@Rva000BFB76Interface@@UAEXABVModelConditionFlags@@_NH@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000BFD77 size=40 name=?rva000BFD77@W3DScriptedModelDraw@@QAEXXZ evidence=?:placeholder tier=A
+void W3DScriptedModelDraw::vslot45()
+{
+	const BfmePod248 *state = getPrevAnimState(m_curAnimState);
+	if (state)
+	{
+		m_unk0x28C = true;
+		rva000BF9FC(state, true, 0);
+	}
+}
 
 // FUNCTION: BFME2 0x000BFD9F size=40 name=?rva000BFD9F@W3DScriptedModelDraw@@QAEXXZ evidence=?:placeholder tier=A
+void W3DScriptedModelDraw::vslot46()
+{
+	const BfmePod248 *state = getNextAnimState(m_curAnimState);
+	if (state)
+	{
+		m_unk0x28C = true;
+		rva000BF9FC(state, true, 0);
+	}
+}
 
 // FUNCTION: BFME2 0x000BFDFE size=1416 name=?processAnimations@W3DScriptedModelDraw@@QAEXXZ evidence=N:ledger tier=A
 
