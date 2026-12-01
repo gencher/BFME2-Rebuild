@@ -94,6 +94,13 @@ GameLogic *TheGameLogic = NULL;
 // FUNCTION: BFME2 0x0023D607 size=13 name=?Rva0023D607Get@@YAEXZ evidence=?:placeholder tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x0023D661 size=45 name=?rva0023D661@Rva0023D661@@QAEXH@Z evidence=?:placeholder tier=A
+void GameLogic::onPolygonTriggerDeleted(PolygonTrigger *trigger)
+{
+	for (Object *obj = m_objList; obj; obj = obj->getNextObject())
+		obj->rva0028B31A(trigger);
+	TheAudio->onPolygonTriggerDeleted(trigger);
+}
+
 
 // FUNCTION: BFME2 0x0023D68E size=71 name=?rva0023D68E@GameLogic@@QAEX_N@Z evidence=?:placeholder tier=A
 void GameLogic::rva0023D68E(Bool on)
@@ -375,6 +382,42 @@ void GameLogic::loadMapINI(AsciiString mapName)
 
 
 // FUNCTION: BFME2 0x0023E628 size=396 name=?rva0023E628@GameLogic@@QAEXVAsciiString@@@Z evidence=?:placeholder tier=A
+void GameLogic::loadAmbientLightmap(AsciiString mapName)
+{
+	if (!TheMapCache)
+	{
+		// Need the map cache to get the map and user map directories.
+		return;
+	}
+
+	char filename[_MAX_PATH];
+	char fullFledgeFilename[_MAX_PATH];
+
+	memset(filename, 0, _MAX_PATH);
+	strcpy(filename, mapName.str());
+
+	// a map extracted from a save game: use the pristine map's folder instead
+	if (TheGameState->isInSaveDirectory(UnicodeString(AsciiString(filename))))
+		strcpy(filename, TheGameState->getSaveGameInfo()->m_unk0x8.str());
+
+	// sanity
+	int length = strlen(filename);
+	if (length < 4)
+		return;
+
+	// back up over the ".map" extension and to the first directory separator
+	char *extension = filename + length - 4;
+	while ((extension > filename) && (*extension != '\\') && (*extension != '/'))
+		--extension;
+	*extension = 0;
+
+	sprintf(fullFledgeFilename, "%s\\ambientlightmap.tga", filename);
+	if (TheFileSystem->doesFileExist(fullFledgeFilename))
+		TheTerrainLogic->LoadAmbientLightmap(AsciiString(fullFledgeFilename));
+	else
+		TheTerrainLogic->FreeAmbientLightmap();
+}
+
 
 // FUNCTION: BFME2 0x0023E7B4 size=37 name=?rva0023E7B4@Rva0023E7B4@@QAEPAXG@Z evidence=?:placeholder tier=A
 ObjectTOCEntry *GameLogic::findTOCEntryById(UnsignedShort id)
@@ -890,6 +933,59 @@ void GameLogic::rva00240EBC()
 // FUNCTION: BFME2 0x00241230 size=431 name=?startNewGame_Init@GameLogic@@QAEX_N@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x002413DF size=330 name=?processDestroyList@GameLogic@@QAEXXZ evidence=N:ledger tier=A
+void GameLogic::processDestroyList()
+{
+	for (ObjectPointerList::iterator iterator = m_objectsToDestroy.begin(); iterator != m_objectsToDestroy.end(); ++iterator)
+	{
+		Object *currentObject = (*iterator);
+
+		// remove the object's update modules from the update queues
+		for (BehaviorModule **module = currentObject->getBehaviorModules(); *module != NULL; ++module)
+		{
+			UpdateModule *u = static_cast<UpdateModule *>((*module)->getUpdate());
+			if (u == NULL)
+				continue;
+
+			Int idx = u->m_indexInLogic;
+			Int phase = u->m_unk0x1C;
+			if (idx == -1)
+				continue;
+
+			u->m_unk0x1C = -1;
+			u->m_indexInLogic = -1;
+			if (phase < 0)
+			{
+				if (idx < (Int)m_sleepyUpdates.size() - 1)
+				{
+					m_sleepyUpdates[idx] = m_sleepyUpdates.back();
+					UpdateModule *moved = m_sleepyUpdates[idx];
+					moved->m_unk0x1C = -1;
+					moved->m_indexInLogic = idx;
+				}
+				m_sleepyUpdates.pop_back();
+			}
+			else
+			{
+				if (idx < (Int)m_normalUpdates[phase].size() - 1)
+				{
+					m_normalUpdates[phase][idx] = m_normalUpdates[phase].back();
+					UpdateModule *moved = m_normalUpdates[phase][idx];
+					moved->m_unk0x1C = phase;
+					moved->m_indexInLogic = idx;
+				}
+				m_normalUpdates[phase].pop_back();
+			}
+		}
+
+		TheAI->pathfinder()->RemoveObjectFromPathfindMap(currentObject);
+		currentObject->removeFromList(&m_objList, &m_objListTail);
+		removeObjectFromLookupTable(currentObject);
+		currentObject->deleteInstance();
+	}
+
+	m_objectsToDestroy.clear();
+}
+
 
 // FUNCTION: BFME2 0x00241529 size=948 name=?ProcessCRC@GameLogic@@QAEXIHIPAVGameMessage@@_NPAVBfmeThingEC@@@Z evidence=N:ledger tier=A
 
@@ -912,6 +1008,64 @@ void placeNetworkBuildingsForPlayer(Int slotNum, const GameSlot *pSlot, Player *
 
 
 // FUNCTION: BFME2 0x002421F5 size=494 name=?startNewGame_PlaceMPBuildings@GameLogic@@QAEX_NPAH@Z evidence=N:ledger tier=A
+void GameLogic::startNewGame_PlaceMPBuildings(Bool loadingSaveGame, Int *progress)
+{
+	updateLoadProgress(40);
+	if (TheGameInfo && !loadingSaveGame)
+	{
+		// the center of the start positions
+		Coord3D center;
+		center.zero();
+		Int i;
+		for (i = 0; i < MAX_SLOTS; ++i)
+		{
+			AsciiString waypointName;
+			waypointName.format("Player_%d_Start", i + 1);
+			Waypoint *waypoint = Rva00506CC3FindWaypoint(waypointName);
+			if (waypoint)
+				center.add(waypoint->getLocation());
+		}
+
+		for (i = 0; i < MAX_SLOTS; ++i)
+		{
+			GameSlot *slot = TheGameInfo->getSlot(i);
+			TheAssetStreaming->update();
+			bfmeReleaseQueuedDeviceInterfaces();
+			if (!slot || !slot->isOccupied())
+				continue;
+
+			Player *player = ThePlayerList->findPlayerWithNameKey(TheNameKeyGenerator->nameToKey(slot->m_unk0x34));
+			if (player)
+			{
+				if (slot->getPlayerTemplate() == -2)
+				{
+					// observers get the observer faction
+					slot->setPlayerTemplate(0);
+					const PlayerTemplate *observer = ThePlayerTemplateStore->findPlayerTemplate(TheNameKeyGenerator->nameToKey("FactionObserver"));
+					if (observer)
+					{
+						for (Int j = 0; j < ThePlayerTemplateStore->getPlayerTemplateCount(); ++j)
+						{
+							TheAssetStreaming->update();
+							bfmeReleaseQueuedDeviceInterfaces();
+							if (observer == ThePlayerTemplateStore->getNthPlayerTemplate(j))
+							{
+								slot->setPlayerTemplate(j);
+								break;
+							}
+						}
+					}
+				}
+				else
+				{
+					placeNetworkBuildingsForPlayer(i, slot, player, ThePlayerTemplateStore->getNthPlayerTemplate(slot->getPlayerTemplate()));
+				}
+			}
+			updateLoadProgress((*progress)++);
+		}
+	}
+}
+
 
 // FUNCTION: BFME2 0x002423E3 size=1436 name=?rva002423E3@GameLogic@@QAE_NXZ evidence=?:placeholder tier=A
 
@@ -1460,6 +1614,38 @@ void populateRandomStartPosition(GameInfo *game)
 
 
 // FUNCTION: BFME2 0x00244CB0 size=166 name=?startNewGame_OpenLoadScreen@GameLogic@@QAEX_NPAVGameInfo@@@Z evidence=N:ledger tier=A
+void GameLogic::startNewGame_OpenLoadScreen(Bool loadingSaveGame, GameInfo *game)
+{
+	TheAssetStreaming->update();
+	bfmeReleaseQueuedDeviceInterfaces();
+	deleteLoadScreen();
+	if (!m_hasMissionName)
+		TheTransitionHandler->reset();
+
+	// save off the original slot settings before the random ones are filled in
+	if (game && !loadingSaveGame)
+	{
+		for (Int i = 0; i < MAX_SLOTS; ++i)
+		{
+			GameSlot *slot = game->getSlot(i);
+			if (slot)
+				slot->saveOffOriginalInfo();
+		}
+	}
+
+	populateRandomStartPosition(game);
+	populateRandomSideAndColor(game);
+
+	m_loadScreen = getLoadScreen(loadingSaveGame);
+	if (m_loadScreen)
+		m_loadScreen->init(game);
+
+	updateLoadProgress(0);
+	TheAssetStreaming->update();
+	bfmeReleaseQueuedDeviceInterfaces();
+	setFPMode();
+}
+
 
 // FUNCTION: BFME2 0x0024555A size=2437 name=?update@GameLogic@@UAEXH@Z evidence=N:ledger tier=A
 
