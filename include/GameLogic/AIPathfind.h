@@ -593,6 +593,7 @@ public:
 	unsigned char bfmeWrapE6E90(void *, void *, void *, void *, void *, void *);	// 0x002f1c25 N:ledger
 	Bool adjustToPossibleDestination(Object *, const LocomotorSet &, Coord3D *);	// 0x002f287a N:ledger
 	void SnapClosestGoalPosition(Object *, Coord3D *);	// 0x002f2b88 N:ledger
+	Bool findMeleeEngagementLocation(Object *obj, const Weapon *weapon, const LocomotorSet &locoSet, Coord3D *goal, Object *victim);	// AIAttackFireDuringApproachState::computePath logs it as FindMeleeEngagmentLocation
 	Bool CanApproachToTarget(Object *obj, const Coord3D *targetPos, Weapon *weapon, Bool flag);	// 0x002fa2dc N:ledger
 	void setIgnoreObstacleID(ObjectID objID);	// Zero Hour's name: stores m_ignoreObstacleID (out of line, an identical-code fold)
 	Bool isAttackViewBlockedByObstacle(const Object *, const Coord3D &, const Object *, const Coord3D &);	// 0x002f314a N:ledger
