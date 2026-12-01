@@ -2699,6 +2699,46 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
+    },
+    {
+      "id": "scriptconditions-evaluateteamcreated-bool",
+      "rva": "0x003E6803",
+      "op": "set_name",
+      "replace": true,
+      "name": "?evaluateTeamCreated@ScriptConditions@@IAE_NPAVParameter@@@Z",
+      "change": "replace the primary name: the ledger spells the result as unsigned char; ScriptConditions::evaluateConditionHelper (TEAM_CREATED, a bool function) returns this call's al with no test, which only a bool result allows (an unsigned char result adds test al,al; setne al), and the body is identical under a bool return",
+      "pin": {
+        "size": 50,
+        "role": "owned",
+        "name": "?evaluateTeamCreated@ScriptConditions@@IAEEPAVParameter@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "dispatcher case TEAM_CREATED: push the first parameter, call 0x003E6803, jmp to the epilogue; compiling the callee as unsigned char adds test al,al / setne al to the dispatcher (2830 vs 2828 instructions); the callee's own bytes are identical with a bool return",
+        "verified": "verify_tu laptop/g2 ScriptConditions.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "ScriptConditions.cpp 0x003E6803 MISNAMED (bytes identical), 0x003EA9AF and 0x003EC8D4 WRONG_REFERENCE to 0x3E6803",
+      "after": "ScriptConditions.cpp 0x003E6803, 0x003EA9AF, 0x003EC8D4 MATCH"
+    },
+    {
+      "id": "scriptconditions-evaluatemultiplayerplayerdefeat-bool",
+      "rva": "0x003E468F",
+      "op": "set_name",
+      "replace": true,
+      "name": "?evaluateMultiplayerPlayerDefeat@@YA_NXZ",
+      "change": "replace the primary name: the ledger spells the result as int; ScriptConditions::evaluateConditionHelper (MULTIPLAYER_PLAYER_DEFEAT, a bool function) returns this call's result with no test, which an int result would need (test eax,eax; setne al); the body is Zero Hour's bool expression `isLocalDefeat() && !isLocalAlliedDefeat()`, whose 0/1 VC7.1 materializes as xor eax,eax / inc eax",
+      "pin": {
+        "size": 37,
+        "role": "owned",
+        "name": "?evaluateMultiplayerPlayerDefeat@@YAHXZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "dispatcher case 46: call 0x003E468F, jmp to the epilogue (no normalization); an int declaration adds test eax,eax / setne al; the callee compiled as Bool returning the && expression is byte-identical (37 bytes)",
+        "verified": "verify_tu laptop/g2 ScriptConditions.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "ScriptConditions.cpp 0x003E468F MISNAMED (bytes identical)",
+      "after": "ScriptConditions.cpp 0x003E468F MATCH"
     }
   ]
 }
