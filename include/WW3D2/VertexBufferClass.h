@@ -83,6 +83,7 @@ protected:
 
 	friend class WriteLockClass;
 	friend class AppendLockClass;
+	friend void bfmeStepTDB();
 	friend class DX8VertexBufferClass;
 	friend class SortingVertexBufferClass;
 	friend class DynamicVBAccessClass;

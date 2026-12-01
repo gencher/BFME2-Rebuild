@@ -431,6 +431,8 @@ protected:
 
 	friend void DX8_Assert();
 	friend void bfmeSetProjectionDepthBias(float bias);
+	friend void bfmeStepTDB();
+	friend void BFME2Set_Texture(unsigned int stage, const TextureAsset &texture);
 	friend class WW3D;
 	friend bool SaveRenderDeviceRegistrySettings(const char *sub_key, int device, int width, int height, int depth, bool windowed, int texture_depth);
 	static void Set_Texture(unsigned int stage, IDirect3DBaseTexture9 *texture);

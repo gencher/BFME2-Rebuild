@@ -10,6 +10,8 @@
 #include "WW3D2/DX8Caps.h"
 #include "WW3D2/dxwrapper.h"
 #include "WW3D2/DX8WrapperRenderState.h"
+#include "WW3D2/BfmeDeviceHelpers.h"
+#include "WW3D2/SurfaceClassInline.h"
 #include "WW3D2/VertexBufferClass.h"
 #include "WW3D2/IndexBufferClass.h"
 
@@ -557,6 +559,19 @@ void DXWrapper::Set_Index_Buffer(const DynamicIBAccessClass &iba_, unsigned shor
 // FUNCTION: BFME2 0x0011D930 size=746 name=?Apply_Render_State_Changes@DXWrapper@@SAXXZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x0011DC20 size=58 name=?bfmeStepTDB@@YAXXZ evidence=N:ledger tier=A
+void bfmeStepTDB()
+{
+	VertexBufferClass *buffer = DXWrapper::render_state.vertex_buffers[0];
+	if (buffer == 0)
+		return;
+	unsigned type = DXWrapper::render_state.vertex_buffer_types[0];
+	if (type != BUFFER_TYPE_DX8 && type != BUFFER_TYPE_DYNAMIC_DX8)
+		return;
+	if (buffer->DynamicFlag)
+		return;
+	DXWrapper::_Get_D3D_Device8()->SetFVF(buffer->FVF_Info().Get_FVF());
+	number_of_DX8_calls++;
+}
 
 // FUNCTION: BFME2 0x0011DC60 size=62 name=?_Create_DX8_Surface@DXWrapper@@SAPAUIDirect3DSurface9@@IIW4WW3DFormat@@W4_D3DPOOL@@@Z evidence=N:ledger tier=A
 typedef HRESULT(__stdcall *DX8Wrapper_CreateOffscreenPlainSurface9Fn)(IDirect3DDevice9 *, UINT, UINT, UINT, UINT, void **, void *);
@@ -570,6 +585,11 @@ IDirect3DSurface9 *DXWrapper::_Create_DX8_Surface(unsigned int width, unsigned i
 }
 
 // FUNCTION: BFME2 0x0011DCA0 size=120 name=?copySurfaceRects006e@@YAXVW3DRadarResetSurface@@PBUBfmeRect@@01H@Z evidence=N:ledger tier=A
+void copySurfaceRects006e(SurfaceClass source, const RECT *sourceRect, SurfaceClass destination, const RECT *destinationRect, int mode)
+{
+	DXWrapper::_Get_D3D_Device8()->StretchRect(source.Peek_D3D_Surface(), sourceRect, destination.Peek_D3D_Surface(), destinationRect, (D3DTEXTUREFILTERTYPE)mode);
+	number_of_DX8_calls++;
+}
 
 // FUNCTION: BFME2 0x0011DD20 size=90 name=?Set_Light@DXWrapper@@SAXIPBU_D3DLIGHT9@@@Z evidence=N:ledger tier=A
 void DXWrapper::Set_Light(unsigned index, const D3DLIGHT9 *light)
@@ -1320,6 +1340,13 @@ void Log_DX8_ErrorCode(unsigned res)
 }
 
 // FUNCTION: BFME2 0x0011F4B0 size=73 name=?BFME2Set_Texture@@YAXIABUBFME2TextureRef@@@Z evidence=N:ledger tier=A
+void BFME2Set_Texture(unsigned int stage, const TextureAsset &texture)
+{
+	if (texture == DXWrapper::render_state.Textures[stage])
+		return;
+	DXWrapper::render_state.Textures[stage] = texture;
+	DXWrapper::render_state_changed |= DXWrapper::TEXTURE0_CHANGED << stage;
+}
 
 // FUNCTION: BFME2 0x0011F500 size=31 name=?Rva0011F500@@YAHXZ evidence=?:placeholder tier=A
 // Whether the calling thread may use the device without waiting: it owns the mutex, or nobody does.
@@ -1620,6 +1647,20 @@ void DXWrapper::bfmeRva00120700(unsigned start_vertex, unsigned polygon_count)
 // FUNCTION: BFME2 0x001207B0 size=152 name=?Rva001207B0Init@@YAXPAX@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x00120850 size=228 name=?Set_Render_Target_With_Z@DXWrapper@@SAXPAVTextureClass@@PAVZTextureClass@@@Z evidence=N:ledger tier=A
+void DXWrapper::Set_Render_Target_With_Z(TextureClass *texture, ZTextureClass *ztexture)
+{
+	SurfaceClass d3d_surf = texture->Get_Surface_Level();
+	if (d3d_surf.Peek_D3D_Surface() == 0)
+		return;
+	SurfaceClass d3d_zbuf;
+	if (ztexture->Has_Factory())
+		d3d_zbuf = ztexture->Get_Surface_Level();
+	if (d3d_zbuf.Peek_D3D_Surface() != 0)
+		Set_Render_Target(d3d_surf.Peek_D3D_Surface(), d3d_zbuf.Peek_D3D_Surface());
+	else
+		Set_Render_Target(d3d_surf.Peek_D3D_Surface(), true);
+	IsRenderToTexture = true;
+}
 
 // FUNCTION: BFME2 0x00120940 size=64 name=?Set_Render_Target@DXWrapper@@SAXPAUIDirect3DSwapChain9@@@Z evidence=N:ledger tier=A
 // The swap chain's GetBackBuffer is slot 5 (+0x14), Release slot 2.
