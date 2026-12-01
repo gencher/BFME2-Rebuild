@@ -1541,7 +1541,7 @@ StateReturnType AIHordeEnterState::update()
 		HordeContainInterface *horde = member->getContain()->getHordeContainInterface();
 		if (horde != NULL)
 		{
-			if (horde->hordeSlot61())
+			if (horde->getClosestRider())
 				return STATE_SUCCESS;
 			horde->rva004738B6(goal);
 			return STATE_CONTINUE;
@@ -1881,7 +1881,7 @@ void AIFaceState::onExit(StateExitType status)
 	{
 		HordeContainInterface *horde = getMachineOwner()->rva0029439D();
 		if (horde != NULL)
-			horde->hordeSlot133();
+			horde->disable();
 	}
 }
 

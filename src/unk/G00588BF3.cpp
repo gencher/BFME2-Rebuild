@@ -68,11 +68,11 @@ Bool HordeGarrisonContain::ExitState::regatherUnit(HordeGarrisonContain *contain
 	HordeContainInterface *horde = findHordeWithRoom(container, unit);
 	if (horde)
 	{
-		if (!horde->hordeSlot61())
+		if (!horde->getClosestRider())
 		{
 			horde->regatherUnit(unit);
 			horde->hordeSlot64(TheGameLogic->getFrame());
-			if (horde->hordeSlot61())
+			if (horde->getClosestRider())
 			{
 				TheControlBar->m_uiDirty = true;
 				horde->hordeSlot64(0);

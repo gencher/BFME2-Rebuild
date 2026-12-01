@@ -131,7 +131,7 @@ void HordeGarrisonContain::addToContain(Object *object)
 	HordeContainInterface *horde = m_exitState.getContainedHorde(object);
 	if (horde != 0)
 	{
-		horde->hordeSlot73();
+		horde->enable();
 		garrisonSlot29(object);
 	}
 	else if (m_exitState.findHordeWithRoom(this, object) != 0)

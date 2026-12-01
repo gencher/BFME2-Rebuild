@@ -192,7 +192,7 @@ void evictRiderVisitor(Object *rider, void *userData)
 	HordeContainInterface *horde = riderContain->getHordeContainInterface();
 	if (horde == NULL)
 		return;
-	if (horde->hordeSlot61())
+	if (horde->getClosestRider())
 		return;
 	OpenContain *tunnelContain = (OpenContain *)tunnel->getContain();
 	tunnelContain->removeFromContain(rider, true);

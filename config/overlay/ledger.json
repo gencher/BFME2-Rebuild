@@ -2795,6 +2795,63 @@
       },
       "before": "HordeContain.cpp 0x00474EA8 WRONG_REFERENCE (inconsistent relocation binding for map<ObjectID, int>'s _M_insert) once xfer is written",
       "after": "HordeContain.cpp 0x00474EA8 MATCH, 0x0046E455 MATCH with map<int, HordeBackAwayGoal>'s _M_insert"
+    },
+    {
+      "id": "horde-interface-disable-virtual",
+      "rva": "0x004690C8",
+      "op": "add_name",
+      "name": "?disable@HordeContain@@UAEXXZ",
+      "change": "add accepted name: the ledger spells HordeContain::disable non-virtual; it is the override of HordeContainInterface slot 133",
+      "pin": {
+        "size": 8,
+        "role": "owned",
+        "name": "?disable@HordeContain@@QAEXXZ"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "HordeContain's HordeContainInterface table 0x00C44C58 (at +0x11C) slot 133 (0x00C44E6C) targets 0x004690C8, as do the HorseHordeContain and AODHordeContain tables (0x00C45A4C, 0x00C46B44); the body stores 0 to [ecx+0x1A8], the horde's +0x2C4 flag through the interface this",
+        "verified": "verify_tu mac/cr2 HordeContain.cpp --base mac/cr2 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "HordeContain.cpp 0x004690C8 MISNAMED (compiled as the virtual ?disable@HordeContain@@UAEXXZ)",
+      "after": "HordeContain.cpp 0x004690C8 MATCH"
+    },
+    {
+      "id": "horde-interface-enable-virtual",
+      "rva": "0x0046F822",
+      "op": "add_name",
+      "name": "?enable@HordeContain@@UAEXXZ",
+      "change": "add accepted name: the ledger spells HordeContain::enable non-virtual; it is the override of HordeContainInterface slot 73",
+      "pin": {
+        "size": 8,
+        "role": "owned",
+        "name": "?enable@HordeContain@@QAEXXZ"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "HordeContain's HordeContainInterface table 0x00C44C58 slot 73 (0x00C44D7C) targets 0x0046F822 (also 0x00C4595C, 0x00C46A54 in the derived hordes' tables); the body stores 1 to [ecx+0x188], the horde's +0x2A4 flag that slot 74 (0x0046F8B2) clears",
+        "verified": "verify_tu mac/cr2 HordeContain.cpp --base mac/cr2 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "HordeContain.cpp 0x0046F822 MISNAMED (compiled as the virtual ?enable@HordeContain@@UAEXXZ)",
+      "after": "HordeContain.cpp 0x0046F822 MATCH"
+    },
+    {
+      "id": "horde-interface-getclosestrider-virtual",
+      "rva": "0x0046A5E6",
+      "op": "add_name",
+      "name": "?getClosestRider@HordeContain@@UBE_NXZ",
+      "change": "add accepted name: the ledger spells HordeContain::getClosestRider const non-virtual; it is the override of HordeContainInterface slot 61",
+      "pin": {
+        "size": 9,
+        "role": "owned",
+        "name": "?getClosestRider@HordeContain@@QBE_NXZ"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "HordeContain's HordeContainInterface table 0x00C44C58 slot 61 (0x00C44D4C) targets 0x0046A5E6 (also 0x00C4592C, 0x00C46A24); the body compares [ecx+0x58], the size of the horde's member set at +0x174, with zero",
+        "verified": "verify_tu mac/cr2 HordeContain.cpp --base mac/cr2 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "HordeContain.cpp 0x0046A5E6 MISNAMED (compiled as the virtual ?getClosestRider@HordeContain@@UBE_NXZ)",
+      "after": "HordeContain.cpp 0x0046A5E6 MATCH"
     }
   ]
 }

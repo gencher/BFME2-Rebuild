@@ -254,7 +254,7 @@ public:
 	virtual Bool rva0046C5D7(Int arg);	// 58 0x0046C5D7
 	virtual Bool rva0046F8A5();	// 59 0x0046F8A5
 	virtual Bool rva0046F8F4();	// 60 0x0046F8F4
-	virtual Bool hordeSlot61();	// 61 0x0046A5E6
+	virtual Bool getClosestRider() const;	// 61 0x0046A5E6
 	virtual Bool rva0046AAB8();	// 62 0x0046AAB8
 	virtual void rva004738B6(Object *obj);	// 63 0x004738B6
 	virtual void hordeSlot64(Int value);	// 64 0x0046F7EB
@@ -266,7 +266,7 @@ public:
 	virtual Object *rva0046D372();	// 70 0x0046D372
 	virtual Int hordeSlot71();	// 71 0x00381D34
 	virtual void hordeSlot72(Int value);	// 72 0x0046F815
-	virtual void hordeSlot73();	// 73 0x0046F822
+	virtual void enable();	// 73 0x0046F822
 	virtual void rva0046F8B2();	// 74 0x0046F8B2
 	virtual UnsignedByte hordeSlot75();	// 75 0x0046F82A
 	virtual void hordeSlot76(void *, void *);	// 76 0x0050B238
@@ -326,7 +326,7 @@ public:
 	virtual void rva00469967();	// 130 0x00469967
 	virtual void hordeSlot131(Real angle);	// 131 0x00469075
 	virtual void rva004690A9(const Coord3D *);	// 132 0x004690A9
-	virtual void hordeSlot133();	// 133 0x004690C8
+	virtual void disable();	// 133 0x004690C8
 	virtual void *hordeSlot134();	// 134 0x0046F83E
 	virtual void hordeSlot135();	// 135 0x0046FF81
 	virtual Bool rva0046F8CD();	// 136 0x0046F8CD

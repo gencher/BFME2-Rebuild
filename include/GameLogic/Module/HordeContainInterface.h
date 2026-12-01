@@ -130,7 +130,7 @@ public:
 	virtual Bool rva0046C5D7(Int arg) = 0;	// 58 0x0046C5D7
 	virtual Bool rva0046F8A5() = 0;	// 59 0x0046F8A5
 	virtual Bool rva0046F8F4() = 0;	// 60 0x0046F8F4
-	virtual Bool hordeSlot61() = 0;	// 61 0x0046A5E6 (a folded field test)
+	virtual Bool getClosestRider() const = 0;	// 61 0x0046A5E6: true when the horde has no members (the map's name)
 	virtual Bool rva0046AAB8() = 0;	// 62 0x0046AAB8
 	virtual void rva004738B6(Object *obj) = 0;	// 63 0x004738B6
 	virtual void hordeSlot64(Int value) = 0;	// 64 0x0046F7EB (a folded field setter)
@@ -142,7 +142,7 @@ public:
 	virtual Object *rva0046D372() = 0;	// 70 0x0046D372
 	virtual Int hordeSlot71() = 0;	// 71 0x00381D34 (a folded field getter)
 	virtual void hordeSlot72(Int value) = 0;	// 72 0x0046F815 (a folded field setter)
-	virtual void hordeSlot73() = 0;	// 73 0x0046F822 (a folded flag setter)
+	virtual void enable() = 0;	// 73 0x0046F822: sets the +0x2A4 flag slot 74 clears (the map's name)
 	virtual void rva0046F8B2() = 0;	// 74 0x0046F8B2
 	virtual UnsignedByte hordeSlot75() = 0;	// 75 0x0046F82A (a folded byte getter)
 	// 76-154: the rest of retail's table 0x00C44C58 (155 slots), decoded from the map names (neutral hordeSlotNN where the map names a placeholder class or a fold)
@@ -203,7 +203,7 @@ public:
 	virtual void rva00469967() = 0;	// 130 0x00469967
 	virtual void hordeSlot131(Real angle) = 0;	// 131 0x00469075
 	virtual void rva004690A9(const Coord3D *) = 0;	// 132 0x004690A9
-	virtual void hordeSlot133() = 0;	// 133 0x004690C8
+	virtual void disable() = 0;	// 133 0x004690C8: clears the +0x2C4 flag (the map's name)
 	virtual void *hordeSlot134() = 0;	// 134 0x0046F83E
 	virtual void hordeSlot135() = 0;	// 135 0x0046FF81
 	virtual Bool rva0046F8CD() = 0;	// 136 0x0046F8CD
