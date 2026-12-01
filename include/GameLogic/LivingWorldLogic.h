@@ -142,6 +142,7 @@ public:
 	int getTotalCampaignScore();
 	Int getStartingCashRTS();
 	Bool EndTurn();
+	void UpdateTurnPhase();				// lets the AI players order, advances the phase when it is done, ends the turn
 	void endArmyTurns();
 
 	// Turn phase work (CheckTurnPhaseTransitions runs these when the phase changes).
@@ -188,7 +189,7 @@ public:
 	UnsignedInt getPhaseTimeLimitSeconds();
 	Int GetTimeAllowedForCurrentPhaseInFrames();		// what is left of the limit
 	UnsignedInt getPhaseSecondsLeft();
-	Int GetTimeRemainingForCurrentPhaseInFrames();		// nonzero once a timed phase has run out
+	Bool GetTimeRemainingForCurrentPhaseInFrames();		// true once a timed phase has run out (UpdateTurnPhase tests al)
 	void moveArmy(LivingWorldArmy *army, LivingWorldRegion *region, Coord2D position, Int flags);
 	void moveArmyToRegion(LivingWorldArmy *army, LivingWorldRegion *region, Int flags);	// the local player, or an ally while allies share control
 	Bool hasUnresolvedDisputes() const;

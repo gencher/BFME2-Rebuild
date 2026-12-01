@@ -1188,6 +1188,25 @@
       "after": "InGameUI.cpp 0x0029ACE3 MATCH"
     },
     {
+      "id": "livingworldcampaign-getforceadvanceturnphase-copy",
+      "rva": "0x002B245B",
+      "op": "add_name",
+      "name": "?getForceAdvanceTurnPhase@LivingWorldCampaign@@QBE_NXZ",
+      "change": "add accepted name: the uncalled 4-byte copy 'mov al,[ecx+0x4E]; ret' is LivingWorldCampaign's inline getter of ForceAdvanceTurnPhase (+0x4E), which LivingWorldLogic::UpdateTurnPhase expands",
+      "pin": {
+        "size": 4,
+        "role": "owned",
+        "name": "?get@Rva002B245BByteField@@QBEEXZ"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "LivingWorldCampaign (0x50 bytes, include/GameLogic/LivingWorldCampaign.h) keeps m_forceAdvanceTurnPhase at +0x4E after IsScriptedCampaign/IsEvilCampaign; UpdateTurnPhase 0x002BD6B0 reads TheCampaignManager->m_campaigns[m_currentCampaign] +0x4E (0x002BD724) as the phase's default advance; the unit emits the header inline's select-any copy, which retail kept here among the unit's other inline copies (0x002B22F3..0x002B245F)",
+        "verified": "verify_tu mac/cr1b LivingWorldLogic.cpp --base efde9be72 --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B245B MISSING",
+      "after": "LivingWorldLogic.cpp 0x002B245B MATCH"
+    },
+    {
       "id": "livingworldlogic-allocateplayerid",
       "rva": "0x002B317C",
       "op": "add_name",
@@ -1224,6 +1243,25 @@
       },
       "before": "LivingWorldLogic.cpp 0x002B388D MISNAMED",
       "after": "LivingWorldLogic.cpp 0x002B388D MATCH"
+    },
+    {
+      "id": "livingworldlogic-phase-timeout-bool",
+      "rva": "0x002B4650",
+      "op": "add_name",
+      "name": "?GetTimeRemainingForCurrentPhaseInFrames@LivingWorldLogic@@QAE_NXZ",
+      "change": "add accepted name with a bool return: the timed phase's run-out test returns a Bool; its only caller tests al",
+      "pin": {
+        "size": 30,
+        "role": "owned",
+        "name": "?GetTimeRemainingForCurrentPhaseInFrames@LivingWorldLogic@@QAEHXZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x002B4650 returns 1 when the phase is timed (0x002B2BAA) and the allowed frames (0x002B3DB2) are 0, else 0; its only caller, LivingWorldLogic::UpdateTurnPhase 0x002BD729, follows the call with 'test al,al' (an int return would be tested as eax), and the source with a Bool return compiles to both bodies byte for byte",
+        "verified": "verify_tu mac/cr1b LivingWorldLogic.cpp --base efde9be72 --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B4650 MISNAMED (Bool return)",
+      "after": "LivingWorldLogic.cpp 0x002B4650 MATCH"
     },
     {
       "id": "livingworldlogic-event1-1-building-arg",

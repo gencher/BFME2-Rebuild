@@ -734,7 +734,7 @@ void LivingWorldLogic::CancelTroopUpgrades(int entryID, LivingWorldArmy *army)
 // FUNCTION: BFME2 0x002B4640 size=16 name=?rva002B4640@Rva002B4640@@QBEHH@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002B4650 size=30 name=?GetTimeRemainingForCurrentPhaseInFrames@Rva002B4650@@QAEHXZ evidence=?:placeholder tier=A
-Int LivingWorldLogic::GetTimeRemainingForCurrentPhaseInFrames()
+Bool LivingWorldLogic::GetTimeRemainingForCurrentPhaseInFrames()
 {
 	return isPhaseTimed() && GetTimeAllowedForCurrentPhaseInFrames() == 0;
 }
@@ -1875,6 +1875,90 @@ void LivingWorldLogic::AutoResolveBattle(LivingWorldBattle *battle)
 }
 
 // FUNCTION: BFME2 0x002BD6B0 size=605 name=?UpdateTurnPhase@LivingWorldLogic@@QAEXXZ evidence=N:ledger tier=A
+void LivingWorldLogic::UpdateTurnPhase()
+{
+	Bool repeat;
+	do
+	{
+		Int count = m_players.size();
+		for (Int i = 0; i < count; ++i)
+		{
+			LivingWorldPlayer *player = GetPlayerAtIndex(i);
+			if (player->m_kind == 1 && !player->hasSubmittedOrders() && !player->m_isEliminated)
+			{
+				player->m_ai.rva004FBB25(m_turnPhase);
+				break;
+			}
+		}
+		repeat = false;
+		if (m_endPhaseRequested)
+			break;
+		Bool advance = TheCampaignManager->m_campaigns[TheCampaignManager->m_currentCampaign]->getForceAdvanceTurnPhase();
+		if (GetTimeRemainingForCurrentPhaseInFrames())
+			advance = true;
+		switch (m_turnPhase)
+		{
+			case 1:
+			case 5:
+				if (!isAnyArmyInTransit() && !rva002B4B83())
+					advance = true;
+				break;
+			case 2:
+				if (!m_localPlayerHasBattles && !m_regionManager->hasPendingBattleFor(m_localPlayer)
+					&& !m_localPlayerHasDisputes && !hasUnresolvedDisputeFor(m_localPlayer))
+					advance = true;
+				break;
+			case 3:
+				if (m_phaseStartFrame + 1 <= m_frame)
+					advance = true;
+				break;
+			case 4:
+			{
+				Bool waiting = false;
+				for (UnsignedInt i = 0; i < m_armies.size(); ++i)
+				{
+					LivingWorldPlayer *player = findPlayer(m_armies[i]->getOwnerPlayerID(), 0);
+					if (player->m_kind == 0 || !player->hasSubmittedOrders())
+					{
+						waiting = true;
+						break;
+					}
+				}
+				if (!waiting)
+					advance = true;
+				break;
+			}
+			case 6:
+				repeat = EndTurn();
+				break;
+		}
+		if (!m_messages.empty() || isMessageModal())
+			advance = false;
+		if (TheGameLogic->m_unk0x11D)
+			advance = false;
+		if (advance)
+			requestEndPhase();
+	} while (repeat);
+	UnsignedInt i;
+	for (i = 0; i < m_players.size(); ++i)
+	{
+		LivingWorldPlayer *player = m_players[i];
+		if (!player->m_isEliminated && !player->hasSubmittedOrders())
+			return;
+	}
+	for (i = 0; i < m_players.size(); ++i)
+	{
+		LivingWorldPlayer *player = m_players[i];
+		if (player && !player->m_isEliminated)
+		{
+			if (player->m_kind == 1)
+				player->m_ai.rva004FB7B2();
+			player->m_ordersSubmitted = 0;
+		}
+	}
+	m_endPhaseRequested = false;
+	AdvanceTurnPhase();
+}
 
 // FUNCTION: BFME2 0x002BD90D size=167 name=?rva002BD90D@LivingWorldLogic@@QAEXIH@Z evidence=?:placeholder tier=A
 

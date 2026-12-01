@@ -30,6 +30,7 @@ public:
 	void stopSound();							// 0x00318BEB
 	LivingWorldRegion *getRegion();						// 0x00318C32
 	Int getRegionID();							// 0x00318C79
+	Int getOwnerPlayerID() const { return m_ownerPlayerID; }
 	bool isOwnedBy(const LivingWorldPlayer *player);				// 0x00318CEB
 	bool isOwnedBy(Int playerID);						// 0x00318D05
 	void rva00318C05(bool flag);

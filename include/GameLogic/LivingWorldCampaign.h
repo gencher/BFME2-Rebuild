@@ -27,6 +27,7 @@ public:
 
     UnsignedInt getStartingCashRTS() const { return m_startingCashRTS; }
     UnsignedInt getStartingCashRTSWithFort() const { return m_startingCashRTSWithFort; }
+    Bool getForceAdvanceTurnPhase() const { return m_forceAdvanceTurnPhase; }
 
 protected:
     virtual void loadPostProcess() {} // slot 1, native 0x000B3FD0

@@ -7,6 +7,7 @@
 #include "Common/Snapshot.h"
 #include "Common/UpgradeMaskType.h"
 #include "Common/Vector.h"
+#include "GameLogic/LivingWorldAI.h"
 
 // One revival-unit record: 0xD8 bytes, the id at +0xAC. Its name is not recovered.
 struct RevivalUnitRecord
@@ -43,6 +44,9 @@ public:
 	void MarkUnitsForUpgrades(LivingWorldRegion *region);	// LivingWorldLogic::AutoMarkUnitsForUpgrades passes each owned region
 	Bool hasArmyInTransit();				// one of the player's armies is still moving
 	Bool isAlliedWith(Int playerID);				// the player with that id is this player's ally
+	// The player has sent its orders for the turn phase (always true for kind 2). Called, not expanded
+	// (UpdateTurnPhase 0x002BD6B0); its copy is 0x002B2405.
+	Int hasSubmittedOrders() const { return m_ordersSubmitted != 0 || m_kind == 2; }
 
 protected:
 	virtual const char *GetSnapshotName() const;
@@ -62,7 +66,8 @@ private:
 	int m_team;						// +0x34: the key LivingWorldLogic collects into a set (0x002B693F, 0x002B69A6)
 	unsigned char m_unk0x38[0x44 - 0x38];		// +0x38 not yet recovered
 	int m_kind;						// +0x44: 0 for a human player (LivingWorldLogic::getNumHumanPlayers 0x002B5256 counts those)
-	unsigned char m_unk0x48[0x180 - 0x48];		// +0x48 not yet recovered
+	unsigned char m_unk0x48[0x4C - 0x48];		// +0x48 not yet recovered
+	LivingWorldAI m_ai;					// +0x4C, the computer player's orders (kind 1)
 	int m_colorIndex;					// +0x180 index into the multiplayer colour list
 	RGBColor m_livingWorldColor;				// +0x184
 	RGBColor m_color;					// +0x190
@@ -73,7 +78,9 @@ private:
 	unsigned char m_unk0x1C4[0x1D8 - 0x1C4];		// +0x1C4 not yet recovered
 	// The constructor clears all 0x80 bytes, and AddUpgrade indexes by UpgradeTemplate::getMaskIndex.
 	UpgradeMaskType m_upgradeMask;
-	unsigned char m_unk0x258[0x3C4 - 0x258];
+	unsigned char m_unk0x258[0x2C4 - 0x258];
+	Int m_ordersSubmitted;					// +0x2C4: the AI sets it once its orders are in; UpdateTurnPhase clears it when the phase advances
+	unsigned char m_unk0x2C8[0x3C4 - 0x2C8];
 	// getNumHumanPlayers includes eliminated players only when requested.
 	bool m_isEliminated;
 };
