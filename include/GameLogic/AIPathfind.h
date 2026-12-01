@@ -188,6 +188,8 @@ struct PathfindMoveCheck
 	PathfindMoveCheck() {}		// the line walks' blocks fill theirs with set()
 	// Inline (retail keeps its COMDAT copy): the surfaces, no flag set and no limit (-1).
 	PathfindMoveCheck(Int acceptableSurfaces) : m_acceptableSurfaces(acceptableSurfaces), m_unk0x04(false), m_unk0x05(false), m_unk0x08(-1), m_unk0x0C(false) {}
+	// Out of line: a locomotor set's surfaces and its ScalesWalls flag, with the object's own three tests.
+	PathfindMoveCheck(const LocomotorSet *locomotorSet, Bool unk0x04, Int unk0x08, Bool unk0x05);
 	// Inline (retail keeps the uncalled copy): every field, in this argument order.
 	PathfindMoveCheck &set(Int acceptableSurfaces, Bool unk0x04, Int unk0x08, Bool unk0x05, Bool unk0x0C)
 	{
@@ -300,14 +302,33 @@ struct ViewAttackBlockedStruct			// cellCallback 0x002F18D4; isAttackViewBlocked
 {
 	Int cellCallback(PathfindCell *from, PathfindCell *to, Int toX, Int toY);
 };
+// The tall-building segment test's walk block (Zero Hour's segmentIntersectsStruct): the walk stops on an obstacle
+// cell whose object paths aircraft around it, other than the ignored one, and records it.
 struct segmentIntersectsStruct			// cellCallback 0x002F1BD5; the tall-building segment test 0x002F3392
 {
 	Int cellCallback(PathfindCell *from, PathfindCell *to, Int toX, Int toY);
+	Object *theTallBuilding;			// +0x00 (Zero Hour name) the building found
+	ObjectID ignoreBuilding;			// +0x04 (Zero Hour name)
 };
+// CanApproachToTarget's walk block (0x24 bytes): along a line out from the target, the first cell the object can
+// stand in with a path to it from the object's position ends the walk as found. Wall cells (bit 17, or above the
+// bridge layers) end a line that already met a cell without a path, unless the weapon is a melee one or the
+// line is still on its first cells.
 struct ApproachToTargetStruct			// cellCallback 0x002F4D8B; CanApproachToTarget 0x002FA2DC
 {
+	ApproachToTargetStruct(Pathfinder *pathfinder, Object *obj, const LocomotorSet *locomotorSet, Bool isMelee, Bool stopOnBlocked);
 	Int cellCallback(PathfindCell *from, PathfindCell *to, Int toX, Int toY);
+	Pathfinder *m_pathfinder;			// +0x00
+	Object *m_obj;					// +0x04
+	const LocomotorSet *m_locomotorSet;		// +0x08
+	PathfindMoveCheck m_moveCheck;			// +0x0C
+	Bool m_found;					// +0x1C a cell with a path was found
+	Bool m_isMelee;					// +0x1D the weapon is a melee weapon
+	Bool m_atStart;					// +0x1E set before each line, cleared by the first open cell
+	Bool m_blocked;					// +0x1F a cell on the line had no path
+	Bool m_stopOnBlocked;				// +0x20 a cell without a path ends the line
 };
+typedef char ApproachToTargetStructSize[(sizeof(ApproachToTargetStruct) == 0x24) ? 1 : -1];
 // TightenPath's walk block (the map names it Pathfinder_FuncTightenPath after its inline constructor; the
 // walk instantiation keeps this name): along the
 // walk, the last cell of the block's layer where the object fits (CheckForAdjust) becomes the new start.
@@ -561,6 +582,21 @@ public:
 	// (map placeholder name) checkForMovement for a footprint moved from prevCell; the cells both cover get only the
 	// terrain tests.
 	Bool rva002EA658(Object *obj, TCheckMovementInfo &info, const ICoord2D *prevCell);
+	// (map placeholder name) a bridge layer's +0x3C value as a Real, 0 for any other layer (GetWallHeight asks it).
+	Real rva002E7482(Int layer);
+	// (map placeholder name) whether obj's footprint at its position is free for it: on the map, no bridge-impassable
+	// or obstacle cell, and no other unit present or with its goal there (for a heavy melee hitter, no other heavy
+	// melee hitter that is both).
+	Bool rva002ED313(Object *obj);
+	// (map placeholder name) whether the two positions fall in the same cell for obj's footprint.
+	Bool rva002EE49B(Object *obj, Coord3D a, Coord3D b);
+	// The cell under obj's footprint on its layer (the map's placeholder names Rva002EDF44 / Rva002EDF7C); the
+	// second also returns the cell's coordinates.
+	PathfindCell *getCellForObject(Object *obj);
+	PathfindCell *getCellForObject(Object *obj, ICoord2D *cell);
+	// (map placeholder name) the layer an object at pos stands on: a bridge layer with areas whose height is within
+	// 25 of pos, else the ground cell's layer.
+	PathfindLayerEnum rva002ED236(Object *obj, Coord3D pos);
 	Bool queueForPath(ObjectID);	// 0x002ebd31 N:ledger
 	Bool QueueForCollisionResponsePath(ObjectID);	// 0x002ebd65 N:ledger
 	Int _GetOverlapUnits(Object *, const Coord3D *, Int *);	// 0x002ec8c3 N:ledger
