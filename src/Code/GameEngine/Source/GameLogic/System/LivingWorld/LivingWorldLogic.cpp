@@ -231,10 +231,42 @@ void LivingWorldLogic::moveArmyToRegion(LivingWorldArmy *army, LivingWorldRegion
 // FUNCTION: BFME2 0x002B280C size=40 name=?rva002B280C@Rva002B280C@@QAE_NPAUArg54@@@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002B2834 size=36 name=?rva002B2834@LivingWorldLogic@@QAEXPAVLivingWorldArmy@@H@Z evidence=?:placeholder tier=A
+void LivingWorldLogic::haltArmy(LivingWorldArmy *army, Int flags)
+{
+	if (army && canOrderArmy(army))
+		army->rva00319831(flags);
+}
 
 // FUNCTION: BFME2 0x002B2858 size=89 name=?AdjustArmyMoveTargetPos@LivingWorldLogic@@QAE?AURva002B2858Coord@@PAVRva00318C32Ret@@PBVCoord2D@@@Z evidence=N:ledger tier=A
+Coord2D LivingWorldLogic::AdjustArmyMoveTargetPos(LivingWorldRegion *region, const Coord2D *position)
+{
+	Coord2D target;
+	if (m_regionManager->rva0020FAEA(const_cast<float *>(&position->x), region) != region)
+		m_regionManager->GetRegionCenterPoint(region, &target);
+	else
+	{
+		target.x = position->x;
+		target.y = position->y;
+	}
+	return target;
+}
 
 // FUNCTION: BFME2 0x002B28B1 size=142 name=?armyMoveRequest@LivingWorldLogic@@QAEXPAVLivingWorldArmy@@PAVRva00318C32Ret@@PBVCoord2D@@H@Z evidence=N:ledger tier=A
+void LivingWorldLogic::armyMoveRequest(LivingWorldArmy *army, LivingWorldRegion *region, const Coord2D *position, Int flags)
+{
+	if (m_turnPhase != 0 && m_turnPhase != 4)
+		return;
+	if (army->getRegion() == NULL)
+	{
+		moveArmy(army, region, AdjustArmyMoveTargetPos(region, position), flags);
+	}
+	else if (canArmyEnterRegion(army, region))
+	{
+		haltArmy(army, flags);
+		if (army->getRegion() != region)
+			moveArmy(army, region, AdjustArmyMoveTargetPos(region, position), flags);
+	}
+}
 
 // FUNCTION: BFME2 0x002B293F size=22 name=?rva002B293F@Rva002B293F@@QAEXXZ evidence=?:placeholder tier=A
 

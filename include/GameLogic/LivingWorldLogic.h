@@ -191,6 +191,13 @@ public:
 	UnsignedInt getPhaseSecondsLeft();
 	Bool GetTimeRemainingForCurrentPhaseInFrames();		// true once a timed phase has run out (UpdateTurnPhase tests al)
 	void moveArmy(LivingWorldArmy *army, LivingWorldRegion *region, Coord2D position, Int flags);
+	// A player's move order: in the order phases, an army outside any region goes straight to the target; one
+	// inside a region must be allowed to enter it, is halted, and then moves when the target is another region.
+	void armyMoveRequest(LivingWorldArmy *army, LivingWorldRegion *region, const Coord2D *position, Int flags);
+	Coord2D AdjustArmyMoveTargetPos(LivingWorldRegion *region, const Coord2D *position);	// the position, or the region's centre when it lies outside the region
+	Bool canArmyEnterRegion(LivingWorldArmy *army, LivingWorldRegion *region);	// the region manager's entry check (0 or 1) and the tutorial's
+	Bool canOrderArmy(LivingWorldArmy *army);			// the running tutorial allows orders for the army
+	void haltArmy(LivingWorldArmy *army, Int flags);		// an army the tutorial lets us order stops where it is
 	void moveArmyToRegion(LivingWorldArmy *army, LivingWorldRegion *region, Int flags);	// the local player, or an ally while allies share control
 	Bool hasUnresolvedDisputes() const;
 	void addActResult(CampaignActResult result);
