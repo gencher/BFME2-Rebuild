@@ -35,6 +35,8 @@
 #include "Draft/LivingWorldRegionEffectsManager.h"
 #include "GameLogic/LivingWorldRegionDistances.h"
 #include "GameLogic/LivingWorldXfer.h"
+#include "Common/ThingFactory.h"
+#include "Common/ThingTemplate.h"
 
 // The campaign logic singleton (retail VA 0x00DFEF10).
 LivingWorldLogic *TheLivingWorldLogic = NULL;
@@ -227,8 +229,23 @@ void LivingWorldLogic::moveArmyToRegion(LivingWorldArmy *army, LivingWorldRegion
 // FUNCTION: BFME2 0x002B2757 size=94 name=?rva002B2757@Rva002B2757@@QAEXPAVRva00318C79Owner@@PAMPAX@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002B27B5 size=87 name=?rva002B27B5@LivingWorldLogic@@QAE_NPAVLivingWorldArmy@@PAVRva00318C32Ret@@@Z evidence=?:placeholder tier=A
+Bool LivingWorldLogic::canArmyEnterRegion(LivingWorldArmy *army, LivingWorldRegion *region)
+{
+	Int entry = m_regionManager->ValidateArmyRegionEntry(army, army->getRegion(), region, 0, 0);
+	if (entry < 0 || entry > 1)
+		return false;
+	if (isTutorialRunning())
+		return TheCampaignManager->getTutorial()->canArmyEnterRegion(army, region);
+	return true;
+}
 
 // FUNCTION: BFME2 0x002B280C size=40 name=?rva002B280C@Rva002B280C@@QAE_NPAUArg54@@@Z evidence=?:placeholder tier=A
+Bool LivingWorldLogic::canOrderArmy(LivingWorldArmy *army)
+{
+	if (isTutorialRunning() && !TheCampaignManager->getTutorial()->canOrderArmy(army))
+		return false;
+	return true;
+}
 
 // FUNCTION: BFME2 0x002B2834 size=36 name=?rva002B2834@LivingWorldLogic@@QAEXPAVLivingWorldArmy@@H@Z evidence=?:placeholder tier=A
 void LivingWorldLogic::haltArmy(LivingWorldArmy *army, Int flags)
@@ -704,8 +721,26 @@ UnsignedInt LivingWorldLogic::getPhaseSecondsLeft()
 // FUNCTION: BFME2 0x002B3E50 size=46 name=?rva002B3E50@@YAXPAURva002B3E50Range@@PAVLivingWorldArmy@@1@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002B3E7E size=88 name=?CanDisbandArmyMember@@YA_NPAVArmySummaryEntry@@@Z evidence=N:ledger tier=A
+static Bool CanDisbandArmyMember(ArmySummaryEntry *entry)
+{
+	if (TheLivingWorldLogic->isTutorialRunning() && !TheCampaignManager->getTutorial()->canDisbandArmyMember(entry))
+		return false;
+	if (entry->m_unk0xC4)
+		return false;
+	const ThingTemplate *unitTemplate = TheThingFactory->findTemplate(entry->getUnitTemplateName());
+	if (unitTemplate == NULL)
+		return false;
+	if (unitTemplate->isKindOf(KINDOF_HERO))
+		return false;
+	return true;
+}
 
 // FUNCTION: BFME2 0x002B3ED6 size=36 name=?CanDisbandArmyMember@@YA_NPAVLivingWorldArmy@@H@Z evidence=N:ledger tier=A
+Bool CanDisbandArmyMember(LivingWorldArmy *army, Int entryID)
+{
+	ArmySummaryEntry *entry = army->m_summary->findEntry(entryID);
+	return entry != NULL && CanDisbandArmyMember(entry);
+}
 
 // FUNCTION: BFME2 0x002B3EFA size=65 name=?DisbandArmy@@YAXPAX@Z evidence=N:ledger tier=A
 

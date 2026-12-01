@@ -302,6 +302,9 @@ typedef char LivingWorldLogicAutoResolveOffset[offsetof(LivingWorldLogic, m_auto
 
 extern LivingWorldLogic *TheLivingWorldLogic;
 
+// The army's troop may be disbanded: it exists, the tutorial allows it, it is not already disbanding and it is no hero.
+Bool CanDisbandArmyMember(LivingWorldArmy *army, Int entryID);
+
 // Advances the campaign to its next act once the movie that requested it has played.
 void continueCampaignAfterMovie();
 Bool startNextCampaignAct();
