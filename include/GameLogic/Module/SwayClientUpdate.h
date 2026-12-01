@@ -32,6 +32,7 @@ public:
 	virtual void clientUpdate();	// override: Rva00362EC7 slot 12 (0x004C923B)
 
 protected:
+	void updateSway();
 	virtual const char *GetSnapshotName() const;
 	virtual void xfer(Xfer *xfer);
 	virtual void loadPostProcess();	// override: loadPostProcess slot 1 at +0x0 (0x004C9593)

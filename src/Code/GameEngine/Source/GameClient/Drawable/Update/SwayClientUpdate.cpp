@@ -6,6 +6,12 @@
 #include "GameLogic/Module/SwayClientUpdate.h"
 #include "Common/NameKeyGenerator.h"
 #include "Common/Xfer.h"
+#include "Common/GameEngine.h"
+#include "Common/RandomValue.h"
+#include "GameClient/Drawable.h"
+#include "GameLogic/Object.h"
+#include "GameLogic/ScriptEngine.h"
+#include "Lib/trig.h"
 // FUNCTION: BFME2 0x004C908B size=79 name=??0SwayClientUpdate@@QAE@PAVThing@@PBVModuleData@@@Z evidence=N:ledger
 SwayClientUpdate::SwayClientUpdate(Thing *thing, const ModuleData *moduleData)
 	: Rva00362EC7(thing, moduleData)
@@ -36,8 +42,55 @@ NameKeyType SwayClientUpdate::getModuleNameKey() const
 }
 
 // FUNCTION: BFME2 0x004C9125 size=278 name=?updateSway@SwayClientUpdate@@IAEXXZ evidence=N:ledger
+void SwayClientUpdate::updateSway()
+{
+	const BreezeInfo &info = TheScriptEngine->getBreezeInfo();
+	if (info.m_randomness == 0.0f)
+		m_unk0xC = 0.0f;
+	Real delta = info.m_randomness * 0.5f;
+	m_unk0x18 = info.m_intensity * GetGameClientRandomValueReal(1.0f - delta, 1.0f + delta, __FILE__, __LINE__);
+	m_unk0x14 = 6.2831855f / (TheGameEngine->m_maxFPS * info.m_breezePeriod) * GetGameClientRandomValueReal(1.0f - delta, 1.0f + delta, __FILE__, __LINE__);
+	m_unk0x1C = info.m_lean * GetGameClientRandomValueReal(1.0f - delta, 1.0f + delta, __FILE__, __LINE__);
+	m_unk0x20 = info.m_breezeVersion;
+	Drawable *draw = getDrawable();
+	if (draw)
+	{
+		Real angle = info.m_direction - draw->getTransformMatrix()->Get_Z_Rotation();
+		m_unk0x24 = Sin(angle);
+		m_unk0x28 = Cos(angle);
+	}
+}
 
 // FUNCTION: BFME2 0x004C923B size=714 name=?clientUpdate@SwayClientUpdate@@UAEXXZ evidence=N:ledger
+void SwayClientUpdate::clientUpdate()
+{
+	if (!m_unk0x22)
+		return;
+	Drawable *draw = getDrawable();
+	if (TheScriptEngine->getBreezeInfo().m_breezeVersion != m_unk0x20)
+	{
+		updateSway();
+	}
+	else
+	{
+		if (!draw || !draw->m_unk0x43D[4])
+			return;
+	}
+	m_unk0xC += m_unk0x14;
+	if (m_unk0xC > 6.2831855f)
+		m_unk0xC -= 6.2831855f;
+	Real cosine = Sin(m_unk0xC);
+	Real targetAngle = cosine * m_unk0x18 + m_unk0x1C;
+	Real deltaAngle = targetAngle - m_unk0x10;
+	Matrix3D xfrm = *draw->getInstanceMatrix();
+	xfrm.In_Place_Pre_Rotate_X(-deltaAngle * m_unk0x24);
+	xfrm.In_Place_Pre_Rotate_Y(deltaAngle * m_unk0x28);
+	draw->setInstanceMatrix(&xfrm, false);
+	m_unk0x10 = targetAngle;
+	Object *obj = draw->getObject();
+	if (obj && (obj->testStatus(OBJECT_STATUS_BURNED) || obj->isEffectivelyDead()))
+		m_unk0x22 = false;
+}
 
 // FUNCTION: BFME2 0x004C9505 size=142 name=?xfer@SwayClientUpdate@@MAEXPAVXfer@@@Z evidence=N:ledger
 void SwayClientUpdate::xfer(Xfer *xfer)
