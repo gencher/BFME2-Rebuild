@@ -176,10 +176,30 @@ void ModelConditionInfo::parseRealRange(INI *ini, void *instance, void *, const 
 }
 
 // FUNCTION: BFME2 0x000B2D93 size=40 name=?Rva000B2D93_ParseShadowReal@INI@@SAXPAV1@PAX1PBX@Z evidence=?:placeholder tier=A
+// The Shadow* fields of a model state store into the shadow type info its Shadow field allocated, at the field's
+// offset within that info; without a Shadow field they are ignored.
+void parseShadowReal(INI *ini, void *instance, void *store, const void *userData)
+{
+	ModelConditionInfo *info = static_cast<ModelConditionInfo *>(instance);
+	if (info->m_shadowInfo)
+		INI::parseReal(ini, NULL, (char *)store + ((char *)info->m_shadowInfo - (char *)info), userData);
+}
 
 // FUNCTION: BFME2 0x000B2DBB size=40 name=?Rva000B2DBB_ParseShadowAsciiString@INI@@SAXPAV1@PAX1PBX@Z evidence=?:placeholder tier=A
+void parseShadowAsciiString(INI *ini, void *instance, void *store, const void *userData)
+{
+	ModelConditionInfo *info = static_cast<ModelConditionInfo *>(instance);
+	if (info->m_shadowInfo)
+		INI::parseAsciiString(ini, NULL, (char *)store + ((char *)info->m_shadowInfo - (char *)info), userData);
+}
 
 // FUNCTION: BFME2 0x000B2DE3 size=40 name=?Rva000B2DE3_ParseShadowBool@INI@@SAXPAV1@PAX1PBX@Z evidence=?:placeholder tier=A
+void parseShadowBool(INI *ini, void *instance, void *store, const void *userData)
+{
+	ModelConditionInfo *info = static_cast<ModelConditionInfo *>(instance);
+	if (info->m_shadowInfo)
+		INI::parseBool(ini, NULL, (char *)store + ((char *)info->m_shadowInfo - (char *)info), userData);
+}
 
 // FUNCTION: BFME2 0x000B2E14 size=21 name=?releaseShadows@W3DModelDraw@@UAEXXZ evidence=N:ledger tier=A
 void W3DScriptedModelDraw::releaseShadows()
@@ -1002,10 +1022,27 @@ const char *DelayedLuaEventList::GetSnapshotName() const
 // FUNCTION: BFME2 0x000B6E28 size=50 name=?rva000B6E28@Rva000B4B23@@QAE?AVAsciiString@@ABVModelConditionFlags@@@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000B6E5A size=68 name=?Rva000B6E5A_ParseLowercasedString@INI@@SAXPAV1@PAX1PBX@Z evidence=?:placeholder tier=A
+void parseAsciiStringLC(INI *ini, void *, void *store, const void *)
+{
+	AsciiString *asciiString = static_cast<AsciiString *>(store);
+	*asciiString = ini->getNextAsciiString();
+	asciiString->toLower();
+}
 
 // FUNCTION: BFME2 0x000B6E9E size=32 name=?Rva000B6E9E_ParseTurretArtAngle@INI@@SAXPAV1@PAX1PBX@Z evidence=?:placeholder tier=A
+// TurretArtAngle and TurretArtPitch apply to the turret the last Turret field added.
+void parseTurretArtAngle(INI *ini, void *instance, void *, const void *userData)
+{
+	ModelConditionInfo *info = static_cast<ModelConditionInfo *>(instance);
+	INI::parseAngleReal(ini, instance, &info->m_turrets.back().m_turretArtAngle, userData);
+}
 
 // FUNCTION: BFME2 0x000B6EBE size=32 name=?Rva000B6EBE_ParseTurretArtPitch@INI@@SAXPAV1@PAX1PBX@Z evidence=?:placeholder tier=A
+void parseTurretArtPitch(INI *ini, void *instance, void *, const void *userData)
+{
+	ModelConditionInfo *info = static_cast<ModelConditionInfo *>(instance);
+	INI::parseAngleReal(ini, instance, &info->m_turrets.back().m_turretArtPitch, userData);
+}
 
 // FUNCTION: BFME2 0x000B6EDE size=143 name=?doStartOrStopParticleSys@W3DModelDraw@@AAEXXZ evidence=N:ledger tier=A
 
@@ -1813,14 +1850,54 @@ void W3DScriptedModelDraw::buildPlayingAnimationStringInfo(Int index, AsciiStrin
 // FUNCTION: BFME2 0x000C24CD size=29 name=?Rva000C24CDRangeForward@@YAPAURva000C24CDOutput@@PAURva000C24CDInput@@0PAU1@ABURva000C24CDIteratorTag@@@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000C2AA4 size=127 name=?rva000C2AA4@Rva000C2AA4@@QAEXABVAsciiString@@@Z evidence=?:placeholder tier=A
+void ModelConditionInfo::addPublicBone(const AsciiString &boneName) const
+{
+	if (boneName.isEmpty() || boneName.isNone())
+		return;
+
+	AsciiString tmp = boneName;
+	tmp.toLower();
+	if (std::find(m_publicBones.begin(), m_publicBones.end(), tmp) == m_publicBones.end())
+		m_publicBones.push_back(tmp);
+}
 
 // FUNCTION: BFME2 0x000C2B23 size=174 name=?Rva000C2B23_ParseModelName@INI@@SAXPAV1@PAX1PBX@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x000C2BD1 size=142 name=?parseBoneNameKey@@YAXPAVINI@@PAX1PBX@Z evidence=N:ledger tier=A
+static void parseBoneNameKey(INI *ini, void *instance, void *store, const void *)
+{
+	AsciiString boneNameTmp = ini->getNextToken();
+	boneNameTmp.toLower();
+	ModelConditionInfo *self = static_cast<ModelConditionInfo *>(instance);
+	if (self)
+		self->addPublicBone(boneNameTmp);
+	if (boneNameTmp.isNotEmpty() && !boneNameTmp.isNone())
+		*static_cast<NameKeyType *>(store) = TheNameKeyGenerator->nameToKey(boneNameTmp.str());
+	else
+		*static_cast<NameKeyType *>(store) = NAMEKEY_INVALID;
+}
 
 // FUNCTION: BFME2 0x000C2C5F size=69 name=?Rva000C2C5FParseBoneRecord@INI@@SAXPAV1@PAX1PBX@Z evidence=?:placeholder tier=A
+// A Turret field adds a turret whose angle bone it names.
+void parseTurret(INI *ini, void *instance, void *, const void *userData)
+{
+	ModelConditionInfo::TurretInfo info;
+	info.m_turretAngleNameKey = NAMEKEY_INVALID;
+	info.m_turretPitchNameKey = NAMEKEY_INVALID;
+	info.m_turretArtAngle = 0.0f;
+	info.m_turretArtPitch = 0.0f;
+	info.m_turretAngleBone = 0;
+	info.m_turretPitchBone = 0;
+	parseBoneNameKey(ini, instance, &info.m_turretAngleNameKey, userData);
+	static_cast<ModelConditionInfo *>(instance)->m_turrets.push_back(info);
+}
 
 // FUNCTION: BFME2 0x000C2CA4 size=27 name=?Rva000C2CA4ParseTurretPitch@INI@@SAXPAV1@PAX1PBX@Z evidence=?:placeholder tier=A
+void parseTurretPitch(INI *ini, void *instance, void *, const void *userData)
+{
+	ModelConditionInfo *info = static_cast<ModelConditionInfo *>(instance);
+	parseBoneNameKey(ini, instance, &info->m_turrets.back().m_turretPitchNameKey, userData);
+}
 
 // FUNCTION: BFME2 0x000C2E3A size=1165 name=?rva000C2E3A@W3DScriptedModelDraw@@QAE?AVAsciiString@@ABV2@@Z evidence=?:placeholder tier=A
 // The model to draw for a model name: the level-of-detail variant when the module asks for one (or the drawable is
@@ -1957,6 +2034,21 @@ AsciiString W3DScriptedModelDraw::rva000C2E3A(const AsciiString &modelName)
 // FUNCTION: BFME2 0x000C39F5 size=190 name=?parseEmbedPortal@W3DModelDrawModuleData@@SAXPAVINI@@PAX1PBX@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x000C3AB3 size=187 name=?Rva000C3AB3Parse@INI@@SAXPAV1@PAX1PBX@Z evidence=?:placeholder tier=A
+// The Weapon*Bone and WeaponMuzzleFlash fields: a weapon slot and a bone name (NONE clears it), kept per slot.
+void parseWeaponBoneName(INI *ini, void *instance, void *store, const void *)
+{
+	Int wslot = ini->scanIndexList(ini->getNextToken(), TheWeaponSlotTypeNames);
+	AsciiString name = ini->getNextAsciiString();
+	name.toLower();
+	if (name.isNone())
+		name.clear();
+	std::vector<AsciiString> *names = static_cast<std::vector<AsciiString> *>(store);
+	if (names->size() < wslot + 1)
+		names->resize(wslot + 1, "");
+	(*names)[wslot] = name;
+	if (instance)
+		static_cast<ModelConditionInfo *>(instance)->addPublicBone((*names)[wslot]);
+}
 
 // FUNCTION: BFME2 0x000C3B6E size=235 name=?Rva000C3B6EParse@INI@@SAXPAV1@PAX1PBX@Z evidence=?:placeholder tier=A
 
