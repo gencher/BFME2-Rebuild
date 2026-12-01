@@ -348,14 +348,55 @@ void InGameUI::setPlacementStart( const ICoord2D *start )
 }
 
 // FUNCTION: BFME2 0x0029A9FF size=40 name=?rva0029A9FF@Rva0029AA3F@@QAEXPBVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=B hypothesis:Z
+void InGameUI::setFiringArcTarget(const Coord3D *pos)
+{
+	if (pos)
+	{
+		m_firingArcTargetValid = true;
+		m_firingArcTarget = *pos;
+	}
+	else
+		m_firingArcTargetValid = false;
+}
 
 // FUNCTION: BFME2 0x0029AA27 size=24 name=?rva0029AA27@Rva0029AA27@@QAEXPBUS12_0029AA27@@@Z evidence=?:placeholder tier=B hypothesis:Z
+void InGameUI::updateFiringArcTarget(const Coord3D *pos)
+{
+	if (pos)
+		m_firingArcTarget = *pos;
+}
 
 // FUNCTION: BFME2 0x0029AA3F size=35 name=?rva0029AA3F@Rva0029AA3F@@QAEXXZ evidence=?:placeholder tier=B hypothesis:Z
+void InGameUI::postFiringArcRotation()
+{
+	GameMessage *msg = TheMessageStream->appendMessage(GameMessage::MSG_DO_ROTATE_FIRINGARC);
+	msg->appendLocationArgument(m_firingArcTarget);
+}
 
 // FUNCTION: BFME2 0x0029AA62 size=102 name=?rva0029AA62@Rva0029AA3F@@QAEXPBVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=B hypothesis:Z
+void InGameUI::beginFormationPreview(const Coord3D *pos)
+{
+	if (pos)
+	{
+		m_formationStart = *pos;
+		m_formationEnd = *pos;
+		m_formationPreviewActive = true;
+		m_formationPreviewFadeFrame = TheGameClient->getFrame();
+		m_formationSelectionHash = 0;
+		m_formationDirectionValid = false;
+	}
+	else
+		m_formationPreviewActive = false;
+	m_formationType = -1;
+	m_formationPreviewShown = false;
+}
 
 // FUNCTION: BFME2 0x0029AAC8 size=24 name=?rva0029AAC8@Rva0029AA3F@@QAEXPBVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=B hypothesis:Z
+void InGameUI::setFormationPreviewEnd(const Coord3D *pos)
+{
+	if (pos)
+		m_formationEnd = *pos;
+}
 
 // FUNCTION: BFME2 0x0029AAE0 size=28 name=?setPlacementEnd@InGameUI@@UAEXPBUICoord2D@@@Z evidence=N:ledger tier=B hypothesis:Z
 void InGameUI::setPlacementEnd( const ICoord2D *end )
@@ -1493,6 +1534,27 @@ void InGameUI::messageColor(const RGBColor *rgbColor, UnicodeString format, ...)
 }
 
 // FUNCTION: BFME2 0x0029EAFA size=232 name=?rva0029EAFA@Rva0029EAFA@@QAEXPBVGameMessage@@@Z evidence=?:placeholder tier=A
+void InGameUI::createMoveHint(const GameMessage *msg)
+{
+	if (getSelectCount() == 1)
+	{
+		Drawable *draw = getFirstSelectedDrawable();
+		Object *obj = draw ? draw->getObject() : NULL;
+		if (obj && (obj->isKindOf(KINDOF_IMMOBILE) || !obj->isMobile()))
+			return;
+	}
+	Coord3D pos = msg->getArgument(0)->location;
+	if (canSelectedObjectsReach(&pos))
+	{
+		expireAllHints(0);
+		m_moveHint[m_moveHintIndex].frame = TheGameClient->getFrame();
+		m_moveHint[m_moveHintIndex].pos = pos;
+		m_moveHint[m_moveHintIndex].expired = false;
+		m_moveHintIndex++;
+		if (m_moveHintIndex == 25)
+			m_moveHintIndex = 0;
+	}
+}
 
 // FUNCTION: BFME2 0x0029EBE2 size=1901 name=?createMouseoverHint@InGameUI@@UAEXPBVGameMessage@@@Z evidence=N:ledger tier=A
 
@@ -1994,8 +2056,33 @@ void InGameUI::addIdleWorker(Object *object)
 }
 
 // FUNCTION: BFME2 0x002A3DD3 size=81 name=?clearFormationPreviewDrawables@InGameUI@@QAEXXZ evidence=N:ledger tier=A
+void InGameUI::clearFormationPreviewDrawables()
+{
+	for (Int i = 0; i < 4; i++)
+	{
+		if (m_formationArrows[i])
+		{
+			m_formationArrows[i]->dismiss();
+			m_formationArrows[i] = NULL;
+		}
+	}
+
+	_STL::vector<FormationPreviewEntry>::iterator end = m_formationPreviewEntries.end();
+	for (_STL::vector<FormationPreviewEntry>::iterator it = m_formationPreviewEntries.begin(); it != end; ++it)
+		it->m_pool->dismiss();
+	m_formationPreviewEntries.clear();
+}
+
 
 // FUNCTION: BFME2 0x002A3E24 size=54 name=?rva002A3E24@InGameUI@@QAEXXZ evidence=?:placeholder tier=A
+void InGameUI::rva002A3E24()
+{
+	clearFormationPreviewDrawables();
+	for (_STL::multimap<const ThingTemplate *, FormationPreviewPoolObject>::iterator it = m_formationPreviewPool.begin(); it != m_formationPreviewPool.end(); ++it)
+		it->second.releaseAssets();
+	m_formationPreviewPool.clear();
+}
+
 
 // FUNCTION: BFME2 0x002A3E5A size=252 name=?rva002A3E5A@InGameUI@@QAEPAVFormationPreviewPoolObject@1@PAVThingTemplate@@@Z evidence=?:placeholder tier=A
 
