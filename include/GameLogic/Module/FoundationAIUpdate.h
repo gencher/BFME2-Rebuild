@@ -61,7 +61,9 @@ public:
 	// FoundationAIUpdateInterface at +0x20 (retail table 0x00C1A690)
 	virtual FoundationAIUpdateInterface *vslot00() { return this; }	// slot 0: the shared 0x00452D78 (lea eax,[ecx-20h]; neg; sbb; and eax,ecx: this back to the interface, null-checked)
 	virtual FoundationAIUpdateInterface *vslot01();
-	virtual void vslot02(ObjectID objectID);
+	// slot 2: inline; CastleSystem.cpp keeps the out-of-line copy (this adjusted from the interface, then a tail
+	// call), and CastleBehavior stores this class's interface table unchanged.
+	virtual void vslot02(ObjectID objectID) { rva0045527A(objectID); }
 	virtual Bool hasBuilder() const { return m_28 != 0; }	// slot 3: the shared `[this+8] != 0` getter 0x00354EB0 (the interface this at +0x20, so +0x28)
 	virtual Object *rva00456134(void *context, const ThingTemplate *tmpl, const Coord3D *pos, Real angle, Player *owner, Bool flag);
 	virtual void rva00455374();
