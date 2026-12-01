@@ -3930,6 +3930,37 @@ StateReturnType AIAttackFireWeaponState::update()
 // FUNCTION: BFME2 0x0034AEDF size=238 name=?onEnter@AIAttackPositionFireWeaponState@@UAE?AW4StateReturnType@@XZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x0034AFCD size=189 name=?update@AIAttackPositionFireWeaponState@@UAE?AW4StateReturnType@@XZ evidence=N:ledger tier=A
+StateReturnType AIAttackPositionFireWeaponState::update()
+{
+	Object *obj = getMachineOwner();
+	WeaponSlotType wslot;
+	const Weapon *weapon = obj->getCurrentWeapon(&wslot);
+	if (!weapon)
+		return STATE_FAILURE;
+	if (obj->isEffectivelyDead())
+		return STATE_FAILURE;
+	if (obj->testStatus(OBJECT_STATUS_END_FIRE_STATE))
+		return STATE_FAILURE;
+	if (m_waitOddFrame)
+	{
+		m_waitOddFrame = false;
+		obj->setStatus(OBJECT_STATUS_IS_FIRING_WEAPON, true);
+		obj->preFireCurrentWeapon(getMachineGoalObject(), getMachineGoalPosition());
+		return STATE_CONTINUE;
+	}
+	WeaponStatus status = weapon->getStatus();
+	if (status == WEAPONSTATUS_4)
+		return STATE_CONTINUE;
+	if (status != READY_TO_FIRE)
+		return STATE_FAILURE;
+	if (m_att && !m_att->isWeaponSlotOkToFire(wslot))
+		return STATE_FAILURE;
+	obj->setFiringConditionForCurrentWeapon();
+	obj->fireCurrentWeapon(getMachine()->getGoalPosition());
+	obj->setStatus(OBJECT_STATUS_IGNORING_STEALTH, false);
+	m_att->notifyFired();
+	return STATE_SUCCESS;
+}
 
 // FUNCTION: BFME2 0x0034B08A size=83 name=?onExit@AIAttackFireWeaponState@@UAEXW4StateExitType@@@Z evidence=N:ledger tier=A
 void AIAttackFireWeaponState::onExit(StateExitType status)
