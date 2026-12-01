@@ -85,6 +85,9 @@ protected:
 	virtual ~TransportContain();
 	virtual const char *GetSnapshotName() const;						// 0x00467F26
 	virtual void xfer(Xfer *xfer);										// 0x00466DBC
+	// Slot 1: only the base's. Retail's table points at the tail jump to OpenContain's that GarrisonContain's override
+	// folds into, and HordeContain::loadPostProcess calls that jump.
+	virtual void loadPostProcess();
 
 public:
 	Int m_unk0x100;														// 0x100 xferInt

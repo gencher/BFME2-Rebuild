@@ -358,6 +358,20 @@ Bool HordeContain::rva004693AD(Object *unit)
 // FUNCTION: BFME2 0x004693D9 size=308 name=?rva004693D9@Rva004693D9@@QAEXXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0046950D size=205 name=?rva0046950D@Rva0046950D24@@QAEXPAVObject@@HH@Z evidence=?:placeholder tier=A
+// A horde that scales walls starts climbing a scaleable wall it runs into roughly head on.
+void HordeContain::onCollide(Object *other, const Coord3D *loc, const Coord3D *normal)
+{
+	if (other == NULL || !other->getTemplate()->isKindOf(KINDOF_SCALEABLE_WALL) || other->isEffectivelyDead() || other->getID() == m_unk0x2F0)
+		return;
+	AIUpdateInterface *ai = getObject()->getAI();
+	if (ai == NULL || ai->m_curLocomotor == NULL || !ai->m_curLocomotor->m_template->m_scalesWalls)
+		return;
+	Coord3D hordeDir = *getObject()->getUnitDirectionVector2D();
+	Coord3D wallDir = *other->getUnitDirectionVector2D();
+	if (fabs(hordeDir.x * wallDir.x + hordeDir.y * wallDir.y + hordeDir.z * wallDir.z) < 0.5f)
+		return;
+	rva00468BDC(other->getID());
+}
 
 // FUNCTION: BFME2 0x004695DA size=40 name=?usingMeleeAttack@HordeContain@@QAEEXZ evidence=N:ledger tier=A
 UnsignedByte HordeContain::usingMeleeAttack()
@@ -482,6 +496,15 @@ UnsignedInt HordeContain::rva004697CD()
 }
 
 // FUNCTION: BFME2 0x004697E1 size=59 name=?rva004697E1@Rva004697E1Contain@@QAEXXZ evidence=?:placeholder tier=A
+// Primary slot 1: after a load, rebuilds the formation slots (slot 33), lets the base finish, and changes to the
+// alternate formation when the saved flag (+0x2C5) disagrees with ThisFormationIsTheMainFormation.
+void HordeContain::loadPostProcess()
+{
+	rva00474519(0);
+	TransportContain::loadPostProcess();
+	if (m_unk0x2C5 != !getHordeContainModuleData()->ThisFormationIsTheMainFormation)
+		rva004696E5();
+}
 
 // FUNCTION: BFME2 0x0046981C size=53 name=?rva0046981C@HordeContain@@UAEXXZ evidence=?:placeholder tier=A
 void HordeContain::rva0046981C()
@@ -1362,6 +1385,28 @@ Object *HordeContain::rva0046CC09()
 
 // FUNCTION: BFME2 0x0046CDC9 size=212 name=?rva0046CDC9@HordeContain@@UAE_NXZ evidence=?:placeholder tier=A
 // FUNCTION: BFME2 0x0046CE9D size=132 name=?rva0046CE9D@Rva0046CE9D@@QAE_NPAVObject@@@Z evidence=?:placeholder tier=A
+// Interface slot 88: within the melee window (+0x28C) of the object at +0x288, whether obj is close to the horde or
+// shares that object's owning object.
+Bool HordeContain::hordeSlot88(Object *obj)
+{
+	if (obj == NULL)
+		return false;
+	else
+	{
+		if (m_unk0x288 == INVALID_ID)
+			return false;
+		if (TheGameLogic->getFrame() >= m_unk0x28C)
+			return false;
+		Object *target = TheGameLogic->findObjectByID(m_unk0x288);
+		if (target == NULL)
+			return false;
+		Bool close = obj->rva00263763(getObject()) < 10000.0f;
+		Object *targetOwner = target->rva002931F5(false);
+		if (obj->rva002931F5(false) == targetOwner)
+			return true;
+		return close ? true : false;
+	}
+}
 
 // FUNCTION: BFME2 0x0046CF21 size=567 name=?rva0046CF21@HordeContain@@QAEXXZ evidence=?:placeholder tier=A
 

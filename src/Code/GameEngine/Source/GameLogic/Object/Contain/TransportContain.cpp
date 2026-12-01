@@ -275,4 +275,7 @@ void TransportContainModuleData::buildFieldParse(MultiIniFieldParse &parse)
 	parse.add(s_transportContainModuleDataFieldParse, 0);
 }
 
-
+void TransportContain::loadPostProcess()
+{
+	OpenContain::loadPostProcess();
+}
