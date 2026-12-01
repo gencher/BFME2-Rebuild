@@ -3641,6 +3641,25 @@
       },
       "before": "0x003734A4 MISNAMED",
       "after": "0x003734A4 MATCH or PARTIAL (see push_back reference)"
+    },
+    {
+      "id": "mineshaftportalnetworkmanager-hasusablenetwork-typed",
+      "rva": "0x00373278",
+      "op": "add_name",
+      "name": "?hasUsableNetwork@MineshaftPortalNetworkManager@@QAE_NPAVPlayer@@@Z",
+      "change": "add accepted name: the ledger spells the parameter as void*; the body returns false for null, then looks up the key read at +0x54 of the argument, which is Player::m_playerIndex, so the parameter is a Player*",
+      "pin": {
+        "size": 71,
+        "role": "owned",
+        "name": "?hasUsableNetwork@MineshaftPortalNetworkManager@@QAE_NPAX@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "`mov eax,[eax+0x54]` of the argument stored to the argument slot and passed by address to the map<int,...> find (0x00388F63) on this+0x10; Player +0x54 is m_playerIndex (include/Common/Player.h, offsetof assert)",
+        "verified": "verify_tu laptop/t5 MineshaftPortalBehaviour.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --why"
+      },
+      "before": "0x00373278 MISNAMED",
+      "after": "0x00373278 MATCH"
     }
   ]
 }
