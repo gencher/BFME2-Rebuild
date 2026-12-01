@@ -118,9 +118,11 @@ public:
 };
 typedef char PathfindRequestRingSize[(sizeof(PathfindRequestRing) == 0x808) ? 1 : -1];
 
-// Wall layers: 17..64 (0x002E6E8A; IsPointOnWall 0x002E940F treats any layer
-// above 16 as a wall and GetWallHeight 0x002EF68C calls this).
-Bool isWallLayer(Int layer);
+// Wall layers: 17..64 (IsPointOnWall treats any layer above 16 as a wall and GetWallHeight calls this).
+// A header inline: retail keeps its out-of-line copy at the front of the pathfinder's object and its
+// callers call that copy (a callback keeps its value in a saved register across the call, as across a
+// call to a select-any copy, not across a known local function).
+inline Bool isWallLayer(Int layer) { return layer >= 17 && layer <= 64; }
 
 // The Pathfinder block's INI definition (0x002E7D28): hands a scratch word and the
 // definition's field table to INI::initFromINI.
@@ -226,10 +228,16 @@ struct TightenPathStruct			// cellCallback 0x002F600C; TightenPath 0x002FC95E
 struct GroundPathPassableStruct			// cellCallback 0x002E93A7; IsGroundPathPassable 0x002EF663
 {
 	Int cellCallback(PathfindCell *from, PathfindCell *to, Int toX, Int toY);
+	Pathfinder *m_pathfinder;			// +0x00
+	Int m_pathDiameter;				// +0x04 the walk stops where fewer cells than this are clear
 };
 struct GroundPathPositionStruct			// cellCallback 0x002E7B29; AdjustGroundPathPosition 0x002EDFBD
 {
+	GroundPathPositionStruct(Pathfinder *pathfinder, Int pathDiameter, const Coord3D &pos);	// out of line
 	Int cellCallback(PathfindCell *from, PathfindCell *to, Int toX, Int toY);
+	Pathfinder *m_pathfinder;			// +0x00
+	Int m_pathDiameter;				// +0x04 the walk stops on the first cell not clear for this diameter
+	Coord3D m_pos;					// +0x08 the centre of the last clear cell
 };
 struct MADStruct				// cellCallback 0x002F3F7D; MoveAlliesAwayFromDestination 0x002F714B
 {
@@ -456,6 +464,10 @@ public:
 	PathfindCell *peekOpenList();				// the cheapest open cell without taking it off (NULL when the list is empty)
 	Int getOverlapUnits(Object *obj, Int *units);	// _GetOverlapUnits at the object's own position
 	Int getAdjacentUnits(Object *obj, Int *units);	// _GetAdjacentUnits at the object's own position
+	// (Zero Hour's clearCellForDiameter) the diameter of clear cells around the cell, or 0: a square of
+	// the diameter (corners cut above a radius of 1) must hold only cells the crusher level may enter;
+	// unless exact, a smaller square is tried in turn.
+	Int clearCellForDiameter(UnsignedInt crusher, Int cellX, Int cellY, PathfindLayerEnum layer, Int pathDiameter, Bool exact);
 	void updateZones();					// reclassifies changed layers first, then lets the zone manager recalculate
 	void rva0052F294();					// (map placeholder name) reclassifies the bridge and wall layers and clears both layer-change flags
 	Bool validMovementPosition(const PathfindMoveCheck *check, PathfindCell *cell);	// 0x002E6DC4 (Zero Hour's role; the map files it under a placeholder class, but every caller passes the Pathfinder in ecx)

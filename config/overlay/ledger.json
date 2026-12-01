@@ -3719,6 +3719,25 @@
       },
       "before": "pathfinder.cpp 0x002F83CE MISNAMED (compiled ...PBVCoord3D@@30PAV5@@Z)",
       "after": "pathfinder.cpp 0x002F83CE MATCH"
+    },
+    {
+      "id": "pathfinder-adjustgroundpathposition-class-coord3d",
+      "rva": "0x002EDFBD",
+      "op": "add_name",
+      "name": "?AdjustGroundPathPosition@Pathfinder@@QAEHPBVCoord3D@@PAV2@@Z",
+      "change": "add accepted name: both parameters are Coord3D pointers and Coord3D is a class, so the second one's back-reference is PAV2 like the PBVCoord3D before it; the ledger's names spell it PAU2",
+      "pin": {
+        "size": 60,
+        "role": "owned",
+        "name": "?AdjustGroundPathPosition@Pathfinder@@QAEHPBVCoord3D@@PAU2@@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "Coord3D's class key is V (retail exports ??0Matrix4D@@QAE@ABVCoord3D@@@Z, and this row's own first parameter is PBVCoord3D); one decorated name cannot spell a class with two keys. The 60-byte body (builds the ground-path-position walk block (this, 4, *from) with its constructor 0x002E7B02, walks from to pos on layer 1 with the world-form walk 0x002EB3D7 and copies the block's position into pos when the walk stopped) compiles byte-identically. Without the name, BuildGroundPath 0x002EF908, which calls it, also turns WRONG_REFERENCE",
+        "verified": "verify_tu mac/cr6 pathfinder.cpp --base edd828d85 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "pathfinder.cpp 0x002EDFBD MISNAMED (compiled ...PBVCoord3D@@PAV2@@Z); 0x002EF908 WRONG_REFERENCE (code target identity at 0x2EDFBD)",
+      "after": "pathfinder.cpp 0x002EDFBD MATCH; 0x002EF908 MATCH"
     }
   ]
 }

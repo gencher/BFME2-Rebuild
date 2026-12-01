@@ -156,6 +156,12 @@ public:
 	Bool getUnkBit18() const { return m_unkBit18; }
 	UnsignedInt getUnkBits19() const { return m_unkBits19; }
 	Bool getUnkBit22() const { return m_unkBit22; }
+
+	// The info block's flag bits 1 and 2 (inline; retail keeps the out-of-line copies).
+	Bool getInfoFlag1() const { return m_info ? m_info->m_flag1 : 0; }
+	Int getInfoFlag2() { return m_info ? m_info->m_flag2 : 0; }
+	// (map placeholder name) whether a unit in the cell's fourth object list, other than the given one, is also on its first list.
+	Bool rva0052DB11(Int ignore);
 };
 
 typedef char PathfindCellSize[(sizeof(PathfindCell) == 0x10) ? 1 : -1];
