@@ -90,131 +90,23 @@ int Rva002C054F(GameWindow *window, const Image *image)
 	return window->winSetHiliteImage(3, image);
 }
 // FUNCTION: BFME2 0x002C055F size=26 name=?Rva002C055FSet@@YAXPAVRva003140C8DwordField@@PBVImage@@@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
-void GadgetSliderSetEnabledThumbImage(GameWindow *g, const Image *image)
-{
-	GameWindow *thumb = g->winGetChild();
-	if (thumb)
-		GadgetButtonSetEnabledImage_Rva002C0433(thumb, image);
-}
 // FUNCTION: BFME2 0x002C0579 size=27 name=?Rva002C0579Set@@YAXPAVRva003140C8DwordField@@H@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
-void GadgetSliderSetEnabledThumbColor(GameWindow *g, int color)
-{
-	GameWindow *thumb = g->winGetChild();
-	if (thumb)
-		thumb->winSetEnabledColor(0, color);
-}
 // FUNCTION: BFME2 0x002C0594 size=27 name=?Rva002C0594Set@@YAXPAVRva003140C8DwordField@@H@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
-void GadgetSliderSetEnabledThumbBorderColor(GameWindow *g, int color)
-{
-	GameWindow *thumb = g->winGetChild();
-	if (thumb)
-		thumb->winSetEnabledBorderColor(0, color);
-}
 // FUNCTION: BFME2 0x002C05AF size=26 name=?Rva002C05AFSet@@YAXPAVRva003140C8DwordField@@PBVImage@@@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
-void GadgetSliderSetEnabledSelectedThumbImage(GameWindow *g, const Image *image)
-{
-	GameWindow *thumb = g->winGetChild();
-	if (thumb)
-		GadgetButtonSetEnabledImage123_Rva002C045D(thumb, image);
-}
 // FUNCTION: BFME2 0x002C05C9 size=27 name=?Rva002C05C9Set@@YAXPAVRva003140C8DwordField@@H@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
-void GadgetSliderSetEnabledSelectedThumbColor(GameWindow *g, int color)
-{
-	GameWindow *thumb = g->winGetChild();
-	if (thumb)
-		thumb->winSetEnabledColor(1, color);
-}
 // FUNCTION: BFME2 0x002C05E4 size=27 name=?Rva002C05E4Set@@YAXPAVRva003140C8DwordField@@H@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
-void GadgetSliderSetEnabledSelectedThumbBorderColor(GameWindow *g, int color)
-{
-	GameWindow *thumb = g->winGetChild();
-	if (thumb)
-		thumb->winSetEnabledBorderColor(1, color);
-}
 // FUNCTION: BFME2 0x002C05FF size=26 name=?Rva002C05FFSet@@YAXPAVRva003140C8DwordField@@PBVImage@@@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
-void GadgetSliderSetDisabledThumbImage(GameWindow *g, const Image *image)
-{
-	GameWindow *thumb = g->winGetChild();
-	if (thumb)
-		GadgetButtonSetDisabledImage_Rva002C0487(thumb, image);
-}
 // FUNCTION: BFME2 0x002C0619 size=27 name=?Rva002C0619Set@@YAXPAVRva003140C8DwordField@@H@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
-void GadgetSliderSetDisabledThumbColor(GameWindow *g, int color)
-{
-	GameWindow *thumb = g->winGetChild();
-	if (thumb)
-		thumb->winSetDisabledColor(0, color);
-}
 // FUNCTION: BFME2 0x002C0634 size=27 name=?Rva002C0634Set@@YAXPAVRva003140C8DwordField@@H@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
-void GadgetSliderSetDisabledThumbBorderColor(GameWindow *g, int color)
-{
-	GameWindow *thumb = g->winGetChild();
-	if (thumb)
-		thumb->winSetDisabledBorderColor(0, color);
-}
 // FUNCTION: BFME2 0x002C064F size=26 name=?Rva002C064FSet@@YAXPAVRva003140C8DwordField@@PBVImage@@@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
-void GadgetSliderSetDisabledSelectedThumbImage(GameWindow *g, const Image *image)
-{
-	GameWindow *thumb = g->winGetChild();
-	if (thumb)
-		GadgetButtonSetDisabledImage123_Rva002C04B1(thumb, image);
-}
 // FUNCTION: BFME2 0x002C0669 size=27 name=?Rva002C0669Set@@YAXPAVRva003140C8DwordField@@H@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
-void GadgetSliderSetDisabledSelectedThumbColor(GameWindow *g, int color)
-{
-	GameWindow *thumb = g->winGetChild();
-	if (thumb)
-		thumb->winSetDisabledColor(1, color);
-}
 // FUNCTION: BFME2 0x002C0684 size=27 name=?Rva002C0684Set@@YAXPAVRva003140C8DwordField@@H@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
-void GadgetSliderSetDisabledSelectedThumbBorderColor(GameWindow *g, int color)
-{
-	GameWindow *thumb = g->winGetChild();
-	if (thumb)
-		thumb->winSetDisabledBorderColor(1, color);
-}
 // FUNCTION: BFME2 0x002C069F size=26 name=?Rva002C069FSet@@YAXPAVRva003140C8DwordField@@PBVImage@@@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
-void GadgetSliderSetHiliteThumbImage(GameWindow *g, const Image *image)
-{
-	GameWindow *thumb = g->winGetChild();
-	if (thumb)
-		GadgetButtonSetHiliteImage_Rva002C04DB(thumb, image);
-}
 // FUNCTION: BFME2 0x002C06B9 size=27 name=?Rva002C06B9Set@@YAXPAVRva003140C8DwordField@@H@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
-void GadgetSliderSetHiliteThumbColor(GameWindow *g, int color)
-{
-	GameWindow *thumb = g->winGetChild();
-	if (thumb)
-		thumb->winSetHiliteColor(0, color);
-}
 // FUNCTION: BFME2 0x002C06D4 size=27 name=?Rva002C06D4Set@@YAXPAVRva003140C8DwordField@@H@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
-void GadgetSliderSetHiliteThumbBorderColor(GameWindow *g, int color)
-{
-	GameWindow *thumb = g->winGetChild();
-	if (thumb)
-		thumb->winSetHiliteBorderColor(0, color);
-}
 // FUNCTION: BFME2 0x002C06EF size=26 name=?Rva002C06EFSet@@YAXPAVRva003140C8DwordField@@PBVImage@@@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
-void GadgetSliderSetHiliteSelectedThumbImage(GameWindow *g, const Image *image)
-{
-	GameWindow *thumb = g->winGetChild();
-	if (thumb)
-		GadgetButtonSetHiliteImage123_Rva002C0505(thumb, image);
-}
 // FUNCTION: BFME2 0x002C0709 size=27 name=?Rva002C0709Set@@YAXPAVRva003140C8DwordField@@H@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
-void GadgetSliderSetHiliteSelectedThumbColor(GameWindow *g, int color)
-{
-	GameWindow *thumb = g->winGetChild();
-	if (thumb)
-		thumb->winSetHiliteColor(1, color);
-}
 // FUNCTION: BFME2 0x002C0724 size=27 name=?Rva002C0724Set@@YAXPAVRva003140C8DwordField@@H@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
-void GadgetSliderSetHiliteSelectedThumbBorderColor(GameWindow *g, int color)
-{
-	GameWindow *thumb = g->winGetChild();
-	if (thumb)
-		thumb->winSetHiliteBorderColor(1, color);
-}
 // FUNCTION: BFME2 0x002C073F size=16 name=?Rva002C073F@@YAHPAVGameWindow@@PBVImage@@@Z evidence=?:placeholder tier=B hypothesis:mm1-contiguity-callers
 int Rva002C073F(GameWindow *window, const Image *image)
 {

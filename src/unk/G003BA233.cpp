@@ -21,7 +21,7 @@ int parseResumeGame(char *args[], int num)
 {
 	if (TheWritableGlobalData && num > 1)
 	{
-		TheWritableGlobalData->m_unk0xAC4[0] = 1;
+		TheWritableGlobalData->m_unk0xAC4 = 1;
 		TheWritableGlobalData->m_initialFile.set(args[1]);
 		ConvertShortMapPathToLongMapPath(TheWritableGlobalData->m_initialFile, TheWritableGlobalData->m_unk0xAB8);
 	}
@@ -33,7 +33,7 @@ int Rva003BA2BEParse(char *args[], int num)
 {
 	if (TheWritableGlobalData && num > 1)
 	{
-		TheWritableGlobalData->m_unk0xAC4[1] = 1;
+		TheWritableGlobalData->m_unk0xAC5 = 1;
 		TheWritableGlobalData->m_initialFile.set(args[1]);
 		ConvertShortMapPathToLongMapPath(TheWritableGlobalData->m_initialFile, TheWritableGlobalData->m_unk0xAB8);
 	}
