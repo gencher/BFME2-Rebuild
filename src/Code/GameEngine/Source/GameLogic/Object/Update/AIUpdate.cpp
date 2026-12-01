@@ -74,6 +74,9 @@
 #include "GameClient/PickAndPlayInfo.h"
 #include "GameClient/CommandXlat.h"
 #include "GameLogic/TurretAI.h"
+#include "GameLogic/Module/StancesBehavior.h"
+#include "GameLogic/Module/BloodthirstyUpdate.h"
+#include "GameLogic/TimingLog.h"
 
 // AIStateMachine state IDs the command handlers set (the numbers retail passes to setState).
 enum
@@ -2544,6 +2547,304 @@ Bool AIUpdateInterface::isAllowedToRespondToAiCommands(const AICommandParms *par
 }
 
 // FUNCTION: BFME2 0x002673F6 size=1968 name=?aiDoCommand@AIUpdateInterface@@UAEXPBUAICommandParms@@@Z evidence=N:ledger tier=A
+// Zero Hour's aiDoCommand with BFME 2's command deferral, stance reset, horde redirect and sacrifice cancel.
+void AIUpdateInterface::aiDoCommand(const AICommandParms *parms)
+{
+	CommandSourceType cmdSource = parms->m_cmdSource;
+	m_unk0x1A4 = 0;
+	if (TheTimingLog.m_enabled)
+		return;
+	if (!isAllowedToRespondToAiCommands(parms))
+		return;
+
+	Bool deferCommand = false;
+	if (m_path && m_unk0x1FC && m_path->rva001E3591())
+		deferCommand = true;
+	Object *obj = getObject();
+	if (obj->isDisabledByType(DISABLED_TEMPORARILY_BUSY) || deferCommand)
+	{
+		m_mostRecentCommand.store(*parms);
+		return;
+	}
+	if (obj->testStatus(OBJECT_STATUS_IGNORE_AI_COMMAND) && cmdSource != CMD_FROM_AI)
+	{
+		m_mostRecentCommand.store(*parms);
+		return;
+	}
+	if (m_unk0x34 && cmdSource != CMD_FROM_AI)
+		rva0026331C();
+	if (cmdSource != CMD_FROM_AI)
+	{
+		StancesBehavior *stances = (StancesBehavior *)obj->findUpdateModule(Rva0045EE2CGet());
+		if (stances)
+			stances->rva0045F21C();
+	}
+	if (obj->testStatus(OBJECT_STATUS_HORDE_MEMBER) && obj->getContainedBy() && obj->getContainedBy()->getAI()
+		&& cmdSource != CMD_FROM_AI
+		&& (parms->m_type == 0x1C || parms->m_type == 0x3B || parms->m_type == 0x43))
+	{
+		getObject()->getContainedBy()->getAI()->aiDoCommand(parms);
+		return;
+	}
+	if (obj->testStatus(OBJECT_STATUS_BLOODTHIRSTY))
+	{
+		BloodthirstyUpdateInterface *bloodthirsty = obj->rva0028C1A9();
+		if (bloodthirsty)
+		{
+			if ((parms->m_type != AICMD_FORCE_ATTACK_OBJECT && parms->m_type != AICMD_MOVE_TO_POSITION_EVEN_IF_SLEEPING)
+				|| (parms->m_object && !bloodthirsty->isValidSacrifice(parms->m_object)))
+				bloodthirsty->cancelSacrifice();
+		}
+	}
+	m_unk0x3C7 = false;
+	if (parms->m_type != AICMD_IDLE && cmdSource == CMD_FROM_PLAYER && m_unk0x3CC)
+		m_unk0x3CC = false;
+
+	switch (parms->m_type)
+	{
+		case AICMD_MOVE_TO_POSITION:
+		case AICMD_MOVE_TO_POSITION_EVEN_IF_SLEEPING:
+			privateMoveToPosition(&parms->m_pos, cmdSource);
+			break;
+		case AICMD_MOVE_TO_POSITION_AND_FACE_DIRECTION:
+			privateMoveToPosition(&parms->m_pos, parms->m_facing, cmdSource);
+			break;
+		case AICMD_ATTACK_MOVE_TO_POSITION_AND_FACE_DIRECTION:
+			privateAttackMoveToPositionAndOrientation(&parms->m_pos, parms->m_facing, parms->m_extraInt, cmdSource);
+			break;
+		case AICMD_MOVE_TO_POSITION_SA:
+			privateMoveToPositionSA(&parms->m_pos, cmdSource);
+			break;
+		case AICMD_MOVE_TO_POSITION_AMPHIBIOUS:
+			privateMoveToPositionAmphibious(&parms->m_pos, parms->m_extraInt, cmdSource);
+			break;
+		case 0x01:
+			bfmePrivateCommand01(parms->m_object, cmdSource);
+			break;
+		case 0x48:
+			bfmePrivateCommand48(parms->m_object, cmdSource);
+			break;
+		case 0x49:
+			bfmePrivateCommand49(parms->m_object, cmdSource);
+			break;
+		case AICMD_TIGHTEN_TO_POSITION:
+			privateTightenToPosition(&parms->m_pos, cmdSource);
+			break;
+		case AICMD_MOVE_TO_AND_EVACUATE:
+			privateMoveToAndEvacuate(&parms->m_pos, cmdSource);
+			break;
+		case AICMD_MOVE_TO_AND_EVACUATE_AND_EXIT:
+			privateMoveToAndEvacuateAndExit(&parms->m_pos, cmdSource);
+			break;
+		case AICMD_MOVE_TO_AND_DELETE:
+			bfmePrivateCommand38(&parms->m_pos, cmdSource);
+			break;
+		case AICMD_MOVE_TO_AND_DIE:
+			bfmePrivateCommand41(&parms->m_pos, cmdSource);
+			break;
+		case 0x42:
+			bfmePrivateCommand42(parms->m_object, cmdSource);
+			break;
+		case AICMD_IDLE:
+			privateIdle(cmdSource);
+			break;
+		case AICMD_FOLLOW_WAYPOINT_PATH:
+			privateFollowWaypointPath(parms->m_waypoint, cmdSource);
+			break;
+		case AICMD_FOLLOW_WAYPOINT_PATH_AS_TEAM:
+			privateFollowWaypointPathAsTeam(parms->m_waypoint, cmdSource);
+			break;
+		case AICMD_FOLLOW_WAYPOINT_PATH_EXACT:
+			privateFollowWaypointPathExact(parms->m_waypoint, cmdSource);
+			break;
+		case 0x33:
+			privateFollowWaypointPathAsTeamExact(parms->m_waypoint, cmdSource);
+			break;
+		case 0x09:
+			privateFollowPath(&parms->m_coords, parms->m_object, cmdSource, false);
+			break;
+		case 0x24:
+			bfmePrivateCommand24(&parms->m_coords, parms->m_object, parms->m_pos.x, cmdSource);
+			break;
+		case 0x25:
+			bfmePrivateCommand25(&parms->m_coords, parms->m_object, parms->m_pos.x, cmdSource);
+			break;
+		case AICMD_FOLLOW_PATH_APPEND:
+			privateFollowPathAppend(&parms->m_pos, cmdSource);
+			break;
+		case 0x0A:
+			privateFollowPath(&parms->m_coords, parms->m_object, cmdSource, true);
+			break;
+		case 0x0B:
+			privateAttackObject(parms->m_object, parms->m_extraInt, cmdSource);
+			break;
+		case AICMD_FORCE_ATTACK_OBJECT:
+			privateForceAttackObject(parms->m_object, parms->m_extraInt, cmdSource);
+			break;
+		case 0x39:
+			bfmePrivateCommand39(parms->m_object, cmdSource);
+			break;
+		case 0x3F:
+			vslot036(parms->m_object, (void *)cmdSource);
+			break;
+		case AICMD_ATTACK_LEVEL_POSITION:
+			vslot037((void *)&parms->m_pos, (void *)cmdSource);
+			break;
+		case AICMD_ATTACK_TEAM:
+			privateAttackTeam(parms->m_team, parms->m_extraInt, cmdSource);
+			break;
+		case AICMD_ATTACK_POSITION:
+			privateAttackPosition(&parms->m_pos, parms->m_extraInt, cmdSource);
+			break;
+		case 0x0F:
+			privateAttackMoveToPosition(&parms->m_pos, parms->m_extraInt, cmdSource);
+			break;
+		case 0x10:
+			privateAttackFollowWaypointPath(parms->m_waypoint, parms->m_extraInt, false, cmdSource);
+			break;
+		case 0x11:
+			privateAttackFollowWaypointPath(parms->m_waypoint, parms->m_extraInt, true, cmdSource);
+			break;
+		case AICMD_HUNT:
+			privateHunt(cmdSource);
+			break;
+		case AICMD_ATTACK_AREA:
+			privateAttackArea(parms->m_area, cmdSource);
+			break;
+		case 0x13:
+			privateRepair(parms->m_object, cmdSource);
+			break;
+		case AICMD_RESUME_CONSTRUCTION:
+			privateResumeConstruction(parms->m_object, cmdSource);
+			break;
+		case AICMD_GET_HEALED:
+			privateGetHealed(parms->m_object, cmdSource);
+			break;
+		case AICMD_GET_REPAIRED:
+			privateGetRepaired(parms->m_object, cmdSource);
+			break;
+		case 0x45:
+			privateMoveToObject(parms->m_object, cmdSource);
+			break;
+		case 0x17:
+			privateEnter(parms->m_object, cmdSource);
+			break;
+		case 0x3D:
+			bfmePrivateCommand3D(parms->m_object, cmdSource);
+			break;
+		case AICMD_DOCK:
+			privateDock(parms->m_object, cmdSource);
+			break;
+		case AICMD_HARVEST:
+			privateHarvest(&parms->m_pos, cmdSource);
+			break;
+		case AICMD_EXIT:
+			privateExitInstantly(parms->m_object, cmdSource);
+			break;
+		case 0x4B:
+			bfmePrivateCommand4B(parms->m_object, &parms->m_pos, cmdSource);
+			break;
+		case 0x4D:
+			bfmePrivateCommand4D(parms->m_object, &parms->m_coords, cmdSource);
+			break;
+		case 0x3E:
+			bfmePrivateCommand3E(parms->m_object, cmdSource);
+			break;
+		case 0x4A:
+			bfmePrivateCommand4A(parms->m_object, &parms->m_pos, cmdSource);
+			break;
+		case 0x4C:
+			bfmePrivateCommand4C(parms->m_object, &parms->m_coords, cmdSource);
+			break;
+		case 0x54:
+			bfmePrivateCommand54(parms->m_object, &parms->m_pos, cmdSource);
+			break;
+		case AICMD_EVACUATE:
+			rva0026DDED(parms->m_extraInt, cmdSource);
+			break;
+		case AICMD_GO_PRONE:
+			privateGoProne(&parms->m_damage, cmdSource);
+			break;
+		case AICMD_GUARD_POSITION:
+			privateGuardPosition(&parms->m_pos, (GuardMode)parms->m_extraInt, cmdSource);
+			break;
+		case AICMD_GUARD_OBJECT:
+			privateGuardObject(parms->m_object, (GuardMode)parms->m_extraInt, cmdSource);
+			break;
+		case 0x20:
+			bfmePrivateCommand20(parms->m_team, (GuardMode)parms->m_extraInt, cmdSource);
+			break;
+		case 0x37:
+			privateGuardTunnelNetwork(parms->m_extraInt, cmdSource);
+			break;
+		case AICMD_GUARD_AREA:
+			privateGuardAreaFromPosition(parms->m_area, (GuardMode)parms->m_extraInt, cmdSource, NULL);
+			break;
+		case AICMD_GUARD_AREA_FROM_POSITION:
+			privateGuardAreaFromPosition(parms->m_area, (GuardMode)parms->m_extraInt, cmdSource, &parms->m_pos);
+			break;
+		case 0x46:
+			privateGuardRetaliate(parms->m_object, &parms->m_pos, parms->m_extraInt, cmdSource);
+			break;
+		case AICMD_FACE_OBJECT:
+			privateFaceObject(parms->m_object, cmdSource);
+			break;
+		case AICMD_FACE_POSITION:
+			privateFacePosition(&parms->m_pos, cmdSource);
+			break;
+		case 0x2A:
+			privateCommandButton(parms->m_commandButton, cmdSource);
+			break;
+		case 0x29:
+			vslot074((void *)parms->m_commandButton, parms->m_object, (void *)cmdSource);
+			break;
+		case 0x28:
+			privateCommandButtonPosition(parms->m_commandButton, &parms->m_pos, cmdSource);
+			break;
+		case 0x2B:
+			bfmeGoCSG((void *)parms->m_waypoint, (void *)cmdSource);
+			break;
+		case AICMD_WANDER_IN_PLACE:
+			bfmeGoCSA((void *)cmdSource);
+			break;
+		case 0x53:
+			bfmePrivateCommand53(cmdSource);
+			break;
+		case 0x2D:
+			bfmeGoCSH((void *)parms->m_waypoint, (void *)cmdSource);
+			break;
+		case 0x2E:
+			bfmeGoCSD(parms->m_object, (void *)cmdSource);
+			break;
+		case 0x2F:
+			bfmeGoCSE(parms->m_object, (void *)cmdSource);
+			break;
+		case 0x31:
+			bfmePrivateCommand31(parms->m_extraInt, cmdSource);
+			break;
+		case AICMD_MOVE_AWAY_FROM_UNIT:
+			privateMoveAwayFromUnit(parms->m_object, &parms->m_pos, cmdSource);
+			break;
+		case 0x3A:
+			rva002630FD(cmdSource);
+			break;
+		case 0x43:
+			bfmeGoCSF(parms->m_object, (void *)cmdSource);
+			break;
+		case 0x3C:
+			bfmePrivateCommand3C(parms->m_object, cmdSource);
+			break;
+		case 0x4F:
+			rva0026316B(parms->m_object, cmdSource);
+			break;
+		case 0x50:
+			rva002631A6(parms->m_facing, cmdSource);
+			break;
+	}
+
+	if (obj->testStatus(OBJECT_STATUS_SPECIAL_ABILITY_PACKING_UNPACKING_OR_USING) && cmdSource != CMD_FROM_AI)
+		obj->rva00293105();
+}
 
 // FUNCTION: BFME2 0x00267CFA size=107 name=?privateMoveToPositionSA@AIUpdateInterface@@MAEXPBVCoord3D@@W4CommandSourceType@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 void AIUpdateInterface::privateMoveToPositionSA(const Coord3D *pos, CommandSourceType cmdSource)

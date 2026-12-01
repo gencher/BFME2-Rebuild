@@ -47,6 +47,7 @@
 #include "GameLogic/TurretAI.h"
 #include "Common/AsciiString.h"
 #include <stddef.h>
+#include <float.h>
 #include <map>
 #include <vector>
 
@@ -382,6 +383,9 @@ protected:
 
 	// Primary slots 13-153.
 protected:
+	// Zero Hour's aiDoCommand targets; BFME 2's virtuals take an extra Real, which these forwarders fill with FLT_MAX.
+	void privateMoveToPosition(const Coord3D *pos, CommandSourceType cmdSource) { privateMoveToPosition(pos, FLT_MAX, cmdSource); }
+	void privateAttackMoveToPosition(const Coord3D *pos, Int maxShotsToFire, CommandSourceType cmdSource) { privateAttackMoveToPositionAndOrientation(pos, FLT_MAX, maxShotsToFire, cmdSource); }
 	virtual void privateMoveToPosition(const Coord3D *, Real, CommandSourceType);	// slot 13, N:ledger ?privateMoveToPosition@AIUpdateInterface@@MAEXPBUCoord3D@@MW4CommandSourceType@@@Z
 	virtual void privateAttackMoveToPositionAndOrientation(const Coord3D *, Real, Int, CommandSourceType);	// slot 14, N:ledger ?privateAttackMoveToPositionAndOrientation@AIUpdateInterface@@MAEXPBUCoord3D@@MHW4CommandSourceType@@@Z
 	virtual void bfmePrivateCommand01(Object *, CommandSourceType);	// slot 15, N:ledger ?bfmePrivateCommand01@AIUpdateInterface@@MAEXPAVObject@@W4CommandSourceType@@@Z

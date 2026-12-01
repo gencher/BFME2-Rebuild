@@ -35,6 +35,7 @@ protected:
 	virtual void xfer(Xfer *xfer);
 
 public:
+	void rva0045F21C();
 	void rva0045F235();	// AIGoingIdleState::onEnter 0x00341E48 calls it on the owner's module
 	Bool changeStance(Int stance);	// (the map's ?changeStance@StancesBehavior@@QAE_NH@Z; AIGroup::groupChangeStance 0x0036E269 calls it)
 	Int rva0045ED4B() const;	// The stance (the member at +0x30); ScriptConditions 0x003E5267 calls it out of line
@@ -42,6 +43,8 @@ public:
 	Int m_unk0x30;                                 // +0x30; constructor store
 };
 // SIZE 0x34
+NameKeyType Rva0045EE2CGet();	// the StancesBehavior module name key (the ledger's placeholder name)
+
 typedef char StancesBehavior_size[(sizeof(StancesBehavior) == 0x34) ? 1 : -1];
 typedef char StancesBehavior_off_m_unk0x30[(offsetof(StancesBehavior, m_unk0x30) == 0x30) ? 1 : -1];
 

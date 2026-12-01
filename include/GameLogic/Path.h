@@ -54,6 +54,7 @@ public:
 	void optimizeGroundPath(Int flag);
 	void rva00364551(Object *obj, Int surfaces, Bool flag, const Real *dist);
 	void rva00365E98(Object *obj, const Coord3D *dir, Int surfaces, Bool flag);
+	Bool rva001E3591();
 	void rva003638FD(const Coord3D *pos);									// Zero Hour's updateLastNode: moves the last node to pos
 	Rva003642DFResult rva00364521(const Locomotor *loco);					// the point one frame ahead at the locomotor's current speed
 	void SpliceAndPrepend(Path *other);									// 0x00365DF0 (the ledger types the argument with a placeholder class)
