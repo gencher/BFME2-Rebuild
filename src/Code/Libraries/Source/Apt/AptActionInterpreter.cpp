@@ -145,6 +145,11 @@ static inline AptSpriteInstBase *spriteInstBaseOf(AptCIH *cih)
 // FUNCTION: BFME2 0x006FBED0 size=150 name=?CreateFrameStack@AptScriptFunctionBase@@QAEXXZ evidence=X:map request (link (from standalone link 0cf3e833))
 
 // FUNCTION: BFME2 0x006FBF70 size=22 name=?bfmeKeepFU@BfmeThingFU@@QAEXPAVBfmeItemFU@@@Z evidence=N:ledger
+void AptScriptFunctionBase::SetCIH(AptCIH *cih)
+{
+	cih->AddRef();
+	mpCIH = cih;
+}
 
 // FUNCTION: BFME2 0x006FC370 size=762 name=?rva006fc370@@YA_NPAVAptValue@@@Z evidence=?:placeholder
 bool rva006fc370(AptValue *value)
