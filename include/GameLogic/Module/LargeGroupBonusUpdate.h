@@ -34,7 +34,21 @@ class Xfer;
 // UpdateModule ends at 0x20; this class's members follow it.
 typedef char LargeGroupBonusUpdate_base_size[(sizeof(UpdateModule) == 0x20) ? 1 : -1];
 
-class LargeGroupBonusUpdate : public UpdateModule
+// The horde-member interface the module carries at +0x20: its table pointer, then the transferred state.
+class HordeUpdate
+{
+public:
+	virtual Bool getFirstFlag() const = 0;			// slot 0 (the base table's pure slot)
+	virtual Bool getSecondFlag() const = 0;			// slot 1
+	virtual Bool isTrueHordeMember() const;			// slot 2, 0x0049001F
+
+	UnsignedInt m_unk0x24;                         // +0x24; xfer UnsignedInt
+	Bool m_unk0x28;                                // +0x28; xfer Bool
+	Bool m_unk0x29;                                // +0x29; xfer Bool
+	Bool m_unk0x2A;                                // +0x2A; xfer Bool
+};
+
+class LargeGroupBonusUpdate : public UpdateModule, public HordeUpdate
 {
 public:
 	LargeGroupBonusUpdate(Thing *thing, const ModuleData *moduleData);
@@ -49,11 +63,8 @@ protected:
 	virtual void xfer(Xfer *xfer);
 
 public:
-	UnsignedByte m_gap0x20[0x4];
-	UnsignedInt m_unk0x24;                         // +0x24; xfer UnsignedInt
-	Bool m_unk0x28;                                // +0x28; xfer Bool
-	Bool m_unk0x29;                                // +0x29; xfer Bool
-	Bool m_unk0x2A;                                // +0x2A; xfer Bool
+	virtual Bool getFirstFlag() const;				// 0x001DAF7D, the byte at +0x28
+	virtual Bool getSecondFlag() const;				// 0x0049002D, the byte at +0x2A
 protected:
 	virtual void loadPostProcess() { UpdateModule::loadPostProcess(); }	// retail slot 1 0x00497805: a jmp to UpdateModule's
 };
