@@ -65,7 +65,31 @@ extern LivingWorldLogic *TheLivingWorldLogic;
 #include "GameClient/IngameNoticeDisplay.h"
 #include "GameClient/BannerUI.h"
 #include "GameClient/SpellStore.h"
+#include "GameClient/TerrainVisual.h"
+#include "GameClient/ResourceEntryCollector.h"
+#include "GameClient/SelectionXlat.h"
+#include "Lib/trig.h"
+#include "GameLogic/Module/GateOpenAndCloseBehavior.h"
+#include "Common/OwnedPtrImpl.h"
+#include "GameLogic/Weapon.h"
+#include "debug/Debug.h"
+#include "GameClient/AptInGameChat.h"
+#include "GameClient/AptObjectivesMenu.h"
+#include "GameClient/Diplomacy.h"
+#include "Common/IniHelp.h"
+#include "GameLogic/WeaponTemplate.h"
+#include "WW3D2/Shadow.h"
+#include "Common/ThingFactory.h"
+#include "Common/ModelConditionFlags.h"
+#include "GameLogic/Module/AIUpdate.h"
 #include <math.h>
+
+// How long before it expires a fading world animation starts to fade (Zero Hour's; in .bss, set by
+// the dynamic initializer from the logic frame rate).
+static const UnsignedInt FRAMES_BEFORE_EXPIRE_TO_FADE = BfmeLogicFramesPerSecond * 1;
+
+// The see-through opacity of a structure attached to the cursor for placement (Zero Hour's; in .rdata).
+static const Real placementOpacity = 0.45f;
 
 // The in-game UI singleton (retail VA 0x00DFEDF0).
 InGameUI *TheInGameUI = NULL;
@@ -149,8 +173,16 @@ void InGameUI::setMouseCursor(Mouse::MouseCursor cursor)
 }
 
 // FUNCTION: BFME2 0x0029A60C size=14 name=?rva0029A60C@Rva0029A60C@@QAEX_N@Z evidence=?:placeholder tier=B hypothesis:Z
+void InGameUI::setSuperweaponDisplayEnabledByScript(Bool enable)
+{
+	m_superweaponHiddenByScript = !enable;
+}
 
 // FUNCTION: BFME2 0x0029A61A size=13 name=?set@Rva0029A61AByteSlot@@QAEXE@Z evidence=?:placeholder tier=B hypothesis:Z
+void InGameUI::showNamedTimerDisplay(Bool show)
+{
+	m_showNamedTimers = show;
+}
 
 // FUNCTION: BFME2 0x0029A627 size=35 name=?parseInGameUIDefinition@INI@@SAXPAV1@@Z evidence=N:ledger tier=B hypothesis:Z
 void INI::parseInGameUIDefinition(INI *ini)
@@ -181,6 +213,10 @@ void InGameUI::updateOrderDisplayMode(){
 }
 
 // FUNCTION: BFME2 0x0029A767 size=17 name=?set@Rva0029A767FloatField@@QAEXM@Z evidence=?:placeholder tier=B hypothesis:Z
+void InGameUI::setNamedTimerOffsetY(Real offset)
+{
+	m_namedTimerOffsetY = offset;
+}
 
 // FUNCTION: BFME2 0x0029A79F size=37 name=?beginAreaSelectHint@InGameUI@@UAEXPBVGameMessage@@@Z evidence=N:ledger tier=B hypothesis:Z
 void InGameUI::beginAreaSelectHint(const GameMessage *message)
@@ -199,6 +235,10 @@ void InGameUI::createGarrisonHint(const GameMessage *msg)
 }
 
 // FUNCTION: BFME2 0x0029A7EA size=7 name=?get@Rva0029A7EADwordField@@QBEHXZ evidence=?:placeholder tier=B hypothesis:Z
+int InGameUI::getMousedOverDrawableID() const
+{
+	return m_mousedOverDrawableID;
+}
 
 // FUNCTION: BFME2 0x0029A7F1 size=73 name=?setScrolling@InGameUI@@UAEX_N@Z evidence=N:ledger tier=B hypothesis:Z
 void InGameUI::setScrolling(bool scrolling)
@@ -241,6 +281,10 @@ void InGameUI::setScrollAmount(Coord2D amount)
 }
 
 // FUNCTION: BFME2 0x0029A872 size=23 name=?rva0029A872@Rva0029A872@@QAE?AURva00SlotFloat2Copy@@XZ evidence=?:placeholder tier=B hypothesis:Z
+Coord2D InGameUI::getScrollAmount()
+{
+	return m_scrollAmt;
+}
 
 // FUNCTION: BFME2 0x0029A889 size=198 name=?setGUICommand@InGameUI@@UAEXPBVCommandButton@@@Z evidence=N:ledger tier=B hypothesis:Z
 
@@ -270,10 +314,31 @@ void InGameUI::setGUICommand(const CommandButton *command)
 }
 
 // FUNCTION: BFME2 0x0029A94F size=101 name=?rva0029A94F@Rva0029A94F@@QAEXXZ evidence=?:placeholder tier=B hypothesis:Z
+void InGameUI::destroyPlacementIcons()
+{
+	for (Int i = 0; i < TheWritableGlobalData->m_maxLineBuildObjects; i++)
+	{
+		if (m_placeIcon[i].m_drawable)
+		{
+			TheTerrainVisual->removeFactionBibDrawable(m_placeIcon[i].m_drawable);
+			TheGameClient->destroyDrawable(m_placeIcon[i].m_drawable);
+		}
+		m_placeIcon[i].m_drawable = NULL;
+	}
+	TheTerrainVisual->removeAllBibs();
+}
 
 // FUNCTION: BFME2 0x0029A9B4 size=7 name=?rva0029A9B4@Rva0029A9B4@@QAEHXZ evidence=?:placeholder tier=B hypothesis:Z
+const ThingTemplate *InGameUI::getPendingPlaceType()
+{
+	return m_pendingPlaceType;
+}
 
 // FUNCTION: BFME2 0x0029A9BB size=7 name=?get@Rva0029A9BBDwordField@@QBEHXZ evidence=?:placeholder tier=B hypothesis:Z
+ObjectID InGameUI::getPendingPlaceSourceObjectID()
+{
+	return m_pendingPlaceSourceObjectID;
+}
 
 // FUNCTION: BFME2 0x0029A9C2 size=61 name=?setPlacementStart@InGameUI@@UAEXPBUICoord2D@@@Z evidence=N:ledger tier=B hypothesis:Z
 void InGameUI::setPlacementStart( const ICoord2D *start )
@@ -291,14 +356,55 @@ void InGameUI::setPlacementStart( const ICoord2D *start )
 }
 
 // FUNCTION: BFME2 0x0029A9FF size=40 name=?rva0029A9FF@Rva0029AA3F@@QAEXPBVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=B hypothesis:Z
+void InGameUI::setFiringArcTarget(const Coord3D *pos)
+{
+	if (pos)
+	{
+		m_firingArcTargetValid = true;
+		m_firingArcTarget = *pos;
+	}
+	else
+		m_firingArcTargetValid = false;
+}
 
 // FUNCTION: BFME2 0x0029AA27 size=24 name=?rva0029AA27@Rva0029AA27@@QAEXPBUS12_0029AA27@@@Z evidence=?:placeholder tier=B hypothesis:Z
+void InGameUI::updateFiringArcTarget(const Coord3D *pos)
+{
+	if (pos)
+		m_firingArcTarget = *pos;
+}
 
 // FUNCTION: BFME2 0x0029AA3F size=35 name=?rva0029AA3F@Rva0029AA3F@@QAEXXZ evidence=?:placeholder tier=B hypothesis:Z
+void InGameUI::postFiringArcRotation()
+{
+	GameMessage *msg = TheMessageStream->appendMessage(GameMessage::MSG_DO_ROTATE_FIRINGARC);
+	msg->appendLocationArgument(m_firingArcTarget);
+}
 
 // FUNCTION: BFME2 0x0029AA62 size=102 name=?rva0029AA62@Rva0029AA3F@@QAEXPBVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=B hypothesis:Z
+void InGameUI::beginFormationPreview(const Coord3D *pos)
+{
+	if (pos)
+	{
+		m_formationStart = *pos;
+		m_formationEnd = *pos;
+		m_formationPreviewActive = true;
+		m_formationPreviewFadeFrame = TheGameClient->getFrame();
+		m_formationSelectionHash = 0;
+		m_formationDirectionValid = false;
+	}
+	else
+		m_formationPreviewActive = false;
+	m_formationType = -1;
+	m_formationPreviewShown = false;
+}
 
 // FUNCTION: BFME2 0x0029AAC8 size=24 name=?rva0029AAC8@Rva0029AA3F@@QAEXPBVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=B hypothesis:Z
+void InGameUI::setFormationPreviewEnd(const Coord3D *pos)
+{
+	if (pos)
+		m_formationEnd = *pos;
+}
 
 // FUNCTION: BFME2 0x0029AAE0 size=28 name=?setPlacementEnd@InGameUI@@UAEXPBUICoord2D@@@Z evidence=N:ledger tier=B hypothesis:Z
 void InGameUI::setPlacementEnd( const ICoord2D *end )
@@ -317,12 +423,16 @@ bool InGameUI::isPlacementAnchored( void )
 }
 
 // FUNCTION: BFME2 0x0029AB03 size=8 name=?disable@Rva0029AB03ByteZeroSetter@@QAEXXZ evidence=?:placeholder tier=B hypothesis:Z
+void InGameUI::clearPlacementAnchor()
+{
+	m_placeAnchorInProgress = false;
+}
 
 // FUNCTION: BFME2 0x0029AB0B size=23 name=?getPlacementAngle@InGameUI@@UAEMXZ evidence=N:ledger tier=B hypothesis:Z
 float InGameUI::getPlacementAngle()
 {
-	if (m_placeIcon[0])
-		return m_placeIcon[0]->getOrientation();
+	if (m_placeIcon[0].m_drawable)
+		return m_placeIcon[0].m_drawable->getOrientation();
 	return 0.0f;
 }
 
@@ -365,6 +475,32 @@ void InGameUI::setInputEnabled(bool enabled, bool *gate)
 }
 
 // FUNCTION: BFME2 0x0029AC03 size=149 name=?rva0029AC03@InGameUI@@UAEX_N@Z evidence=?:placeholder tier=B hypothesis:Z
+void InGameUI::setQuitMenuVisible(Bool t)
+{
+	Bool wasVisible = m_isQuitMenuVisible;
+	m_isQuitMenuVisible = t;
+	if (!wasVisible && t)
+	{
+		// the quit menu cancels whatever the mouse and keyboard were doing
+		if (TheSelectionTranslator)
+			TheSelectionTranslator->setDragSelecting();
+		setSelecting(false);
+		endAreaSelectHint(NULL);
+		setRadiusCursorNone();
+		m_inForceAttackMode = false;
+		m_inForceMoveMode = false;
+		m_inWaypointMode = false;
+		m_8BA = false;
+		m_cameraRotatingLeft = false;
+		m_cameraRotatingRight = false;
+		m_cameraZoomingIn = false;
+		m_cameraZoomingOut = false;
+		m_keyboardScrollLeft = false;
+		m_keyboardScrollRight = false;
+		m_keyboardScrollUp = false;
+		m_keyboardScrollDown = false;
+	}
+}
 
 // FUNCTION: BFME2 0x0029ACA0 size=39 name=?expireHint@InGameUI@@QAEXHI@Z evidence=N:ledger tier=B hypothesis:K
 void InGameUI::expireHint(int type, unsigned int hintIndex)
@@ -394,6 +530,12 @@ void __stdcall playRadarAlertMovie(const AsciiString *movie)
 }
 
 // FUNCTION: BFME2 0x0029ACFB size=23 name=?rva0029ACFB@Rva0029ACFB@@UAEHXZ evidence=?:placeholder tier=B hypothesis:Z
+VideoBuffer *InGameUI::videoBuffer()
+{
+	if (m_videoStream)
+		return m_videoStream->videoBuffer();
+	return NULL;
+}
 
 // FUNCTION: BFME2 0x0029AD12 size=487 name=?drawMilitarySubtitle@InGameUI@@UAEXXZ evidence=N:ledger tier=B hypothesis:Z
 
@@ -433,11 +575,16 @@ void InGameUI::unidentifiedSlot101(const int *a, const int *b, int *out)
 }
 
 // FUNCTION: BFME2 0x0029B04D size=19 name=?setRva0029B04D@InGameUI@@UAEXH@Z evidence=N:ledger tier=B hypothesis:Z
+void InGameUI::disableTooltipsUntil(unsigned int frameNum)
+{
+	if (frameNum > m_tooltipsDisabledUntil)
+		m_tooltipsDisabledUntil = frameNum;
+}
 
 // FUNCTION: BFME2 0x0029B060 size=8 name=?clearRva0029B060@InGameUI@@UAEXXZ evidence=N:ledger tier=B hypothesis:Z
 void InGameUI::clearTooltipsDisabled()
 {
-	field7EC = 0;
+	m_tooltipsDisabledUntil = 0;
 }
 
 // FUNCTION: BFME2 0x0029B068 size=65 name=?areTooltipsDisabled@InGameUI@@UBE_NXZ evidence=N:ledger tier=B hypothesis:Z
@@ -445,7 +592,7 @@ bool InGameUI::areTooltipsDisabled() const
 {
 	if (!TheWritableGlobalData->m_useHelpTextSystem)
 		return true;
-	return !(TheLivingWorldLogic && TheLivingWorldLogic->isSelectionLocked()) && TheGameLogic->getFrame() < field7EC;
+	return !(TheLivingWorldLogic && TheLivingWorldLogic->isSelectionLocked()) && TheGameLogic->getFrame() < m_tooltipsDisabledUntil;
 }
 
 // FUNCTION: BFME2 0x0029B0A9 size=137 name=?IdleWorkerSystem@@YA?AW4WindowMsgHandledType@@PAVGameWindow@@III@Z evidence=N:ledger tier=A
@@ -468,14 +615,43 @@ WindowMsgHandledType IdleWorkerSystem(GameWindow *window, unsigned int msg, unsi
 }
 
 // FUNCTION: BFME2 0x0029B132 size=56 name=?rva0029B132@Rva0029B132@@QAEPAV1@XZ evidence=?:placeholder tier=A
+InGameUI::CursorParticle::CursorParticle()
+{
+	m_anim = NULL;
+	m_position.x = 0.0f;
+	m_position.y = 0.0f;
+	m_expireFrame = 0;
+	m_velocity.x = 0.0f;
+	m_velocity.y = 0.0f;
+	m_drag = 1.0f;
+	m_options = 0;
+	m_size = 32;
+}
 
 // FUNCTION: BFME2 0x0029B16A size=18 name=?setMissionHelpText@Rva0029B16A@@QAEXHH@Z evidence=?:placeholder tier=A
+void InGameUI::setMissionHelpText(const UnicodeString &text, int duration)
+{
+	if (m_noticeDisplay)
+		m_noticeDisplay->Start(text, duration);
+}
 
 // FUNCTION: BFME2 0x0029B17C size=11 name=?clearMissionHelpText@Rva0029B17C@@QAEXXZ evidence=?:placeholder tier=A
+void InGameUI::clearMissionHelpText()
+{
+	m_noticeDisplay->reset();
+}
 
 // FUNCTION: BFME2 0x0029B187 size=26 name=?rva0029B187@Rva0029B187@@QAEXPAURva004E57E6Pair@@M@Z evidence=?:placeholder tier=A
+void InGameUI::setMissionHelpTextPosition(const Coord2D *pos, Real width)
+{
+	m_noticeDisplay->setPosition(pos, width);
+}
 
 // FUNCTION: BFME2 0x0029B1A1 size=11 name=?rva0029B1A1@Rva0029B1A1@@QAEXXZ evidence=?:placeholder tier=A
+void InGameUI::resetMissionHelpTextPosition()
+{
+	m_noticeDisplay->resetPosition();
+}
 
 // FUNCTION: BFME2 0x0029B1AC size=22 name=?assign@FormationPreviewPoolObject@InGameUI@@QAEXXZ evidence=N:ledger tier=A
 
@@ -498,6 +674,11 @@ ViewLocation::ViewLocation()
 }
 
 // FUNCTION: BFME2 0x0029B313 size=26 name=?rva0029B313@Rva0029B313@@QAEXH@Z evidence=?:placeholder tier=A
+void InGameUI::setMouseCursorWhenIdle(Mouse::MouseCursor cursor)
+{
+	if (!m_isSelecting && !m_isScrolling)
+		setMouseCursor(cursor);
+}
 
 // FUNCTION: BFME2 0x0029B34B size=53 name=?rva0029B34B@Rva0029B380@@QAEXXZ evidence=?:placeholder tier=A
 void InGameUI::freeMessageResources()
@@ -527,8 +708,8 @@ void InGameUI::freeMessageResource(int index)
 void InGameUI::getPlacementPoints(ICoord2D *start, ICoord2D *end)
 {
 	if (start) {
-		if (m_pendingPlaceType->isKindOf(KINDOF_PORT) && m_placeIcon[0])
-			TheTacticalView->worldToScreen(m_placeIcon[0]->getPosition(), start);
+		if (m_pendingPlaceType->isKindOf(KINDOF_PORT) && m_placeIcon[0].m_drawable)
+			TheTacticalView->worldToScreen(m_placeIcon[0].m_drawable->getPosition(), start);
 		else
 			*start = m_placeAnchorStart;
 	}
@@ -601,9 +782,6 @@ void SuperweaponInfo::setText(const UnicodeString &name, const UnicodeString &ti
 }
 
 // FUNCTION: BFME2 0x0029B8B0 size=17 name=??0NamedTimerInfo@@QAE@XZ evidence=N:ledger tier=A
-NamedTimerInfo::NamedTimerInfo()
-{
-}
 
 // FUNCTION: BFME2 0x0029B8DD size=60 name=??1NamedTimerInfo@@UAE@XZ evidence=N:ledger tier=A
 NamedTimerInfo::~NamedTimerInfo()
@@ -675,6 +853,103 @@ void InGameUI::addMessageText(const UnicodeString &formattedMessage, const RGBCo
 }
 
 // FUNCTION: BFME2 0x0029BB8B size=561 name=?placeBuildAvailable@InGameUI@@UAEXPBVThingTemplate@@PAVDrawable@@@Z evidence=N:ledger tier=A
+void InGameUI::placeBuildAvailable(const ThingTemplate *build, Drawable *buildDrawable)
+{
+	if (m_placeTerrainResourceClaimantFeedback.get())
+	{
+		m_placeTerrainResourceClaimantFeedback.clear();
+		TheResourceEntryCollector.clear();
+	}
+
+	Object *sourceObject = NULL;
+	if (buildDrawable)
+		sourceObject = buildDrawable->getObject();
+
+	if (build != NULL)
+	{
+		// if building something, no radius cursor
+		setRadiusCursorNone();
+	}
+
+	// if we're setting another place available, get out of the old placement first
+	if (m_pendingPlaceType != NULL && build != NULL)
+		placeBuildAvailable(NULL, NULL);
+
+	m_pendingPlaceType = build;
+	m_pendingPlaceSourceObjectID = INVALID_ID;
+	if (sourceObject)
+		m_pendingPlaceSourceObjectID = sourceObject->getID();
+
+	if (TheMouse)
+	{
+		if (build)
+		{
+			m_mouseMode = 1;
+			m_mouseModeCursor = Mouse::CROSS;
+
+			// capture the mouse for our window
+			TheMouse->capture();
+			setMouseCursor(Mouse::CROSS);
+
+			// create a drawable of what we are building to be "attached" at the cursor
+			Drawable *draw = TheThingFactory->newDrawable(build, 8, -1);
+			if (sourceObject)
+			{
+				if (TheWritableGlobalData->m_timeOfDay == TIME_OF_DAY_NIGHT)
+					draw->setIndicatorColor(sourceObject->getControllingPlayer()->getPlayerNightColor());
+				else
+					draw->setIndicatorColor(sourceObject->getControllingPlayer()->getPlayerColor());
+			}
+
+			// the free floating building faces the INI's placement view angle until the player picks one
+			Real angle = build->m_placementViewAngle;
+			draw->setOrientation(angle);
+
+			// see-through while it follows the cursor
+			draw->m_unk0xb0 = placementOpacity;
+			draw->rva002791E7(ModelConditionFlags(ModelConditionFlags::kInit, MODELCONDITION_BUILD_PLACEMENT_CURSOR), 1, 0);
+
+			m_placeIcon[0].m_drawable = draw;
+			m_placeIcon[0].m_angle = angle;
+
+			if (build->isKindOf(KINDOF_WALL_HUB))
+			{
+				m_buildPlacementMode = 1;
+				if (sourceObject && sourceObject->getTemplate()->isKindOf(KINDOF_WALL_HUB))
+				{
+					m_placeAnchorInProgress = true;
+					setClientQuiet(false);
+				}
+			}
+			else
+				m_buildPlacementMode = 2;
+		}
+		else
+		{
+			if (buildDrawable && !buildDrawable->getTemplate()->isKindOf(KINDOF_WALL_HUB))
+			{
+				TheMouse->releaseCapture();
+				setMouseCursor(Mouse::ARROW);
+				setPlacementStart(NULL);
+				destroyPlacementIcons();
+				setClientQuiet(false);
+			}
+			else
+			{
+				if (m_mouseMode == 1)
+				{
+					m_mouseMode = 0;
+					m_mouseModeCursor = Mouse::ARROW;
+				}
+				TheMouse->releaseCapture();
+				setMouseCursor(Mouse::ARROW);
+				setPlacementStart(NULL);
+				destroyPlacementIcons();
+				TheResourceEntryCollector.clear();
+			}
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x0029BDBC size=73 name=?deselectAllDrawables@InGameUI@@UAEXXZ evidence=N:ledger tier=A
 void InGameUI::deselectAllDrawables()
@@ -734,6 +1009,14 @@ Bool InGameUI::isAllSelectedKindOf(KindOfType kindOf) const
 }
 
 // FUNCTION: BFME2 0x0029C138 size=43 name=?rva0029C138@Rva0029C138@@QAEXXZ evidence=?:placeholder tier=A
+void InGameUI::clearSelectionPolygon()
+{
+	m_selectionPolygon.clear();
+	m_selectionPolygonBounds.lo.x = -2;
+	m_selectionPolygonBounds.lo.y = -2;
+	m_selectionPolygonBounds.hi.x = -2;
+	m_selectionPolygonBounds.hi.y = -2;
+}
 
 // FUNCTION: BFME2 0x0029C163 size=219 name=?rva0029C163@Rva0029C138@@QAE_NABUICoord2D@@@Z evidence=?:placeholder tier=A
 
@@ -1031,8 +1314,90 @@ FloatingTextData::~FloatingTextData()
 }
 
 // FUNCTION: BFME2 0x0029D3FB size=83 name=?rva0029D3FB@Rva0029D3FB@@QAEXXZ evidence=?:placeholder tier=A
+void InGameUI::clearWorldAnimations()
+{
+	WorldAnimationData *wad;
+	_STL::list<WorldAnimationData *>::iterator it = m_worldAnimationList.begin();
+	while (it != m_worldAnimationList.end())
+	{
+		wad = *it;
+		if (wad)
+		{
+			::delete wad->m_anim;
+			::delete wad;
+		}
+		it = m_worldAnimationList.erase(it);
+	}
+}
 
 // FUNCTION: BFME2 0x0029D44E size=452 name=?updateAndDrawWorldAnimations@InGameUI@@IAEXXZ evidence=N:ledger tier=A
+void InGameUI::updateAndDrawWorldAnimations()
+{
+	WorldAnimationData *wad;
+
+	// go through all animations
+	for (_STL::list<WorldAnimationData *>::iterator it = m_worldAnimationList.begin(); it != m_worldAnimationList.end(); /*empty*/)
+	{
+		wad = *it;
+
+		// update portion ... only when the game is in motion
+		if (TheGameLogic->isGamePaused() == FALSE)
+		{
+			// see if it's time to expire this animation
+			if (TheGameLogic->getFrame() >= wad->m_expireFrame ||
+				((wad->m_options & WORLD_ANIM_PLAY_ONCE_AND_DESTROY) && (wad->m_anim->getStatus() & ANIM_2D_STATUS_COMPLETE)))
+			{
+				::delete wad->m_anim;
+				::delete wad;
+				it = m_worldAnimationList.erase(it);
+				continue;
+			}
+
+			// update the Z value
+			if (wad->m_zRisePerSecond)
+				wad->m_worldPos.z += wad->m_zRisePerSecond / BfmeLogicFramesPerSecond;
+		}
+
+		// don't draw where the local player can't see
+		Int playerIndex = ThePlayerList->getLocalPlayer()->getPlayerIndex();
+		if (TheShroudManager->getShroudStatusForPlayer(playerIndex, &wad->m_worldPos) != CELLSHROUD_CLEAR)
+		{
+			++it;
+			continue;
+		}
+
+		// fade out as it nears its expire frame
+		if (wad->m_options & WORLD_ANIM_FADE_ON_EXPIRE)
+		{
+			UnsignedInt framesTillExpire = wad->m_expireFrame - TheGameLogic->getFrame();
+			if (framesTillExpire < FRAMES_BEFORE_EXPIRE_TO_FADE)
+			{
+				Real alpha = (Real)framesTillExpire / (Real)FRAMES_BEFORE_EXPIRE_TO_FADE;
+				wad->m_anim->setAlpha(alpha);
+			}
+		}
+
+		// project the point to screen space
+		ICoord2D screen;
+		if (TheTacticalView->worldToScreenTriReturn(&wad->m_worldPos, &screen) == 0)
+		{
+			UnsignedInt width = wad->m_anim->getCurrentFrameWidth();
+			UnsignedInt height = wad->m_anim->getCurrentFrameHeight();
+
+			// scale the width and height given the camera zoom level
+			Real zoomScale = TheTacticalView->getMaxZoom() / TheTacticalView->getZoom();
+			width *= zoomScale;
+			height *= zoomScale;
+
+			// draw the image centered at the location
+			screen.x -= width / 2;
+			screen.y -= height / 2;
+			wad->m_anim->draw(screen.x, screen.y, width, height);
+		}
+
+		++it;
+	}
+}
 
 // FUNCTION: BFME2 0x0029D612 size=61 name=?findIdleWorker@InGameUI@@EAEPAVObject@@PAV2@@Z evidence=N:ledger tier=A
 Object *InGameUI::findIdleWorker(Object *obj)
@@ -1116,21 +1481,69 @@ void InGameUI::resetIdleWorker()
 {
 	if (m_idleWorkerWin)
 		GadgetButtonSetText(m_idleWorkerWin, UnicodeString::TheEmptyString);
-	m_97C = -1;
+	m_currentIdleWorkerDisplay = -1;
 	for (int i = 0; i < 20; i++)
 		m_idleWorkers[i].clear();
 }
 
 // FUNCTION: BFME2 0x0029D7CA size=83 name=?rva0029D7CA@Rva0029D7CA@@QAEXXZ evidence=?:placeholder tier=A
+void InGameUI::clearCursorParticles()
+{
+	CursorParticle *particle;
+	_STL::list<CursorParticle *>::iterator it = m_cursorParticles.begin();
+	while (it != m_cursorParticles.end())
+	{
+		particle = *it;
+		if (particle)
+		{
+			::delete particle->m_anim;
+			::delete particle;
+		}
+		it = m_cursorParticles.erase(it);
+	}
+}
 
 // FUNCTION: BFME2 0x0029D844 size=130 name=?rva0029D844@Rva0029D844@@QAE?AVRva0043FC20@@XZ evidence=?:placeholder tier=A
-
+HelpBoxFontDesc InGameUI::getHelpBoxCostFont()
+{
+	HelpBoxFontDesc font = m_helpBoxCostFont;
+	const FontDesc &language = TheGlobalLanguageData->m_helpBoxCostFont;
+	if (!language.name.isEmpty())
+	{
+		font.name = language.name;
+		font.size = language.size;
+		font.bold = language.bold;
+	}
+	return font;
+}
 
 // FUNCTION: BFME2 0x0029D8C6 size=130 name=?rva0029D8C6@Rva0029D844@@QAE?AVRva0043FC20@@XZ evidence=?:placeholder tier=A
-
+HelpBoxFontDesc InGameUI::getHelpBoxShortcutFont()
+{
+	HelpBoxFontDesc font = m_helpBoxShortcutFont;
+	const FontDesc &language = TheGlobalLanguageData->m_helpBoxShortcutFont;
+	if (!language.name.isEmpty())
+	{
+		font.name = language.name;
+		font.size = language.size;
+		font.bold = language.bold;
+	}
+	return font;
+}
 
 // FUNCTION: BFME2 0x0029D948 size=130 name=?rva0029D948@Rva0029D844@@QAE?AVRva0043FC20@@XZ evidence=?:placeholder tier=A
-
+HelpBoxFontDesc InGameUI::getHelpBoxDescriptionFont()
+{
+	HelpBoxFontDesc font = m_helpBoxDescriptionFont;
+	const FontDesc &language = TheGlobalLanguageData->m_helpBoxDescriptionFont;
+	if (!language.name.isEmpty())
+	{
+		font.name = language.name;
+		font.size = language.size;
+		font.bold = language.bold;
+	}
+	return font;
+}
 
 // FUNCTION: BFME2 0x0029D9CA size=47 name=?releaseAssets@FormationPreviewPoolObject@InGameUI@@QAEXXZ evidence=N:ledger tier=A
 
@@ -1141,6 +1554,26 @@ void InGameUI::resetIdleWorker()
 // FUNCTION: BFME2 0x0029DCA9 size=461 name=?notifyHeroEarnedAward@InGameUI@@QAEXPAVCreateAHeroHero@@H@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x0029DE76 size=164 name=?rva0029DE76@Rva0029DE76@@QAE_NPBVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+bool InGameUI::canSelectedObjectsReach(const Coord3D *pos)
+{
+	if (TheShroudManager->getShroudStatusForPlayer(ThePlayerList->getLocalPlayer()->getPlayerIndex(), pos) != CELLSHROUD_CLEAR)
+		return true;
+	const _STL::list<Drawable *> *selected = getAllSelectedDrawables();
+	for (_STL::list<Drawable *>::const_iterator it = selected->begin(); it != selected->end(); ++it)
+	{
+		Drawable *draw = *it;
+		Object *obj = draw ? draw->getObject() : NULL;
+		AIUpdateInterface *ai = obj ? obj->getAI() : NULL;
+		if (obj && obj->isMobile())
+		{
+			if (obj->isKindOf(KINDOF_ARMY_OF_DEAD))
+				return true;
+			if (ai && ai->isQuickPathAvailable(pos))
+				return true;
+		}
+	}
+	return false;
+}
 
 // FUNCTION: BFME2 0x0029DF1A size=171 name=?ShowStuckAsObserverInStrategicRTSGameMessage@@YAXXZ evidence=N:ledger tier=A
 
@@ -1185,9 +1618,119 @@ void InGameUI::showObjectSuperweaponDisplayByScript(const Object *object)
 }
 
 // FUNCTION: BFME2 0x0029E2DE size=888 name=?init@InGameUI@@UAEXXZ evidence=N:ledger tier=A
+void InGameUI::init()
+{
+	IniLoad("InGameUI", INI::parseInGameUIDefinition);
+
+	// override INI values with language localized values
+	if (TheGlobalLanguageData)
+	{
+		if (!TheGlobalLanguageData->m_drawableCaptionFont.name.isEmpty())
+		{
+			m_drawableCaptionFont = TheGlobalLanguageData->m_drawableCaptionFont.name;
+			m_drawableCaptionPointSize = TheGlobalLanguageData->m_drawableCaptionFont.size;
+			m_drawableCaptionBold = TheGlobalLanguageData->m_drawableCaptionFont.bold;
+		}
+		if (!TheGlobalLanguageData->m_messageFont.name.isEmpty())
+		{
+			m_messageFont = TheGlobalLanguageData->m_messageFont.name;
+			m_messagePointSize = TheGlobalLanguageData->m_messageFont.size;
+			m_messageBold = TheGlobalLanguageData->m_messageFont.bold;
+		}
+		if (!TheGlobalLanguageData->m_militaryCaptionTitleFont.name.isEmpty())
+		{
+			m_militaryCaptionTitleFont = TheGlobalLanguageData->m_militaryCaptionTitleFont.name;
+			m_militaryCaptionTitlePointSize = TheGlobalLanguageData->m_militaryCaptionTitleFont.size;
+			m_militaryCaptionTitleBold = TheGlobalLanguageData->m_militaryCaptionTitleFont.bold;
+		}
+		if (!TheGlobalLanguageData->m_militaryCaptionFont.name.isEmpty())
+		{
+			m_militaryCaptionFont = TheGlobalLanguageData->m_militaryCaptionFont.name;
+			m_militaryCaptionPointSize = TheGlobalLanguageData->m_militaryCaptionFont.size;
+			m_militaryCaptionBold = TheGlobalLanguageData->m_militaryCaptionFont.bold;
+		}
+		if (!TheGlobalLanguageData->m_superweaponCountdownNormalFont.name.isEmpty())
+		{
+			m_superweaponNormalFont = TheGlobalLanguageData->m_superweaponCountdownNormalFont.name;
+			m_superweaponNormalPointSize = TheGlobalLanguageData->m_superweaponCountdownNormalFont.size;
+			m_superweaponNormalBold = TheGlobalLanguageData->m_superweaponCountdownNormalFont.bold;
+		}
+		if (!TheGlobalLanguageData->m_superweaponCountdownReadyFont.name.isEmpty())
+		{
+			m_superweaponReadyFont = TheGlobalLanguageData->m_superweaponCountdownReadyFont.name;
+			m_superweaponReadyPointSize = TheGlobalLanguageData->m_superweaponCountdownReadyFont.size;
+			m_superweaponReadyBold = TheGlobalLanguageData->m_superweaponCountdownReadyFont.bold;
+		}
+		if (!TheGlobalLanguageData->m_namedTimerCountdownNormalFont.name.isEmpty())
+		{
+			m_namedTimerNormalFont = TheGlobalLanguageData->m_namedTimerCountdownNormalFont.name;
+			m_namedTimerNormalPointSize = TheGlobalLanguageData->m_namedTimerCountdownNormalFont.size;
+			m_namedTimerNormalBold = TheGlobalLanguageData->m_namedTimerCountdownNormalFont.bold;
+		}
+		if (!TheGlobalLanguageData->m_namedTimerCountdownReadyFont.name.isEmpty())
+		{
+			m_namedTimerReadyFont = TheGlobalLanguageData->m_namedTimerCountdownReadyFont.name;
+			m_namedTimerReadyPointSize = TheGlobalLanguageData->m_namedTimerCountdownReadyFont.size;
+			m_namedTimerReadyBold = TheGlobalLanguageData->m_namedTimerCountdownReadyFont.bold;
+		}
+	}
+
+	// create the tactical view
+	if (TheDisplay)
+	{
+		TheTacticalView = createView();
+		TheTacticalView->init();
+		TheDisplay->rva0025C134(TheTacticalView);
+
+		// the tactical display is the full screen width and the top of the screen
+		TheTacticalView->setWidth(TheDisplay->getWidth());
+		TheTacticalView->setHeight(TheDisplay->getHeight() * 0.77f);
+	}
+	TheTacticalView->setDefaultView(0.0f, 0.0f, 1.0f);
+
+	createControlBar();
+
+	// create the replay control window
+	createReplayControl();
+
+	// create the command bar
+	TheControlBar = new ControlBar;
+	TheControlBar->init();
+
+	m_windowLayouts.clear();
+
+	createPalantir();
+
+	TheBannerUI = new BannerUI;
+	TheBannerUI->init();
+	TheBannerUI->loadIniFilesFromLegend();
+
+	Rva0043CCC2Get();
+	Rva004E4312GetRoute();
+
+	m_soloNexusSelectedDrawableID = 0;
+}
 
 // FUNCTION: BFME2 0x0029E656 size=257 name=?rva0029E656@InGameUI@@UAAXVAsciiString@@ZZ evidence=?:placeholder tier=A
-
+void InGameUI::multiplayerMessage(AsciiString stringManagerLabel, ...)
+{
+	if (TheGameLogic->rva0023C6FD())
+	{
+		UnicodeString stringManagerString;
+		UnicodeString formattedMessage;
+		stringManagerString = TheGameText->fetch(stringManagerLabel.str());
+		if (stringManagerString.isEmpty())
+			return;
+		va_list args;
+		va_start(args, stringManagerLabel);
+		WideChar buf[8192];
+		if (vswprintf(buf, sizeof(buf) / sizeof(WideChar) - 1, stringManagerString.str(), args) < 0)
+			throw ERROR_OUT_OF_MEMORY;
+		formattedMessage.set(buf);
+		va_end(args);
+		addMessageText(formattedMessage);
+	}
+}
 
 // FUNCTION: BFME2 0x0029E757 size=239 name=?message@InGameUI@@UAAXVAsciiString@@ZZ evidence=N:ledger tier=A
 void InGameUI::message(AsciiString stringManagerLabel, ...)
@@ -1268,6 +1811,27 @@ void InGameUI::messageColor(const RGBColor *rgbColor, UnicodeString format, ...)
 }
 
 // FUNCTION: BFME2 0x0029EAFA size=232 name=?rva0029EAFA@Rva0029EAFA@@QAEXPBVGameMessage@@@Z evidence=?:placeholder tier=A
+void InGameUI::createMoveHint(const GameMessage *msg)
+{
+	if (getSelectCount() == 1)
+	{
+		Drawable *draw = getFirstSelectedDrawable();
+		Object *obj = draw ? draw->getObject() : NULL;
+		if (obj && (obj->isKindOf(KINDOF_IMMOBILE) || !obj->isMobile()))
+			return;
+	}
+	Coord3D pos = msg->getArgument(0)->location;
+	if (canSelectedObjectsReach(&pos))
+	{
+		expireAllHints(0);
+		m_moveHint[m_moveHintIndex].frame = TheGameClient->getFrame();
+		m_moveHint[m_moveHintIndex].pos = pos;
+		m_moveHint[m_moveHintIndex].expired = false;
+		m_moveHintIndex++;
+		if (m_moveHintIndex == 25)
+			m_moveHintIndex = 0;
+	}
+}
 
 // FUNCTION: BFME2 0x0029EBE2 size=1901 name=?createMouseoverHint@InGameUI@@UAEXPBVGameMessage@@@Z evidence=N:ledger tier=A
 
@@ -1296,10 +1860,10 @@ void InGameUI::deselectDrawable(Drawable *draw)
 void InGameUI::playCameoMovie(const AsciiString &movieName)
 {
 	stopCameoMovie();
-	m_5CC = TheVideoPlayer->open(movieName, 0);
-	if (m_5CC)
+	m_cameoVideoStream = TheVideoPlayer->open(movieName, 0);
+	if (m_cameoVideoStream)
 	{
-		if (!m_5CC->setVideoBuffer(TheDisplay->createVideoBuffer(false)))
+		if (!m_cameoVideoStream->setVideoBuffer(TheDisplay->createVideoBuffer(false)))
 			stopCameoMovie();
 		else
 		{
@@ -1316,10 +1880,10 @@ void InGameUI::stopCameoMovie()
 	GameWindow *window = TheWindowManager->winGetWindowFromId(0, TheNameKeyGenerator->nameToKey(AsciiString("ControlBar.wnd:RightHUD")));
 	WinInstanceData *winData = window->winGetInstanceData();
 	winData->setVideoBuffer(0);
-	if (m_5CC)
+	if (m_cameoVideoStream)
 	{
-		m_5CC->close();
-		m_5CC = 0;
+		m_cameoVideoStream->close();
+		m_cameoVideoStream = 0;
 	}
 }
 
@@ -1386,7 +1950,18 @@ void InGameUI::recreateControlBar()
 }
 
 // FUNCTION: BFME2 0x0029F8B8 size=130 name=?rva0029F8B8@Rva0029F8B8@@QAE?AVRva0043FC20@@XZ evidence=?:placeholder tier=A
-
+HelpBoxFontDesc InGameUI::getHelpBoxNameFont()
+{
+	HelpBoxFontDesc font = m_helpBoxNameFont;
+	const FontDesc &language = TheGlobalLanguageData->m_helpBoxNameFont;
+	if (!language.name.isEmpty())
+	{
+		font.name = language.name;
+		font.size = language.size;
+		font.bold = language.bold;
+	}
+	return font;
+}
 
 // FUNCTION: BFME2 0x0029F93A size=26 name=?rva0029F93A@Rva0029F93A@@QAEXH@Z evidence=?:placeholder tier=A
 void InGameUI::removeLocalPhantomStructureID(int id)
@@ -1404,6 +1979,13 @@ void InGameUI::removeLocalPhantomStructureID(int id)
 // FUNCTION: BFME2 0x0029FB9C size=45 name=?Rva0029FB9CConstruct@@YAXPAUTreeKey00242F5E@@ABU1@@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0029FCD9 size=66 name=?rva0029FCD9@InGameUI@@QAE_NPBD@Z evidence=?:placeholder tier=A
+bool InGameUI::rva0029FCD9(const char *name)
+{
+	if (name == NULL || *name == 0)
+		return false;
+	NameKeyType key = TheNameKeyGenerator->nameToKey(name);
+	return m_radiusCursorTemplates.find(key) != m_radiusCursorTemplates.end();
+}
 
 // FUNCTION: BFME2 0x0029FD1B size=387 name=?rva0029FD1B@InGameUI@@UAEXHPAVMaterialPassClass@@PAVOverridable@@H@Z evidence=?:placeholder tier=A
 
@@ -1562,8 +2144,8 @@ void InGameUI::update()
 	if (m_videoStream && (m_videoStream->update(0) & 4) && m_videoStream->isLastFrame())
 		stopMovie();
 
-	if (m_5CC)
-		m_5CC->update(0);
+	if (m_cameoVideoStream)
+		m_cameoVideoStream->update(0);
 
 	// fade out the old messages
 	UnsignedInt currLogicFrame = TheGameLogic->getFrame();
@@ -1684,7 +2266,7 @@ void InGameUI::update()
 
 	updateLocalPhantomStructureDisplay();
 	updateOrderDisplayMode();
-	m_notificationBox->rva004E7277();
+	m_notificationBox.get()->rva004E7277();
 
 	// drop the selected units that have gone into the fog
 	if (TheGameClient->getFrame() % BfmeClientFramesPerSecond == 0)
@@ -1704,6 +2286,15 @@ void InGameUI::update()
 }
 
 // FUNCTION: BFME2 0x002A1B1D size=54 name=?rva002A1B1D@Rva002A1B1D@@QAEXPBURva002A1B1DChunk@@000@Z evidence=?:placeholder tier=A
+void InGameUI::ParticleCursor::setVariables(const GameClientRandomVariable *particleLife, const GameClientRandomVariable *systemLife,
+	const GameClientRandomVariable *driftVelX, const GameClientRandomVariable *driftVelY)
+{
+	m_systemLife = *systemLife;
+	m_particleLife = *particleLife;
+	m_driftVelX = *driftVelX;
+	m_driftVelY = *driftVelY;
+	m_pendingBursts.clear();
+}
 
 // FUNCTION: BFME2 0x002A1B6F size=26 name=?append@Rva002A1B6FNativeList@@QAEXABQAX@Z evidence=?:placeholder tier=A
 
@@ -1741,6 +2332,34 @@ void InGameUI::preDraw( void )
 // FUNCTION: BFME2 0x002A3273 size=1314 name=?createCommandHint@InGameUI@@UAEXPBVGameMessage@@@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x002A3805 size=259 name=?selectDrawable@InGameUI@@UAEXPAVDrawable@@@Z evidence=N:ledger tier=A
+void InGameUI::selectDrawable(Drawable *draw)
+{
+	if (draw->m_selected)
+		return;
+
+	// selecting a gate selects the object it is linked to instead, when it has one
+	if (draw->isKindOf(KINDOF_BLOCKING_GATE))
+	{
+		Object *obj = draw->getObject();
+		if (obj)
+		{
+			static NameKeyType gateKey = TheNameKeyGenerator->nameToKey("GateOpenAndCloseBehavior");
+			GateOpenAndCloseBehavior *gate = (GateOpenAndCloseBehavior *)obj->findUpdateModule(gateKey);
+			if (!gate)
+				gate = (GateOpenAndCloseBehavior *)obj->findUpdateModule(TheNameKeyGenerator->nameToKey("GateProxyBehavior"));
+			if (gate && gate->selectLinkedObject())
+				return;
+		}
+	}
+
+	m_frameSelectionChanged = TheGameLogic->getFrame();
+	draw->friend_setSelected();
+	m_selectedDrawables.push_front(draw);
+	m_selectCount++;
+	evaluateSoloNexus(draw);
+	TheControlBar->onDrawableSelected(draw);
+	expireAllHints(0);
+}
 
 // FUNCTION: BFME2 0x002A395C size=414 name=?canSelectedObjectsDoSpecialPower@InGameUI@@QBE_NPBVCommandButton@@PBVObject@@PBVCoord3D@@W4SelectionRules@1@IPAV3@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
@@ -1758,8 +2377,33 @@ void InGameUI::addIdleWorker(Object *object)
 }
 
 // FUNCTION: BFME2 0x002A3DD3 size=81 name=?clearFormationPreviewDrawables@InGameUI@@QAEXXZ evidence=N:ledger tier=A
+void InGameUI::clearFormationPreviewDrawables()
+{
+	for (Int i = 0; i < 4; i++)
+	{
+		if (m_formationArrows[i])
+		{
+			m_formationArrows[i]->dismiss();
+			m_formationArrows[i] = NULL;
+		}
+	}
+
+	_STL::vector<FormationPreviewEntry>::iterator end = m_formationPreviewEntries.end();
+	for (_STL::vector<FormationPreviewEntry>::iterator it = m_formationPreviewEntries.begin(); it != end; ++it)
+		it->m_pool->dismiss();
+	m_formationPreviewEntries.clear();
+}
+
 
 // FUNCTION: BFME2 0x002A3E24 size=54 name=?rva002A3E24@InGameUI@@QAEXXZ evidence=?:placeholder tier=A
+void InGameUI::rva002A3E24()
+{
+	clearFormationPreviewDrawables();
+	for (_STL::multimap<const ThingTemplate *, FormationPreviewPoolObject>::iterator it = m_formationPreviewPool.begin(); it != m_formationPreviewPool.end(); ++it)
+		it->second.releaseAssets();
+	m_formationPreviewPool.clear();
+}
+
 
 // FUNCTION: BFME2 0x002A3E5A size=252 name=?rva002A3E5A@InGameUI@@QAEPAVFormationPreviewPoolObject@1@PAVThingTemplate@@@Z evidence=?:placeholder tier=A
 
@@ -1830,10 +2474,53 @@ void InGameUI::objectChangedTeam(const Object *obj, int oldPlayerIndex, int newP
 }
 
 // FUNCTION: BFME2 0x002A44D5 size=78 name=?rva002A44D5@Rva002A44D5@@QAEXABVAsciiString@@@Z evidence=?:placeholder tier=A
+void InGameUI::removeNamedTimer(const AsciiString &timerName)
+{
+	_STL::map<AsciiString, NamedTimerInfo *>::iterator mapIt = m_namedTimers.find(timerName);
+	if (mapIt != m_namedTimers.end())
+	{
+		TheDisplayStringManager->freeDisplayString(mapIt->second->m_displayString);
+		::delete mapIt->second;
+		m_namedTimers.erase(mapIt);
+		return;
+	}
+}
 
 // FUNCTION: BFME2 0x002A4523 size=270 name=?parseNamedRadiusDecalTemplate@InGameUI@@SAXPAVINI@@PAX1PBX@Z evidence=N:ledger tier=A
+void InGameUI::parseNamedRadiusDecalTemplate(INI *ini, void *instance, void *store, const void *userData)
+{
+	AsciiString name;
+	INI::parseAsciiString(ini, NULL, &name, NULL);
+	NameKeyType key = TheNameKeyGenerator->nameToKey(name);
+
+	InGameUI *ui = (InGameUI *)instance;
+	if (ui->m_radiusCursorTemplates.find(key) != ui->m_radiusCursorTemplates.end())
+	{
+		if (bfmeRva000387C0())
+		{
+			_bfme_debugRecordCallsite(1);
+			theDebug->SkipNext();
+			(theDebug->CrashBegin(0, 0, 0) << "Error, duplicate RadiusCursorTemplate \"" << name.str() << "\" found in InGameUI.ini!").CrashDone(2);
+		}
+	}
+
+	RadiusDecalTemplate tmpl;
+	RadiusDecalTemplate::parseRadiusDecalTemplate(ini, NULL, &tmpl, NULL);
+	ui->m_radiusCursorTemplates[key] = tmpl;
+}
 
 // FUNCTION: BFME2 0x002A4646 size=201 name=?rva002A4646@Rva002A4646BurstRecord@@QAEXVAsciiString@@I@Z evidence=?:placeholder tier=A
+void InGameUI::ParticleCursor::addBursts(AsciiString anim2DName, UnsignedInt burstCount)
+{
+	Int count = (Int)(TheWritableGlobalData->m_particleCursorBurstFactor.getValue() * burstCount + 0.5f);
+	for (Int i = 0; i < count; ++i)
+	{
+		ParticleCursorBurst burst;
+		burst.m_frame = (UnsignedInt)(TheGameClient->getFrame() + m_systemLife.getValue());
+		burst.m_anim2DName = anim2DName;
+		m_pendingBursts.push_front(burst);
+	}
+}
 
 // FUNCTION: BFME2 0x002A470F size=164 name=?rva002A470F@InGameUI@@QAEXPAVThingTemplate@@PBUICoord2D@@URGBColor@@@Z evidence=?:placeholder tier=A
 
@@ -1863,6 +2550,12 @@ bool InGameUI::removeSuperweapon(int playerIndex, const AsciiString &powerName, 
 }
 
 // FUNCTION: BFME2 0x002A4A0C size=92 name=?rva002A4A0C@InGameUI@@QAEXVAsciiString@@IPBURva002A1B1DChunk@@111@Z evidence=?:placeholder tier=A
+void InGameUI::rva002A4A0C(AsciiString anim2DName, UnsignedInt burstCount, const GameClientRandomVariable *particleLife,
+	const GameClientRandomVariable *systemLife, const GameClientRandomVariable *driftVelX, const GameClientRandomVariable *driftVelY)
+{
+	m_particleCursor.setVariables(particleLife, systemLife, driftVelX, driftVelY);
+	m_particleCursor.addBursts(anim2DName, burstCount);
+}
 
 // FUNCTION: BFME2 0x002A4A68 size=404 name=?rva002A4A68@InGameUI@@QAEXXZ evidence=?:placeholder tier=A
 
@@ -1871,10 +2564,341 @@ bool InGameUI::removeSuperweapon(int playerIndex, const AsciiString &powerName, 
 // FUNCTION: BFME2 0x002A4E1F size=2462 name=?updateFormationPreview@InGameUI@@UAEXXZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x002A5A50 size=219 name=?addNamedTimer@InGameUI@@QAEXABVAsciiString@@ABVUnicodeString@@_N@Z evidence=N:ledger tier=A
+void InGameUI::addNamedTimer(const AsciiString &timerName, const UnicodeString &text, bool isCountdown)
+{
+	NamedTimerInfo *timerInfo = new NamedTimerInfo;
+	timerInfo->m_timerName = timerName;
+	timerInfo->m_color = m_namedTimerNormalColor;
+	timerInfo->m_timerText = text;
+	timerInfo->m_displayString = TheDisplayStringManager->newDisplayString();
+	timerInfo->m_displayString->reset();
+	timerInfo->m_displayString->setFont(TheFontLibrary->getFont(&m_namedTimerNormalFont,
+		TheGlobalLanguageData->adjustFontSize(m_namedTimerNormalPointSize), m_namedTimerNormalBold));
+	timerInfo->m_displayString->setText(UnicodeString::TheEmptyString);
+	timerInfo->m_timestamp = 0xFFFFFFFF;
+	timerInfo->m_isCountdown = isCountdown;
+
+	removeNamedTimer(timerName);
+	m_namedTimers[timerName] = timerInfo;
+}
 
 // FUNCTION: BFME2 0x002A5B30 size=942 name=??1InGameUI@@UAE@XZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x002A5EE6 size=678 name=?reset@InGameUI@@UAEXXZ evidence=N:ledger tier=A
+void InGameUI::reset()
+{
+	m_isQuitMenuVisible = FALSE;
+	m_inputEnabled = true;
+	m_engineInputEnabled = true;
+
+	// reset the command bar and the other in-game screens
+	TheControlBar->reset();
+	theRadarWindowOverrideSource->reset();
+	TheBannerUI->reset();
+	Rva0043CCC7Set();
+	rva004E4317();
+
+	setScrolling(false);
+	TheMouse->setMouseText(UnicodeString::TheEmptyString, NULL, NULL);
+	clearSelectionPolygon();
+	m_selectionPolygonActive = false;
+	m_selectionPolygonBounds.lo.x = 0;
+	m_selectionPolygonBounds.lo.y = 0;
+	m_selectionPolygonBounds.hi.x = 0;
+	m_selectionPolygonBounds.hi.y = 0;
+	m_isSelecting = false;
+	m_dragSelecting = false;
+	m_placeIconDrawableIDs.clear();
+	m_noticeDisplay->reset();
+	m_noticeDisplay->resetPosition();
+
+	TheTacticalView->setDefaultView(0.0f, 0.0f, 1.0f);
+
+	Rva004E84ABRun();
+
+	// stop any movie currently playing
+	stopMovie();
+
+	// remove any pending GUI command
+	setGUICommand(NULL);
+
+	// remove any build available status
+	placeBuildAvailable(NULL, NULL);
+
+	// free any message resources allocated
+	freeMessageResources();
+
+	Int i;
+	for (i = 0; i < 20; ++i)
+	{
+		for (_STL::map<AsciiString, _STL::list<SuperweaponInfo *> >::iterator mapIt = m_superweapons[i].begin(); mapIt != m_superweapons[i].end(); ++mapIt)
+		{
+			for (_STL::list<SuperweaponInfo *>::iterator listIt = mapIt->second.begin(); listIt != mapIt->second.end(); ++listIt)
+			{
+				SuperweaponInfo *info = *listIt;
+				::delete info;
+			}
+			mapIt->second.clear();
+		}
+		m_superweapons[i].clear();
+	}
+
+	for (_STL::map<AsciiString, NamedTimerInfo *>::iterator timerIt = m_namedTimers.begin(); timerIt != m_namedTimers.end(); ++timerIt)
+	{
+		NamedTimerInfo *info = timerIt->second;
+		TheDisplayStringManager->freeDisplayString(info->m_displayString);
+		::delete info;
+	}
+	m_namedTimers.clear();
+	m_namedTimerOffsetY = 0.0f;
+	m_namedTimerLastFlashFrame = 0;
+	m_namedTimerUsedFlashColor = TRUE;	// so next one is false
+	m_showNamedTimers = TRUE;
+
+	removeMilitarySubtitle();
+	m_superweaponLastFlashFrame = 0;
+	m_superweaponUsedFlashColor = TRUE;	// so next one is false
+	m_superweaponHiddenByScript = FALSE;
+
+	clearFloatingText();
+	clearWorldAnimations();
+	clearCursorParticles();
+	resetIdleWorker();
+
+	// clear hint lists
+	for (i = 0; i < 25; i++)
+	{
+		m_moveHint[i].pos.zero();
+		m_moveHint[i].frame = 0;
+		m_moveHint[i].expired = true;
+	}
+
+	m_inWaypointMode = false;
+	m_inForceAttackMode = false;
+	m_inForceMoveMode = false;
+	m_8BA = false;
+	m_8C5 = false;
+	m_clientQuiet = false;
+
+	m_windowLayouts.clear();
+
+	m_tooltipsDisabledUntil = 0;
+
+	UpdateDiplomacyBriefingText(AsciiString::TheEmptyString, TRUE);
+	m_notificationBox.get()->rva004E7019();
+}
 
 // FUNCTION: BFME2 0x002A61A9 size=2152 name=??0InGameUI@@QAE@XZ evidence=N:ledger tier=A
+InGameUI::InGameUI() :
+	m_formationPreviewFadeFrame(0),
+	m_formationPreviewShown(false),
+	m_formationPreviewActive(false),
+	m_formationDirectionValid(false),
+	m_formationType(-1),
+	m_firingArcTargetValid(false),
+	m_buildPlacementMode(0),
+	m_notificationBox(new InGameNotificationBoxMovieClip),
+	m_heroInitialSpawnNotificationTimeout(0.0f),
+	m_heroRespawnNotificationTimeout(0.0f),
+	m_heroDeathNotificationTimeout(0.0f),
+	m_heroEarnedAwardNotificationTimeout(0.0f)
+{
+	Int i;
+
+	m_inputEnabled = true;
+	m_engineInputEnabled = true;
+	m_dragSelecting = false;
+	m_moveHintIndex = 0;
+	m_selectCount = 0;
+	m_frameSelectionChanged = 0;
+	m_maxSelectCount = -1;
+	m_isScrolling = FALSE;
+	m_isSelecting = FALSE;
+	m_mouseMode = 0;
+	m_mouseModeCursor = Mouse::ARROW;
+	m_mousedOverDrawableID = INVALID_DRAWABLE_ID;
+
+	m_currentlyPlayingMovie.clear();
+	m_militarySubtitle = NULL;
+	m_noticeDisplay = new IngameNoticeDisplay;
+	m_noticeDisplay->init();
+	m_inWaypointMode = FALSE;
+	m_8C5 = FALSE;
+	m_clientQuiet = FALSE;
+
+	m_messageColor1 = GameMakeColor(255, 255, 255, 255);
+	m_messageColor2 = GameMakeColor(180, 180, 180, 255);
+	m_messagePosition.x = 10;
+	m_messagePosition.y = 10;
+	m_messagePositionLW.x = 10;
+	m_messagePositionLW.y = 10;
+	m_messageFont.set("Arial");
+	m_messagePointSize = 10;
+	m_messageBold = FALSE;
+	m_messageDelayMS = 5000;
+
+	m_militaryCaptionColor.red = 200;
+	m_militaryCaptionColor.green = 200;
+	m_militaryCaptionColor.blue = 30;
+	m_militaryCaptionColor.alpha = 255;
+	m_militaryCaptionPosition.x = 0.5f;
+	m_militaryCaptionPosition.y = 0.01f;
+	m_militaryCaptionCentered = TRUE;
+
+	m_militaryCaptionTitleFont.set("Courier");
+	m_militaryCaptionTitlePointSize = 12;
+	m_militaryCaptionTitleBold = TRUE;
+
+	m_militaryCaptionFont.set("Courier");
+	m_militaryCaptionPointSize = 12;
+	m_militaryCaptionBold = FALSE;
+
+	m_militaryCaptionDelayMS = 750;
+
+	m_tooltipsDisabledUntil = 0;
+
+	memset(m_formationArrows, 0, sizeof(m_formationArrows));
+
+	// init hint lists
+	for (i = 0; i < 25; i++)
+	{
+		m_moveHint[i].pos.zero();
+		m_moveHint[i].frame = 0;
+		m_moveHint[i].expired = false;
+	}
+
+	for (i = 0; i < MAX_BUILD_PROGRESS; i++)
+	{
+		m_buildProgress[i].m_thingTemplate = NULL;
+		m_buildProgress[i].m_percentComplete = 0.0f;
+		m_buildProgress[i].m_control = NULL;
+	}
+
+	m_currentCommand = NULL;
+
+	// allocate an array for the placement icons
+	m_placeIcon = new PlacementIcon[TheWritableGlobalData->m_maxLineBuildObjects];
+	for (i = 0; i < TheWritableGlobalData->m_maxLineBuildObjects; i++)
+		m_placeIcon[i].m_drawable = NULL;
+	m_pendingPlaceType = NULL;
+	m_pendingPlaceSourceObjectID = INVALID_ID;
+	m_placeAnchorStart.x = m_placeAnchorStart.y = 0;
+	m_placeAnchorEnd.x = m_placeAnchorEnd.y = 0;
+	m_placeAnchorInProgress = FALSE;
+
+	m_videoStream = NULL;
+	m_cameoVideoStream = NULL;
+
+	// message info
+	for (i = 0; i < 6; i++)
+	{
+		m_uiMessages[i].fullText.clear();
+		m_uiMessages[i].displayString = NULL;
+		m_uiMessages[i].timestamp = 0;
+		m_uiMessages[i].color = 0;
+	}
+
+	m_replayWindow = NULL;
+	m_messagesOn = TRUE;
+
+	m_superweaponPosition.x = 0.7f;
+	m_superweaponPosition.y = 0.7f;
+	m_superweaponFlashDuration = 1.0f;
+	m_superweaponNormalFont.set("Arial");
+	m_superweaponNormalPointSize = 10;
+	m_superweaponNormalBold = FALSE;
+	m_superweaponReadyFont.set("Arial");
+	m_superweaponReadyPointSize = 10;
+	m_superweaponReadyBold = FALSE;
+
+	m_superweaponFlashColor = GameMakeColor(255, 255, 255, 255);
+	m_superweaponLastFlashFrame = 0;
+	m_superweaponUsedFlashColor = TRUE;	// so next one is false
+	m_superweaponHiddenByScript = FALSE;
+
+	m_namedTimerPosition.x = 0.5f;
+	m_namedTimerPosition.y = 0.01f;
+	m_namedTimerOffsetY = 0.0f;
+	m_namedTimerCentered = FALSE;
+	m_namedTimerFlashDuration = 1.0f;
+	m_namedTimerNormalFont.set("Arial");
+	m_namedTimerNormalPointSize = 10;
+	m_namedTimerNormalBold = FALSE;
+	m_namedTimerReadyFont.set("Arial");
+	m_namedTimerReadyPointSize = 10;
+	m_namedTimerReadyBold = FALSE;
+
+	m_namedTimerNormalColor = GameMakeColor(255, 255, 0, 255);
+	m_namedTimerReadyColor = GameMakeColor(255, 0, 255, 255);
+	m_namedTimerFlashColor = GameMakeColor(0, 255, 255, 255);
+	m_namedTimerLastFlashFrame = 0;
+	m_namedTimerUsedFlashColor = TRUE;	// so next one is false
+	m_showNamedTimers = TRUE;
+
+	m_floatingTextTimeOut = BfmeClientFramesPerSecond / 3;
+	m_floatingTextMoveUpSpeed = 1.0f;
+	m_floatingTextMoveVanishRate = 0.1f;
+
+	m_drawableCaptionFont.set("Arial");
+	m_drawableCaptionPointSize = 10;
+	m_drawableCaptionBold = FALSE;
+	m_drawableCaptionColor = GameMakeColor(255, 255, 255, 255);
+
+	m_helpBoxNameFont.name.set("Albertus MT");
+	m_helpBoxNameFont.size = 16;
+	m_helpBoxNameFont.bold = FALSE;
+	m_helpBoxNameFont.color = GameMakeColor(255, 255, 255, 255);
+	m_helpBoxCostFont.name.set("Albertus MT");
+	m_helpBoxCostFont.size = 14;
+	m_helpBoxCostFont.bold = FALSE;
+	m_helpBoxCostFont.color = GameMakeColor(255, 204, 0, 255);
+	m_helpBoxShortcutFont.name.set("Albertus MT");
+	m_helpBoxShortcutFont.size = 14;
+	m_helpBoxShortcutFont.bold = FALSE;
+	m_helpBoxShortcutFont.color = GameMakeColor(255, 204, 0, 255);
+	m_helpBoxDescriptionFont.name.set("Albertus MT");
+	m_helpBoxDescriptionFont.size = 14;
+	m_helpBoxDescriptionFont.bold = FALSE;
+	m_helpBoxDescriptionFont.color = GameMakeColor(255, 204, 0, 255);
+
+	m_drawRMBScrollAnchor = FALSE;
+	m_moveRMBScrollAnchor = FALSE;
+	m_displayedMaxWarning = FALSE;
+
+	m_idleWorkerWin = NULL;
+	m_currentIdleWorkerDisplay = -1;
+
+	m_inWaypointMode = false;
+	m_inForceAttackMode = false;
+	m_inForceMoveMode = false;
+	m_8BA = false;
+
+	m_radiusCursorType = 0;
+	m_radiusCursorUseWeaponScatterRadius = NAMEKEY_INVALID;
+
+	m_soloNexusSelectedDrawableID = INVALID_DRAWABLE_ID;
+
+	clearSelectionPolygon();
+	m_selectionPolygonActive = false;
+	m_selectionPolygonBounds.lo.x = 0;
+	m_selectionPolygonBounds.lo.y = 0;
+	m_selectionPolygonBounds.hi.x = 0;
+	m_selectionPolygonBounds.hi.y = 0;
+
+	m_keyboardScrollLeft = false;
+	m_keyboardScrollRight = false;
+	m_keyboardScrollUp = false;
+	m_keyboardScrollDown = false;
+	m_cameraRotatingLeft = false;
+	m_cameraRotatingRight = false;
+	m_cameraZoomingIn = false;
+	m_cameraZoomingOut = false;
+	m_8C8 = 0;
+	m_unitHelpTextDelay = 0;
+
+	if (TheMouse)
+		TheMouse->setMouseText(UnicodeString::TheEmptyString, NULL, NULL);
+
+	TheResourceEntryCollector.clear();
+}
 

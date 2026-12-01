@@ -14,7 +14,9 @@ class MultiIniFieldParse;
 class W3DHordeModelDrawModuleData : public W3DModelDrawModuleData
 {
 public:
+	W3DHordeModelDrawModuleData();
 	static void buildFieldParse(MultiIniFieldParse &parse);
+	static ModuleData *friend_newModuleData(INI *ini);
 
 	struct LodOptions
 	{

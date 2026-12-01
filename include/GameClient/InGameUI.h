@@ -22,6 +22,16 @@ enum WeaponSlotType;
 #include "Common/RadiusDecal.h"
 #include "Common/UnicodeString.h"
 #include "Common/GlobalLanguage.h"
+#include "Common/OwnedPtr.h"
+#include "Common/ICoord2D.h"
+#include "Common/IRegion2D.h"
+#include "Common/RGBAColorInt.h"
+#include "Common/RandomValue.h"
+#include "Common/RadiusDecalTemplate.h"
+#include "Common/StlHashMap.h"
+#include "Common/STLTypedefs.h"
+#include "GameClient/PlaceTerrainResourceClaimantFeedback.h"
+#include "GameClient/TerrainResourceClaimDecal.h"
 class DisplayString; struct RGBColor;
 class Drawable; class Object; class Player; class CommandButton;
 class ThingTemplate; class SpecialPowerTemplate; class GameMessage;
@@ -31,6 +41,7 @@ class FloatingTextData; class WorldAnimationData; class MaterialPassClass;
 class Overridable; class Anim2DTemplate; class SuperweaponInfo; class INI;
 enum LegalBuildCode; enum KindOfType; enum CanAttackResult;
 enum SpecialPowerType; enum WorldAnimationOptions;
+class NamedTimerInfo; class Anim2D;
 // Target ctor2A61A9/dtor2A5B30: SubsystemInterface+0, Snapshot+C,
 // InGameNotificationBox+10. Primary table7FD410 has120 slots; secondary
 // tables7FD400 (4) and7C7A64 (5). Derived ctor8EF3F starts members at9F0.
@@ -38,14 +49,72 @@ enum SpecialPowerType; enum WorldAnimationOptions;
 // and INI table7FC338. Names: donor (ZH) where target accesses agree.
 // Unknown spans and slot names remain explicit; no include-dependent layout.
 class GameClientRandomVariable;
-// A help box font setting: the font description and its colour. Size 0x10 (the getters 0x0029F8B8, 0x0029D844, 0x0029D8C6 and 0x0029D948 return one by value: a 16-byte frame slot).
-struct HelpBoxFontDesc : public FontDesc { int color; };
+// A help box font setting: the font, size, weight and colour. Size 0x10 (the four help box font getters return one by value
+// through the out-of-line copy constructor). InGameUI's constructor builds the four members without FontDesc's out-of-line constructor.
+struct HelpBoxFontDesc {
+    AsciiString name;   // +0x0 HelpBox<X>Font
+    int size;           // +0x4 HelpBox<X>PointSize
+    bool bold;          // +0x8 HelpBox<X>Bold
+    int color;          // +0xC HelpBox<X>Color
+};
 class InGameUI : public SubsystemInterface, public Snapshot, public InGameNotificationBox {
 public:
     enum SelectionRules { SELECTION_ANY = 0, SELECTION_ALL = 1 };
     // Values from getCanSelectedObjectsAttack 0x0029C779: 1 is the attack action, 14 the rally point action.
     enum ActionType { ACTIONTYPE_ATTACK_OBJECT = 1, ACTIONTYPE_SET_RALLY_POINT = 14 };
-    class FormationPreviewPoolObject;
+    class FormationPreviewDecal;
+    // A pooled formation preview piece: a drawable or a decal, and whether a preview uses it now
+    // (the pool at +0x590 holds them by template and hands out an unassigned one).
+    class FormationPreviewPoolObject {
+    public:
+        void assign();          // shows the drawable
+        void dismiss();         // hides it
+        void releaseAssets();   // destroys the drawable and deletes the decal
+
+        Drawable *m_drawable;
+        FormationPreviewDecal *m_decal;
+        bool m_assigned;
+    };
+    // One unit of the formation preview: its offset from the anchor and its pooled drawable and decal.
+    struct FormationPreviewEntry { int x; int y; FormationPreviewPoolObject *m_pool; };
+    // One particle of the Anim2D particle cursor (0x24 bytes; the cursor particle code adds them and
+    // moves them: each drifts by its velocity, which its drag scales every frame).
+    struct CursorParticle {
+        CursorParticle();
+        Anim2D *m_anim;              // +0x00
+        Coord2D m_position;          // +0x04 screen position
+        unsigned int m_expireFrame;  // +0x0C client frame
+        unsigned int m_options;      // +0x10
+        Coord2D m_velocity;          // +0x14
+        Real m_drag;                 // +0x1C
+        int m_size;                  // +0x20 ParticleCursorParticleSize
+    };
+    // A pending particle cursor burst: the client frame it starts and the Anim2D template it shows
+    // (addBursts pushes them; the node's value is 8 bytes).
+    struct ParticleCursorBurst {
+        unsigned int m_frame;
+        AsciiString m_anim2DName;
+    };
+    // The Anim2D particle cursor (GlobalData's ParticleCursor* settings): the random variables a burst
+    // draws from, the bursts still to start and the cursor position they were last spawned at.
+    // Set by setVariables, fed by addBursts.
+    struct ParticleCursor {
+        ParticleCursor()
+        {
+            m_pendingBursts.clear();
+            m_lastPosition.x = m_lastPosition.y = -1;
+        }
+        void setVariables(const GameClientRandomVariable *particleLife, const GameClientRandomVariable *systemLife,
+            const GameClientRandomVariable *driftVelX, const GameClientRandomVariable *driftVelY);
+        void addBursts(AsciiString anim2DName, UnsignedInt burstCount);
+
+        GameClientRandomVariable m_systemLife;      // +0x00 the delay before each burst starts (addBursts)
+        GameClientRandomVariable m_particleLife;    // +0x0C
+        GameClientRandomVariable m_driftVelX;       // +0x18
+        GameClientRandomVariable m_driftVelY;       // +0x24
+        _STL::list<ParticleCursorBurst> m_pendingBursts;   // +0x30
+        ICoord2D m_lastPosition;                    // +0x34
+    };
     // The subtitle shown by militarySubtitle (0x0029F530) and typed out by updateMilitarySubtitle (0x0029C404); size 0x48.
     // Names are Zero Hour's where it has the member; layout from the three functions.
     enum { MAX_SUBTITLE_LINES = 4 };
@@ -63,7 +132,6 @@ public:
         unsigned int color;                                     // +0x40
         bool finished;                                          // +0x44
     };
-    class FormationPreviewDecal;
     InGameUI();
     virtual ~InGameUI();
     virtual void init();
@@ -200,9 +268,25 @@ public:
     int getDrawableCaptionPointSize() { return m_drawableCaptionPointSize; }
     bool isDrawableCaptionBold() { return m_drawableCaptionBold; }
     void setEngineInputEnabled(bool);
+    void setFiringArcTarget(const Coord3D *pos);
+    void updateFiringArcTarget(const Coord3D *pos);
+    void postFiringArcRotation();
+    void setMissionHelpText(const UnicodeString &text, int duration);
+    void clearMissionHelpText();
+    void setMissionHelpTextPosition(const Coord2D *pos, Real width);
+    void resetMissionHelpTextPosition();
+    void setMouseCursorWhenIdle(Mouse::MouseCursor cursor);   // createCommandHint's cursor, unless selecting or scrolling
+    void clearSelectionPolygon();
+    void addSelectionPolygonPoint(ICoord2D point);
+    bool isInSelectionPolygon(const ICoord2D &point);
+    void clearWorldAnimations();                      // (Zero Hour's name)
+    void clearCursorParticles();
+    void destroyPlacementIcons();                     // (Zero Hour's name)
+    bool canSelectedObjectsReach(const Coord3D *pos); // true for shrouded ground, or when a selected mobile unit can path there
     void setInputEnabled(bool);
     void resetCamera();
     void showNamedTimerDisplay(Bool show);	// 0x0029A61A (Zero Hour's name; ScriptActions 0x003BC107 passes 0 and 0x003BC115 passes 1; the map spells it ?set@Rva0029A61AByteSlot@@QAEXE@Z)
+    void setNamedTimerOffsetY(Real offset);	// the spell book interface moves the named timers down by its height
     bool areSelectedObjectsControllable() const;
     void expireHint(int, unsigned int);
     void expireAllHints(int);
@@ -223,14 +307,15 @@ public:
     void updateLocalPhantomStructureDisplay();
     void updateOrderDisplayMode();
     void addNamedTimer(const AsciiString &, const UnicodeString &, bool);
+    void removeNamedTimer(const AsciiString &timerName);   // (Zero Hour's name)
     void addWorldAnimation(Anim2DTemplate *, const Coord3D *, WorldAnimationOptions, float, float);
     void rva002A4A68();
     Coord2D rva0029D9F9();
     void clearFormationPreviewDrawables();
     void rva002A3E24();
     bool rva0029CC19(const Object *);
-    bool rva0029FCD9(const char *);
-    float rva0029B3C1(const Object *) const;
+    bool rva0029FCD9(const char *name);   // whether an INI RadiusCursorTemplate has this name (CommandButton's parser asks)
+    float getFiringArcAngle(const Object *obj) const;   // the facing toward the firing arc target, else the object's saved firing-arc orientation
     bool canSelectedObjectsDoAction(ActionType, const Object *, SelectionRules, bool) const;
     bool canSelectedObjectsEffectivelyUseWeapon(const CommandButton *, const Object *, const Coord3D *, SelectionRules) const;
     bool canSelectedObjectsNonAttackInteractWithObject(const Object *, SelectionRules) const;
@@ -263,7 +348,7 @@ public:
 	void rva002A4A0C(AsciiString anim2DName, UnsignedInt burstCount, const GameClientRandomVariable *particleLife,
 		const GameClientRandomVariable *systemLife, const GameClientRandomVariable *driftVelX, const GameClientRandomVariable *driftVelY);
 
-    bool m_unknown014;
+    bool m_superweaponHiddenByScript;   // +0x14 setSuperweaponDisplayEnabledByScript stores !enable; the constructor clears it (Zero Hour's name)
     bool m_inputEnabled;
     bool m_engineInputEnabled;
     _STL::list<WindowLayout *> m_windowLayouts;
@@ -273,10 +358,9 @@ public:
     _STL::list<Drawable *> m_selectedLocalDrawables;
 
     bool m_dragSelecting;
-    char opaque029[0x2C - 0x29];
-    IRegion2D m_dragSelectRegion;
+    IRegion2D m_dragSelectRegion;      // +0x2C
 
-    bool m_displayedMaxWarning;
+    bool m_displayedMaxWarning;        // +0x3C
     // Move-hint ring (evidence: createMoveHint 0x0029EAFA stores the position at +0x40+0x14*i,
     // the frame at +0x4C+0x14*i, a byte at +0x50+0x14*i, then bumps the index at +0x234 and wraps it at 25;
     // expireHint 0x0029ACA0 clears the frame and sets the byte).
@@ -284,32 +368,61 @@ public:
         Coord3D pos;
         unsigned int frame;
         bool expired;
-        char pad[3];
     };
     MoveHint m_moveHint[25];
     int m_moveHintIndex;
     const CommandButton *m_currentCommand;
-    char opaque23C[0x53C - 0x23C];
-    const ThingTemplate *m_pendingPlaceType;
-    ObjectID m_pendingPlaceSourceObjectID;
-    Drawable **m_placeIcon;       // +0x544 drawables that follow the cursor while placing a building (m_placeIcon[0] is the anchor)
+    // Zero Hour's build progress slots: the constructor clears 64 of these (template, percent, control) from +0x23C.
+    enum { MAX_BUILD_PROGRESS = 64 };
+    struct BuildProgress {
+        const ThingTemplate *m_thingTemplate;
+        Real m_percentComplete;
+        GameWindow *m_control;
+    };
+    BuildProgress m_buildProgress[MAX_BUILD_PROGRESS];
+    const ThingTemplate *m_pendingPlaceType;   // +0x53C
+    ObjectID m_pendingPlaceSourceObjectID;     // +0x540
+    // One drawable that follows the cursor while placing a building, with its own angle (the
+    // constructor allocates TheGlobalData->m_maxLineBuildObjects of these through new[] with a constructor;
+    // handleBuildPlacements stores the angle it hands setOrientation at +4).
+    struct PlacementIcon {
+        PlacementIcon() : m_drawable(NULL), m_angle(0.0f) {}
+        Drawable *m_drawable;
+        Real m_angle;
+    };
+    PlacementIcon *m_placeIcon;     // +0x544
 #if defined(_STLPORT_VERSION)
     _STL::vector<DrawableID> m_placeIconDrawableIDs; // +0x548 ids of the build-placement drawables; loadPostProcess 0x002A2184 (Snapshot +0xC: [ecx+0x53C]) hides and destroys them
 #else
     unsigned char m_placeIconDrawableIDsStorage[0xC];
 #endif
-    bool m_placeAnchorInProgress;
-    char opaque555[0x558 - 0x555];
+    bool m_placeAnchorInProgress;   // +0x554
     ICoord2D m_placeAnchorStart;
     ICoord2D m_placeAnchorEnd;
 
     int m_selectCount;
-    int m_maxSelectCount;
+    int m_maxSelectCount;           // +0x56C INI MaxSelectionSize
     unsigned int m_frameSelectionChanged;
-    char opaque574[0x5C4 - 0x574];
-    VideoStreamInterface *m_videoStream;
-    VideoBuffer *m_cameoVideoBuffer;
-    VideoStreamInterface *m_5CC;
+    FeedbackParams m_placeTerrainResourceClaimantParams;   // +0x574 INI PlaceTerrainResourceClaimantDecal/Font/FontColor
+    OwnedPtr<PlaceTerrainResourceClaimantFeedback> m_placeTerrainResourceClaimantFeedback; // +0x588 handleBuildPlacements resets it
+    TerrainResourceClaimDecal m_terrainResourceClaimDecal;   // +0x58C INI TerrainResourceClaimDecal (parseTerrainResourceClaimDecal names it)
+#if defined(_STLPORT_VERSION)
+    _STL::multimap<const ThingTemplate *, FormationPreviewPoolObject> m_formationPreviewPool;  // +0x590 pooled preview pieces by template
+#else
+    unsigned char m_formationPreviewPoolStorage[0xC];
+#endif
+    unsigned int m_formationSelectionHash;     // +0x59C hash of the selected ids the preview was planned for
+#if defined(_STLPORT_VERSION)
+    _STL::vector<FormationPreviewEntry> m_formationPreviewEntries;  // +0x5A0
+#else
+    unsigned char m_formationPreviewEntriesStorage[0xC];
+#endif
+    unsigned int m_formationPreviewFadeFrame;  // +0x5AC
+    bool m_formationPreviewShown;              // +0x5B0
+    FormationPreviewPoolObject *m_formationArrows[4];  // +0x5B4 front, line, left and right arrow
+    VideoStreamInterface *m_videoStream;       // +0x5C4
+    VideoBuffer *m_cameoVideoBuffer;           // +0x5C8
+    VideoStreamInterface *m_cameoVideoStream;  // +0x5CC
     // The on-screen message ring (addMessageText 0x0029BA58 shifts entries 0..4 into 1..5 through the
     // out-of-line UIMessage copy assignment 0x0029A778, then fills entry 0).
     struct UIMessage {
@@ -327,21 +440,31 @@ public:
 #else
     unsigned char m_superweaponStorage[20][0xC];
 #endif
-    char opaque720[0x728 - 0x720];
-    float m_superweaponFlashDuration;
+    // INI table names the members from here to +0x7E8.
+    Coord2D m_superweaponPosition;             // +0x720 SuperweaponCountdownPosition
+    float m_superweaponFlashDuration;          // +0x728
     AsciiString m_superweaponNormalFont;
     int m_superweaponNormalPointSize;
     bool m_superweaponNormalBold;
     AsciiString m_superweaponReadyFont;
     int m_superweaponReadyPointSize;
     bool m_superweaponReadyBold;
-    char opaque741[0x748 - 0x741];
-    int m_superweaponFlashColor;
-    char opaque74C[0x76C - 0x74C];
-    float m_namedTimerFlashDuration;
-    char opaque770[0x774 - 0x770];
-    int m_namedTimerFlashColor;
-    char opaque778[0x77C - 0x778];
+    unsigned int m_superweaponLastFlashFrame;  // +0x744
+    int m_superweaponFlashColor;               // +0x748
+    bool m_superweaponUsedFlashColor;          // +0x74C
+#if defined(_STLPORT_VERSION)
+    _STL::map<AsciiString, NamedTimerInfo *> m_namedTimers;   // +0x750 Zero Hour's NamedTimerMap (removeNamedTimer finds by name)
+#else
+    unsigned char m_namedTimersStorage[0xC];
+#endif
+    Coord2D m_namedTimerPosition;              // +0x75C NamedTimerCountdownPosition
+    float m_namedTimerOffsetY;                 // +0x764 setNamedTimerOffsetY, from the spell book's height
+    bool m_namedTimerCentered;                 // +0x768 NamedTimerCountdownCentered
+    float m_namedTimerFlashDuration;           // +0x76C
+    unsigned int m_namedTimerLastFlashFrame;   // +0x770
+    int m_namedTimerFlashColor;                // +0x774
+    bool m_namedTimerUsedFlashColor;           // +0x778
+    bool m_showNamedTimers;                    // +0x779 showNamedTimerDisplay
     AsciiString m_namedTimerNormalFont;
     int m_namedTimerNormalPointSize;
     bool m_namedTimerNormalBold;
@@ -354,19 +477,19 @@ public:
     int m_drawableCaptionPointSize;
     bool m_drawableCaptionBold;
     int m_drawableCaptionColor;
-    // The four help box fonts (INI HelpBox<Name|Cost|Shortcut|Description> Font/PointSize/Bold/Color, table 0x007FC338): each a font description followed by its colour.
+    // The four help box fonts (INI HelpBox<Name|Cost|Shortcut|Description> Font/PointSize/Bold/Color).
     HelpBoxFontDesc m_helpBoxNameFont;          // +0x7AC
     HelpBoxFontDesc m_helpBoxCostFont;          // +0x7BC
     HelpBoxFontDesc m_helpBoxShortcutFont;      // +0x7CC
     HelpBoxFontDesc m_helpBoxDescriptionFont;   // +0x7DC
-    unsigned int field7EC;
+    unsigned int m_tooltipsDisabledUntil;       // +0x7EC disableTooltipsUntil (Zero Hour's name)
     MilitarySubtitleData *m_militarySubtitle;   // +0x7F0 the typed military subtitle being shown, or null (removeMilitarySubtitle 0x002A0C87)
     IngameNoticeDisplay *m_noticeDisplay;     // +0x7F4 created by the constructor; update calls its update every frame
     bool m_isScrolling;
     bool m_isSelecting;
     int m_mouseMode;          // 0 default, 2 GUI-command targeting (setGUICommand 0x0029A889)
     int m_mouseModeCursor;    // cursor restored after a GUI command (setMouseCursor 0x0029A5D6)
-    unsigned int m_804;
+    DrawableID m_mousedOverDrawableID;   // +0x804 getMousedOverDrawableID
     Coord2D m_scrollAmt;
 
     bool m_isQuitMenuVisible;
@@ -374,23 +497,30 @@ public:
     int m_messageColor1;
     int m_messageColor2;
     ICoord2D m_messagePosition;
-    ICoord2D m_824;
+    ICoord2D m_messagePositionLW;    // +0x824 MessagePositionLW
 
     AsciiString m_messageFont;
     int m_messagePointSize;
     bool m_messageBold;
     int m_messageDelayMS;
-    char opaque83C[0x858 - 0x83C];
+    RGBAColorInt m_militaryCaptionColor;       // +0x83C
+    Coord2D m_militaryCaptionPosition;         // +0x84C
+    bool m_militaryCaptionCentered;            // +0x854
     AsciiString m_militaryCaptionTitleFont;
     int m_militaryCaptionTitlePointSize;
     bool m_militaryCaptionTitleBold;
     AsciiString m_militaryCaptionFont;
     int m_militaryCaptionPointSize;
     bool m_militaryCaptionBold;
-    char opaque86D[0x888 - 0x86D];
+    int m_militaryCaptionDelayMS;              // +0x870
+#if defined(_STLPORT_VERSION)
+    _STL::hash_map<NameKeyType, RadiusDecalTemplate, rts::hash<NameKeyType>, _STL::equal_to<NameKeyType> > m_radiusCursorTemplates;   // +0x874 INI RadiusCursorTemplate entries, by name key
+#else
+    unsigned char m_radiusCursorTemplatesStorage[0x14];
+#endif
     int m_radiusCursorType;   // setRadiusCursorNone 0x0029A64A stores 0
     RadiusDecal m_radiusDecal; // +0x88C, size 0x10; clear() at 0x00330DBA
-    char opaque89C[4];
+    NameKeyType m_radiusCursorUseWeaponScatterRadius;   // +0x89C INI RadiusCursorUseWeaponScatterRadius
     _STL::list<FloatingTextData *> m_floatingTextList;
 
     float m_floatingTextTimeOut;
@@ -413,27 +543,34 @@ public:
     bool m_moveRMBScrollAnchor;
     unsigned char m_8C5;
     bool m_clientQuiet;
-    char opaque8C7[0x8CC - 0x8C7];
+    int m_8C8;
     _STL::list<WorldAnimationData *> m_worldAnimationList;
-
-    char opaque8D0[0x928 - 0x8D0];
+    _STL::list<CursorParticle *> m_cursorParticles;   // +0x8D0 the particle cursor's Anim2D particles (the cursor particle update moves them, clearCursorParticles frees them)
+    ParticleCursor m_particleCursor;            // +0x8D4
+    // The drag-selection polygon: its points and their bounds (clearSelectionPolygon clears both, isInSelectionPolygon tests a point).
+    _STL::list<ICoord2D> m_selectionPolygon;    // +0x910
+    IRegion2D m_selectionPolygonBounds;         // +0x914
+    bool m_selectionPolygonActive;              // +0x924
     _STL::list<Object *, FreelistAllocator<Object *> > m_idleWorkers[20];	// pooled: addIdleWorker 0x002A3D98 calls the pooled push_back 0x001EC03C
 
     GameWindow *m_idleWorkerWin;
-    int m_97C;
+    int m_currentIdleWorkerDisplay;   // +0x97C (Zero Hour's name; the constructor sets -1)
     unsigned int m_soloNexusSelectedDrawableID;
-    unsigned int m_984;
-    unsigned int m_unknown988;
+    unsigned int m_unitHelpTextDelay;                 // +0x984 INI UnitHelpTextDelay
+    unsigned int m_selectNearestBuilderCycleTimeOut;  // +0x988 INI SelectNearestBuilderCycleTimeOut
     bool m_formationPreviewActive;
-    char opaque98D[0x9B4 - 0x98D];
-    unsigned char m_9B4;
-    char opaque9B5[0x9B8 - 0x9B5];
-    Coord3D m_9B8;
+    bool m_formationDirectionValid;
+    Coord3D m_formationStart;                  // +0x990
+    Coord3D m_formationEnd;                    // +0x99C
+    Coord2D m_formationDirection;              // +0x9A8
+    int m_formationType;                       // +0x9B0
+    bool m_firingArcTargetValid;               // +0x9B4 setFiringArcTarget
+    Coord3D m_firingArcTarget;                 // +0x9B8 posted with MSG_DO_ROTATE_FIRINGARC by postFiringArcRotation
 
     _STL::list<int> m_localPhantomStructureIDs;  // +0x9C4 ObjectIDs of the local player's phantom (not yet built) structures; updateLocalPhantomStructureDisplay 0x002A1158 walks it, 0x0029F93A removes an id
 
-    int m_9C8;
-    InGameNotificationBoxMovieClip *m_notificationBox;
+    int m_buildPlacementMode;                    // +0x9C8 placeBuildAvailable: 1 for a KINDOF_WALL_HUB template (line building), 2 for any other
+    OwnedPtr<InGameNotificationBoxMovieClip> m_notificationBox;   // +0x9CC the destructor's member clean-up deletes it
     // The INI table 0x007FC338 (entries 73..80) names these eight members: a message and a timeout for each hero event.
     AsciiString m_heroInitialSpawnNotificationMessage;    // +0x9D0 HeroInitialSpawnNotificationMessage
     float m_heroInitialSpawnNotificationTimeout;          // +0x9D4
@@ -449,3 +586,14 @@ extern InGameUI *TheInGameUI;
 
 typedef char InGameUISizeCheck[sizeof(InGameUI)==0x9F0 ? 1 : -1];
 typedef char InGameUICommandOffset[offsetof(InGameUI,m_currentCommand)==0x238 ? 1 : -1];
+typedef char InGameUIPlaceIconOffset[offsetof(InGameUI,m_placeIcon)==0x544 ? 1 : -1];
+typedef char InGameUIFeedbackOffset[offsetof(InGameUI,m_placeTerrainResourceClaimantParams)==0x574 ? 1 : -1];
+typedef char InGameUIVideoOffset[offsetof(InGameUI,m_videoStream)==0x5C4 ? 1 : -1];
+typedef char InGameUINamedTimersOffset[offsetof(InGameUI,m_namedTimerPosition)==0x75C ? 1 : -1];
+typedef char InGameUIHelpBoxOffset[offsetof(InGameUI,m_helpBoxNameFont)==0x7AC ? 1 : -1];
+typedef char InGameUIMessageFontOffset[offsetof(InGameUI,m_messageFont)==0x82C ? 1 : -1];
+typedef char InGameUIRadiusOffset[offsetof(InGameUI,m_radiusCursorType)==0x888 ? 1 : -1];
+typedef char InGameUIParticleCursorOffset[offsetof(InGameUI,m_particleCursor)==0x8D4 ? 1 : -1];
+typedef char InGameUIIdleWorkersOffset[offsetof(InGameUI,m_idleWorkers)==0x928 ? 1 : -1];
+typedef char InGameUIFormationOffset[offsetof(InGameUI,m_formationPreviewActive)==0x98C ? 1 : -1];
+typedef char InGameUINotificationOffset[offsetof(InGameUI,m_notificationBox)==0x9CC ? 1 : -1];

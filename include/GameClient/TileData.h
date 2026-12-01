@@ -15,6 +15,7 @@
 #define BFME2_TILEDATA_H
 
 #include "Common/GameType.h"
+#include "Common/ICoord2D.h"
 #include "WWLib/RefCountClass.h"
 
 class TileData : public RefCountClass
@@ -30,6 +31,11 @@ protected:
 	RefCountClass *m_gapCounted;				// +0x2AB4
 
 public:
+	ICoord2D m_tileLocationInTexture;			// +0x2AB8 where the tile sits in the terrain texture
+
+protected:
+
+public:
 	TileData();									// 0x00111850
 	virtual ~TileData();
 
@@ -40,7 +46,7 @@ public:
 	void setFromRgba(const UnsignedByte *src, Int srcPitch);	// 0x00111A05: fills every level from 64 x 64 BGRA pixels, srcPitch bytes a row
 	bool hasRGBDataForWidth(int width);			// (Zero Hour's name; the width of one of the seven mip levels, 64 down to 1)
 };
-// SIZE 0x2AB8
-typedef char TileDataSize[(sizeof(TileData) == 0x2AB8) ? 1 : -1];
+// SIZE 0x2AC0
+typedef char TileDataSize[(sizeof(TileData) == 0x2AC0) ? 1 : -1];
 
 #endif

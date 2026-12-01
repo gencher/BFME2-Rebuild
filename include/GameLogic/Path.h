@@ -37,6 +37,7 @@ struct Rva003642DFResult
 
 	Int rva001E3511();							// the portal id of the node's successor (or of the node), 0x7FFFFFFF without a node
 	Int rva001E34FA();							// the layer of that node, 1 without a node
+	double getRemainingDistance();				// from the point along the rest of the path to its last node (map placeholder name)
 };
 
 class Path

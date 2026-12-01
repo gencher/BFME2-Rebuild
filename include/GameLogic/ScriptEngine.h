@@ -274,6 +274,8 @@ public:
 	Bool rva0035721A(Int playerIndex, const AsciiString &name, Bool flag, Int sourceID);	// 0x0035721A
 	Bool rva0035727C(Int playerIndex, const AsciiString &name, Bool flag, Int sourceID);	// 0x0035727C
 	Bool rva003572DE(Int playerIndex, const AsciiString &name, Bool flag, Int sourceID);	// 0x003572DE
+	// Runs an action list of a script found by findScriptInScope; scope is the scoped name it returned.
+	void executeActionsInScope(const AsciiString &scope, ScriptAction *actions, Script *script, AsciiString *name, Team *team);
 	Script *findScriptInScope(const AsciiString &scope, const AsciiString &name, AsciiString *scopedName);	// 0x003573C4 (findScriptNamed while the scope name is overridden; SequentialScript::xfer 0x002039D4 re-links the saved sequence with it; ScriptEngineSupport.cpp holds the row)
 	void *rva002086C5(AsciiString name);	// 0x002086C5 looks a named script counter up in the counter map (null when absent)
 	ScriptFlag *findFlag(AsciiString name);	// 0x0020881A the flag map's lookup (null when absent)

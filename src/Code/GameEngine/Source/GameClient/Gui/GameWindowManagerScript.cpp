@@ -537,6 +537,63 @@ Bool parseTabControlData(char *token, WinInstanceData *instData, char *buffer, v
 	return TRUE;
 }
 // FUNCTION: BFME2 0x00315445 size=245 name=?getDataTemplate@@YAPAXPADPAH@Z evidence=N:ledger tier=B hypothesis:mm1-held-object-same-path
+void *getDataTemplate(char *type, Int *size)
+{
+	static GadgetTextEntryData eData;
+	static SliderData sData;
+	static _ListboxData lData;
+	static TextData tData;
+	static RadioButtonData rData;
+	static TabControlData tcData;
+	static GadgetComboBoxData cData;
+	void *data;
+	Int dataSize;
+
+	if (!strcmp(type, "VERTSLIDER") || !strcmp(type, "HORZSLIDER"))
+	{
+		dataSize = sizeof(SliderData);
+		data = &sData;
+	}
+	else if (!strcmp(type, "SCROLLLISTBOX"))
+	{
+		dataSize = sizeof(_ListboxData);
+		data = &lData;
+	}
+	else if (!strcmp(type, "TABCONTROL"))
+	{
+		dataSize = sizeof(TabControlData);
+		data = &tcData;
+	}
+	else if (!strcmp(type, "ENTRYFIELD"))
+	{
+		dataSize = sizeof(GadgetTextEntryData);
+		data = &eData;
+	}
+	else if (!strcmp(type, "STATICTEXT"))
+	{
+		dataSize = sizeof(TextData);
+		data = &tData;
+	}
+	else if (!strcmp(type, "RADIOBUTTON"))
+	{
+		dataSize = sizeof(RadioButtonData);
+		data = &rData;
+	}
+	else if (!strcmp(type, "COMBOBOX"))
+	{
+		dataSize = sizeof(GadgetComboBoxData);
+		data = &cData;
+	}
+	else
+	{
+		return NULL;
+	}
+
+	if (size)
+		*size = dataSize;
+	memset(data, 0, 4);
+	return data;
+}
 // FUNCTION: BFME2 0x0031553A size=644 name=?parseData@@YA_NPAPAXPAD1@Z evidence=N:ledger tier=B hypothesis:mm1-held-object-same-path
 // FUNCTION: BFME2 0x003157BE size=128 name=?copyGadgetDrawData_Rva003157BE@@YAXPAVGameWindow@@0PAX11@Z evidence=?:placeholder tier=B hypothesis:mm1-held-object-same-path
 // FUNCTION: BFME2 0x0031583E size=342 name=?parseScreenRect@@YA_NPAD0PAH111@Z evidence=N:ledger tier=B hypothesis:mm1-held-object-same-path
@@ -1053,6 +1110,57 @@ bool WindowLayoutInfo::load(AsciiString filename)
 }
 
 // FUNCTION: BFME2 0x003174CB size=262 name=?duplicateGadget@GameWindowManager@@QAEPAVGameWindow@@PAV2@H@Z evidence=N:ledger
+GameWindow *GameWindowManager::duplicateGadget(GameWindow *source, Int id)
+{
+	if (source == NULL)
+		return NULL;
+	WinInstanceData *instData = source->winGetInstanceData();
+	if (instData == NULL)
+		return NULL;
+
+	UnsignedInt style = instData->m_style;
+	char *type;
+	if (style & 0x0001)
+		type = "PUSHBUTTON";
+	else if (style & 0x0004)
+		type = "CHECKBOX";
+	else if (style & 0x2000)
+		type = "TABCONTROL";
+	else if (style & 0x0002)
+		type = "RADIOBUTTON";
+	else if (style & 0x0010)
+		type = "HORZSLIDER";
+	else if (style & 0x0008)
+		type = "VERTSLIDER";
+	else if (style & 0x0020)
+		type = "SCROLLLISTBOX";
+	else if (style & 0x8000)
+		type = "COMBOBOX";
+	else if (style & 0x0100)
+		type = "PROGRESSBAR";
+	else if (style & 0x0080)
+		type = "STATICTEXT";
+	else if (style & 0x0040)
+		type = "ENTRYFIELD";
+	else
+		return NULL;
+
+	GameWindowCreationData view;
+	source->snapshotCreateView(&view, true);
+	view.id = id;
+
+	void *userData = source->winGetUserData();
+	void *data = NULL;
+	if (userData)
+	{
+		Int size = 0;
+		data = getDataTemplate(type, &size);
+		if (data == NULL)
+			return NULL;
+		memcpy(data, userData, size);
+	}
+	return createGadget(type, data, &view, source);
+}
 
 // FUNCTION: BFME2 0x003176B9 size=192 name=?winCreateLayout@GameWindowManager@@UAEPAVWindowLayout@@VAsciiString@@@Z evidence=N:ledger
 

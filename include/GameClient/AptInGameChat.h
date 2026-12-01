@@ -34,4 +34,8 @@ public:
 };
 typedef char AptInGameChatSizeCheck[sizeof(AptInGameChat)==0x288 ? 1 : -1];
 
+// Zero Hour's ResetInGameChat (InGameUI::reset calls it where Zero Hour does): clears the chat entry
+// of the open chat screen (the map spells it as a placeholder).
+void Rva004E84ABRun();
+
 #endif

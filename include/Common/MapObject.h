@@ -6,6 +6,7 @@
 #define BFME2_COMMON_MAPOBJECT_H
 
 #include "Common/GameType.h"
+#include "Common/Dict.h"
 
 class MapObject
 {
@@ -19,6 +20,7 @@ public:
 	Bool isWaypoint() { return (m_flags & FLAG_IS_WAYPOINT) != 0; }
 	static MapObject *getFirstMapObject() { return *TheMapObjectListPtr; }
 
+	static Dict TheWorldDict;				// the world properties of the loaded map
 	static MapObject **TheMapObjectListPtr;	// the singleton that owns the head of the list
 
 private:

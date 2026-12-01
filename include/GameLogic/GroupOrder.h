@@ -17,6 +17,7 @@
 #include "Common/Coord3D.h"
 
 class Xfer;
+class AIGroup;
 enum NameKeyType;
 enum ScienceType;
 
@@ -32,6 +33,7 @@ class GroupOrder
 public:
 	GroupOrder();										// 0x005488C5
 	GroupOrder(const GroupOrder &other);				// 0x005488E9
+	GroupOrder(AIGroup *holder);						// 0x00548A25
 	virtual ~GroupOrder();								// 0x00548948
 
 	virtual void loadPostProcess() {}

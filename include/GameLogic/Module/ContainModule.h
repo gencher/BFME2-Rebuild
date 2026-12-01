@@ -46,6 +46,7 @@ enum WeaponLockType;
 enum WeaponSlotType;
 enum CommandSourceType;
 class Weapon;
+struct UpgradeMaskType;
 
 typedef void (*ContainIterateFunc)(Object *obj, void *userData);
 
@@ -156,7 +157,7 @@ public:
 	virtual Bool setWeaponLock(WeaponSlotType weaponSlot, WeaponLockType lockType) = 0;	// 90
 	virtual void releaseWeaponLock(WeaponLockType lockType) = 0;		// 91
 	virtual Bool containSlot92(Object *obj, Int) = 0;	// 92: 0x00462955 the manual pick-up filter accepts the object
-	virtual void containSlot93() = 0;
+	virtual void containSlot93(const UpgradeMaskType &mask, const AsciiString *name) = 0;
 };
 
 #endif

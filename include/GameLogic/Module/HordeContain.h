@@ -240,7 +240,7 @@ public:
 	virtual Bool rva0046B95E(Int arg);	// 44 0x0046B95E
 	virtual Bool hordeSlot45(const UpgradeTemplate *upgrade);	// 45 0x00468CA3
 	virtual void rva0046E7E3(const UpgradeTemplate *upgrade, Bool flag);	// 46 0x0046E7E3
-	virtual void containSlot93();	// 47 0x00474142
+	virtual void containSlot93(const UpgradeMaskType &mask, const AsciiString *name);	// 47 0x00474142
 	virtual void rva004707DB(Object *obj, Real value);	// 48 0x004707DB
 	virtual void rva004739B4();	// 49 0x004739B4
 	virtual void rva0046BC30();	// 50 0x0046BC30
@@ -327,7 +327,7 @@ public:
 	virtual void hordeSlot131(Real angle);	// 131 0x00469075
 	virtual void rva004690A9(const Coord3D *);	// 132 0x004690A9
 	virtual void disable();	// 133 0x004690C8
-	virtual void *hordeSlot134();	// 134 0x0046F83E
+	virtual HordeContain *hordeSlot134();	// 134 0x0046F83E
 	virtual void hordeSlot135();	// 135 0x0046FF81
 	virtual Bool rva0046F8CD();	// 136 0x0046F8CD
 	virtual Rva002390CB hordeSlot137(Object *unit);	// 137 0x0046EC7C
@@ -342,6 +342,7 @@ public:
 	virtual Bool rva00468C7B(Coord3D *);	// 146 0x00468C7B
 	virtual Bool isFlankedBy(Object *);	// 147 0x00473D55
 	void rva00468B24(Real value);	// 0x00468B24
+	void _updatePosition(Object *obj, const Coord3D *destination, Real angle);	// non-virtual: moves one member toward its goal (climbing members along walls)
 	virtual void rva0046E2BC();	// 148 0x0046E2BC
 	virtual UnsignedByte hordeSlot149();	// 149 0x0046F845
 	virtual Real rva0046F8DA();	// 150 0x0046F8DA

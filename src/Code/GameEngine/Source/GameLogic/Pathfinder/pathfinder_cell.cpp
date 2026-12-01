@@ -49,13 +49,13 @@ void PathfindCell::DoXfer(Xfer *xfer)
 	*xfer == field10;
 	Int pinched = m_pinched;
 	*xfer == pinched;
-	Int bit17 = m_unkBits17 & 1;
+	Int bit17 = m_unkBit17;
 	*xfer == bit17;
-	Int bit22 = (m_unkBits17 >> 5) & 1;
+	Int bit22 = m_unkBit22;
 	*xfer == bit22;
 	Int bit23 = m_flag23;
 	*xfer == bit23;
-	Int field19 = (m_unkBits17 >> 2) & 3;
+	Int field19 = m_unkBits19;
 	*xfer == field19;
 }
 
@@ -189,7 +189,11 @@ void PathfindCell::rva0052DED3()
 	m_layer = 1;
 	m_unkBits10 = 0;
 	m_pinched = 0;
-	m_unkBits17 = 0;
+	m_unkBit17 = 0;
+	m_unkBit18 = 0;
+	m_unkBits19 = 0;
+	m_unkBit21 = 0;
+	m_unkBit22 = 0;
 	m_flag23 = 0;
 	ReleaseInfo();
 }

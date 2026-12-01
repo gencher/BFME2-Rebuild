@@ -9,6 +9,7 @@
 #ifndef BFME2_PERSISTENTSTORAGETHREAD_H
 #define BFME2_PERSISTENTSTORAGETHREAD_H
 
+#include <map>
 #include <stddef.h>
 #include "Common/GameType.h"
 #include "WWLib/thread.h"
@@ -22,6 +23,8 @@ struct CDAuthInfo
 	unsigned char m_pad02[2];					// +0x02
 	Int id;										// +0x04
 };
+
+class PSRequest;
 
 class PSThreadClass : public ThreadClass
 {
@@ -42,7 +45,7 @@ public:
 	Int m_opCount;								// +0x54
 	Bool m_sawLocalData;						// +0x58
 	unsigned char m_pad59[3];					// +0x59
-	unsigned char m_unk0x5C[0xC];				// +0x5C (a node container: the destructor frees each node's pointer at +0x14)
+	_STL::map<int, PSRequest *> m_requests;		// +0x5C (the destructor frees each node's pointer)
 	MutexClass *m_queueMutex;					// +0x68
 };
 typedef char PSThreadClassSize[(sizeof(PSThreadClass) == 0x6C) ? 1 : -1];

@@ -30,6 +30,7 @@
 #include "Common/IRegion2D.h"
 
 class Bridge;
+enum PathfindLayerEnum;
 class PathfindCell;
 class PolygonTrigger;
 class Xfer;
@@ -38,12 +39,18 @@ class PathfindLayer
 {
 public:
 	PathfindLayer();												// 0x003666C6
+	~PathfindLayer();												// resets the layer (Pathfinder's ctor and dtor build and destroy its array with it)
 	PathfindCell *getCell(Int x, Int y);							// 0x00366626
 	void releaseCells();											// 0x003667D4 (provisional name)
 	void reset();													// 0x00366DEC
 	void xfer(Xfer *xfer);											// 0x003666FD
 	void allocateCells(const IRegion2D *extent);					// 0x0036683D
 	void AddWallConnectCell(const ICoord2D *cell);					// 0x00366AE3
+	Bool isInUse();													// the layer holds a bridge or wall areas (Zero Hour's isUnused, inverted)
+	Bool init(Bridge *theBridge, PathfindLayerEnum layer);			// (Zero Hour name) takes a bridge when the layer is free
+	Bool setDestroyed(Bool destroyed);								// (Zero Hour name) reclassifies the layer's cells when the state changes
+	void ClassifyBridgeCells();										// the map's name
+	void ClassifyWallCells();										// the map's name
 	void AddArea(void *area);										// 0x003665BB (the map types the trigger as void *)
 	Bool DoBoundsOverlap(const IRegion2D *region);					// 0x003665CB
 
@@ -55,9 +62,9 @@ public:
 	Int m_yOrigin;								// +0x14
 	ICoord2D m_startCell;						// +0x18, (-1, -1)
 	ICoord2D m_endCell;							// +0x20, (-1, -1)
-	Int m_unk0x28;								// +0x28
+	Int m_layer;								// +0x28 (Zero Hour name) the layer's PathfindLayerEnum: init stores it, reset sets 1
 	Int m_zone;									// +0x2C, -1; allocateCells copies its low word into each new cell
-	Bool m_unk0x30;								// +0x30
+	Bool m_destroyed;							// +0x30 (Zero Hour name) setDestroyed's state; init clears it
 	Bridge *m_bridge;							// +0x34, the bridge this layer covers (allocateCells reads its bounds at Bridge +0xB4)
 	PolygonTrigger *m_areas;					// +0x38
 	Int m_unk0x3C;								// +0x3C, -1

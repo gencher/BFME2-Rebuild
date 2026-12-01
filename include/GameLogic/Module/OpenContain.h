@@ -240,7 +240,7 @@ public:
 	virtual Bool setWeaponLock(WeaponSlotType weaponSlot, WeaponLockType lockType);	// 90, 0x004625BB
 	virtual void releaseWeaponLock(WeaponLockType lockType);			// 0x004625F0
 	virtual Bool containSlot92(Object *obj, Int);	// 92, 0x00462955
-	virtual void containSlot93();
+	virtual void containSlot93(const UpgradeMaskType &mask, const AsciiString *name);
 
 protected:
 	// Snapshot

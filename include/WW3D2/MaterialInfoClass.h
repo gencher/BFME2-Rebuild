@@ -36,7 +36,7 @@ public:
 	int Add_Texture(const TextureAsset &texture);				// 0x0016FBF0
 	int Vertex_Material_Count(void) const { return VertexMaterials.Count(); }
 	int Texture_Count(void) const { return Textures.Count(); }
-	VertexMaterialClass *Peek_Vertex_Material(int index) const;			// 0x000636C9
+	VertexMaterialClass *Peek_Vertex_Material(int index) const { return (index < VertexMaterials.Count()) ? VertexMaterials[index] : NULL; }	// 0x000636C9
 	VertexMaterialClass *Get_Vertex_Material(int index);				// 0x000B49A8
 	TextureAsset Peek_Texture(int index);				// 0x00135F35
 	void Reset_Texture_Mappers(void);

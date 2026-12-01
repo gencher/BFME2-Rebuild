@@ -31,6 +31,7 @@ public:
 	static void parseRadiusDecalTemplate(INI *ini, void *formal, void *store, const void *userData);
 	RadiusDecalTemplate();
 	~RadiusDecalTemplate();
+	RadiusDecalTemplate &operator=(const RadiusDecalTemplate &that);	// out of line (InGameUI::parseNamedRadiusDecalTemplate stores a parsed template into its map)
 
 	void xferRadiusDecalTemplate(Xfer *xfer);
 	void createRadiusDecal(const Coord3D &pos, Real radius, const Player *owningPlayer, RadiusDecal &result) const;

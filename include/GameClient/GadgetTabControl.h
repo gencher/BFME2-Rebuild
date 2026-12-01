@@ -30,6 +30,7 @@ struct TabControlData
 	GameWindow *m_subPanes[8];			// +0x14
 	bool m_subPaneDisabled[8];			// +0x34 PANEDISABLED
 	int m_paneBorder;					// +0x3C PANEBORDER
+	unsigned char m_gap0x40[0x14];		// +0x40 (the record is 0x54 bytes)
 };
 
 void GadgetTabControlComputeTabRegion(GameWindow *);	// 0x00327099
