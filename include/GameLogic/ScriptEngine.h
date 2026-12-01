@@ -147,7 +147,6 @@ protected:
 	void subCounter(ScriptAction *action);		// 0x0020933D
 	void pauseTimer(ScriptAction *action);		// 0x002095CA
 	void restartTimer(ScriptAction *action);	// 0x002095FF
-	const BreezeInfo &getBreezeInfo() const { return m_breezeInfo; }
 	void setSway(ScriptAction *action);		// 0x0020385F
 	void enableScript(ScriptAction *action);	// 0x00204FBB (turns the named group and script on, and the calling team's generic script)
 	void disableScript(ScriptAction *action);	// 0x0020507F
@@ -162,6 +161,7 @@ public:	// the map spells slot 3 ?DoXfer@ScriptEngine@@UAEXPAVXfer@@@Z (public)
 	virtual void xfer(Xfer *xfer);			// Snapshot slot 3, 0x0020A859
 
 public:
+	const BreezeInfo &getBreezeInfo() const { return m_breezeInfo; }
 	Script *findScriptNamed(const AsciiString &name, AsciiString *scopedName);	// 0x00357130 (findScript with the name passed by reference)
 	void runSubroutine(const AsciiString &scope, const AsciiString &name, Team *team);	// 0x0020C140 (callSubroutine for a team: the group or script named in the scope runs as the team's, its controlling player the current player)
 	void initTemplateNameKeys();			// 0x00204D87
