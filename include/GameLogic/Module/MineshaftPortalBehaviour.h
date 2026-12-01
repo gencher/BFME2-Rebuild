@@ -27,23 +27,7 @@ public:
 	virtual void Start(Int arg) = 0;
 };
 
-// The create interface at +0x24 together with the portal's own state, which follows it.
-class MineshaftPortalState : public CreateModuleInterface
-{
-public:
-	MineshaftPortalState() : m_unk0x34(0), m_unk0x38(false), m_unk0x39(true) {}
-	virtual void onCreate() {}
-	virtual void onBuildComplete();
-	virtual void vslot02() {}
-	virtual Bool shouldDoOnBuildComplete() const { return true; }
-
-	_STL::vector<Int> m_pending;                   // +0x28
-	Int m_unk0x34;                                 // +0x34
-	Bool m_unk0x38;                                // +0x38; xfer Bool
-	Bool m_unk0x39;                                // +0x39; xfer Bool
-};
-
-class MineshaftPortalBehaviour : public UpdateModule, public MineshaftPortalStartInterface, public MineshaftPortalState
+class MineshaftPortalBehaviour : public UpdateModule, public MineshaftPortalStartInterface, public CreateModuleInterface
 {
 public:
 	MineshaftPortalBehaviour(Thing *thing, const ModuleData *moduleData);
@@ -52,9 +36,19 @@ public:
 	virtual UpdateSleepTime update();		// UpdateModuleInterface slot 0 (pure in UpdateModule)
 	virtual void xfer(Xfer *xfer);
 	virtual void Start(Int arg);
+	virtual void onCreate() {}
+	virtual void onBuildComplete();
+	virtual void vslot02() {}
+	virtual Bool shouldDoOnBuildComplete() const { return true; }
 
 protected:
 	virtual const char *GetSnapshotName() const;
+
+public:
+	_STL::vector<Int> m_pending;                   // +0x28
+	Int m_unk0x34;                                 // +0x34
+	Bool m_unk0x38;                                // +0x38; xfer Bool
+	Bool m_unk0x39;                                // +0x39; xfer Bool
 };
 // SIZE 0x3C
 typedef char MineshaftPortalBehaviour_size[(sizeof(MineshaftPortalBehaviour) == 0x3C) ? 1 : -1];
