@@ -994,6 +994,26 @@
       "after": "fxshaderasset.cpp 0x001525FB and 0x00152DE9 MATCH, with the 0x0007C632 and 0x0017098D entries"
     },
     {
+      "id": "ingameui-particlecursorburst-list-ctor-fold",
+      "rva": "0x0020781B",
+      "op": "add_name",
+      "name": "??0?$list@UParticleCursorBurst@InGameUI@@V?$allocator@UParticleCursorBurst@InGameUI@@@_STL@@@_STL@@QAE@ABV?$allocator@UParticleCursorBurst@InGameUI@@@1@@Z",
+      "change": "add fold alias: the constructor of InGameUI's particle cursor burst list only forwards to the list base constructor 0x0035C9A6, the body this fold holds",
+      "pin": {
+        "size": 18,
+        "role": "icf_fold",
+        "name": "??0?$list@USnapshotBlock@GameState@@V?$allocator@USnapshotBlock@GameState@@@_STL@@@_STL@@QAE@ABV?$allocator@USnapshotBlock@GameState@@@1@@Z",
+        "fold_group": "F0020781B"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x0020781B is push esi; push [esp+8]; mov esi,ecx; call 0x0035C9A6; mov eax,esi; pop esi; ret 4. The particle cursor constructor 0x002A42D8 builds its burst list at +0x30 by calling 0x0035C9A6 (the list base constructor fold) directly, so the burst list's base constructor is that address, and the compiled list constructor, which only forwards to it, is byte-identical to this fold. Without the name the judge pairs the compiled constructor with the placeholder 0x002A12A5 (which calls the unrelated pool-backed base constructor 0x0029FB3B) and binds the base constructor there.",
+        "verified": "verify_tu mac/cr4 InGameUI.cpp --base 9889aec72 --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "InGameUI.cpp 0x002A61A9 WRONG_REFERENCE (inconsistent relocation binding for the burst list base constructor)",
+      "after": "InGameUI.cpp 0x002A61A9 MATCH"
+    },
+    {
       "id": "fontsubst-sort-push-heap",
       "rva": "0x0021773C",
       "op": "set_name",
@@ -1305,6 +1325,26 @@
       "after": "0x0028AEF5 MATCH"
     },
     {
+      "id": "ingameui-particlecursorburst-list-dtor-fold",
+      "rva": "0x00295983",
+      "op": "add_name",
+      "name": "??1?$list@UParticleCursorBurst@InGameUI@@V?$allocator@UParticleCursorBurst@InGameUI@@@_STL@@@_STL@@QAE@XZ",
+      "change": "add fold alias: the destructor of InGameUI's particle cursor burst list is a jmp to the list base destructor 0x002A1BEB, the body this fold holds",
+      "pin": {
+        "size": 5,
+        "role": "icf_fold",
+        "name": "??1?$list@UCameraMarker@@V?$allocator@UCameraMarker@@@_STL@@@_STL@@QAE@XZ",
+        "fold_group": "F00295983"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "The particle cursor constructor 0x002A42D8 builds the burst list at +0x30 and its only unwind action (FuncInfo 0x00D1C5DC, funclet 0x00B74FEF) is lea this+0x30 / jmp 0x00295983; 0x00295983 is jmp 0x002A1BEB, and the particle cursor destructor 0x002A4355 (add ecx,0x30; jmp 0x002A1BEB) reaches the same list base destructor directly. The compiled list destructor is the same 5-byte jmp. Without the name the judge pairs it with the placeholder thunk 0x002A0D0C (jmp 0x0029FB03) and binds the list base destructor there.",
+        "verified": "verify_tu mac/cr4 InGameUI.cpp --base 9889aec72 --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "InGameUI.cpp 0x002A61A9 WRONG_REFERENCE (inconsistent relocation binding for the burst list base destructor)",
+      "after": "InGameUI.cpp 0x002A61A9 MATCH"
+    },
+    {
       "id": "object-shroudgetgeometryinfo-slot",
       "rva": "0x00299C99",
       "op": "add_name",
@@ -1324,6 +1364,25 @@
       "after": "0x00299C99 MATCH"
     },
     {
+      "id": "ingameui-setnamedtimeroffsety",
+      "rva": "0x0029A767",
+      "op": "add_name",
+      "name": "?setNamedTimerOffsetY@InGameUI@@QAEXM@Z",
+      "change": "add accepted name: the ledger's ?set@InGameUI@@QAEXM@Z stores its float at InGameUI +0x764, the vertical offset of the named timer display (the constructor places it between the named timer position and the centered flag); the spell book interface passes a height from its table",
+      "pin": {
+        "size": 17,
+        "role": "owned",
+        "name": "?set@InGameUI@@QAEXM@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x0029A767: movss xmm0,[esp+4]; movss [ecx+0x764],xmm0; ret 4. Callers 0x0052A347 and 0x0052AB89 (AptInGameSpellBookInterface) load TheInGameUI (0x00DFEDF0) into ecx and push a float picked from the table at 0x00C6847C by the row count. The InGameUI constructor 0x002A61A9 writes +0x75C/+0x760 (named timer position 0.5, 0.01), then 0 to +0x764, then the centered flag at +0x768.",
+        "verified": "verify_tu mac/cr4 InGameUI.cpp --base 9889aec72 --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "InGameUI.cpp 0x0029A767 MISNAMED (compiled ?setNamedTimerOffsetY@InGameUI@@QAEXM@Z)",
+      "after": "InGameUI.cpp 0x0029A767 MATCH"
+    },
+    {
       "id": "radar-alert-movie-callback",
       "rva": "0x0029ACE3",
       "op": "add_name",
@@ -1341,6 +1400,102 @@
       },
       "before": "InGameUI.cpp 0x0029ACE3 MISSING (compiled symbol MISNAMED)",
       "after": "InGameUI.cpp 0x0029ACE3 MATCH"
+    },
+    {
+      "id": "ingameui-setmissionhelptext-unicodestring",
+      "rva": "0x0029B16A",
+      "op": "add_name",
+      "name": "?setMissionHelpText@InGameUI@@QAEXABVUnicodeString@@H@Z",
+      "change": "add accepted name: the ledger spells setMissionHelpText's two parameters int, int; the body forwards both, unchanged and in place, to IngameNoticeDisplay::Start(const UnicodeString &, int), so the first is the text by reference",
+      "pin": {
+        "size": 18,
+        "role": "owned",
+        "name": "?setMissionHelpText@InGameUI@@QAEXHH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x0029B16A: mov ecx,[ecx+0x7F4] (InGameUI's IngameNoticeDisplay, created by the constructor 0x002A61A9); test ecx,ecx; je ret; jmp 0x004E5EBE (?Start@IngameNoticeDisplay@@QAEXABVUnicodeString@@H@Z, N:ledger); ret 8. The tail jump hands the caller's two stack arguments to Start as they are.",
+        "verified": "verify_tu mac/cr4 InGameUI.cpp --base 9889aec72 --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "InGameUI.cpp 0x0029B16A MISNAMED (compiled ?setMissionHelpText@InGameUI@@QAEXABVUnicodeString@@H@Z)",
+      "after": "InGameUI.cpp 0x0029B16A MATCH"
+    },
+    {
+      "id": "ingameui-particlecursorburst-dtor-fold",
+      "rva": "0x0029D7C2",
+      "op": "add_name",
+      "name": "??1ParticleCursorBurst@InGameUI@@QAE@XZ",
+      "change": "add accepted name to ICF fold F0029D7C2 (add ecx,4; jmp AsciiString::releaseBuffer): the implicit destructor of InGameUI's particle cursor burst record (an unsigned frame, then the Anim2D template name), which InGameUI.cpp emits",
+      "pin": {
+        "size": 8,
+        "role": "icf_fold",
+        "name": "??1CameraMarker@@QAE@XZ",
+        "fold_group": "F0029D7C2"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "InGameUI::ParticleCursor::addBursts 0x002A4646 builds the record on the stack (frame at ebp-0x18, name at ebp-0x14) and pushes it on the list at +0x30 of the particle cursor; its unwind state 1 (FuncInfo 0x00D1C634) destroys the record through 0x0029D7C2, and list::clear 0x002934A8, which ParticleCursor::setVariables 0x002A1B1D calls on that list, destroys each node's record through the same address. The compiled implicit destructor is byte-identical: add ecx,4; jmp 0x00036410.",
+        "verified": "verify_tu mac/cr4 InGameUI.cpp --base 9889aec72 --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "InGameUI.cpp 0x002A4646, 0x002A4A0C WRONG_REFERENCE (inconsistent relocation binding for ??1ParticleCursorBurst@InGameUI@@QAE@XZ)",
+      "after": "InGameUI.cpp 0x002A4646, 0x002A4A0C MATCH"
+    },
+    {
+      "id": "ingameui-radiusdecal-pair-deleting-dtor",
+      "rva": "0x0029E0FE",
+      "op": "add_name",
+      "name": "??_G?$pair@$$CBW4NameKeyType@@VRadiusDecalTemplate@@@_STL@@QAEPAXI@Z",
+      "change": "add accepted name: Rva0029E00D is the stand-in for the value type of InGameUI's radius cursor template hash_map (pair<const NameKeyType, RadiusDecalTemplate>); this row is that pair's scalar deleting destructor, which InGameUI.cpp emits",
+      "pin": {
+        "size": 28,
+        "role": "comdat",
+        "name": "??_GRva0029E00D@@QAEPAXI@Z"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x0029E0FE calls 0x0029E00D (add ecx,4; jmp RadiusDecalTemplate::~RadiusDecalTemplate 0x000B6CF1), the pair destructor that _Destroy 0x0029FC7E (called by the hashtable's _M_delete_node 0x002A14FA, which hashtable::clear 0x002A1D02 calls) and the unwind funclet of hash_map::operator[] 0x002A3FAF (the temporary value_type at ebp-0x84) call; then test [esp+8],1 / operator delete / ret 4. The compiled scalar deleting destructor of that pair is byte-identical. Without the name the judge pairs the compiled one with the unrelated placeholder 0x0029B53C (whose destructor is 0x0029A407) and binds the pair destructor there.",
+        "verified": "verify_tu mac/cr4 InGameUI.cpp --base 9889aec72 --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "InGameUI.cpp 0x002A4523 WRONG_REFERENCE (inconsistent relocation binding for the pair destructor)",
+      "after": "InGameUI.cpp 0x002A4523 MATCH"
+    },
+    {
+      "id": "ingameui-namedtimermap-construct",
+      "rva": "0x0029FC87",
+      "op": "add_name",
+      "name": "??$_Construct@U?$pair@$$CBVAsciiString@@PAVNamedTimerInfo@@@_STL@@U12@@_STL@@YAXPAU?$pair@$$CBVAsciiString@@PAVNamedTimerInfo@@@0@ABU10@@Z",
+      "change": "add accepted name: TreeHintPayload002A1D9D is the stand-in for the mapped NamedTimerInfo pointer of InGameUI's named timer map (map<AsciiString, NamedTimerInfo *>); this is that map's node-value _Construct",
+      "pin": {
+        "size": 45,
+        "role": "comdat",
+        "name": "??$_Construct@U?$pair@$$CBVAsciiString@@UTreeHintPayload002A1D9D@@@_STL@@U12@@_STL@@YAXPAU?$pair@$$CBVAsciiString@@UTreeHintPayload002A1D9D@@@0@ABU10@@Z"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "InGameUI::addNamedTimer 0x002A5A50 ends with m_namedTimers[timerName] = info: 0x002A57BD (map::operator[]) -> insert 0x002A47C4 -> insert_unique 0x002A40C6 -> _M_insert 0x002A1D9D -> _M_create_node 0x002A1516, which allocates a 0x18-byte node (0x10 header, AsciiString key, 4-byte value) and calls 0x0029FC87. removeNamedTimer 0x002A44D5 reads the value at node+0x14 as a NamedTimerInfo pointer (frees its display string at +0xC, deletes it through its virtual destructor). The compiled instance is byte-identical apart from its pair copy constructor reference.",
+        "verified": "verify_tu InGameUI.cpp --base 9889aec72 --overlay=config/overlay/ledger.json --overlay-effect at the named timer commit, before the particle cursor's burst _Construct claims 0x0029FB9C"
+      },
+      "before": "InGameUI.cpp 0x002A5A50 WRONG_REFERENCE (inconsistent relocation binding for the pair _Construct)",
+      "after": "InGameUI.cpp 0x002A5A50 MATCH"
+    },
+    {
+      "id": "ingameui-particlecursorburst-list-push-front",
+      "rva": "0x002A3F93",
+      "op": "add_name",
+      "name": "?push_front@?$list@UParticleCursorBurst@InGameUI@@V?$allocator@UParticleCursorBurst@InGameUI@@@_STL@@@_STL@@QAEXABUParticleCursorBurst@InGameUI@@@Z",
+      "change": "add accepted name: TreeKey00242F5E is the stand-in for InGameUI's particle cursor burst record (an unsigned client frame at +0, the Anim2D template name at +4); this is list<record>::push_front, which InGameUI.cpp emits",
+      "pin": {
+        "size": 28,
+        "role": "comdat",
+        "name": "?push_front@?$list@UTreeKey00242F5E@@V?$allocator@UTreeKey00242F5E@@@_STL@@@_STL@@QAEXABUTreeKey00242F5E@@@Z"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "ParticleCursor::addBursts 0x002A4646 calls 0x002A3F93 with the list at +0x30 of the particle cursor and its stack record; 0x002A3F93 passes begin() to insert 0x002A1BC6; the compiled instance is byte-identical apart from its references to the same chain.",
+        "verified": "verify_tu mac/cr4 InGameUI.cpp --base 9889aec72 --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "InGameUI.cpp 0x002A4646, 0x002A4A0C WRONG_REFERENCE (inconsistent relocation binding inside the burst list chain)",
+      "after": "InGameUI.cpp 0x002A4646, 0x002A4A0C MATCH"
     },
     {
       "id": "livingworldcampaign-getforceadvanceturnphase-copy",
@@ -3479,6 +3634,26 @@
       },
       "before": "LivingWorldLogic.cpp 0x002B93B3 WRONG_REFERENCE (code target identity at 0x5B804E)",
       "after": "LivingWorldLogic.cpp 0x002B93B3 MATCH"
+    },
+    {
+      "id": "ingameui-uimessage-dtor-fold",
+      "rva": "0x005B804E",
+      "op": "add_name",
+      "name": "??1UIMessage@InGameUI@@QAE@XZ",
+      "change": "add fold alias: the implicit destructor of InGameUI's UI message record (the UnicodeString text first, then a display string pointer, a timestamp and a color) is a jmp to StringBase<unsigned short>::releaseBuffer, the body every UnicodeString-first record destructor folds into here",
+      "pin": {
+        "size": 5,
+        "role": "icf_fold",
+        "name": "??1?$StringBase@G@@AAE@XZ",
+        "fold_group": "F005B804E"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "The InGameUI constructor 0x002A61A9 builds the six 0x10-byte message records at +0x5D0 with the eh vector constructor iterator ??_L(this+0x5D0, 0x10, 6, 0x00326BE6, 0x005B804E); 0x005B804E is that array's element destructor, a 5-byte jmp to StringBase<unsigned short>::releaseBuffer 0x00036E70. The compiled implicit destructor of the record is the same jmp.",
+        "verified": "verify_tu mac/cr4 InGameUI.cpp --base 9889aec72 --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "InGameUI.cpp 0x002A61A9 WRONG_REFERENCE (code target identity at 0x5B804E: ??1UIMessage@InGameUI@@QAE@XZ is a hand-written stand-in)",
+      "after": "InGameUI.cpp 0x002A61A9 MATCH"
     },
     {
       "id": "scorenote-dtor-fold",

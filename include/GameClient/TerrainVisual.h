@@ -37,7 +37,7 @@ public:
 	virtual void addFactionBib(Object *object, Bool highlight, Real extra) = 0;	// slot 10
 	virtual void slot11() = 0;						// slot 11
 	virtual void addFactionBibDrawable(Drawable *drawable, Bool highlight, Real extra) = 0;	// slot 12
-	virtual void slot13() = 0;						// slot 13
+	virtual void removeFactionBibDrawable(Drawable *drawable) = 0;	// slot 13 (Zero Hour's order: InGameUI::destroyPlacementIcons passes each placement drawable)
 	virtual void removeAllBibs() = 0;				// slot 14
 };
 
