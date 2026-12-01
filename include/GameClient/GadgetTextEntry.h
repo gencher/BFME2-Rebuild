@@ -35,6 +35,7 @@ struct GadgetTextEntryData
 	unsigned char m_gap0x13[0x1C - 0x13];
 	short m_charPos;		// +0x1C (HasSelection 0x00444016 compares it with the next word)
 	short m_conCharPos;		// +0x1E
+	unsigned char m_gap0x20[0x8];		// +0x20 (the record is 0x28 bytes)
 };
 
 void GadgetTextEntrySetText(GameWindow *, UnicodeString);	// 0x002C17EB

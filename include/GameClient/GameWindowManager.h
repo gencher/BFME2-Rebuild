@@ -98,6 +98,7 @@ public:
     virtual UnicodeString winTextLabelToText(AsciiString); // slot 75
     virtual GameFont *winFindFont(AsciiString,int,bool); // slot 76
     virtual GameWindow *getWindowUnderCursor(int,int,bool); // slot 77
+    GameWindow *duplicateGadget(GameWindow *source,int id);
     void linkWindow(GameWindow *);
     void unlinkWindow(GameWindow *);
     void unlinkChildWindow(GameWindow *);
@@ -119,4 +120,6 @@ protected:
     int m_unknown3C; // 3C
 };
 typedef char GameWindowManagerSizeCheck[sizeof(GameWindowManager)==0x40 ? 1 : -1];
+void *getDataTemplate(char *type,int *size);
+GameWindow *createGadget(char *type,void *data,GameWindowCreationData *view,GameWindow *parent);
 extern GameWindowManager *TheWindowManager;
