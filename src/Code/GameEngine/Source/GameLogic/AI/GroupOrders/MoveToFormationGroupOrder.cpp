@@ -5,13 +5,36 @@
 // Extents and edges are hypotheses; byte verification alone does not establish original TU boundaries.
 // Edges: left=rests-on:name right=unknown-rows; proof_first=false
 // Hypothesis rules: none; hard membership, hypothetical extent
+#include "GameLogic/MoveToFormationGroupOrder.h"
+#include "Common/Coord3D.h"
+
 // FUNCTION: BFME2 0x00547AAE size=6 name=?getDestination@MoveToFormationGroupOrder@@UAEPAVCoord3D@@H@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+Coord3D *MoveToFormationGroupOrder::getDestination(Int)
+{
+	return &m_destination;
+}
 
 // FUNCTION: BFME2 0x00547AB4 size=32 name=?slot11Command@MoveToFormationGroupOrder@@UAE_NPAHPAUGroupOrderCommand@@@Z evidence=N:ledger tier=A
+Bool MoveToFormationGroupOrder::slot11Command(Int *outType, GroupOrderCommand *command)
+{
+	*outType = 0x464;
+	command->m_position = m_destination;
+	return true;
+}
 
 // FUNCTION: BFME2 0x00547AD4 size=60 name=?isNearDestination@MoveToFormationGroupOrder@@UAE_NPBVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+Bool MoveToFormationGroupOrder::isNearDestination(const Coord3D *pos)
+{
+	Real dx = pos->x - m_destination.x;
+	Real dy = pos->y - m_destination.y;
+	return dy * dy + dx * dx < 200.0f;
+}
 
 // FUNCTION: BFME2 0x00547B10 size=7 name=?slot07Set@MoveToFormationGroupOrder@@UAEXH@Z evidence=N:ledger tier=A
+void MoveToFormationGroupOrder::slot07Set(Int)
+{
+	m_flag2C = true;
+}
 
 // FUNCTION: BFME2 0x00547B17 size=77 name=?Rva00547B17Check@@YA_NPAX0@Z evidence=?:placeholder tier=A
 
@@ -32,10 +55,26 @@
 // FUNCTION: BFME2 0x00547F37 size=81 name=?rva00547F37@MoveToFormationGroupOrder@@UAEXW4ObjectID@@@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x00547F88 size=106 name=??0MoveToFormationGroupOrder@@QAE@PAVRva0036E346@@HABVCoord3D@@M_N@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+MoveToFormationGroupOrder::MoveToFormationGroupOrder(AIGroup *holder, Int value, const Coord3D &destination, Real angle, Bool flag)
+	: GroupOrder(holder), m_value18(value), m_destination(destination), m_angle(angle), m_flag2C(flag), m_flag44(false)
+{
+}
 
 // FUNCTION: BFME2 0x00547FF2 size=90 name=??0MoveToFormationGroupOrder@@QAE@XZ evidence=N:ledger tier=A
+MoveToFormationGroupOrder::MoveToFormationGroupOrder()
+	: m_value18(-1), m_destination(0.0f, 0.0f, 0.0f), m_angle(0.0f), m_flag2C(false), m_flag44(false)
+{
+}
 
 // FUNCTION: BFME2 0x0054804C size=101 name=??0MoveToFormationGroupOrder@@QAE@ABV0@@Z evidence=N:ledger tier=A
+MoveToFormationGroupOrder::MoveToFormationGroupOrder(const MoveToFormationGroupOrder &other)
+	: GroupOrder(other), m_value18(other.m_value18), m_destination(other.m_destination), m_angle(other.m_angle), m_flag2C(true), m_flag44(false)
+{
+}
 
 // FUNCTION: BFME2 0x005480B1 size=55 name=?clone@MoveToFormationGroupOrder@@UAEPAVGroupOrder@@XZ evidence=N:ledger tier=A
+GroupOrder *MoveToFormationGroupOrder::clone()
+{
+	return new MoveToFormationGroupOrder(*this);
+}
 
