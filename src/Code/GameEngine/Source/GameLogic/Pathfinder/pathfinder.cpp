@@ -1930,8 +1930,20 @@ void Pathfinder::SetDebugPath(Path *path)
 }
 
 // FUNCTION: BFME2 0x002EDF44 size=56 name=?Rva002EDF44@Pathfinder@@QAEPAVPathfindCell@@PAUObjWithPos@@@Z evidence=?:placeholder tier=A
+PathfindCell *Pathfinder::getCellForObject(Object *obj)
+{
+	ICoord2D cell;
+	worldToCellForObject(&cell, obj, obj->getPosition());
+	return getCell((PathfindLayerEnum)obj->rva0028B511(), cell.x, cell.y);
+}
 
 // FUNCTION: BFME2 0x002EDF7C size=65 name=?Rva002EDF7C@Pathfinder@@QAEPAVPathfindCell@@PAUObjWithPos@@PAUICoord2D@@@Z evidence=?:placeholder tier=A
+PathfindCell *Pathfinder::getCellForObject(Object *obj, ICoord2D *cell)
+{
+	ICoord2D tmp;
+	*cell = *worldToCellForObject(&tmp, obj, obj->getPosition());
+	return getCell((PathfindLayerEnum)obj->rva0028B511(), cell->x, cell->y);
+}
 
 // FUNCTION: BFME2 0x002EDFBD size=60 name=?AdjustGroundPathPosition@Pathfinder@@QAEHPBVCoord3D@@PAU2@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 Int Pathfinder::AdjustGroundPathPosition(const Coord3D *from, Coord3D *pos)

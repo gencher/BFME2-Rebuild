@@ -590,6 +590,10 @@ public:
 	Bool rva002ED313(Object *obj);
 	// (map placeholder name) whether the two positions fall in the same cell for obj's footprint.
 	Bool rva002EE49B(Object *obj, Coord3D a, Coord3D b);
+	// The cell under obj's footprint on its layer (the map's placeholder names Rva002EDF44 / Rva002EDF7C); the
+	// second also returns the cell's coordinates.
+	PathfindCell *getCellForObject(Object *obj);
+	PathfindCell *getCellForObject(Object *obj, ICoord2D *cell);
 	Bool queueForPath(ObjectID);	// 0x002ebd31 N:ledger
 	Bool QueueForCollisionResponsePath(ObjectID);	// 0x002ebd65 N:ledger
 	Int _GetOverlapUnits(Object *, const Coord3D *, Int *);	// 0x002ec8c3 N:ledger
