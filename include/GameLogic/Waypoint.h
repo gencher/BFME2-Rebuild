@@ -6,6 +6,7 @@
 #include "Common/Coord3D.h"
 
 class Xfer;
+class Object;
 #pragma pack(push, 1)
 class Waypoint
 {
@@ -25,6 +26,7 @@ public:
 			return 0;
 		return m_links[index];
 	}
+	Bool isValidUnitType(Object *obj);	// whether obj may take this waypoint's links (the pathfinder's search follows them)
 	AsciiString getPathLabel1() const;
 	AsciiString getPathLabel2() const;
 	AsciiString getPathLabel3() const;

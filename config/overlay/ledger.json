@@ -5179,6 +5179,63 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
+    },
+    {
+      "id": "pathfindcell-getopen-copy",
+      "rva": "0x002E6AF3",
+      "op": "add_name",
+      "name": "?getOpen@PathfindCell@@QBE_NXZ",
+      "change": "add accepted name: the 19-byte row is the out-of-line copy of PathfindCell::getOpen (Zero Hour's name), the header inline returning the info block's open bit as a Bool",
+      "pin": {
+        "size": 19,
+        "role": "owned",
+        "name": "?get@PathfindCell@@QBEHXZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "mov eax,[ecx]; test eax,eax; je; mov eax,[eax+0x2C]; shr eax,3; and eax,1; ret / xor eax,eax; ret: the open bit (bit 3 of the info flag word that SetOpen sets and clears) or false when the cell has no info. PathfindCell.h's inline `Bool getOpen() const { return m_info ? m_info->m_open : false; }` compiles byte-identically. The pathfinder's search rows call it (CheckChangeLayers 0x002F4E54 twice); with the ledger's int spelling they are WRONG_REFERENCE",
+        "verified": "verify_tu mac/cr6e pathfinder.cpp --base f1af17e1d --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "pathfinder.cpp 0x002F4E54 WRONG_REFERENCE (code target identity at 0x2E6AF3)",
+      "after": "pathfinder.cpp 0x002F4E54 MATCH"
+    },
+    {
+      "id": "pathfindcell-getclosed-copy",
+      "rva": "0x002E6B06",
+      "op": "add_name",
+      "name": "?getClosed@PathfindCell@@QBE_NXZ",
+      "change": "add accepted name: the 19-byte row is the out-of-line copy of PathfindCell::getClosed (Zero Hour's name), the header inline returning the info block's closed bit as a Bool",
+      "pin": {
+        "size": 19,
+        "role": "owned",
+        "name": "?rva002E6B06@PathfindCell@@QAEHXZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "mov eax,[ecx]; test eax,eax; je; mov eax,[eax+0x2C]; shr eax,4; and eax,1; ret / xor eax,eax; ret: the closed bit (bit 4, which PutOnClosedList tests and sets) or false without info. PathfindCell.h's inline getClosed compiles byte-identically; the search rows call it next to getOpen",
+        "verified": "verify_tu mac/cr6e pathfinder.cpp --base f1af17e1d --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "MISSING; callers record the reference as unproven",
+      "after": "callers' references proven"
+    },
+    {
+      "id": "pathfinder-allocateinfo-copy",
+      "rva": "0x002E8B9B",
+      "op": "add_name",
+      "name": "?allocateInfo@PathfindCell@@QAEXABUICoord2D@@@Z",
+      "change": "add accepted name: the 52-byte row is the uncalled copy of PathfindCell::allocateInfo (Zero Hour's name), a thiscall member taking the cell coordinates by reference and returning nothing",
+      "pin": {
+        "size": 52,
+        "role": "owned",
+        "name": "?rva002E8B9B@Rva002E8B9B@@QAEPAVMixFileInfoBuffer@@PAUIn002E6BA1@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "push esi; mov esi,ecx; ... ret 4: thiscall with one stack argument; on the allocate path eax is the new info stored to [esi], on the other path the info's +0x0C is cleared, so nothing is returned (a returning form compiles to 54 bytes with an extra mov eax,[esi]); the body (pool fill 0x0052DBCD when the free list is empty, then getACellInfo 0x002E8B7A with &s_freeList, this, pos) is expanded at 46 retail sites in three units and no call reaches the copy, so no caller binds the placeholder. The name is not listed at any other RVA",
+        "verified": "verify_tu mac/cr6e pathfinder.cpp --base f1af17e1d --overlay=config/overlay/ledger.json --overlay-effect (ported from cr6d's experiment branch mac/r6-exp-fi)"
+      },
+      "before": "MISSING",
+      "after": "MATCH"
     }
   ]
 }

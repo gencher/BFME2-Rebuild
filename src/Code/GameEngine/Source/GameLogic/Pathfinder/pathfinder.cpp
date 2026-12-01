@@ -36,6 +36,7 @@
 #include "GameLogic/AIStateMachine.h"
 #include "Common/Region3D.h"
 #include "profile/Profile.h"
+#include "GameLogic/Waypoint.h"
 #include <windows.h>
 
 extern Bool ClipLine2D(ICoord2D *p1, ICoord2D *p2, ICoord2D *c1, ICoord2D *c2, IRegion2D *clipRegion);
@@ -2819,8 +2820,111 @@ Int ApproachToTargetStruct::cellCallback(PathfindCell *from, PathfindCell *to, I
 }
 
 // FUNCTION: BFME2 0x002F4E54 size=462 name=?CheckChangeLayers@Pathfinder@@QAEXPAVPathfindCell@@PAVObject@@@Z evidence=N:ledger tier=A
+// (Zero Hour's checkChangeLayers) puts the cell the parent connects to on the other layer on the open list, and
+// in BFME 2 also the cells of the waypoints its waypoint links to, for an object the waypoint accepts.
+void Pathfinder::CheckChangeLayers(PathfindCell *parentCell, Object *obj)
+{
+	ICoord2D newCellCoord;
+	PathfindCell *newCell;
+	Int connectLayer = parentCell->getConnectLayer();
+	if (connectLayer != LAYER_INVALID)
+	{
+		newCellCoord.x = parentCell->getXIndex();
+		newCellCoord.y = parentCell->getYIndex();
+		if (isGroundOrBridgeLayer(connectLayer))
+			newCell = getCell(LAYER_GROUND, newCellCoord.x, newCellCoord.y);
+		else
+			newCell = getCell((PathfindLayerEnum)connectLayer, newCellCoord.x, newCellCoord.y);
+		if (newCell && !newCell->getOpen() && !newCell->getClosed())
+		{
+			newCell->allocateInfo(newCellCoord);
+			newCell->SetParentCell(parentCell);
+			newCell->setCostSoFar(parentCell->getCostSoFar());	// same as parent cost
+			newCell->setTotalCost(parentCell->getTotalCost());
+			AddToOpenList(newCell);
+		}
+	}
+
+	Waypoint *waypoint = parentCell->getWaypoint();
+	if (waypoint && obj && waypoint->isValidUnitType(obj))
+	{
+		// The waypoint is reached: drop it from the search's waypoint list.
+		if (!m_waypointCells.empty() && m_waypointCells.back().m_waypointID == waypoint->getID())
+			m_waypointCells.pop_back();
+		for (Int i = 0; i < waypoint->m_numLinks; i++)
+		{
+			Waypoint *link = waypoint->getLink(i);
+			if (link == NULL)
+				continue;
+			newCell = getCell(LAYER_GROUND, link->getLocation());
+			if (newCell && !newCell->getOpen() && !newCell->getClosed())
+			{
+				ICoord2D linkCellCoord;
+				newCell->allocateInfo(*worldToCell(&linkCellCoord, true, link->getLocation()));
+				newCell->set(parentCell, waypoint);
+				newCell->setCostSoFar(parentCell->getCostSoFar());
+				newCell->setTotalCost(parentCell->getTotalCost());
+				AddToOpenList(newCell);
+			}
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x002F5022 size=645 name=?rva002F5022@Pathfinder@@QAEXABUICoord2D@@0PAVPathfindCell@@1GPAGAAHH3@Z evidence=?:placeholder tier=A
+// Puts the cell next to scanCell in the delta direction on the open list when it lies in a zone not examined yet
+// that the profile can reach from scanCell's zone.
+void Pathfinder::processHierarchicalCell(const ICoord2D &scanCell, const ICoord2D &delta, PathfindCell *parentCell, PathfindCell *goalCell,
+	UnsignedShort parentZone, UnsignedShort *examinedZones, Int &numExZones, Int profile, Int &cellCount)
+{
+	if (scanCell.x < m_extent.lo.x || scanCell.x > m_extent.hi.x ||
+		scanCell.y < m_extent.lo.y || scanCell.y > m_extent.hi.y)
+		return;
+	if (parentZone == m_zoneManager.rva00532041(profile, scanCell.x, scanCell.y, m_map))
+	{
+		PathfindCell *newCell = getCell(LAYER_GROUND, scanCell.x, scanCell.y);
+		if (newCell->getOpen() || newCell->getClosed())
+			return;
+		ICoord2D adjacentCell = scanCell;
+		adjacentCell.x += delta.x;
+		adjacentCell.y += delta.y;
+		if (adjacentCell.x < m_extent.lo.x || adjacentCell.x > m_extent.hi.x ||
+			adjacentCell.y < m_extent.lo.y || adjacentCell.y > m_extent.hi.y)
+			return;
+		PathfindCell *adjNewCell = getCell(LAYER_GROUND, adjacentCell.x, adjacentCell.y);
+		if (adjNewCell->getOpen() || adjNewCell->getClosed())
+			return;
+		UnsignedShort newZone = m_zoneManager.rva00532041(profile, adjacentCell.x, adjacentCell.y, m_map);
+		for (Int j = 0; j < numExZones; j++)
+		{
+			if (examinedZones[j] == newZone)
+			{
+				adjNewCell->allocateInfo(adjacentCell);
+				adjNewCell->PutOnClosedList(&m_closedList);
+				return;
+			}
+		}
+		if (!m_zoneManager.rva005318DB(profile, newCell, adjNewCell))
+			return;
+		newCell->allocateInfo(scanCell);
+		if (!newCell->getClosed() && !newCell->getOpen())
+			newCell->PutOnClosedList(&m_closedList);
+		adjNewCell->allocateInfo(adjacentCell);
+		cellCount++;
+		Int curCost = adjNewCell->CalcCostToHierGoal(parentCell);
+		Int remCost = adjNewCell->CalcCostToHierGoal(goalCell);
+		if (adjNewCell->getPinched() || newCell->getPinched() || adjNewCell->getFlag23() || newCell->getFlag23())
+			curCost += 20;
+		else
+		{
+			examinedZones[numExZones] = newZone;
+			numExZones++;
+		}
+		adjNewCell->setCostSoFar(parentCell->getCostSoFar() + curCost);
+		adjNewCell->setTotalCost(adjNewCell->getCostSoFar() + remCost);
+		adjNewCell->set(parentCell, NULL);
+		AddToOpenList(adjNewCell);
+	}
+}
 
 // FUNCTION: BFME2 0x002F52A7 size=1343 name=?CheckForAdjust@Pathfinder@@QAE_NPAVObject@@ABVLocomotorSet@@_NHHW4PathfindLayerEnum@@H2PAVCoord3D@@PBU5@MPAHH@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 // (Zero Hour's checkForAdjust) whether the object may end on the cell: not a cliff, inside the logical extent for a

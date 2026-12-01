@@ -645,8 +645,12 @@ public:
 	Bool CheckForTarget(Object *obj, Int cellX, Int cellY, Weapon *weapon, Object *victim, const Coord3D *victimPos, Int radius, Bool centerInCell, Coord3D *dest);
 	Bool MoveAllies(Object *, Path *, Bool);	// 0x002f3c09 N:ledger
 	void AddToOpenList(PathfindCell *);	// 0x002f436f N:ledger
+	Int rva002F0A72(PathfindCell *cell, PathfindCell *goalCell);	// (map placeholder name) the estimated cost from the cell to the goal through the search's remaining waypoints
 	Bool QuickDoesPathExistToStructure(Object *, const Coord3D *, Object *, Int);	// 0x002f4b33 N:ledger
 	void CheckChangeLayers(PathfindCell *, Object *);	// 0x002f4e54 N:ledger
+	// (Zero Hour's processHierarchicalCell) the hierarchical search's step from scanCell to its neighbour in the delta
+	// direction.
+	void processHierarchicalCell(const ICoord2D &scanCell, const ICoord2D &delta, PathfindCell *parentCell, PathfindCell *goalCell, UnsignedShort parentZone, UnsignedShort *examinedZones, Int &numExZones, Int profile, Int &cellCount);
 	Bool CheckForAdjust(Object *, const LocomotorSet &, Bool, Int, Int, PathfindLayerEnum, Int, Bool, Coord3D *, const Coord3D *, Real, Int *, Int);	// 0x002f52a7 N:ledger
 	// The melee horde variant of CheckForAdjust (the ledger's placeholder name): the cell must not be a cliff,
 	// must lie in the logical extent for a human player and pass the destination test rva002E9EA7, and unless

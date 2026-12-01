@@ -183,7 +183,7 @@ Int PathfindCell::ReleaseClosedList(PathfindCellInfo *head)
 // FUNCTION: BFME2 0x0052DED3 size=28 name=?rva0052DED3@PathfindCell@@QAEXXZ evidence=?:placeholder tier=A
 void PathfindCell::rva0052DED3()
 {
-	m_unk0x04 = 0;
+	m_waypoint = NULL;
 	m_unk0x08 = 0xFFFF;
 	m_type = 0;
 	m_layer = 1;

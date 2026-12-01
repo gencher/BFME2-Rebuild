@@ -46,6 +46,7 @@ public:
 	void releaseInto(PathfindCellInfo **head);		// 0x0052DD41: leaves its list, joins the list at head and counts one info fewer in use (the ledger files it under a placeholder class)
 	void init(PathfindCell *cell, const ICoord2D &pos);	// (inline below) starts the info for a cell at pos
 	static PathfindCellInfo *getACellInfo(PathfindCellInfo **list, PathfindCell *cell, const ICoord2D &pos);	// (Zero Hour's name) takes the first info off the list and starts it for the cell
+	static void allocateCellInfos();				// (Zero Hour's name) puts a block of 256 new infos on the free list
 	static PathfindCellInfo *s_freeList;			// the list a cell's info returns to when the cell is destroyed
 	static Int s_infosInUse;						// the count releaseInto lowers
 	ICoord2D m_pos;									// +0x00 the cell's coordinates (DoXfer transfers it first)
@@ -136,6 +137,7 @@ public:
 	Bool removeObstacle(Object *obstacle);
 	Bool StartPathfind(Int unused);							// 0x0052DA95
 	void SetParentCell(PathfindCell *parent);				// 0x0052DAC4
+	void set(PathfindCell *parent, Waypoint *waypoint);		// the parent cell and the waypoint link that led here
 	void SetOpen(Bool open);								// the info block's open bit
 	void RemoveFromClosedList();							// leaves the closed list and clears the info block's closed bit
 	Int CalcCostToHierGoal(PathfindCell *goal);
@@ -162,7 +164,7 @@ public:
 	void DoXfer(Xfer *xfer);								// 0x0052D84C
 
 	PathfindCellInfo *m_info;						// +0x00
-	UnsignedInt m_unk0x04;							// +0x04
+	Waypoint *m_waypoint;							// +0x04 the waypoint on this cell (CheckChangeLayers follows its links)
 	UnsignedShort m_unk0x08;						// +0x08
 	UnsignedShort m_unk0x0A;						// +0x0A
 	UnsignedInt m_type : 4;							// +0x0C bits 0..3
@@ -194,6 +196,7 @@ public:
 	Bool getUnkBit18() const { return m_unkBit18; }
 	UnsignedInt getUnkBits19() const { return m_unkBits19; }
 	Bool getUnkBit22() const { return m_unkBit22; }
+	Bool getFlag23() const { return m_flag23; }
 
 	// Whether units have their goal in the cell (the info block's first object list) or are present in it (the
 	// fourth). Inline: the movement test expands both (as a Bool it tests); retail keeps their copies just before
@@ -205,6 +208,32 @@ public:
 	Int getInfoFlag2() { return m_info ? m_info->m_flag2 : 0; }
 	// (map placeholder name) whether a unit in the cell's fourth object list, other than the given one, is also on its first list.
 	Bool rva0052DB11(Int ignore);
+
+	// Zero Hour's info accessors (inline).
+	Int getXIndex() const { return m_info->m_pos.x; }
+	Int getYIndex() const { return m_info->m_pos.y; }
+	UnsignedShort getCostSoFar() const { return m_info->m_costSoFar; }
+	void setCostSoFar(UnsignedShort cost) { m_info->m_costSoFar = cost; }
+	Int getTotalCost() const { return m_info->m_totalCost; }	// an Int: CheckPathCost returns it widened at once
+	void setTotalCost(UnsignedShort cost) { m_info->m_totalCost = cost; }
+	Waypoint *getWaypoint() const { return m_waypoint; }
+	// Zero Hour's allocateInfo: a cell without an info takes one from the free list, filling the list first when it
+	// is empty; a cell that has one forgets the waypoint link of the last search. Retail expands it at every call
+	// while the small inlines next to it (getOpen, getClosed) stay calls, which only forced inlining reproduces.
+	// evidence: uncalled copy 0x002E8B9B; expanded at 44 sites in the pathfinder unit's 18 search rows, in PathfinderPosGoalManager 0x004DD9E3 and in pathfinder_cell 0x0052DEEF
+	__forceinline void allocateInfo(const ICoord2D &pos)
+	{
+		if (!m_info)
+		{
+			if (PathfindCellInfo::s_freeList == NULL)
+				PathfindCellInfo::allocateCellInfos();
+			m_info = PathfindCellInfo::getACellInfo(&PathfindCellInfo::s_freeList, this, pos);
+		}
+		else
+		{
+			m_info->m_waypoint = NULL;
+		}
+	}
 };
 
 typedef char PathfindCellSize[(sizeof(PathfindCell) == 0x10) ? 1 : -1];
