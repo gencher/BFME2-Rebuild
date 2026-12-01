@@ -36,12 +36,14 @@
 #include "GameClient/DrawableAudioEvent.h"
 #include "GameClient/DrawableInterpolationHistory.h"
 #include "WWMath/Matrix3D.h"
+#include <vector>
 enum DrawableStatus;
 enum WeaponSlotType;
 enum WhichTurretType;
 class ClientUpdateModule;
 class View;
 class Image;
+class Anim2DTemplate;
 class ModelConditionFlags;
 enum TerrainDecalType;
 class DrawModule;
@@ -50,6 +52,7 @@ class BuffManager;
 class ModelConditionFlags;
 class Module;
 class DrawableLocoInfo;
+class FloorDrawRecordMatchInterface;
 class GeometryInfo;
 class FXList;
 class BridgeInfo;
@@ -175,6 +178,7 @@ public:
 		Real m_totalZ;			// +0x0C
 	};
 
+	Bool calcPitchRoll(Object *obj, const Locomotor *locomotor, const Coord3D *pos, const Coord3D *dir, Real *pitch, Real *roll);	// 0x00270276
 	void calcPhysicsXformHugeFourLegs(const Locomotor *locomotor, PhysicsXformInfo &info);	// 0x0027B47F
 	Bool calcPhysicsXform(PhysicsXformInfo &info);					// 0x0027BA95
 	void applyPhysicsXform(Matrix3D *mtx);							// 0x0027BB65
@@ -253,7 +257,7 @@ public:
 	const GeometryInfo *getGeometryInfo() const;
 	// 0x0027103F: the bound object's index-th additional geometry, else getGeometryInfo().
 	const GeometryInfo *getGeometryInfo(Int index) const;
- void updateInterpolationHistory(Int snap);					// 0x002747F9
+ void updateInterpolationHistory(Bool snap);					// 0x002747F9
  void setFullyObscuredByShroud(Bool fullyObscured);			// 0x00278C29
  const Coord3D *getPosition() const;								// 0x002763E6
  // Out of line: WeaponFireSpecialAbilityUpdate::startUnpacking (0x0049283E) calls it.
@@ -382,6 +386,20 @@ public:
 	virtual const char *GetSnapshotName() const;					// 0x00279669
 	virtual void xfer(Xfer *xfer);								// 0x0027A219
 
+	static void initStaticImages();	// 0x00274E7D (Zero Hour's name)
+	static void killStaticImages();	// 0x00270190 (Zero Hour's name)
+
+private:
+	static Bool s_staticImagesInited;			// VA 0x00DFEB6C
+	static const Image *s_fullAmmo;				// VA 0x00DFEB70 SCPAmmoFull
+	static const Image *s_emptyAmmo;			// VA 0x00DFEB74 SCPAmmoEmpty
+	static Anim2DTemplate **s_animationTemplates;	// VA 0x00DFEB78, MAX_ICONS entries
+	static const Image *s_fullContainer;		// VA 0x00DFEB80 ContainPip
+	static const Image *s_emptyContainer;		// VA 0x00DFEB84 ContainPipFrame
+	static const Image *s_goodVeterancyImage;		// VA 0x00DFEB88 Good_Vet
+	static const Image *s_goodVeterancyDotImage;	// VA 0x00DFEB8C Good_Vet_Dot
+	static const Image *s_evilVeterancyImage;		// VA 0x00DFEB90 Evil_Vet
+	static const Image *s_evilVeterancyDotImage;	// VA 0x00DFEB94 Evil_Vet_Dot
 private:
 	static Int s_modelLockCount;		// VA 0x00DFEB7C (map: ?s_modelLockCount@Drawable@@0HA)
 	void onComingOutOfShroud();			// 0x0027893E
@@ -438,7 +456,9 @@ public:
 	Module **m_modules[3];				// +0x14C
 	Module **getModuleList(Int i) const { return m_modules[i]; }
 	DrawModule **drawModuleList() const { return (DrawModule **)m_modules[0]; }
-	unsigned char m_unk0x158[0xC];		// +0x158 a vector (_Vector_base ctor)
+	// +0x158: what each module's DrawableModule slot 10 answers (the constructor registers every non-NULL one);
+	// each is told when the model conditions change.
+	_STL::vector<FloorDrawRecordMatchInterface *> m_conditionInterfaces;
 	Int m_unk0x164;						// +0x164
 	Int m_unk0x168;						// +0x168
 	Int m_unk0x16C;						// +0x16C

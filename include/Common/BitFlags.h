@@ -83,6 +83,8 @@ public:
 	Int countIntersection(const BitFlags &that) const;
 	Int countInverseIntersection(const BitFlags &that) const;
 	Bool testSetAndClear(const BitFlags &mustBeSet, const BitFlags &mustBeClear) const;
+	// Out of line: BitFlags<591> (Drawable's model conditions) is defined in Drawable.cpp.
+	void clearAndSet(const BitFlags &clr, const BitFlags &set);
 	// In-class, so inlined: WeaponTemplateSet::clear 0x002C752F memsets each set in place.
 	// Nothrow: OpenContain's constructor keeps no exception state for its last member across the call.
 	void clear() throw() { memset(m_bits, 0, sizeof(m_bits)); }
