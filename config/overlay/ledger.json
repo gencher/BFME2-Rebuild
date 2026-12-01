@@ -2699,6 +2699,26 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
+    },
+    {
+      "id": "hotkeymanager-addmessageaction",
+      "rva": "0x003597A8",
+      "op": "set_name",
+      "replace": true,
+      "name": "?addMessageAction@HotKeyManager@@QAEXABV?$AptRef@VHotKeyAction@@@@H@Z",
+      "change": "replace the primary name: the ledger spells the action argument as a placeholder tree hint handle; it is the AptRef<HotKeyAction> handle the manager keeps in its message-action map",
+      "pin": {
+        "size": 27,
+        "role": "owned",
+        "name": "?addMessageAction@HotKeyManager@@QAEXABUTreeHintRef00217D4C@@H@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "retail indexes the +0x24 message-type map with the key and assigns the handle through the out-of-line AptRef::operator= (0x002174A4); the map value type is AptRef<HotKeyAction> as for the other two maps",
+        "verified": "verify_tu laptop/t2 HotKey.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "HotKey.cpp 0x003597A8 MISNAMED (bytes identical)",
+      "after": "HotKey.cpp 0x003597A8 MATCH"
     }
   ]
 }
