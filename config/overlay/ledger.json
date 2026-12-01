@@ -3599,6 +3599,29 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
+    },
+    {
+      "id": "mineshaftportalbehaviour-loadpostprocess-fold",
+      "rva": "0x00497805",
+      "op": "add_name",
+      "name": "?loadPostProcess@MineshaftPortalBehaviour@@MAEXXZ",
+      "shared_with": [
+        "0x00372DA6"
+      ],
+      "change": "add accepted name: MineshaftPortalBehaviour's primary table slot 1 holds the 5-byte jmp thunk at 0x00497805 (ICF fold of the plain override that forwards to UpdateModule::loadPostProcess); the ledger instead binds the name to the unrelated 5-byte row 0x00372DA6 (`mov byte [ecx+0x15],0`, a different slot of a secondary table)",
+      "pin": {
+        "size": 5,
+        "role": "icf_fold",
+        "name": "?loadPostProcess@BoneFXDamage@@MAEXXZ",
+        "fold_group": "F00497805"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "table 0x00C17DD0 (MineshaftPortalBehaviour primary, 13 slots) slot 1 = 0x00897805 = RVA 0x00497805, `jmp 0x0098B03E`; the same slot of every sibling update behaviour holds the same fold",
+        "verified": "verify_tu laptop/t5 MineshaftPortalBehaviour.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --why"
+      },
+      "before": "0x00373096 WRONG_REFERENCE (vtable slot 1 expected 0x00372DA6 name, retail 0x00497805)",
+      "after": "0x00373096 MATCH"
     }
   ]
 }

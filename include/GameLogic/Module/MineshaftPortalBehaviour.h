@@ -43,6 +43,7 @@ public:
 
 protected:
 	virtual const char *GetSnapshotName() const;
+	virtual void loadPostProcess() { UpdateModule::loadPostProcess(); }
 
 public:
 	_STL::vector<Int> m_pending;                   // +0x28
