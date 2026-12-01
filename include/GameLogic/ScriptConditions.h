@@ -64,7 +64,7 @@ protected:	// the map spells slots 15 and 16 protected (MAE)
 	Bool evaluateSpeechHasCompleted(Parameter *pSpeechParm);
 	Bool evaluateAudioHasCompleted(Parameter *pAudioParm);
 	Bool evaluateNamedCreated(Parameter *pUnitParm);
-	unsigned char evaluateTeamCreated(Parameter *pTeamParm);
+	Bool evaluateTeamCreated(Parameter *pTeamParm);
 	Bool evaluateTeamHasObjectStatus(Parameter *pTeamParm, Parameter *pObjectStatus, Bool entireTeam);
 	Bool evaluateTeamOwnedByPlayer(Parameter *pTeamParm, Parameter *pPlayerParm);
 	Bool evaluateSkirmishSupplySourceAttacked(Parameter *pPlayerParm);
@@ -121,6 +121,7 @@ protected:	// the map spells slots 15 and 16 protected (MAE)
 	// and access their decorated map names state (IAE protected, QAE public).
 	// Rows under placeholder names or placeholder parameter types are not declared.
 	Bool evaluateNamedUnitStance(Parameter *parm1, Parameter *parm2);	// 0x003E5267 (map placeholder rva003E5267: StancesBehavior current stance against the parameter)
+	Bool evaluatePlayerIssuedFormationOrder();	// the formation assistant's order flag (map placeholder rva003E3EBA)
 	Bool evaluateNamedGateIsOpen(Parameter *parm1);	// 0x003E3EC3 (map placeholder rva003E3EC3: GateOpenAndCloseBehavior primary slot 6)
 	Bool evaluateBridgeBroken(Parameter *parm1);
 	Bool evaluateBridgeRepaired(Parameter *parm1);
@@ -174,8 +175,12 @@ protected:	// the map spells slots 15 and 16 protected (MAE)
 	Bool evaluateHasDelayedCarryoverUnitOfType(const AsciiString &name, Parameter *parm1);
 
 public:
-	Bool evaluateEnemySighted(const AsciiString &name, Parameter *parm1, Parameter *parm2);
-	Bool evaluateTypeSighted(const AsciiString &name, Parameter *parm1, Parameter *parm2);
+	Bool evaluateEnemySighted(Parameter *pUnitParm, Parameter *pAllianceParm, Parameter *pPlayerParm);
+	Bool evaluateTypeSighted(Parameter *pUnitParm, Parameter *pAllianceParm, Parameter *pPlayerParm);
+	Bool rva003E6835(Parameter *parm1, Parameter *parm2, Parameter *parm3);
+	Bool rva003E6ED0(Parameter *parm1, Parameter *parm2, Parameter *parm3, Bool flag1, Bool flag2);
+	Bool rva003E5CB1(Parameter *parm1, Parameter *parm2);
+	Bool rva003E83AF(Parameter *parm1, Parameter *parm2);
 	Bool evaluateSkirmishSuppliesWithinDistancePerimeter(Parameter *parm1, Parameter *parm2, Parameter *parm3, Parameter *parm4);
 	Bool evaluateIsNumOfUnitsBelongingToPlayerNearEvaEventLastPlayedLocationComparisonInt(Parameter *parm1, Real value, const AsciiString *name, Int value3, Int value4);
 protected:
@@ -185,6 +190,22 @@ protected:
   Bool evaluatePlayerRankLevelComparison(Parameter *pPlayerParm, Parameter *pComparisonParm, Parameter *pValueParm);	// 0x003E52EB
 protected:
   Bool evaluateNumPlayersInGame(Parameter *pComparisonParm, Parameter *pValueParm);
+	Bool rva003E6BC5(Condition *pCondition, Parameter *parm1);
+	Bool rva003E51D9(Parameter *parm1, Parameter *parm2);
+	Bool rva003E59B0(Parameter *parm1, Parameter *parm2, Parameter *parm3, Bool flag);
+	Bool evaluatePlayerHasNumberObjectsWithModelCondition(Parameter *parm1, Parameter *parm2, Parameter *parm3, Parameter *parm4);
+	Bool rva003E7F3A(Parameter *parm1, Parameter *parm2);
+	Bool rva003E63CD(Condition *pCondition, Parameter *parm1, Parameter *parm2, Parameter *parm3);
+	Bool rva003E8E23(Parameter *parm1, Parameter *parm2, Parameter *parm3, Parameter *parm4);
+	Bool rva003EA12A(Parameter *parm1);
+	Bool rva003EA228(Parameter *parm1, Bool flag);
+	Bool rva003E8D01(Parameter *parm1, Parameter *parm2, Parameter *parm3);
+	Bool rva003E5D95(Parameter *parm1, Parameter *parm2);
+	Bool rva003E86A3(Parameter *parm1, Parameter *parm2, Parameter *parm3);
+	Bool rva003E8785(Parameter *parm1, Parameter *parm2, Parameter *parm3);
+	Bool rva003E8863(Parameter *parm1, Parameter *parm2, Parameter *parm3, Parameter *parm4);
+	Bool rva003E8C24(Parameter *parm1, Parameter *parm2);
+	Bool rva003E8B47(Parameter *parm1, Parameter *parm2);
 };
 // SIZE 0xC
 typedef char ScriptConditionsSize[(sizeof(ScriptConditions) == 0xC) ? 1 : -1];
