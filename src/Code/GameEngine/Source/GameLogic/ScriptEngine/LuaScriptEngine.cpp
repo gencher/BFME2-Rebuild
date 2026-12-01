@@ -42,6 +42,8 @@ extern FileSystem *TheFileSystem;
 Real normalizeAngle(Real angle);
 extern "C" {
 #include "lua.h"
+#include "luadebug.h"
+#include "lualib.h"
 
 // The Lua script engine singleton (retail VA 0x00E01DBC).
 LuaScriptEngine *TheLuaScriptEngine = 0;
@@ -99,7 +101,9 @@ void LuaScriptEngine::ProcessInternalEvent(XmlNameSlotList *xml)
 }
 
 // FUNCTION: BFME2 0x00332CFB size=46 name=?GetFrame@@YAHPAUlua_State@@@Z evidence=N:ledger tier=B hypothesis:mm1-held-object-same-path
+int GetFrame(lua_State *state);
 // FUNCTION: BFME2 0x00332D29 size=76 name=?CurDrawableGetCurrentTargetHeight@@YAHPAUlua_State@@@Z evidence=N:ledger tier=B hypothesis:mm1-held-object-same-path
+int CurDrawableGetCurrentTargetHeight(lua_State *state);
 // FUNCTION: BFME2 0x00332D75 size=103 name=?GetClientRandomNumberReal@@YAHPAUlua_State@@@Z evidence=N:ledger
 int GetClientRandomNumberReal(lua_State *state)
 {
@@ -358,8 +362,10 @@ bool Rva003336ADGet(bool flag, const char *name)
 }
 
 // FUNCTION: BFME2 0x00333722 size=25 name=?CurDrawableHideModule@@YAHPAX@Z evidence=N:ledger
+int CurDrawableHideModule(lua_State *state);
 
 // FUNCTION: BFME2 0x0033373B size=25 name=?CurDrawableShowModule@@YAHPAX@Z evidence=N:ledger
+int CurDrawableShowModule(lua_State *state);
 
 // FUNCTION: BFME2 0x00333754 size=108 name=?CurDrawablePrevAnimationState@@YAHPAUlua_State@@@Z evidence=N:ledger
 int CurDrawablePrevAnimationState(lua_State *state)
@@ -396,6 +402,7 @@ int CurDrawablePrevAnimation(lua_State *state)
 }
 
 // FUNCTION: BFME2 0x0033382F size=233 name=?CurDrawablePlaySound@@YAHPAUlua_State@@@Z evidence=N:ledger
+int CurDrawablePlaySound(lua_State *state);
 
 // FUNCTION: BFME2 0x00333918 size=53 name=?rva00333918@Rva00332E60@@QAEPAXH@Z evidence=?:placeholder
 
@@ -439,12 +446,15 @@ void LuaScriptEngine::executeChunk(char *buffer, int size, const AsciiString &ch
 // FUNCTION: BFME2 0x00334133 size=223 name=?rva00334133@LuaScriptEngine@@QAE?AVAsciiString@@PBDKPAURva00334133Context@@@Z evidence=?:placeholder
 
 // FUNCTION: BFME2 0x00334212 size=349 name=?EvaluateCondition@@YAHPAUlua_State@@@Z evidence=N:ledger
+int EvaluateCondition(lua_State *state);
 
 // FUNCTION: BFME2 0x0033436F size=407 name=?ExecuteAction@@YAHPAUlua_State@@@Z evidence=N:ledger
+int ExecuteAction(lua_State *state);
 
 // FUNCTION: BFME2 0x00334506 size=129 name=?rva00334506@Rva003339CE@@QAEXVAsciiString@@@Z evidence=?:placeholder
 
 // FUNCTION: BFME2 0x00334587 size=55 name=?bfmeHandleDeactivation574@@YAXPAX0@Z evidence=N:ledger
+void bfmeHandleDeactivation574(lua_State *state, lua_Debug *debug);
 
 // FUNCTION: BFME2 0x003345BE size=118 name=?LoadScripts@LuaScriptEngine@@QAEXPBD@Z evidence=N:ledger
 void LuaScriptEngine::LoadScripts(const char *filename)
@@ -465,14 +475,19 @@ void LuaScriptEngine::LoadScripts(const char *filename)
 // FUNCTION: BFME2 0x00334860 size=472 name=?DispatchSpyEvent@LuaScriptEngine@@QAEXHPAX00@Z evidence=N:ledger
 
 // FUNCTION: BFME2 0x00334A3D size=182 name=?Rva00334A3D@@YAHPAUlua_State@@@Z evidence=?:placeholder
+int ObjectHideSubObject(lua_State *state);
 
 // FUNCTION: BFME2 0x00334AF3 size=263 name=?ObjectHideSubObjectPermanently@@YAHPAUlua_State@@@Z evidence=N:ledger
+int ObjectHideSubObjectPermanently(lua_State *state);
 
 // FUNCTION: BFME2 0x00334BFA size=165 name=?ObjectSetGeometryActive@@YAHPAUlua_State@@@Z evidence=N:ledger
+int ObjectSetGeometryActive(lua_State *state);
 
 // FUNCTION: BFME2 0x00334C9F size=119 name=?ObjectChangeAllegianceFromNonPlayablePlayer@@YAHPAUlua_State@@@Z evidence=N:ledger
+int ObjectChangeAllegianceFromNonPlayablePlayer(lua_State *state);
 
 // FUNCTION: BFME2 0x00334D16 size=72 name=?Rva00334D16@@YAHPAUlua_State@@@Z evidence=?:placeholder
+int ObjectForbidPlayerCommands(lua_State *state);
 
 // FUNCTION: BFME2 0x00334D5E size=129 name=?CurDrawableIsCurrentTargetKindof@@YAHPAUlua_State@@@Z evidence=N:ledger
 int CurDrawableIsCurrentTargetKindof(lua_State *state)
@@ -497,34 +512,48 @@ int CurDrawableIsCurrentTargetKindof(lua_State *state)
 // FUNCTION: BFME2 0x00334DDF size=114 name=?ObjectDescription@LuaScriptEngine@@SAHPAUlua_State@@@Z evidence=N:ledger
 
 // FUNCTION: BFME2 0x00334E51 size=115 name=?Rva00334E51@@YAHPAUlua_State@@@Z evidence=?:placeholder
+int ObjectTeamName(lua_State *state);
 
 // FUNCTION: BFME2 0x00334EC4 size=106 name=?ObjectPlayerSide@@YAHPAUlua_State@@@Z evidence=N:ledger
+int ObjectPlayerSide(lua_State *state);
 
 // FUNCTION: BFME2 0x00334F2E size=125 name=?ObjectCapturingObjectPlayerSide@@YAHPAUlua_State@@@Z evidence=N:ledger
+int ObjectCapturingObjectPlayerSide(lua_State *state);
 
 // FUNCTION: BFME2 0x00334FAB size=98 name=?ObjectTemplateName@@YAHPAUlua_State@@@Z evidence=N:ledger
+int ObjectTemplateName(lua_State *state);
 
 // FUNCTION: BFME2 0x0033500D size=130 name=?ObjectTestModelCondition@@YAHPAUlua_State@@@Z evidence=N:ledger
+int ObjectTestModelCondition(lua_State *state);
 
 // FUNCTION: BFME2 0x0033508F size=187 name=?ObjectTestCanSufferFear@@YAHPAUlua_State@@@Z evidence=N:ledger
+int ObjectTestCanSufferFear(lua_State *state);
 
 // FUNCTION: BFME2 0x0033514A size=120 name=?bfmeHelper6280@@YAHPAUlua_State@@@Z evidence=N:ledger
+int ObjectEnterRunAwayPanicState(lua_State *state);
 
 // FUNCTION: BFME2 0x003351C2 size=120 name=?bfmeHelper6320@@YAHPAUlua_State@@@Z evidence=N:ledger
+int ObjectEnterCowerState(lua_State *state);
 
 // FUNCTION: BFME2 0x0033523A size=71 name=?ObjectEnterAlertState@@YAHPAUlua_State@@@Z evidence=N:ledger
+int ObjectEnterAlertState(lua_State *state);
 
 // FUNCTION: BFME2 0x00335281 size=118 name=?ObjectEnterUncontrollableCowerState@@YAHPAUlua_State@@@Z evidence=N:ledger
+int ObjectEnterUncontrollableCowerState(lua_State *state);
 
 // FUNCTION: BFME2 0x003352F7 size=178 name=?ObjectDoSpecialPower@@YAHPAUlua_State@@@Z evidence=N:ledger
+int ObjectDoSpecialPower(lua_State *state);
 
 // FUNCTION: BFME2 0x003353A9 size=115 name=?ObjectSetDelayedDeath@@YAHPAUlua_State@@@Z evidence=N:ledger
+int ObjectSetDelayedDeath(lua_State *state);
 
 // FUNCTION: BFME2 0x0033541C size=186 name=?ObjectCreateAndFireTempWeapon@@YAHPAUlua_State@@@Z evidence=N:ledger
+int ObjectCreateAndFireTempWeapon(lua_State *state);
 
 // FUNCTION: BFME2 0x003354D6 size=220 name=?ObjectModifyUpgrade@LuaScriptEngine@@SAHPAUlua_State@@_N@Z evidence=N:ledger
 
 // FUNCTION: BFME2 0x003355B2 size=224 name=?ObjectHasUpgrade@@YAHPAUlua_State@@@Z evidence=N:ledger
+int ObjectHasUpgrade(lua_State *state);
 
 // FUNCTION: BFME2 0x00335692 size=14 name=?ObjectGrantUpgrade@@YAHPAUlua_State@@@Z evidence=N:ledger
 int ObjectGrantUpgrade(lua_State *state)
@@ -539,18 +568,24 @@ int ObjectRemoveUpgrade(lua_State *state)
 }
 
 // FUNCTION: BFME2 0x003356AE size=306 name=?ObjectPlaySound@@YAHPAUlua_State@@@Z evidence=N:ledger
+int ObjectPlaySound(lua_State *state);
 
 // FUNCTION: BFME2 0x003357E0 size=113 name=?ObjectSetChanting@@YAHPAUlua_State@@@Z evidence=N:ledger
+int ObjectSetChanting(lua_State *state);
 
 // FUNCTION: BFME2 0x00335851 size=136 name=?ObjectSetFearFactor@@YAHPAUlua_State@@@Z evidence=N:ledger
+int ObjectSetFearFactor(lua_State *state);
 
 // FUNCTION: BFME2 0x003358D9 size=113 name=?ObjectSetEnragedState@@YAHPAUlua_State@@@Z evidence=N:ledger
+int ObjectSetEnragedState(lua_State *state);
 
 // FUNCTION: BFME2 0x0033594A size=279 name=?ObjectDispatchEvent@@YAHPAUlua_State@@@Z evidence=N:ledger
+int ObjectDispatchEvent(lua_State *state);
 
 // FUNCTION: BFME2 0x00335A61 size=295 name=?HordeBroadcastEventToMembers@LuaScriptEngine@@SAHPAUlua_State@@@Z evidence=N:ledger
 
 // FUNCTION: BFME2 0x00335B88 size=218 name=?ObjectSpy@@YAHPAUlua_State@@@Z evidence=N:ledger
+int ObjectSpy(lua_State *state);
 
 // FUNCTION: BFME2 0x00335C88 size=38 name=?rva00335C88@Rva00335C88@@QAEPAXPAX0@Z evidence=?:placeholder
 
@@ -558,7 +593,67 @@ int ObjectRemoveUpgrade(lua_State *state)
 
 // FUNCTION: BFME2 0x00335CFD size=94 name=?Rva00335CFMedian@@YAPBVAsciiString@@PBV1@00@Z evidence=?:placeholder
 
+static void openLuaLibraries(lua_State *state)
+{
+	lua_baselibopen(state);
+	lua_iolibopen(state);
+	lua_strlibopen(state);
+	lua_mathlibopen(state);
+	lua_dblibopen(state);
+}
+
 // FUNCTION: BFME2 0x00335D5B size=646 name=?init@LuaScriptEngine@@UAEXXZ evidence=N:ledger
+void LuaScriptEngine::init()
+{
+	InitializeInternalEvents();
+	if (m_luaStateShared == 0) {
+		m_luaStateShared = lua_open(256);
+		openLuaLibraries(m_luaStateShared);
+		lua_pushcclosure(m_luaStateShared, _ALERT, 0);
+		lua_setglobal(m_luaStateShared, "_ALERT");
+		lua_pushcclosure(m_luaStateShared, GetFrame, 0);
+		lua_setglobal(m_luaStateShared, "GetFrame");
+		lua_pushcclosure(m_luaStateShared, CurDrawableModelcondition, 0);
+		lua_setglobal(m_luaStateShared, "CurDrawableModelcondition");
+		lua_pushcclosure(m_luaStateShared, CurDrawableObjectStatus, 0);
+		lua_setglobal(m_luaStateShared, "CurDrawableObjectStatus");
+		lua_pushcclosure(m_luaStateShared, CurDrawableShowSubObject, 0);
+		lua_setglobal(m_luaStateShared, "CurDrawableShowSubObject");
+		lua_pushcclosure(m_luaStateShared, CurDrawableHideSubObject, 0);
+		lua_setglobal(m_luaStateShared, "CurDrawableHideSubObject");
+		lua_pushcclosure(m_luaStateShared, CurDrawableShowSubObjectPermanently, 0);
+		lua_setglobal(m_luaStateShared, "CurDrawableShowSubObjectPermanently");
+		lua_pushcclosure(m_luaStateShared, CurDrawableHideSubObjectPermanently, 0);
+		lua_setglobal(m_luaStateShared, "CurDrawableHideSubObjectPermanently");
+		lua_pushcclosure(m_luaStateShared, CurDrawableHideModule, 0);
+		lua_setglobal(m_luaStateShared, "CurDrawableHideModule");
+		lua_pushcclosure(m_luaStateShared, CurDrawableShowModule, 0);
+		lua_setglobal(m_luaStateShared, "CurDrawableShowModule");
+		lua_pushcclosure(m_luaStateShared, CurDrawablePrevAnimationState, 0);
+		lua_setglobal(m_luaStateShared, "CurDrawablePrevAnimationState");
+		lua_pushcclosure(m_luaStateShared, CurDrawablePrevAnimation, 0);
+		lua_setglobal(m_luaStateShared, "CurDrawablePrevAnimation");
+		lua_pushcclosure(m_luaStateShared, CurDrawableGetCurrentTargetDistance, 0);
+		lua_setglobal(m_luaStateShared, "CurDrawableGetCurrentTargetDistance");
+		lua_pushcclosure(m_luaStateShared, CurDrawableGetCurrentTargetHeight, 0);
+		lua_setglobal(m_luaStateShared, "CurDrawableGetCurrentTargetHeight");
+		lua_pushcclosure(m_luaStateShared, CurDrawableGetCurrentTargetBearing, 0);
+		lua_setglobal(m_luaStateShared, "CurDrawableGetCurrentTargetBearing");
+		lua_pushcclosure(m_luaStateShared, CurDrawablePrevAnimFraction, 0);
+		lua_setglobal(m_luaStateShared, "CurDrawablePrevAnimFraction");
+		lua_pushcclosure(m_luaStateShared, CurDrawableSetTransitionAnimState, 0);
+		lua_setglobal(m_luaStateShared, "CurDrawableSetTransitionAnimState");
+		lua_pushcclosure(m_luaStateShared, CurDrawableAllowToContinue, 0);
+		lua_setglobal(m_luaStateShared, "CurDrawableAllowToContinue");
+		lua_pushcclosure(m_luaStateShared, CurDrawablePlaySound, 0);
+		lua_setglobal(m_luaStateShared, "CurDrawablePlaySound");
+		lua_pushcclosure(m_luaStateShared, CurDrawableIsCurrentTargetKindof, 0);
+		lua_setglobal(m_luaStateShared, "CurDrawableIsCurrentTargetKindof");
+		lua_pushcclosure(m_luaStateShared, GetClientRandomNumberReal, 0);
+		lua_setglobal(m_luaStateShared, "GetClientRandomNumberReal");
+		lua_setlinehook(m_luaStateShared, bfmeHandleDeactivation574);
+	}
+}
 
 // FUNCTION: BFME2 0x00335FE1 size=122 name=?rva00335FE1@BfmeObjectEventDispatch@@QAEXPBVWeaponTemplateSetHead@@0PAX@Z evidence=?:placeholder
 
@@ -573,14 +668,19 @@ void LuaScriptEngine::DispatchEvent(Int eventIndex, Object *object, void *list)
 // FUNCTION: BFME2 0x003360F6 size=11 name=?rva003360F6@Rva00335C88@@QAEXXZ evidence=?:placeholder
 
 // FUNCTION: BFME2 0x003362FE size=310 name=?ObjectCountNearbyEnemies@@YAHPAUlua_State@@@Z evidence=N:ledger
+int ObjectCountNearbyEnemies(lua_State *state);
 
 // FUNCTION: BFME2 0x00336434 size=520 name=?ObjectBroadcastEventToEnemies@@YAHPAUlua_State@@@Z evidence=N:ledger
+int ObjectBroadcastEventToEnemies(lua_State *state);
 
 // FUNCTION: BFME2 0x0033663C size=365 name=?ObjectBroadcastEventToAllies@@YAHPAUlua_State@@@Z evidence=N:ledger
+int ObjectBroadcastEventToAllies(lua_State *state);
 
 // FUNCTION: BFME2 0x003367A9 size=420 name=?ObjectBroadcastEventToCivilians@@YAHPAUlua_State@@@Z evidence=N:ledger
+int ObjectBroadcastEventToCivilians(lua_State *state);
 
 // FUNCTION: BFME2 0x0033694D size=357 name=?ObjectBroadcastEventToUnits@@YAHPAUlua_State@@@Z evidence=N:ledger
+int ObjectBroadcastEventToUnits(lua_State *state);
 
 // FUNCTION: BFME2 0x00336B23 size=101 name=?rva00336B23@Rva00336B23@@QAEXPAXW4CommandSourceType@@@Z evidence=?:placeholder
 
@@ -593,8 +693,10 @@ void LuaScriptEngine::DispatchEvent(Int eventIndex, Object *object, void *list)
 // FUNCTION: BFME2 0x00336EB0 size=482 name=?rva002E9AA0ParseObjectStatusEvent@LuaScriptEngine@@QAEXPAVBfmeLexEAN@@@Z evidence=?:placeholder
 
 // FUNCTION: BFME2 0x00337092 size=153 name=?ObjectEnterFearState@@YAHPAUlua_State@@@Z evidence=N:ledger
+int ObjectEnterFearState(lua_State *state);
 
 // FUNCTION: BFME2 0x0033712B size=134 name=?ObjectEnterRampageState@@YAHPAUlua_State@@@Z evidence=N:ledger
+int ObjectEnterRampageState(lua_State *state);
 
 // FUNCTION: BFME2 0x003371F4 size=195 name=?ProcessEventsElement@LuaScriptEngine@@QAEXPAVBfmeLexEAN@@@Z evidence=N:ledger
 
@@ -698,5 +800,97 @@ void LuaScriptEngine::LoadXML(const char *filename, bool keepOpen)
 
 
 // FUNCTION: BFME2 0x00338317 size=1221 name=?rva00338317RegisterScriptFunctions@LuaScriptEngine@@QAEXXZ evidence=?:placeholder tier=B hypothesis:mm1-held-object-same-path
+void LuaScriptEngine::registerScriptFunctions()
+{
+	if (m_luaState == 0) {
+		m_luaState = lua_open(256);
+		openLuaLibraries(m_luaState);
+		lua_pushcclosure(m_luaState, _ALERT, 0);
+		lua_setglobal(m_luaState, "_ALERT");
+		lua_pushcclosure(m_luaState, GetFrame, 0);
+		lua_setglobal(m_luaState, "GetFrame");
+		lua_pushcclosure(m_luaState, EvaluateCondition, 0);
+		lua_setglobal(m_luaState, "EvaluateCondition");
+		lua_pushcclosure(m_luaState, ExecuteAction, 0);
+		lua_setglobal(m_luaState, "ExecuteAction");
+		lua_pushcclosure(m_luaState, LuaScriptEngine::ObjectDescription, 0);
+		lua_setglobal(m_luaState, "ObjectDescription");
+		lua_pushcclosure(m_luaState, ObjectSpy, 0);
+		lua_setglobal(m_luaState, "ObjectSpy");
+		lua_pushcclosure(m_luaState, ObjectDispatchEvent, 0);
+		lua_setglobal(m_luaState, "ObjectDispatchEvent");
+		lua_pushcclosure(m_luaState, ObjectBroadcastEventToEnemies, 0);
+		lua_setglobal(m_luaState, "ObjectBroadcastEventToEnemies");
+		lua_pushcclosure(m_luaState, ObjectBroadcastEventToAllies, 0);
+		lua_setglobal(m_luaState, "ObjectBroadcastEventToAllies");
+		lua_pushcclosure(m_luaState, ObjectBroadcastEventToCivilians, 0);
+		lua_setglobal(m_luaState, "ObjectBroadcastEventToCivilians");
+		lua_pushcclosure(m_luaState, ObjectBroadcastEventToUnits, 0);
+		lua_setglobal(m_luaState, "ObjectBroadcastEventToUnits");
+		lua_pushcclosure(m_luaState, LuaScriptEngine::HordeBroadcastEventToMembers, 0);
+		lua_setglobal(m_luaState, "HordeBroadcastEventToMembers");
+		lua_pushcclosure(m_luaState, ObjectTeamName, 0);
+		lua_setglobal(m_luaState, "ObjectTeamName");
+		lua_pushcclosure(m_luaState, ObjectPlayerSide, 0);
+		lua_setglobal(m_luaState, "ObjectPlayerSide");
+		lua_pushcclosure(m_luaState, ObjectCapturingObjectPlayerSide, 0);
+		lua_setglobal(m_luaState, "ObjectCapturingObjectPlayerSide");
+		lua_pushcclosure(m_luaState, ObjectTemplateName, 0);
+		lua_setglobal(m_luaState, "ObjectTemplateName");
+		lua_pushcclosure(m_luaState, ObjectTestModelCondition, 0);
+		lua_setglobal(m_luaState, "ObjectTestModelCondition");
+		lua_pushcclosure(m_luaState, ObjectTestCanSufferFear, 0);
+		lua_setglobal(m_luaState, "ObjectTestCanSufferFear");
+		lua_pushcclosure(m_luaState, ObjectCountNearbyEnemies, 0);
+		lua_setglobal(m_luaState, "ObjectCountNearbyEnemies");
+		lua_pushcclosure(m_luaState, ObjectEnterFearState, 0);
+		lua_setglobal(m_luaState, "ObjectEnterFearState");
+		lua_pushcclosure(m_luaState, ObjectEnterRunAwayPanicState, 0);
+		lua_setglobal(m_luaState, "ObjectEnterRunAwayPanicState");
+		lua_pushcclosure(m_luaState, ObjectEnterCowerState, 0);
+		lua_setglobal(m_luaState, "ObjectEnterCowerState");
+		lua_pushcclosure(m_luaState, ObjectEnterUncontrollableCowerState, 0);
+		lua_setglobal(m_luaState, "ObjectEnterUncontrollableCowerState");
+		lua_pushcclosure(m_luaState, ObjectEnterAlertState, 0);
+		lua_setglobal(m_luaState, "ObjectEnterAlertState");
+		lua_pushcclosure(m_luaState, ObjectEnterRampageState, 0);
+		lua_setglobal(m_luaState, "ObjectEnterRampageState");
+		lua_pushcclosure(m_luaState, ObjectPlaySound, 0);
+		lua_setglobal(m_luaState, "ObjectPlaySound");
+		lua_pushcclosure(m_luaState, ObjectSetChanting, 0);
+		lua_setglobal(m_luaState, "ObjectSetChanting");
+		lua_pushcclosure(m_luaState, ObjectSetFearFactor, 0);
+		lua_setglobal(m_luaState, "ObjectSetFearFactor");
+		lua_pushcclosure(m_luaState, ObjectSetEnragedState, 0);
+		lua_setglobal(m_luaState, "ObjectSetEnragedState");
+		lua_pushcclosure(m_luaState, ObjectDoSpecialPower, 0);
+		lua_setglobal(m_luaState, "ObjectDoSpecialPower");
+		lua_pushcclosure(m_luaState, ObjectCreateAndFireTempWeapon, 0);
+		lua_setglobal(m_luaState, "ObjectCreateAndFireTempWeapon");
+		lua_pushcclosure(m_luaState, ObjectHasUpgrade, 0);
+		lua_setglobal(m_luaState, "ObjectHasUpgrade");
+		lua_pushcclosure(m_luaState, ObjectGrantUpgrade, 0);
+		lua_setglobal(m_luaState, "ObjectGrantUpgrade");
+		lua_pushcclosure(m_luaState, ObjectRemoveUpgrade, 0);
+		lua_setglobal(m_luaState, "ObjectRemoveUpgrade");
+		lua_pushcclosure(m_luaState, ObjectSetDelayedDeath, 0);
+		lua_setglobal(m_luaState, "ObjectSetDelayedDeath");
+		lua_pushcclosure(m_luaState, ObjectHideSubObject, 0);
+		lua_setglobal(m_luaState, "ObjectHideSubObject");
+		lua_pushcclosure(m_luaState, ObjectHideSubObjectPermanently, 0);
+		lua_setglobal(m_luaState, "ObjectHideSubObjectPermanently");
+		lua_pushcclosure(m_luaState, ObjectSetGeometryActive, 0);
+		lua_setglobal(m_luaState, "ObjectSetGeometryActive");
+		lua_pushcclosure(m_luaState, ObjectChangeAllegianceFromNonPlayablePlayer, 0);
+		lua_setglobal(m_luaState, "ObjectChangeAllegianceFromNonPlayablePlayer");
+		lua_pushcclosure(m_luaState, GetRandomNumber, 0);
+		lua_setglobal(m_luaState, "GetRandomNumber");
+		lua_pushcclosure(m_luaState, ObjectForbidPlayerCommands, 0);
+		lua_setglobal(m_luaState, "ObjectForbidPlayerCommands");
+		lua_setlinehook(m_luaState, bfmeHandleDeactivation574);
+	}
+	LoadScripts("Data\\Scripts\\Scripts.lua");
+	LoadXML("Data\\Scripts\\ScriptEvents.xml", false);
+}
 
 // FUNCTION: BFME2 0x003387DC size=464 name=?rva003387DC@LuaScriptEngine@@QAEXABVAsciiString@@@Z evidence=?:placeholder tier=B hypothesis:mm1-held-object-same-path

@@ -129,6 +129,9 @@ public:
 	// whose first member is its AsciiString name): AIUpdateInterface::xfer 0x00267EDD looks its +0x220 record up again by name.
 	void *rva00337DEF(const AsciiString &name);
 	void LoadScripts(const char *filename);									// 0x003345BE
+	void registerScriptFunctions();
+	static int ObjectDescription(lua_State *state);
+	static int HordeBroadcastEventToMembers(lua_State *state);
 	static int ObjectModifyUpgrade(lua_State *state, bool grant);				// 0x003354D6
 
 	lua_State *m_luaState;						// 0x0C
