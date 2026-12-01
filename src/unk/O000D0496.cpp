@@ -7,7 +7,7 @@
 // Hypothesis rules: hypothesis:K, hypothesis:name:invented
 #include "Common/INI.h"
 #include "Common/INI/FieldParse.h"
-#include "Draft/W3DStreakDrawModuleData.h"
+#include "GameClient/W3DStreakDrawModuleData.h"
 // FUNCTION: BFME2 0x000D0469 size=45 name=?Rva000D0469Construct@@YAXPAUTreeKey00242F5E@@ABU1@@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
 // FUNCTION: BFME2 0x000D0496 size=38 name=?Rva000D0496UninitializedCopy@@YAPAUTreeKey00242F5E@@PBU1@0PAU1@ABU__false_type@_STL@@@Z evidence=?:placeholder tier=B hypothesis:K
 

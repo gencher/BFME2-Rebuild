@@ -7,6 +7,7 @@
 // Extents and edges are hypotheses; byte verification alone does not establish original TU boundaries.
 // Edges: left=rests-on:name right=no-edge-evidence; proof_first=false
 // Hypothesis rules: hypothesis:K, hypothesis:Z, hypothesis:cohesion, hypothesis:init-votes, hypothesis:padding
+#include "Common/Errors.h"
 #include "Common/Team.h"
 #include "Common/TeamFactory.h"
 #include "Common/NameKeyGenerator.h"
@@ -1933,6 +1934,39 @@ void TeamFactory::reset()
 // FUNCTION: BFME2 0x003A38E9 size=81 name=?rva003A38E9@Team@@QAEXABVAsciiString@@E@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x003A3B7E size=317 name=?createInactiveTeam@TeamFactory@@QAEPAVTeam@@ABVAsciiString@@0@Z evidence=N:ledger tier=A
+Team *TeamFactory::createInactiveTeam(const AsciiString &owner, const AsciiString &name)
+{
+	TeamPrototype *prototype = findTeamPrototype(owner, name);
+	if (prototype == NULL)
+		throw ERROR_BAD_ARG;
+
+	Team *team = NULL;
+	if (prototype->getIsSingleton())
+	{
+		team = prototype->getFirstItemIn_TeamInstanceList();
+		if (team)
+		{
+			if (prototype->getTemplateInfo()->m_executeActions)
+			{
+				AsciiString scopedName;
+				Script *script = TheScriptEngine->findScriptInScope(prototype->m_ownerName, prototype->getTemplateInfo()->m_productionCondition, &scopedName);
+				if (script)
+					TheScriptEngine->executeActionsInScope(scopedName, script->getAction(), script, &prototype->m_teamTemplate.m_productionCondition, NULL);
+			}
+			return team;
+		}
+	}
+
+	team = new Team(prototype, ++m_uniqueTeamID);
+	if (prototype->getTemplateInfo()->m_executeActions)
+	{
+		AsciiString scopedName;
+		Script *script = TheScriptEngine->findScriptInScope(prototype->m_ownerName, prototype->getTemplateInfo()->m_productionCondition, &scopedName);
+		if (script)
+			TheScriptEngine->executeActionsInScope(scopedName, script->getAction(), script, &prototype->m_teamTemplate.m_productionCondition, NULL);
+	}
+	return team;
+}
 
 // FUNCTION: BFME2 0x003A3CBB size=30 name=?createInstance@Rva003A3CBBOwner@@QAEPAVTeam@@ABVAsciiString@@0@Z evidence=?:placeholder tier=A
 Team *TeamFactory::createTeam(const AsciiString &owner, const AsciiString &name)

@@ -10,7 +10,7 @@
 #include "GameClient/W3DDynamicLight.h"
 #include "Common/INI.h"
 #include "Common/INI/FieldParse.h"
-#include "Draft/W3DLightDrawModuleData.h"
+#include "GameClient/W3DLightDrawModuleData.h"
 // FUNCTION: BFME2 0x000CF91D size=287 name=??0W3DLightDraw@@QAE@PAVThing@@PBVModuleData@@@Z evidence=N:ledger tier=B hypothesis:mm1-neighbour-class+shared-data
 // FUNCTION: BFME2 0x000CFA3C size=6 name=?name@W3DLightDraw@@QBEPBDXZ evidence=N:ledger tier=B hypothesis:cohesion
 const char *W3DLightDraw::GetSnapshotName() const
