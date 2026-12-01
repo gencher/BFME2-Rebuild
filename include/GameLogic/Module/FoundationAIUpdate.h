@@ -86,7 +86,8 @@ public:
 private:
 	void rva00455BDD(const ThingTemplate *tmpl, const Coord3D *position, Real angle);	// Clears the objects in the way
 	Bool rva00455C98(const ThingTemplate *tmpl, const Coord3D *position, Real angle, Player *owner);
-	void rva0045527A(ObjectID id);								// Sets m_28 and shows or hides the owner object
+protected:
+	void rva0045527A(ObjectID id);								// Sets m_28 and shows or hides the owner object (CastleBehavior::registerOwnedObject 0x003986EF calls it)
 protected:
 	virtual void loadPostProcess();
 };

@@ -11,6 +11,8 @@
 #include <list>
 
 class DataChunkOutput;
+class BuildListInfo;
+class PolygonalArea;
 
 class SidesList : public SubsystemInterface, public Snapshot
 {
@@ -45,6 +47,13 @@ public:
 	Int addSide(const Dict *d);					// 0x0032D076
 	void addTeam(const Dict *d) { m_teamRec.addTeam(d); }	// inline: callers call TeamsInfoRec::addTeam on +0xF44
 	Bool validateSides();						// 0x0032E02B
+	// The castle build lists (CastleBehavior 0x003993F2, 0x00399370 and the CastleToUnpackForFaction
+	// parser 0x0039981E call them; the map has address names): the index'th build list entry
+	// and the index'th polygon area recorded under a castle template's name key, false past the
+	// last; and the registration of a castle template's name.
+	Bool rva0032BD25(NameKeyType key, Int index, BuildListInfo *info);	// 0x0032BD25
+	Bool rva0032BD64(NameKeyType key, Int index, PolygonalArea *area);	// 0x0032BD64
+	void rva0032C2FF(const AsciiString &templateName);					// 0x0032C2FF
 
 private:
 	virtual void loadPostProcess() {}			// Snapshot slot 1: bare ret at 0x000B3FD0.

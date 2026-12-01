@@ -29,6 +29,7 @@ class EntEnragedUpdate : public UpdateModule
 public:
 	EntEnragedUpdate(Thing *thing, const ModuleData *moduleData);
 	static Module *friend_newModuleInstance(Thing *thing, const ModuleData *moduleData);
+	void rva004B239A(UnsignedByte a, UnsignedByte b);	// 0x004B239A (CastleBehavior::releaseCrew 0x00397D0A passes 1, 1)
 	virtual NameKeyType getModuleNameKey() const;
 	virtual const char *GetSnapshotName() const;
 	virtual void xfer(Xfer *xfer);
