@@ -2760,6 +2760,26 @@
       "after": "InGameUI.cpp 0x0029B16A MATCH"
     },
     {
+      "id": "ingameui-particlecursorburst-dtor-fold",
+      "rva": "0x0029D7C2",
+      "op": "add_name",
+      "name": "??1ParticleCursorBurst@InGameUI@@QAE@XZ",
+      "change": "add accepted name to ICF fold F0029D7C2 (add ecx,4; jmp AsciiString::releaseBuffer): the implicit destructor of InGameUI's particle cursor burst record (an unsigned frame, then the Anim2D template name), which InGameUI.cpp emits",
+      "pin": {
+        "size": 8,
+        "role": "icf_fold",
+        "name": "??1CameraMarker@@QAE@XZ",
+        "fold_group": "F0029D7C2"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "InGameUI::ParticleCursor::addBursts 0x002A4646 builds the record on the stack (frame at ebp-0x18, name at ebp-0x14) and pushes it on the list at +0x30 of the particle cursor; its unwind state 1 (FuncInfo 0x00D1C634) destroys the record through 0x0029D7C2, and list::clear 0x002934A8, which ParticleCursor::setVariables 0x002A1B1D calls on that list, destroys each node's record through the same address. The compiled implicit destructor is byte-identical: add ecx,4; jmp 0x00036410.",
+        "verified": "verify_tu mac/cr4 InGameUI.cpp --base 9889aec72 --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "InGameUI.cpp 0x002A4646, 0x002A4A0C WRONG_REFERENCE (inconsistent relocation binding for ??1ParticleCursorBurst@InGameUI@@QAE@XZ)",
+      "after": "InGameUI.cpp 0x002A4646, 0x002A4A0C MATCH"
+    },
+    {
       "id": "ingameui-namedtimermap-construct",
       "rva": "0x0029FC87",
       "op": "add_name",
@@ -2777,6 +2797,25 @@
       },
       "before": "InGameUI.cpp 0x002A5A50 WRONG_REFERENCE (inconsistent relocation binding for the pair _Construct)",
       "after": "InGameUI.cpp 0x002A5A50 MATCH"
+    },
+    {
+      "id": "ingameui-particlecursorburst-list-push-front",
+      "rva": "0x002A3F93",
+      "op": "add_name",
+      "name": "?push_front@?$list@UParticleCursorBurst@InGameUI@@V?$allocator@UParticleCursorBurst@InGameUI@@@_STL@@@_STL@@QAEXABUParticleCursorBurst@InGameUI@@@Z",
+      "change": "add accepted name: TreeKey00242F5E is the stand-in for InGameUI's particle cursor burst record (an unsigned client frame at +0, the Anim2D template name at +4); this is list<record>::push_front, which InGameUI.cpp emits",
+      "pin": {
+        "size": 28,
+        "role": "comdat",
+        "name": "?push_front@?$list@UTreeKey00242F5E@@V?$allocator@UTreeKey00242F5E@@@_STL@@@_STL@@QAEXABUTreeKey00242F5E@@@Z"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "ParticleCursor::addBursts 0x002A4646 calls 0x002A3F93 with the list at +0x30 of the particle cursor and its stack record; 0x002A3F93 passes begin() to insert 0x002A1BC6; the compiled instance is byte-identical apart from its references to the same chain.",
+        "verified": "verify_tu mac/cr4 InGameUI.cpp --base 9889aec72 --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "InGameUI.cpp 0x002A4646, 0x002A4A0C WRONG_REFERENCE (inconsistent relocation binding inside the burst list chain)",
+      "after": "InGameUI.cpp 0x002A4646, 0x002A4A0C MATCH"
     },
     {
       "id": "ingameui-setnamedtimeroffsety",

@@ -570,6 +570,18 @@ WindowMsgHandledType IdleWorkerSystem(GameWindow *window, unsigned int msg, unsi
 }
 
 // FUNCTION: BFME2 0x0029B132 size=56 name=?rva0029B132@Rva0029B132@@QAEPAV1@XZ evidence=?:placeholder tier=A
+InGameUI::CursorParticle::CursorParticle()
+{
+	m_anim = NULL;
+	m_position.x = 0.0f;
+	m_position.y = 0.0f;
+	m_expireFrame = 0;
+	m_velocity.x = 0.0f;
+	m_velocity.y = 0.0f;
+	m_drag = 1.0f;
+	m_options = 0;
+	m_size = 32;
+}
 
 // FUNCTION: BFME2 0x0029B16A size=18 name=?setMissionHelpText@Rva0029B16A@@QAEXHH@Z evidence=?:placeholder tier=A
 void InGameUI::setMissionHelpText(const UnicodeString &text, int duration)
@@ -1244,8 +1256,90 @@ FloatingTextData::~FloatingTextData()
 }
 
 // FUNCTION: BFME2 0x0029D3FB size=83 name=?rva0029D3FB@Rva0029D3FB@@QAEXXZ evidence=?:placeholder tier=A
+void InGameUI::clearWorldAnimations()
+{
+	WorldAnimationData *wad;
+	_STL::list<WorldAnimationData *>::iterator it = m_worldAnimationList.begin();
+	while (it != m_worldAnimationList.end())
+	{
+		wad = *it;
+		if (wad)
+		{
+			::delete wad->m_anim;
+			::delete wad;
+		}
+		it = m_worldAnimationList.erase(it);
+	}
+}
 
 // FUNCTION: BFME2 0x0029D44E size=452 name=?updateAndDrawWorldAnimations@InGameUI@@IAEXXZ evidence=N:ledger tier=A
+void InGameUI::updateAndDrawWorldAnimations()
+{
+	WorldAnimationData *wad;
+
+	// go through all animations
+	for (_STL::list<WorldAnimationData *>::iterator it = m_worldAnimationList.begin(); it != m_worldAnimationList.end(); /*empty*/)
+	{
+		wad = *it;
+
+		// update portion ... only when the game is in motion
+		if (TheGameLogic->isGamePaused() == FALSE)
+		{
+			// see if it's time to expire this animation
+			if (TheGameLogic->getFrame() >= wad->m_expireFrame ||
+				((wad->m_options & WORLD_ANIM_PLAY_ONCE_AND_DESTROY) && (wad->m_anim->getStatus() & ANIM_2D_STATUS_COMPLETE)))
+			{
+				::delete wad->m_anim;
+				::delete wad;
+				it = m_worldAnimationList.erase(it);
+				continue;
+			}
+
+			// update the Z value
+			if (wad->m_zRisePerSecond)
+				wad->m_worldPos.z += wad->m_zRisePerSecond / BfmeLogicFramesPerSecond;
+		}
+
+		// don't draw where the local player can't see
+		Int playerIndex = ThePlayerList->getLocalPlayer()->getPlayerIndex();
+		if (TheShroudManager->getShroudStatusForPlayer(playerIndex, &wad->m_worldPos) != CELLSHROUD_CLEAR)
+		{
+			++it;
+			continue;
+		}
+
+		// fade out as it nears its expire frame
+		if (wad->m_options & WORLD_ANIM_FADE_ON_EXPIRE)
+		{
+			UnsignedInt framesTillExpire = wad->m_expireFrame - TheGameLogic->getFrame();
+			if (framesTillExpire < FRAMES_BEFORE_EXPIRE_TO_FADE)
+			{
+				Real alpha = (Real)framesTillExpire / (Real)FRAMES_BEFORE_EXPIRE_TO_FADE;
+				wad->m_anim->setAlpha(alpha);
+			}
+		}
+
+		// project the point to screen space
+		ICoord2D screen;
+		if (TheTacticalView->worldToScreenTriReturn(&wad->m_worldPos, &screen) == 0)
+		{
+			UnsignedInt width = wad->m_anim->getCurrentFrameWidth();
+			UnsignedInt height = wad->m_anim->getCurrentFrameHeight();
+
+			// scale the width and height given the camera zoom level
+			Real zoomScale = TheTacticalView->getMaxZoom() / TheTacticalView->getZoom();
+			width *= zoomScale;
+			height *= zoomScale;
+
+			// draw the image centered at the location
+			screen.x -= width / 2;
+			screen.y -= height / 2;
+			wad->m_anim->draw(screen.x, screen.y, width, height);
+		}
+
+		++it;
+	}
+}
 
 // FUNCTION: BFME2 0x0029D612 size=61 name=?findIdleWorker@InGameUI@@EAEPAVObject@@PAV2@@Z evidence=N:ledger tier=A
 Object *InGameUI::findIdleWorker(Object *obj)
@@ -1335,6 +1429,21 @@ void InGameUI::resetIdleWorker()
 }
 
 // FUNCTION: BFME2 0x0029D7CA size=83 name=?rva0029D7CA@Rva0029D7CA@@QAEXXZ evidence=?:placeholder tier=A
+void InGameUI::clearCursorParticles()
+{
+	CursorParticle *particle;
+	_STL::list<CursorParticle *>::iterator it = m_cursorParticles.begin();
+	while (it != m_cursorParticles.end())
+	{
+		particle = *it;
+		if (particle)
+		{
+			::delete particle->m_anim;
+			::delete particle;
+		}
+		it = m_cursorParticles.erase(it);
+	}
+}
 
 // FUNCTION: BFME2 0x0029D844 size=130 name=?rva0029D844@Rva0029D844@@QAE?AVRva0043FC20@@XZ evidence=?:placeholder tier=A
 HelpBoxFontDesc InGameUI::getHelpBoxCostFont()
@@ -2002,6 +2111,15 @@ void InGameUI::update()
 }
 
 // FUNCTION: BFME2 0x002A1B1D size=54 name=?rva002A1B1D@Rva002A1B1D@@QAEXPBURva002A1B1DChunk@@000@Z evidence=?:placeholder tier=A
+void InGameUI::ParticleCursor::setVariables(const GameClientRandomVariable *particleLife, const GameClientRandomVariable *systemLife,
+	const GameClientRandomVariable *driftVelX, const GameClientRandomVariable *driftVelY)
+{
+	m_systemLife = *systemLife;
+	m_particleLife = *particleLife;
+	m_driftVelX = *driftVelX;
+	m_driftVelY = *driftVelY;
+	m_pendingBursts.clear();
+}
 
 // FUNCTION: BFME2 0x002A1B6F size=26 name=?append@Rva002A1B6FNativeList@@QAEXABQAX@Z evidence=?:placeholder tier=A
 
@@ -2168,6 +2286,17 @@ void InGameUI::removeNamedTimer(const AsciiString &timerName)
 // FUNCTION: BFME2 0x002A4523 size=270 name=?parseNamedRadiusDecalTemplate@InGameUI@@SAXPAVINI@@PAX1PBX@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x002A4646 size=201 name=?rva002A4646@Rva002A4646BurstRecord@@QAEXVAsciiString@@I@Z evidence=?:placeholder tier=A
+void InGameUI::ParticleCursor::addBursts(AsciiString anim2DName, UnsignedInt burstCount)
+{
+	Int count = (Int)(TheWritableGlobalData->m_particleCursorBurstFactor.getValue() * burstCount + 0.5f);
+	for (Int i = 0; i < count; ++i)
+	{
+		ParticleCursorBurst burst;
+		burst.m_frame = (UnsignedInt)(TheGameClient->getFrame() + m_systemLife.getValue());
+		burst.m_anim2DName = anim2DName;
+		m_pendingBursts.push_front(burst);
+	}
+}
 
 // FUNCTION: BFME2 0x002A470F size=164 name=?rva002A470F@InGameUI@@QAEXPAVThingTemplate@@PBUICoord2D@@URGBColor@@@Z evidence=?:placeholder tier=A
 
@@ -2197,6 +2326,12 @@ bool InGameUI::removeSuperweapon(int playerIndex, const AsciiString &powerName, 
 }
 
 // FUNCTION: BFME2 0x002A4A0C size=92 name=?rva002A4A0C@InGameUI@@QAEXVAsciiString@@IPBURva002A1B1DChunk@@111@Z evidence=?:placeholder tier=A
+void InGameUI::rva002A4A0C(AsciiString anim2DName, UnsignedInt burstCount, const GameClientRandomVariable *particleLife,
+	const GameClientRandomVariable *systemLife, const GameClientRandomVariable *driftVelX, const GameClientRandomVariable *driftVelY)
+{
+	m_particleCursor.setVariables(particleLife, systemLife, driftVelX, driftVelY);
+	m_particleCursor.addBursts(anim2DName, burstCount);
+}
 
 // FUNCTION: BFME2 0x002A4A68 size=404 name=?rva002A4A68@InGameUI@@QAEXXZ evidence=?:placeholder tier=A
 
