@@ -3622,6 +3622,25 @@
       },
       "before": "0x00373096 WRONG_REFERENCE (vtable slot 1 expected 0x00372DA6 name, retail 0x00497805)",
       "after": "0x00373096 MATCH"
+    },
+    {
+      "id": "mineshaftportalbehaviour-addarrivingobject-typed",
+      "rva": "0x003734A4",
+      "op": "add_name",
+      "name": "?addArrivingObject@MineshaftPortalBehaviour@@QAEXPAVObject@@@Z",
+      "change": "add accepted name: the ledger spells the parameter as void*; the body reads ObjectID at +0x74 of the argument (Object::m_id) and push_backs it onto the vector at +0x28, so the parameter is an Object*",
+      "pin": {
+        "size": 28,
+        "role": "owned",
+        "name": "?addArrivingObject@MineshaftPortalBehaviour@@QAEXPAX@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "`mov eax,[ebp+8]; mov eax,[eax+0x74]; mov [ebp+8],eax; lea eax,[ebp+8]; push eax; add ecx,0x28; call push_back(0x006E01C6)`; Object +0x74 is m_id (include/GameLogic/Object.h)",
+        "verified": "verify_tu laptop/t5 MineshaftPortalBehaviour.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --why"
+      },
+      "before": "0x003734A4 MISNAMED",
+      "after": "0x003734A4 MATCH or PARTIAL (see push_back reference)"
     }
   ]
 }

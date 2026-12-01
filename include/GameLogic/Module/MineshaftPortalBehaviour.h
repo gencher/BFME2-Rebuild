@@ -45,7 +45,7 @@ public:
 
 protected:
 	virtual const char *GetSnapshotName() const;
-	virtual void loadPostProcess() { UpdateModule::loadPostProcess(); }
+	virtual void loadPostProcess();	// the shared forwarding thunk in retail
 
 public:
 	_STL::vector<ObjectID> m_pending;              // +0x28
