@@ -9,9 +9,34 @@
 #include "GameLogic/AIGroup.h"
 #include "GameLogic/GameLogic.h"
 #include "GameLogic/Object.h"
+#include "GameLogic/ScriptEngine.h"
+#include "Common/GlobalData.h"
+#include "GameClient/Shell.h"
 // FUNCTION: BFME2 0x00376E92 size=466 name=?clearGameData@GameLogic@@QAEX_N0@Z evidence=N:ledger tier=B hypothesis:Z
 
 // FUNCTION: BFME2 0x00377064 size=168 name=?rva00377064@Rva00377064@@QAEXHHH@Z evidence=?:placeholder tier=B hypothesis:Z
+void GameLogic::prepareNewGame(Int gameMode, GameDifficulty diff, Int rankPoints)
+{
+	TheScriptEngine->set(1);
+	TheGameLogic->m_unk0xA4 = diff;
+	TheGameLogic->m_gameMode = gameMode;
+	if (!TheWritableGlobalData->m_pendingFile.isEmpty())
+	{
+		TheWritableGlobalData->m_mapName = TheWritableGlobalData->m_pendingFile;
+		TheWritableGlobalData->m_pendingFile.clear();
+	}
+
+	m_unk0x94 = rankPoints;
+
+	// If we're about to start a game, hide the shell.
+	if (TheGameLogic->m_gameMode != 4)
+		TheShell->rva0035BF4C(true);
+
+	m_unk0xA8 = FALSE;
+	if (TheGameLogic->m_unk0x114 == 3)
+		TheGameLogic->clear();
+}
+
 
 // FUNCTION: BFME2 0x0037710C size=14 name=?rva0037710C@Object@@QAEXW4ObjectStatusTypes@@@Z evidence=?:placeholder tier=B hypothesis:Z
 
