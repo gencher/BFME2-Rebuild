@@ -32,6 +32,8 @@ class Rva003427DD;	// the map's spelling of the DamageInfo record aiGoProne take
 enum GUICommandType;
 enum WeaponSlotType;
 enum WeaponSetType;
+enum ModelConditionFlagType;
+class UpgradeTemplate;
 class Coord3D;
 class Coord2D;
 class Player;
@@ -46,12 +48,40 @@ enum GuardMode
 	GUARDMODE_GUARD_FLYING_UNITS_ONLY
 };
 
+// The move order groupMoveToPosition 0x00372571 carries (0x20 bytes, built on the caller's stack). Its callers
+// (rva00372BB9 0x00372BB9, groupGatherAndMoveInFormationToPosition 0x00372C22) fill every field in place (no
+// constructor call); formation -1 is no formation. groupMoveToPosition tests +0x0C (enter it with command 0x42, and removeInvalidObjectsFromGroup
+// keeps only members its contain accepts), +0x04 (append a waypoint), +0x08 (ignoreObstacle), +0x10 (the facing the
+// *AndFaceDirection commands read), +0x14/+0x18 (the formation and owner FormationAssistant is asked for) and +0x1C.
+struct GroupMoveParms
+{
+	const Coord3D *m_pos;					// +0x00
+	Bool m_addWaypoint;						// +0x04
+	Object *m_ignoreObject;					// +0x08
+	Object *m_target;						// +0x0C
+	const Real *m_facing;					// +0x10
+	Int m_formation;						// +0x14
+	Player *m_player;						// +0x18
+	Bool m_attackMove;						// +0x1C
+};
+// SIZE 0x20
+typedef char GroupMoveParmsSizeCheck[sizeof(GroupMoveParms) == 0x20 ? 1 : -1];
+
+// groupDoSpecialPowerAtObject 0x0036E658 keeps the members sorted by their estimated 2D distance to the target in
+// a list of these (8 bytes: the object at +0, the distance at +4, read at node +0x0C).
+struct GroupMemberDistance
+{
+	Object *m_object;						// +0x00
+	Real m_distance;						// +0x04
+};
+
 class AIGroup : public Snapshot
 {
 public:
 	Bool isIdle() const;								// 0x0036DF4D: every living member with an AI is idle
 	const _STL::vector<ObjectID> &getAllIDs() const;				// 0x0036F710: rebuilds the +0x30 vector from the members' object IDs and returns it (Zero Hour's AIGroup::getAllIDs)
 	static void rotateOffset(const Coord3D *from, const Coord3D *to, Coord2D *offset);	// 0x0036CBF9
+	static void computeIndividualDestination(Coord3D *dest, const Coord3D *groupDest, Object *obj, const Coord3D *center, const Real *facing, Int mode);	// 0x0036CC94 (Zero Hour's name)
 	Real getSpeed();								// 0x0036E333: recomputes the group speed first when the group is dirty
 	void add(Object *obj);							// 0x0036E5F1: joins the group when the object has an AI or is a structure or always selectable
 	Bool remove(Object *obj);				// 0x0036CF07 (Object::leaveGroup calls it)
@@ -101,7 +131,7 @@ public:
 	void groupGuardObject(Object *target, Int guardMode, CommandSourceType cmdSource);	// 0x00370410
 	void groupGuardPosition(const Coord3D *pos, GuardMode mode, CommandSourceType cmdSource);	// 0x003703CF
 	void groupEnter(Object *target, CommandSourceType cmdSource);	// 0x00370198
-	void rva00372BB9(const void *target, Int cmdSource);	// 0x00372BB9 (the map's placeholder: the target object and the command source)
+	void rva00372BB9(Object *target, Int cmdSource);	// 0x00372BB9 (the map's name): moves the group to the target's contain entry point (its slot 86) to enter it; the second argument is not read
 	void groupFollowWaypointPath(const Waypoint *way, CommandSourceType cmdSource, Int mode);	// 0x0036F9FE: mode 0 each member's aiFollowWaypointPath, 1 its aiAttackFollowWaypointPath with no shot limit
 	void groupFollowWaypointPathAsTeam(const Waypoint *way, CommandSourceType cmdSource, Int mode);	// 0x0036FAF8: clears each member's Object +0x410, then mode 0 aiFollowWaypointPathAsTeam, 1 aiAttackFollowWaypointPathAsTeam
 	void groupFollowWaypointPathInFormation(const Waypoint *way, CommandSourceType cmdSource, Int mode);	// 0x0036FB57: forms the group up first (createFormation 0x005494A0), then each member follows the path (ScriptActions::doTeamFollowWaypoints 0x003BF39F calls it with mode 0, doTeamAttackMoveFollowWaypoints 0x003BF4CF with mode 1; map: ?rva0036FB57@AIGroup@@QAEXPBVWaypoint@@W4CommandSourceType@@H@Z, placeholder)
@@ -118,11 +148,36 @@ public:
 	Bool rva0036E0B6() const;	// 0x0036E0B6 (the map's name): true when any member's AI has its flag at +0x3CA set
 	Bool rva0036E0E3();			// 0x0036E0E3 (the map's name): true when every member is effectively dead (an empty group is true)
 	void setMembersWaiting(Bool waiting);	// 0x0036E2E2: setWaiting on the script tracker of every member that has an AI
+	Int getCount();							// 0x0036E346 (Zero Hour's name): the member count (AIFollowWaypointPathState::update, GroupOrder's constructor)
+	void groupSell(CommandSourceType cmdSource);	// 0x0036DC46 (Zero Hour's name and body: advance, then TheBuildAssistant->sellObject)
+	void rva0036DC1D(ModelConditionFlagType flag, UnsignedInt frames);	// 0x0036DC1D (the map's name): setSpecialModelConditionState on every member
+	void rva0036D805(CommandSourceType cmdSource);	// 0x0036D805 (the map's name): every member's contain slot 34 (the dispatcher passes CMD_FROM_PLAYER after releasing temporary weapon locks)
+	void rva0036D837(CommandSourceType cmdSource);	// 0x0036D837 (the map's name): every member's contain slot 35, as 0x0036D805
+	void rva0036DC6F(Object *victim, CommandSourceType cmdSource);	// 0x0036DC6F (the map's name): the first member's bloodthirsty interface sacrifices toward the victim
+	void cancelUpgrade(const UpgradeTemplate *upgrade);	// 0x0036DF14: every member's production queue cancels the upgrade (ProductionUpdateInterface slot 4; queueUpgrade's twin in the dispatcher)
+	void cohereMoveSpeed();					// 0x0036DF92: caps every moving member's locomotor at the slowest member's speed while it has no victim
+	void rva0036DDCD(Int value);			// 0x0036DDCD (the map's name): every member's Object 0x0028C20F with the value
+	void doReviveCommandButton(Int index, CommandSourceType cmdSource);	// 0x0036E22F (the map's placeholder BfmeHostABG::bfmeVisitABG): the first member with a controlling player does its index-th REVIVE button
 	void releaseWeaponLockForGroup(WeaponLockType lock);
 	// Zero Hour's inline forwarder: ScriptActions 0x003C3B7D calls the private 0x0036FD64 straight from the script row (its false is the first pushed argument).
 	void groupAttackObject(Object *victim, Int maxShotsToFire, CommandSourceType cmdSource) { groupAttackObjectPrivate(false, victim, maxShotsToFire, cmdSource); }
 	void groupForceAttackObject(Object *victim, Int maxShotsToFire, CommandSourceType cmdSource);
 	void groupAttackMoveToPosition(const Coord3D *pos, Int maxShotsToFire, CommandSourceType cmdSource);	// 0x00372B09
+	void groupScatter(CommandSourceType cmdSource);	// 0x0036F757 (Zero Hour's name and body)
+	void groupRotateFiringarc(const Coord3D *pos, CommandSourceType cmdSource);	// 0x003706C8: each member with an AI faces the position (command 0x50)
+	Bool removeInvalidObjectsFromGroup(GroupMoveParms *parms);	// 0x0036D7A6: with a target, members its contain refuses leave the group (false when the group was destroyed)
+	Bool groupDoSpecialPower(UnsignedInt specialPowerID, UnsignedInt commandOptions, CommandSourceType cmdSource);	// 0x0036D869 (Zero Hour's name): the highest-ranked hero uses it, else every member that can
+	Bool groupDoSpecialPowerAtLocation(UnsignedInt specialPowerID, const Coord3D *location, const Object *objectInWay, UnsignedInt commandOptions, CommandSourceType cmdSource);	// 0x0036DA02 (Zero Hour's name)
+	void groupDoSpecialPowerAtObject(UnsignedInt specialPowerID, Object *target, UnsignedInt commandOptions, CommandSourceType cmdSource);	// 0x0036E658 (Zero Hour's name)
+	void queueUpgrade(const UpgradeTemplate *upgrade);	// 0x0036DE89 (Zero Hour's name)
+	void groupOverrideSpecialPowerDestination(SpecialPowerType spType, const Coord3D *loc, CommandSourceType cmdSource);	// 0x0036E1F7 (Zero Hour's name and body)
+	Bool computeGroundPath(const Coord3D *pos, CommandSourceType cmdSource);	// 0x0036D3A3 (Zero Hour's friend_computeGroundPath)
+	void moveFormationToPos(const Coord3D *pos, CommandSourceType cmdSource, Int mode, Bool flag, Bool flag2);	// 0x00371166
+	Bool privateGatherAndMoveInFormationToPosition(const Coord3D *pos, CommandSourceType cmdSource, Int mode, Object *ignoreObject, Bool flag);	// 0x003724B8
+	void groupMoveInFormationToPosition(const Coord3D *pos, CommandSourceType cmdSource, Bool flag, Bool flag2);	// 0x00372541: forms up in place (no ground path) and moves (ArmyPlacer 0x0037FAC6)
+	void groupMoveToPosition(GroupMoveParms *parms, CommandSourceType cmdSource);	// 0x00372571
+	void groupGatherAndMoveInFormationToPosition(const Coord3D *pos, CommandSourceType cmdSource, Object *ignoreObject, Bool flag);	// 0x00372C22
+	void groupGatherAndAttackInFormationToPosition(const Coord3D *pos, CommandSourceType cmdSource, Object *ignoreObject, Bool flag);	// 0x00372C74
 
 protected:
 	friend class AI;

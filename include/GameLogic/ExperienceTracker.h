@@ -30,6 +30,7 @@
 
 class ThingTemplate;
 class Xfer;
+struct ExperienceLevelHandle;
 
 class ExperienceTracker : public Snapshot
 {
@@ -47,6 +48,7 @@ public:
 	void rva0039B3D1(Real amount, Bool flag);	// 0x0039B3D1 (map: ?rva0039B3D1@ExperienceTracker@@QAEXM_N@Z; follows the +0x38 owner chain first)	// 0x0039B315 (map: ?rva0039B315@ExperienceTracker@@QAEXM_N000@Z; grants experience)
 	void rva0039B2C7(Int levels, Bool flag);	// the map's placeholder name: HordeContain gives a new banner carrier the horde's level difference through it
 	void reset();												// 0x0039B548 (placeholder-owned row in ExperienceTracker.cpp; ActiveBody 0x004BDA67 calls it): clears the level, the experience and the scalar
+	ExperienceLevelHandle getCurrentLevelHandle() const;					// 0x0039AC0C (descriptive; the map holds a placeholder): TheExperienceLevelSystem's FindCurrentLevel for this tracker
 	void resetCurrentLevel();											// 0x0039AD45 (descriptive; the map holds a placeholder): clears +0x08 and +0x0C
 
 protected:

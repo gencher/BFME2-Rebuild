@@ -983,7 +983,7 @@ void *Object::rva0028BD3A() const
 }
 
 // FUNCTION: BFME2 0x0028BD5D size=53 name=?rva0028BD5D@Object@@QBEPAXH@Z evidence=?:placeholder tier=A
-void *Object::rva0028BD5D(int type) const
+SpecialPowerUpdateInterface *Object::rva0028BD5D(int type) const
 {
 	for (BehaviorModule **u = m_behaviors; *u; ++u)
 	{

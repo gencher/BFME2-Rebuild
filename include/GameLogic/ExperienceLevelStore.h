@@ -67,4 +67,7 @@ protected:
 	ExperienceScalarTable *m_defaultScalarTable;		// 0x20
 };
 
+// GameEngine::init creates it under the subsystem name "TheExperienceLevelSystem" (the data ledger types it ExperienceLevelSystem).
+extern ExperienceLevelStore *TheExperienceLevelSystem;
+
 #endif
