@@ -588,6 +588,8 @@ public:
 	// or obstacle cell, and no other unit present or with its goal there (for a heavy melee hitter, no other heavy
 	// melee hitter that is both).
 	Bool rva002ED313(Object *obj);
+	// (map placeholder name) whether the two positions fall in the same cell for obj's footprint.
+	Bool rva002EE49B(Object *obj, Coord3D a, Coord3D b);
 	Bool queueForPath(ObjectID);	// 0x002ebd31 N:ledger
 	Bool QueueForCollisionResponsePath(ObjectID);	// 0x002ebd65 N:ledger
 	Int _GetOverlapUnits(Object *, const Coord3D *, Int *);	// 0x002ec8c3 N:ledger

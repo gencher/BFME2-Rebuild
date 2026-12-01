@@ -2139,6 +2139,34 @@ PathfindCell *Pathfinder::peekOpenList()
 }
 
 // FUNCTION: BFME2 0x002F06A3 size=338 name=?IsValidHordeMemberRegularMovement@Pathfinder@@QAE_NPAVObject@@PBVCoord3D@@11@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+// Whether a horde member may make the regular move from -> to: always within one cell; otherwise its cell at to must
+// pass its movement check; a move between layers fails when only the start cell connects to the end cell's
+// layer, and a move from the ground or a wall layer must end on layer 16.
+Bool Pathfinder::IsValidHordeMemberRegularMovement(Object *obj, const Coord3D *from, const Coord3D *to, const Coord3D *goal)
+{
+	if (rva002EE49B(obj, *to, *goal))
+		return true;
+	Int slopeLimit = obj->getTemplate()->m_slopeLimitIndex;
+	Bool canPathThroughGates = obj->getTemplate()->m_canPathThroughGates;
+	AIUpdateInterface *ai = obj->getAI();
+	PathfindMoveCheck check(&ai->m_locomotorSet, !canPathThroughGates, slopeLimit - 1, obj->rva0028AFBB());
+	PathfindLayerEnum toLayer = TheTerrainLogic->getLayerForDestination(obj, to);
+	ICoord2D cell;
+	worldToCellForObject(&cell, obj, to);
+	PathfindCell *toCell = getCell(toLayer, cell.x, cell.y);
+	if (!validMovementPosition(&check, toCell))
+		return false;
+	PathfindLayerEnum fromLayer = TheTerrainLogic->getLayerForDestination(obj, from);
+	if (fromLayer == toLayer)
+		return true;
+	worldToCellForObject(&cell, obj, from);
+	PathfindCell *fromCell = getCell(fromLayer, cell.x, cell.y);
+	if (toCell->getConnectLayer() != fromCell->getLayer() && fromCell->getConnectLayer() == toCell->getLayer())
+		return false;
+	if ((fromLayer == LAYER_GROUND || (fromLayer != 16 && isWallLayer(fromLayer))) && toLayer != 16)
+		return false;
+	return true;
+}
 
 // FUNCTION: BFME2 0x002F07F5 size=637 name=?rva002F07F5@Pathfinder@@QAE_NPAVObject@@PBVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
