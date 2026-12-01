@@ -658,6 +658,10 @@ public:
 	Bool rva002F57E6(Object *obj, const LocomotorSet &locomotorSet, Bool isHuman, Int cellX, Int cellY, PathfindLayerEnum layer, Int radius, Bool center, Coord3D *dest, Real originalZ, Int *allyCount);
 	Bool rva002E9EA7(Object *obj, Int cellX, Int cellY, PathfindLayerEnum layer, Int radius, Bool center, Int *allyCount);	// (map placeholder name) a destination test with the allies in the way counted
 	Int CheckPathCost(Object *, const LocomotorSet &, const Coord3D *, const Coord3D *);	// 0x002f5c7a N:ledger
+	// The extra cost of stepping from parentCell onto the cell at newCellCoord for obj's footprint (radius, and the
+	// radius plus one for a centred footprint); the ledger spells the coordinates as a placeholder struct.
+	Int CalcExtraCosts(Object *obj, PathfindCell *parentCell, ICoord2D *newCellCoord, Int radius, Int radiusHigh, Bool checkUnits);
+	Int CalcCollisionFreeExtraCosts(Object *obj, PathfindCell *parentCell, ICoord2D *newCellCoord, PathfindLayerEnum layer, Int radius, Int radiusHigh, Bool checkUnits);
 	Path * GetHordeUnitPath(Object *, const Coord3D *);	// 0x002f6075 N:ledger
 	Int MoveAlliesAwayFromDestination(Object *, const Coord3D *, const Coord3D *);	// 0x002f714b N:ledger
 	Int ExamineNeighboringCellsForSidewaysAttack(PathfindCell *, const ICoord2D *, Int, const LocomotorSet &, Bool, Bool, Int, ICoord2D *, Object *, Int);	// 0x002f8b00 N:ledger

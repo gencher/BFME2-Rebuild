@@ -1686,8 +1686,169 @@ Bool Pathfinder::QueueForCollisionResponsePath(ObjectID requester)
 // FUNCTION: BFME2 0x002EBD99 size=187 name=?Rva002EBD99@@YAXPAVObject@@PBURGBColor00271779@@@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002EBE54 size=590 name=?CalcExtraCosts@Pathfinder@@QAEHPAVObject@@PAVPathfindCell@@PAURva002EBC7FPair@@HH_N@Z evidence=N:ledger tier=A
+// The extra cost of the cell at newCellCoord for obj's footprint: each unit with its goal in the footprint that
+// obj may not push aside costs 8 when it is already at its goal, else 4 when it would get there first; the costs
+// shrink for wider footprints. Once the bounds are known the two extent parameters are reused: retail keeps the
+// cost shift in radiusHigh's home and the summed cost in radius's.
+Int Pathfinder::CalcExtraCosts(Object *obj, PathfindCell *parentCell, ICoord2D *newCellCoord, Int radius, Int radiusHigh, Bool ignoreEnemies)
+{
+	if (parentCell == NULL)
+		return 0;
+	ICoord2D min, max;
+	min.x = newCellCoord->x - radius;
+	min.y = newCellCoord->y - radius;
+	max.x = newCellCoord->x + radiusHigh;
+	max.y = newCellCoord->y + radiusHigh;
+	radiusHigh = 0;
+	if (radius >= 4)
+		radiusHigh = 2;
+	else if (radius > 1)
+		radiusHigh = 1;
+	Real ourTime = -1.0f;
+	radius = 0;
+	for (Int x = min.x; x < max.x; x++)
+	{
+		for (Int y = min.y; y < max.y; y++)
+		{
+			PathfindCell *cell = getCell((PathfindLayerEnum)parentCell->getLayer(), x, y);
+			if (cell == NULL || cell->m_info == NULL)
+				continue;
+			for (PathfindCellObjectLink *link = cell->m_info->m_objectLists[0]; link; link = link->m_next)
+			{
+				Object *other = link->m_object;
+				if (other == obj || other->m_containedBy == obj)
+					continue;
+				Bool enemies = obj->getRelationship(other) == ENEMIES;
+				if (enemies && ignoreEnemies)
+					continue;
+				if (obj->getAIUpdateInterface() == NULL || other->getAIUpdateInterface() == NULL)
+					continue;
+				if (obj->getAIUpdateInterface()->rva0026417F(enemies) > other->getAIUpdateInterface()->rva0026417F(enemies))
+					continue;
+				Int amount;
+				if (other->IsAtGoalPosition() || obj->getAIUpdateInterface()->m_curLocomotor == NULL || other->getAIUpdateInterface()->m_curLocomotor == NULL)
+					amount = 8;
+				else
+				{
+					Coord3D target = cellToWorldForObject(obj, *newCellCoord, LAYER_GROUND);
+					if (ourTime < 0.0f)
+					{
+						Real dx = obj->getPosition()->x - target.x;
+						Real dy = obj->getPosition()->y - target.y;
+						Locomotor *locomotor = obj->getAIUpdateInterface()->m_curLocomotor;
+						Real dist = sqrt(dy * dy + dx * dx);
+						ourTime = dist / locomotor->getMaxSpeed(obj);
+					}
+					Real dx = other->getPosition()->x - target.x;
+					Real dy = other->getPosition()->y - target.y;
+					Locomotor *locomotor = other->getAIUpdateInterface()->m_curLocomotor;
+					Real dist = sqrt(dy * dy + dx * dx);
+					Real otherTime = dist / locomotor->getMaxSpeed(other);
+					if (!(otherTime < ourTime))
+						continue;
+					amount = 4;
+				}
+				radius += amount >> radiusHigh;
+			}
+		}
+	}
+	return radius;
+}
 
 // FUNCTION: BFME2 0x002EC0A2 size=812 name=?CalcCollisionFreeExtraCosts@Pathfinder@@QAEHPAVObject@@PAVPathfindCell@@PAURva002EBC7FPair@@W4PathfindLayerEnum@@HH_N@Z evidence=N:ledger tier=A
+// CalcExtraCosts for the collision-free search on a layer: the footprint's cells outside the parent's footprint;
+// a unit there that obj may not push aside costs 8, or 4 when it would arrive first; one at its goal, or one with
+// its goal or a reservation (unless ignored) there that obj does not outrank, refuses the cell (-1).
+Int Pathfinder::CalcCollisionFreeExtraCosts(Object *obj, PathfindCell *parentCell, ICoord2D *newCellCoord, PathfindLayerEnum layer, Int radius, Int radiusHigh, Bool ignoreReservations)
+{
+	ICoord2D oldMin, oldMax;
+	if (parentCell)
+	{
+		oldMin.x = parentCell->m_info->m_pos.x - radius;
+		oldMin.y = parentCell->m_info->m_pos.y - radius;
+		oldMax.x = parentCell->m_info->m_pos.x + radiusHigh;
+		oldMax.y = parentCell->m_info->m_pos.y + radiusHigh;
+	}
+	ICoord2D min, max;
+	min.x = newCellCoord->x - radius;
+	min.y = newCellCoord->y - radius;
+	max.x = newCellCoord->x + radiusHigh;
+	max.y = newCellCoord->y + radiusHigh;
+	Real ourTime = -1.0f;
+	Int cost = 0;
+	for (Int x = min.x; x < max.x; x++)
+	{
+		for (Int y = min.y; y < max.y; y++)
+		{
+			if (parentCell && x >= oldMin.x && x < oldMax.x && y >= oldMin.y && y < oldMax.y)
+				continue;
+			PathfindCell *cell = getCell(layer, x, y);
+			if (cell == NULL || cell->m_info == NULL)
+				continue;
+			PathfindCellObjectLink *link;
+			for (link = cell->m_info->m_objectLists[0]; link; link = link->m_next)
+			{
+				Object *other = link->m_object;
+				if (other == obj || other->m_containedBy == obj)
+					continue;
+				Bool enemies = obj->getRelationship(other) == ENEMIES;
+				if (obj->getAIUpdateInterface() == NULL || other->getAIUpdateInterface() == NULL)
+					continue;
+				if (obj->getAIUpdateInterface()->rva0026417F(enemies) > other->getAIUpdateInterface()->rva0026417F(enemies))
+					continue;
+				if (other->IsAtGoalPosition())
+					return -1;
+				if (obj->getAIUpdateInterface()->m_curLocomotor && other->getAIUpdateInterface()->m_curLocomotor)
+				{
+					Coord3D target = cellToWorldForObject(obj, *newCellCoord, LAYER_GROUND);
+					if (ourTime < 0.0f)
+					{
+						Real dx = obj->getPosition()->x - target.x;
+						Real dy = obj->getPosition()->y - target.y;
+						Locomotor *locomotor = obj->getAIUpdateInterface()->m_curLocomotor;
+						Real dist = sqrt(dy * dy + dx * dx);
+						ourTime = dist / locomotor->getMaxSpeed(obj);
+					}
+					Real dx = other->getPosition()->x - target.x;
+					Real dy = other->getPosition()->y - target.y;
+					Locomotor *locomotor = other->getAIUpdateInterface()->m_curLocomotor;
+					Real dist = sqrt(dy * dy + dx * dx);
+					Real otherTime = dist / locomotor->getMaxSpeed(other);
+					if (otherTime < ourTime)
+						cost += 4;
+				}
+				else
+					cost += 8;
+			}
+			for (link = cell->m_info->m_objectLists[3]; link; link = link->m_next)
+			{
+				Object *other = link->m_object;
+				if (other == obj || other->m_containedBy == obj)
+					continue;
+				Bool enemies = obj->getRelationship(other) == ENEMIES;
+				if (obj->getAIUpdateInterface() == NULL || other->getAIUpdateInterface() == NULL)
+					continue;
+				if (obj->getAIUpdateInterface()->rva0026417F(enemies) <= other->getAIUpdateInterface()->rva0026417F(enemies))
+					return -1;
+			}
+			if (!ignoreReservations)
+			{
+				for (link = cell->m_info->m_objectLists[4]; link; link = link->m_next)
+				{
+					Object *other = link->m_object;
+					if (other == obj)
+						continue;
+					Bool enemies = obj->getRelationship(other) == ENEMIES;
+					if (obj->getAIUpdateInterface() == NULL || other->getAIUpdateInterface() == NULL)
+						continue;
+					if (obj->getAIUpdateInterface()->rva0026417F(enemies) <= other->getAIUpdateInterface()->rva0026417F(enemies))
+						return -1;
+				}
+			}
+		}
+	}
+	return cost;
+}
 
 // FUNCTION: BFME2 0x002EC3CE size=171 name=?rva002EC3CE@Rva002EC3CE@@QAE_NHH@Z evidence=?:placeholder tier=A
 
@@ -3086,6 +3247,99 @@ Bool Pathfinder::rva002F57E6(Object *obj, const LocomotorSet &locomotorSet, Bool
 // FUNCTION: BFME2 0x002F5925 size=853 name=?cellCallback@Rva002F5925Info@@QAEHPAVPathfindCell@@0HH@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002F5C7A size=914 name=?CheckPathCost@Pathfinder@@QAEHPAVObject@@ABVLocomotorSet@@PBVCoord3D@@2@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+// The cost of the cheapest path from from to rawTo for obj, or MAX_COST when there is none within 500 cells.
+Int Pathfinder::CheckPathCost(Object *obj, const LocomotorSet &locomotorSet, const Coord3D *from, const Coord3D *rawTo)
+{
+	if (m_isMapReady == false)
+		return 0;
+	const Int MAX_COST = 0x7fff0000;
+	Int cellCount = 0;
+	Coord3D adjustTo = *rawTo;
+	PathfindLayerEnum destinationLayer = TheTerrainLogic->getLayerForDestination(obj, &adjustTo);
+	PathfindCell *goalCell = getClampedCell(destinationLayer, &adjustTo);
+	if (goalCell == NULL)
+		return MAX_COST;
+	Bool centerInCell;
+	Int radius;
+	getRadiusAndCenter(obj, radius, centerInCell);
+	PathfindCell *parentCell;
+	{
+		ICoord2D startCellNdx;
+		worldToCell(&startCellNdx, true, from);
+		PathfindLayerEnum layer = TheTerrainLogic->getLayerForDestination(obj, from);
+		parentCell = getCell(layer, from);
+		if (parentCell == NULL)
+			return MAX_COST;
+		ICoord2D goalCellNdx;
+		goalCell->allocateInfo(*worldToCell(&goalCellNdx, true, &adjustTo));
+		if (parentCell != goalCell)
+			parentCell->allocateInfo(startCellNdx);
+	}
+	Int slopeLimit = obj->getTemplate()->m_slopeLimitIndex;
+	Bool canPathThroughGates = obj->getTemplate()->m_canPathThroughGates;
+	PathfindMoveCheck moveCheck(&locomotorSet, !canPathThroughGates, slopeLimit - 1, obj->rva0028AFBB());
+	if (!validMovementPosition(&moveCheck, parentCell))
+	{
+		parentCell->ReleaseInfo();
+		goalCell->ReleaseInfo();
+		return MAX_COST;
+	}
+	parentCell->StartPathfind((Int)goalCell);
+	parentCell->setTotalCost(rva002F0A72(parentCell, goalCell));
+	AddToOpenList(parentCell);
+	while ((parentCell = popOpenList()) != NULL)
+	{
+		parentCell->PutOnClosedList(&m_closedList);
+		if (parentCell == goalCell)
+		{
+			Int cost = parentCell->getTotalCost();
+			m_isTunneling = false;
+			cleanOpenAndClosedLists();
+			return cost;
+		}
+		if (cellCount > 500)
+			continue;
+		CheckChangeLayers(parentCell, obj);
+		static const Int delta_x[] = { 1, 0, -1, 0, 1, -1, -1, 1 };
+		static const Int delta_y[] = { 0, 1, 0, -1, 1, 1, -1, -1 };
+		const Int numNeighbors = 8;
+		const Int firstDiagonal = 4;
+		ICoord2D newCellCoord;
+		PathfindCell *newCell;
+		const Int adjacent[5] = { 0, 1, 2, 3, 0 };
+		Bool neighborFlags[8] = { false, false, false, false, false, false, false };
+		for (Int i = 0; i < numNeighbors; i++)
+		{
+			neighborFlags[i] = false;
+			newCellCoord.x = parentCell->getXIndex() + delta_x[i];
+			newCellCoord.y = parentCell->getYIndex() + delta_y[i];
+			newCell = getCell((PathfindLayerEnum)parentCell->getLayer(), newCellCoord.x, newCellCoord.y);
+			if (newCell == NULL)
+				continue;
+			if (newCell->getOpen() || newCell->getClosed())
+				continue;
+			if (i >= firstDiagonal && !neighborFlags[adjacent[i - 4]] && !neighborFlags[adjacent[i - 3]])
+				continue;
+			if (!validMovementPosition(&moveCheck, newCell))
+				continue;
+			neighborFlags[i] = true;
+			newCell->allocateInfo(newCellCoord);
+			cellCount++;
+			Int newCostSoFar = newCell->CalcCostSoFar(parentCell);
+			newCostSoFar += CalcExtraCosts(obj, parentCell, &newCellCoord, radius, radius + (centerInCell ? 1 : 0), true);
+			newCell->m_info->m_flag0 = 0;
+			newCell->SetParentCell(parentCell);
+			newCell->setCostSoFar(newCostSoFar);
+			Int costRemaining = rva002F0A72(newCell, goalCell);
+			newCell->setTotalCost(newCell->getCostSoFar() + costRemaining);
+			AddToOpenList(newCell);
+		}
+	}
+	m_isTunneling = false;
+	cleanOpenAndClosedLists();
+	goalCell->ReleaseInfo();
+	return MAX_COST;
+}
 
 // FUNCTION: BFME2 0x002F600C size=105 name=?cellCallback@Rva002F600CInfo@@QAEHPAVPathfindCell@@0HH@Z evidence=?:placeholder tier=A
 Int TightenPathStruct::cellCallback(PathfindCell *from, PathfindCell *to, Int toX, Int toY)
