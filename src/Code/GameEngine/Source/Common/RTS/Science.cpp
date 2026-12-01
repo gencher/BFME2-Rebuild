@@ -4,6 +4,9 @@
 #include "Common/SciencePurchasePointTracker.h"
 #include "Common/NameKeyGenerator.h"
 #include "Common/INIException.h"
+#include "Common/INI.h"
+#include "Common/IniHelp.h"
+#include <stddef.h>
 
 #include "Common/SpecialPowerStore.h"
 #include "GameClient/InGameUI.h"
@@ -229,4 +232,79 @@ bool ScienceStore::playerHasRootPrereqsForScience(const Player *player, ScienceT
 }
 
 // FUNCTION: BFME2 0x001FFF3A size=330 name=?friend_parseScienceDefinition@ScienceStore@@SAXPAVINI@@@Z evidence=N:ledger tier=B hypothesis:Z
+void ScienceStore::friend_parseScienceDefinition(INI *ini)
+{
+	const char *c = ini->getNextToken();
+	ScienceType st = (ScienceType)TheNameKeyGenerator->nameToKey(c);
+
+	if (TheScienceStore)
+	{
+		static const FieldParse myFieldParse[] =
+		{
+			{ "PrerequisiteSciences", iniParseScienceVectorVector, NULL, offsetof(ScienceInfo, m_prerequisites) },
+			{ "SciencePurchasePointCost", INI::parseInt, NULL, offsetof(ScienceInfo, m_sciencePurchasePointCost) },
+			{ "SciencePurchasePointCostMP", INI::parseInt, NULL, offsetof(ScienceInfo, m_multiplayerPurchasePointCost) },
+			{ "IsGrantable", INI::parseBool, NULL, offsetof(ScienceInfo, m_grantable) },
+			{ "DisplayName", INI::parseAndTranslateLabel, NULL, offsetof(ScienceInfo, m_displayName) },
+			{ "Description", INI::parseAndTranslateLabel, NULL, offsetof(ScienceInfo, m_description) },
+			{ NULL, NULL, NULL, 0 }
+		};
+
+		ScienceInfo *info = NULL;
+
+		for (_STL::vector<ScienceInfo *>::iterator it = TheScienceStore->m_sciences.begin(); it != TheScienceStore->m_sciences.end(); ++it)
+		{
+			if ((*it)->m_science == st)
+			{
+				info = *it;
+				break;
+			}
+		}
+
+		if (ini->getLoadType() == INI_LOAD_CREATE_OVERRIDES)
+		{
+			ScienceInfo *newInfo = new ScienceInfo;
+
+			if (info == NULL)
+			{
+				info = newInfo;
+				info->markAsOverride();
+				TheScienceStore->m_sciences.push_back(info);
+			}
+			else
+			{
+				info = (ScienceInfo *)info->friend_getFinalOverride();
+				*newInfo = *info;
+				info->setNextOverride(newInfo);
+				newInfo->markAsOverride();
+				info = newInfo;
+			}
+		}
+		else
+		{
+			if (info != NULL)
+			{
+				if (ini->getLoadType() == INI_LOAD_RELOAD)
+				{
+					TheScienceStore->retireScienceInfo(info);
+					info = new ScienceInfo;
+					TheScienceStore->m_sciences.push_back(info);
+					info->setReloadState(0);
+				}
+				else
+				{
+					throw INIException(3, "duplicate science %s!\n", c);
+				}
+			}
+			else
+			{
+				info = new ScienceInfo;
+				TheScienceStore->m_sciences.push_back(info);
+			}
+		}
+
+		ini->initFromINI(info, myFieldParse);
+		info->m_science = st;
+	}
+}
 

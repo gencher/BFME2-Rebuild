@@ -192,6 +192,7 @@ public:
 	void addObjectToCache(Object *obj, const AsciiString &name);	// map: ?addObjectToCache@ScriptEngine@@QAEXPAVObject@@ABVAsciiString@@@Z
 	void setSequentialTimer(Object *obj, Int frames);	// 0x00203FCF
 	void removeAllSequentialScripts(Object *obj);	// 0x0020517D
+	void evaluateAndProgressAllSequentialScripts();	// 0x0020C83F
 	void appendSequentialScript(const SequentialScript *scriptToSequence);	// 0x00207557 (queues a copy behind the script already running on the same object or team)
 	void removeSequentialScriptsOf(Script *script);	// 0x00205140 (when the script's record is flagged, drops every sequential script that was started from it)
 	void notifyOfTeamDestruction(Team *teamDestroyed);	// 0x002051B7 (Zero Hour's name: drops the team's sequential scripts and forgets it as the calling/condition team)
@@ -216,7 +217,7 @@ public:
 	Object *getUnitNamed(Parameter *unitParm);	// 0x003588E7
 	Object *getUnitNamed(AsciiString unitName);	// 0x00358752 (the by-name overload; ScriptActions::doTeamEnterNamed 0x003BEF8D; the map spells it ?lookupUnitByValue@Rva00358752Opaque@@QAEPAVObject@@VAsciiString@@@Z, evidence=?:placeholder)
 	Bool didUnitExist(const AsciiString &unitName);	// 0x0035743F
-	void rva00203FA8(Int id);	// 0x00203FA8
+	void rva00203FA8(Object *obj);	// 0x00203FA8 (clears the object from the named-object cache)
 	Bool isTimeFrozenScript() const;	// 0x00203ACE
 	Bool isTimeFrozenDebug();	// 0x00203AE5 (the debug window holds the logic frame while the stepping mode is on)
 	Bool isClientTimeFrozenDebug();	// 0x00203B08 (the same for the client frame, stepping mode off)
@@ -245,7 +246,7 @@ public:
 	void createNamedCache();	// 0x0020A7C9 (Zero Hour's name: every object that has a name, for lookups by name)
 	void doFreezeTime();	// 0x00203AD5 (map: enable@Rva000203AD5ByteOneSetter): sets the script freeze flag
 	void doUnfreezeTime();	// 0x00203ADD (map: disable@Rva000203ADDByteZeroSetter)
-	void rva00356FAF(Int id);	// 0x00356FAF: forgets the id
+	void rva00356FAF(Object *obj);	// 0x00356FAF: forgets the destroyed object
 	void undoNamedMapReveal(const AsciiString &name);	// 0x0035789D (ledger name; ScriptActions::doUndoRevealMapAtWaypointPermanent 0x003BCA43)
 	NamedMapRevealRecord *createNamedMapReveal(const AsciiString &revealName, const AsciiString &waypointName, Real radius, const AsciiString &playerName, Int permanent);	// 0x00358853 (ledger name; the map spells the result BfmeStringRecord00204A30; ScriptActions::doRevealMapAtWaypoint 0x003BC9E0 and ...Permanent 0x003BCA12)
 	void doNamedMapReveal(const AsciiString &name);	// 0x003577DA (appends the record to m_namedMapReveals)
@@ -327,9 +328,9 @@ public:
 	Int m_closeWindowTimer;	// +0x1A108 startCloseWindowTimer 0x002036C0 sets it (Zero Hour's m_closeWindowTimer)
 	AsciiString m_scopeName;	// +0x1A10C resolveName 0x002046C0 qualifies counter and flag names with it
 	Team *m_callingTeam;	// +0x1A110 notifyOfTeamDestruction 0x002051B7 clears it when that team is destroyed (Zero Hour's m_callingTeam)
-	Int m_unk0x1A114;	// +0x1A114 cleared by rva00356FAF when it equals the id being dropped
+	Object *m_callingObject;	// +0x1A114 cleared by rva00356FAF when that object is destroyed (Zero Hour's m_callingObject)
 	Team *m_conditionTeam;	// +0x1A118 cleared the same way (Zero Hour's m_conditionTeam)
-	Int m_unk0x1A11C;	// +0x1A11C cleared by rva00356FAF when it equals the id being dropped
+	Object *m_conditionObject;	// +0x1A11C cleared the same way (Zero Hour's m_conditionObject)
 	// Named-unit records, 8 bytes each: the name at +0, a flag at +4 (zero
 	// while the unit lives). didUnitExist 0x0035743F walks them.
 	_STL::vector<NamedRecord> m_namedObjects;	// +0x1A120 (addObjectToCache 0x0020A5FF pushes back, createNamedCache 0x0020A7C9 clears and refills it)

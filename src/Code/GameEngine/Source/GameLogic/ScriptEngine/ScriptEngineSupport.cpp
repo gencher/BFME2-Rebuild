@@ -54,13 +54,13 @@ Player *ScriptEngine::getSkirmishEnemyPlayer()
 }
 
 // FUNCTION: BFME2 0x00356FAF size=45 name=?rva00356FAF@ScriptEngine@@QAEXH@Z evidence=?:placeholder tier=B hypothesis:Z
-void ScriptEngine::rva00356FAF(Int id)
+void ScriptEngine::rva00356FAF(Object *obj)
 {
-	rva00203FA8(id);
-	if (m_unk0x1A11C == id)
-		m_unk0x1A11C = 0;
-	if (m_unk0x1A114 == id)
-		m_unk0x1A114 = 0;
+	rva00203FA8(obj);
+	if (m_conditionObject == obj)
+		m_conditionObject = NULL;
+	if (m_callingObject == obj)
+		m_callingObject = NULL;
 }
 
 // FUNCTION: BFME2 0x0035701F size=6 name=?name@Rva0035701FNamed@@QBEPBDXZ evidence=?:placeholder tier=A
@@ -346,7 +346,7 @@ void ScriptEngine::transferObjectName(const AsciiString &unitName, Object *pNewO
 		return;
 
 	if (!pNewObject->m_name.isEmpty())
-		rva00203FA8((Int)pNewObject);
+		rva00203FA8(pNewObject);
 
 	pNewObject->m_name.set(unitName);
 
@@ -749,9 +749,9 @@ Object *ScriptEngine::getUnitNamed(AsciiString unitName)
 {
 	if (unitName.compare("<This Object>") == 0)
 	{
-		if (m_unk0x1A114)
-			return (Object *)m_unk0x1A114;
-		return (Object *)m_unk0x1A11C;
+		if (m_callingObject)
+			return m_callingObject;
+		return m_conditionObject;
 	}
 	{
 		AsciiString scoped = resolveName(unitName);

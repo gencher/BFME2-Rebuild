@@ -14,7 +14,9 @@
 #include "WWMath/Vector3.h"
 #include "WWMath/Vector4.h"
 
+class RectClass;
 class RenderInfoClass;
+class Vector2;
 template <class T> class ShareBufferClass;
 
 class PointGroupClass
@@ -59,10 +61,15 @@ public:
 	// Zero Hour's Update_Arrays, split into one helper per vertex array (the map's placeholder names):
 	// the per-vertex diffuse colours copied from the per-point colours.
 	void rva00912880(Vector4 *point_diffuse, int active_points);
+	// the per-vertex texture coordinates: the frame's corner coordinates, mapped into uv_bounds when it is given.
+	void Update_UV_Array(unsigned char *point_frame, int active_points, const RectClass *uv_bounds);
 
 	void prepare_shader(void);							// 0x00179180
 
 protected:
+	static Vector2 *_TriVertexUVFrameTable[5];
+	static Vector2 *_QuadVertexUVFrameTable[5];
+
 	ShareBufferClass<Vector3> *PointLoc;				// +0x04
 	ShareBufferClass<Vector4> *PointDiffuse;			// +0x08
 	ShareBufferClass<unsigned int> *APT;				// +0x0C active point table

@@ -117,6 +117,7 @@ public:
 	Bool setWeaponLockForGroup(WeaponSlotType weaponSlot, WeaponLockType lockType);	// 0x0036DD45 (Zero Hour's name)
 	Bool rva0036E0B6() const;	// 0x0036E0B6 (the map's name): true when any member's AI has its flag at +0x3CA set
 	Bool rva0036E0E3();			// 0x0036E0E3 (the map's name): true when every member is effectively dead (an empty group is true)
+	void setMembersWaiting(Bool waiting);	// 0x0036E2E2: setWaiting on the script tracker of every member that has an AI
 	void releaseWeaponLockForGroup(WeaponLockType lock);
 	// Zero Hour's inline forwarder: ScriptActions 0x003C3B7D calls the private 0x0036FD64 straight from the script row (its false is the first pushed argument).
 	void groupAttackObject(Object *victim, Int maxShotsToFire, CommandSourceType cmdSource) { groupAttackObjectPrivate(false, victim, maxShotsToFire, cmdSource); }

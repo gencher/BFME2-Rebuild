@@ -5046,6 +5046,57 @@ void AIStateMachine::setGoalAIGroup(const AIGroup *group)
 }
 
 // FUNCTION: BFME2 0x00350497 size=468 name=?computePath@AIAttackFireDuringApproachState@@MAE_NXZ evidence=N:ledger tier=A
+Bool AIAttackFireDuringApproachState::computePath()
+{
+	CRITTER_DESYNC_LOG("CritterDesync: ComputePath15");
+	Bool forceRepath = false;
+	StateMachine *machine = getMachine();
+	AIUpdateInterface *ai = machine->getOwner()->getAI();
+	if (ai->isBlockedAndStuck())
+		return false;
+	if (m_waitingForPath && ai->isWaitingForPath())
+		return true;
+	if (ai->getPath() == NULL && !ai->isWaitingForPath())
+		forceRepath = true;
+	if (!forceRepath && TheGameLogic->getFrame() - m_unk0x4C < (UnsignedInt)BfmeLogicFramesPerSecond)
+		return true;
+	m_unk0x4C = TheGameLogic->getFrame();
+
+	Object *victim = TheGameLogic->findObjectByID(m_unk0x64);
+	if (victim)
+	{
+		Object *source = machine->getOwner();
+		if (!forceRepath && isSamePosition(source->getPosition(), &m_unk0x50, victim->getPosition()))
+			return true;
+		const Weapon *weapon = source->getCurrentWeapon();
+		if (weapon == NULL)
+			return false;
+		m_unk0x50 = *victim->getPosition();
+
+		if (TheGameLogic->m_unk0x1B4 > 0 && !forceRepath)
+		{
+			Rva002CEC0A *log = theLogicRandomLogFile;
+			if (log)
+				log->addLine("masiwar called by AIAttackFireDuringApproachState::computePath [1]");
+		}
+		if (!forceRepath && const_cast<Weapon *>(weapon)->isWithinAttackRange(source, &m_goalPosition, victim, &m_unk0x50, 0.0f, 1))
+			return true;
+
+		m_goalPosition = m_unk0x50;
+		if (TheGameLogic->m_unk0x1B4 > 0)
+		{
+			Rva002CEC0A *log = theLogicRandomLogFile;
+			if (log)
+				log->addLine("AIAttackFireDuringApproachState::computePath will call FindMeleeEngagmentLocation with m_goalPosition=%f,%f", m_goalPosition.x, m_goalPosition.y);
+		}
+		TheAI->pathfinder()->findMeleeEngagementLocation(source, weapon, ai->m_locomotorSet, &m_goalPosition, victim);
+		source->rva0028ACDC((Int)&m_goalPosition);
+		ai->requestApproachPath(&m_goalPosition);
+		m_waitingForPath = ai->isWaitingForPath();
+		return true;
+	}
+	return false;
+}
 
 // FUNCTION: BFME2 0x0035066B size=597 name=?updateInternal@AIAttackFireDuringApproachState@@AAE?AW4StateReturnType@@XZ evidence=N:ledger tier=A
 
