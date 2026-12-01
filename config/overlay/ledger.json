@@ -2739,6 +2739,26 @@
       },
       "before": "ExperienceTracker.cpp 0x0039B1E2 MISNAMED (bytes identical)",
       "after": "ExperienceTracker.cpp 0x0039B1E2 MATCH"
+    },
+    {
+      "id": "regiondetailsstructures-icon-getbuildplot",
+      "rva": "0x005E228D",
+      "op": "set_name",
+      "replace": true,
+      "name": "?getBuildPlot@Icon@Impl@RegionDetailsStructuresPage@StrategicInGameUI@@AAEPAVLivingWorldBuildPlot@@XZ",
+      "change": "replace the primary name: the ledger spells the return type as a struct BuildPlot of StrategicInGameUI; the slot reads the region plot vector at +0x170 whose elements are LivingWorldBuildPlot (the class LivingWorldRegion::m_plots holds)",
+      "pin": {
+        "size": 19,
+        "role": "owned",
+        "name": "?getBuildPlot@Icon@Impl@RegionDetailsStructuresPage@StrategicInGameUI@@AAEPAUBuildPlot@4@XZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "retail loads the page at icon+0x10, the region at page+0xC, the plot vector start at region+0x170 and returns start[icon+0x14]; LivingWorldRegion keeps its LivingWorldBuildPlot pointer vector at +0x170 (CreateBuildPlots, rva003F2106)",
+        "verified": "verify_tu laptop/t2 StrategicInGameUIRegionDetailsStructuresPage.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "StrategicInGameUIRegionDetailsStructuresPage.cpp 0x005E228D MISNAMED (bytes identical)",
+      "after": "StrategicInGameUIRegionDetailsStructuresPage.cpp 0x005E228D MATCH"
     }
   ]
 }

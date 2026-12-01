@@ -45,6 +45,7 @@ public:
 	UnicodeString GetFortressDisplayDescription();
 
 	LivingWorldBuilding *GetBuildingByIndex(int index) const;
+	LivingWorldBuildPlot *GetBuildPlotByIndex(int index) const { return m_plots[index]; }
 	bool rva003F02E4();
 	int rva003F036E();
 	int rva003F05CE();					// Plots with a visible building
