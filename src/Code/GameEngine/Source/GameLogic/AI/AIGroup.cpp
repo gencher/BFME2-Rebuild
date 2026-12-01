@@ -944,7 +944,7 @@ void AICommandInterface::rva0036F6A7(float value, CommandSourceType cmdSource)
 	aiDoCommand(&parms);
 }
 
-const _STL::vector<ObjectID> &AIGroup::getAllIDs()
+const _STL::vector<ObjectID> &AIGroup::getAllIDs() const
 {
 	m_lastRequestedIDs.clear();
 	for (_STL::list<Object *>::const_iterator it = m_memberList.begin(); it != m_memberList.end(); ++it)
