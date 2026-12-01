@@ -47,17 +47,6 @@ extern Bool ClipLine2D(ICoord2D *p1, ICoord2D *p2, ICoord2D *c1, ICoord2D *c2, I
 // Hypothesis rules: hypothesis:init-votes
 // FUNCTION: BFME2 0x002E6BA1 size=65 name=?rva002E6BA1@Rva002E6BA1@@QAEXHPAUIn002E6BA1@@@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers
 // FUNCTION: BFME2 0x002E6BE2 size=34 name=?bfmeUnlink@MixFileInfoBuffer@@AAEXXZ evidence=N:ledger tier=A
-void PathfindCellInfo::unlink()
-{
-	if (m_prevLink)
-	{
-		*m_prevLink = m_next;
-		if (m_next)
-			m_next->m_prevLink = m_prevLink;
-		m_prevLink = NULL;
-		m_next = NULL;
-	}
-}
 
 // FUNCTION: BFME2 0x002E6C04 size=10 name=?get@Rva002E6C04ShrNMaskField@@QBEHXZ evidence=?:placeholder tier=A
 
@@ -979,6 +968,13 @@ template Int Pathfinder::iterateCellsAlongLine<FlingStruct>(const ICoord2D *, co
 // FUNCTION: BFME2 0x002E8B70 size=10 name=?get@Rva002E8B70PtrChase32Field@@QBEHXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002E8B7A size=33 name=?Rva002E8B7AInit@@YAPAVMixFileInfoBuffer@@PAPAV1@HPAUIn002E6BA1@@@Z evidence=?:placeholder tier=A
+PathfindCellInfo *PathfindCellInfo::getACellInfo(PathfindCellInfo **list, PathfindCell *cell, const ICoord2D &pos)
+{
+	PathfindCellInfo *info = *list;
+	info->unlink();
+	info->init(cell, pos);
+	return info;
+}
 
 // FUNCTION: BFME2 0x002E8B9B size=52 name=?rva002E8B9B@Rva002E8B9B@@QAEPAVMixFileInfoBuffer@@PAUIn002E6BA1@@@Z evidence=?:placeholder tier=A
 
