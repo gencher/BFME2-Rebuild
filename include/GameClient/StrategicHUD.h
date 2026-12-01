@@ -9,8 +9,12 @@
 #include "GameClient/AptCallbackAdders.h"
 #include "GameClient/AptCommandMap.h"
 
+class UnicodeString;
+
 namespace StrategicHUD
 {
+	UnicodeString FormatNumTurnsString(int turns);
+
 	class Palantir;
 	class EndTurnButtonImpl;
 	class StatsDisplayImpl;
@@ -26,7 +30,24 @@ namespace StrategicHUD
 	public:
 		class Impl;
 	};
+
+	// The battle prompt's army panel; only what its click callback touches is declared.
+	class BattlePromptArmyPanelMovieClip : public AptRefTarget
+	{
+	public:
+		class Impl;
+
+		virtual void notifyClicked();	// slot 1
+	};
 }
+
+class StrategicHUD::BattlePromptArmyPanelMovieClip::Impl
+{
+public:
+	void OnClicked(const char *path);
+
+	BattlePromptArmyPanelMovieClip *m_owner;	// +0x00
+};
 
 class StrategicHUD::HUD::Impl : public DelegateTarget
 {
