@@ -1523,6 +1523,33 @@ void LivingWorldLogic::queueArmyForDestruction(LivingWorldArmy *army)
 // FUNCTION: BFME2 0x002B8AEA size=276 name=?rva002B8AEA@Rva002B8AEA@@QAEXXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002B8BFE size=264 name=?rva002B8BFE@Rva002B8BFE@@QAEXPAVXfer@@@Z evidence=?:placeholder tier=A
+void LivingWorldLogic::xferActResults(Xfer *xfer)
+{
+	Int count = m_actResults.size();
+	*xfer == count;
+	if (xfer->IsLoading())
+	{
+		m_actResults.clear();
+		for (Int i = 0; i < count; ++i)
+		{
+			CampaignActResult result;
+			*xfer == result.m_name;
+			*xfer == result.m_score;
+			xfer->XferRawBytes(&result.m_victoryLevel, 4);
+			m_actResults.push_back(result);
+		}
+	}
+	else
+	{
+		for (_STL::list<CampaignActResult>::iterator it = m_actResults.begin(); it != m_actResults.end(); ++it)
+		{
+			CampaignActResult result = *it;
+			*xfer == result.m_name;
+			*xfer == result.m_score;
+			xfer->XferRawBytes(&result.m_victoryLevel, 4);
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x002B8DDE size=30 name=?rva002B8DDE@LivingWorldLogic@@QAEXH@Z evidence=?:placeholder tier=A
 void LivingWorldLogic::removePlayerByID(int id)
