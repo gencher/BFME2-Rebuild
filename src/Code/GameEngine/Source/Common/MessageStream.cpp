@@ -855,6 +855,18 @@ void MessageStream::propagateMessages(void)
 	m_lastMessage = 0;
 }
 
+GameMessage::GameMessage(Type type)
+{
+	m_playerIndex = ThePlayerList->getLocalPlayer()->getPlayerIndex();
+	m_type = type;
+	m_argList = 0;
+	m_argTail = 0;
+	m_argCount = 0;
+	m_list = 0;
+	m_next = 0;
+	m_prev = 0;
+}
+
 // FUNCTION: BFME2 0x00311097 size=379 name=??0GameMessage@@QAE@ABV0@@Z evidence=N:ledger
 GameMessage::GameMessage(const GameMessage &source)
 {
