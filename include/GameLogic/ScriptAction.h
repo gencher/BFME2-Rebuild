@@ -25,7 +25,12 @@ public:
 		CAMERA_FADE_ADD = 0x7C,			// ScriptEngine::setFade 0x00203777 (BFME 2 inserted three entries before Zero Hour's 0x79)
 		CAMERA_FADE_SUBTRACT = 0x7D,
 		CAMERA_FADE_SATURATE = 0x7E,
-		CAMERA_FADE_MULTIPLY = 0x7F
+		CAMERA_FADE_MULTIPLY = 0x7F,
+		SKIRMISH_WAIT_FOR_COMMANDBUTTON_AVAILABLE_ALL = 0x107,	// the template names ScriptEngine's constructor stores
+		SKIRMISH_WAIT_FOR_COMMANDBUTTON_AVAILABLE_PARTIAL = 0x108,
+		TEAM_WAIT_FOR_NOT_CONTAINED_ALL = 0x11B,
+		TEAM_WAIT_FOR_NOT_CONTAINED_PARTIAL = 0x11C,
+		GATE_READY = 0x1F1			// delays a sequential script until the gate is ready again
 	};
 
 	ScriptAction();									// 0x003B2804 (the default type is NO_OP, 5)
@@ -52,6 +57,7 @@ public:
 	friend void WriteActionDataChunk(char *label, DataChunkOutput &chunkWriter, ScriptAction *pAction);	// 0x003B3DFF
 	Parameter *getParameter(Int ndx) { if (ndx >= 0 && ndx < m_numParms) return m_parms[ndx]; return 0; }
 	Parameter *getParameter(Int ndx) const { if (ndx >= 0 && ndx < m_numParms) return m_parms[ndx]; return 0; }
+	Int getActionType() const { return m_actionType; }
 	ScriptAction *getNext() const { return m_nextAction; }
 	void setNextAction(ScriptAction *next) { m_nextAction = next; }
 
