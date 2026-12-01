@@ -60,6 +60,7 @@ public:
 	Bool rva00406E47(Int value);													// 0x00406E47: stores the hero's object id
 	char rva004079D5(Int key, Int *out);											// 0x004079D5: finds a bling group; stores its node
 	Int GetBlingCount(Int blingKey) const;											// 0x004079F4: ids in the bling group
+	Bool Update(Int arg);															// 0x004083FF: the vtable's slot 4 target; AptMyHero calls it directly
 	Int GetBlingId(Int blingKey, UnsignedInt index) const;							// 0x00407A29: one id of the bling group
 };
 
