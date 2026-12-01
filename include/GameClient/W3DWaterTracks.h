@@ -31,6 +31,8 @@ class WaterTracksObj
 	friend class WaterTracksRenderSystem;
 
 public:
+	WaterTracksObj(void);														// 0x000FE2A3
+	~WaterTracksObj(void);														// 0x000FE290
 	virtual void Render(void) {}												// slot 0
 	virtual void Get_Obj_Space_Bounding_Sphere(SphereClass &sphere) const;
 	virtual void Get_Obj_Space_Bounding_Box(AABoxClass &aabox) const;
@@ -84,7 +86,10 @@ public:
 	WaterTracksRenderSystem(void);					// 0x000FE90D
 	~WaterTracksRenderSystem(void);
 	WaterTracksObj *bindTrack(waveType type);		// Track object to be controlled by owner
+	void init(void);
 	void shutdown(void);
+	void releaseTrack(WaterTracksObj *track);
+	void ReAcquireResources(void);
 
 protected:
 	VertexBufferClass *m_vertexBuffer;				// +0x00 vertex buffer used to draw all tracks

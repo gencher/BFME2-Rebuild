@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "Common/GameEngine.h"
+#include "Common/PlayerAITypeSet.h"
 #include "Common/GameMemory.h"
 #include "Common/GameState.h"
 #include "GameClient/GameClient.h"
@@ -478,6 +479,10 @@ WaypointMap::~WaypointMap()
 // FUNCTION: BFME2 0x0022E121 size=53 name=?rva0022E121@Rva0022E121@@QAEXPAX@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0022E156 size=33 name=??0PlayerAITypeSet@@QAE@XZ evidence=N:ledger tier=A
+PlayerAITypeSet::PlayerAITypeSet()
+	: m_types()
+{
+}
 
 // FUNCTION: BFME2 0x0022E177 size=41 name=?rva0022E177@Rva0022E121@@QAEXXZ evidence=?:placeholder tier=A
 

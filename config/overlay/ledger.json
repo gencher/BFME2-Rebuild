@@ -776,6 +776,26 @@
       "after": "0x0016F220 MATCH (with the 0x000D2026 entry)"
     },
     {
+      "id": "materialinfo-add-texture-handle",
+      "rva": "0x0016FBF0",
+      "op": "set_name",
+      "replace": true,
+      "name": "?Add_Texture@MaterialInfoClass@@QAEHABVTextureAsset@@@Z",
+      "change": "replace the primary name: the ledger spells the argument and the result as void pointers; it is MaterialInfoClass::Add_Texture(const TextureAsset &), which appends the handle to the texture vector at +0x20 and returns the previous count (the index of the new entry)",
+      "pin": {
+        "size": 23,
+        "role": "owned",
+        "name": "?Add_Texture@MaterialInfoClass@@QAEPAXPAX@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "retail 0x0016FBF0 loads the vector's count at +0x30, calls the vector Add 0x0016F8F0 on this+0x20 with the argument and returns the loaded count; the header's Textures is DynamicVectorClass<TextureAsset> at +0x20, and its sibling MaterialCollectorClass::Add_Texture takes a const TextureAsset &",
+        "verified": "verify_tu laptop/t5 matinfo.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "matinfo.cpp 0x0016FBF0 MISNAMED (bytes equal; compiled ?Add_Texture@MaterialInfoClass@@QAEHABVTextureAsset@@@Z)",
+      "after": "matinfo.cpp 0x0016FBF0 MATCH"
+    },
+    {
       "id": "fxshaderasset-dtor-fold",
       "rva": "0x0017098D",
       "op": "add_name",
@@ -4045,6 +4065,25 @@
       },
       "before": "0x007230F0, 0x00723690 WRONG_REFERENCE",
       "after": "0x007230F0, 0x00723690 MATCH"
+    },
+    {
+      "id": "textureremapstruct-ctor-fold",
+      "rva": "0x00672310",
+      "op": "add_name",
+      "name": "??0TextureRemapStruct@MaterialRemapperClass@@QAE@XZ",
+      "change": "add accepted name: the 16-byte constructor that zeroes two pointers is also MaterialRemapperClass::TextureRemapStruct's constructor (two TextureAsset handles); the vector constructor 0x00A72310 is passed to by MaterialRemapperClass::MaterialRemapperClass",
+      "pin": {
+        "size": 16,
+        "role": "comdat",
+        "name": "??0?$_Bit_iter@U_Bit_reference@_STL@@PAU12@@_STL@@QAE@XZ"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x00672310 is 'mov eax,ecx; mov [eax],0; mov [eax+4],0; ret'. MaterialRemapperClass::MaterialRemapperClass 0x0016EF20 passes it (with the destructor 0x0016EBA0, ??1TextureRemapStruct) to the vector constructor helper 0x00A29512 for the 8-byte texture remap records, whose members are two zero-initialised TextureAsset handles",
+        "verified": "verify_tu laptop/t5 matinfo.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "matinfo.cpp 0x0016EF20 MaterialRemapperClass::MaterialRemapperClass WRONG_REFERENCE (bytes equal; reference 0x00672310 named _Bit_iter ctor)",
+      "after": "matinfo.cpp 0x0016EF20 MATCH"
     },
     {
       "id": "subtitlemanager-addsubtitle-unicode",
