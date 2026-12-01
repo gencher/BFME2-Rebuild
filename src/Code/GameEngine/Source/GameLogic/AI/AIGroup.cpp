@@ -385,8 +385,49 @@ void AIGroup::rva0036D6B4()
 }
 
 // FUNCTION: BFME2 0x0036D6F4 size=178 name=?groupSetPositionInFormation@AIGroup@@QAEXPBVCoord3D@@0H@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+void AIGroup::groupSetPositionInFormation(const Coord3D *pos, const Coord3D *facing, Int mode)
+{
+	rva0036D6B4();
+	createFormation(mode, 0);
+	for (_STL::list<Object *>::iterator i = m_memberList.begin(); i != m_memberList.end(); ++i)
+	{
+		Object *obj = *i;
+		if (obj == NULL)
+			return;
+		Coord2D offset;
+		obj->getFormationOffset(&offset);
+		rotateOffset(pos, facing, &offset);
+		Coord3D dest;
+		dest.x = pos->x + offset.x;
+		dest.y = pos->y + offset.y;
+		dest.z = pos->z;
+		obj->rva0029660C(&dest, 0);
+		obj->setOrientation(obj->GetRelativeAngle(facing));
+	}
+}
 
 // FUNCTION: BFME2 0x0036D7A6 size=95 name=?removeInvalidObjectsFromGroup@AIGroup@@QAE_NPAURva0036D7A6Outer@@@Z evidence=N:ledger tier=A
+Bool AIGroup::removeInvalidObjectsFromGroup(GroupMoveParms *parms)
+{
+	Object *target = parms->m_target;
+	if (target)
+	{
+		ContainModuleInterface *contain = target->getContain();
+		for (_STL::list<Object *>::iterator i = m_memberList.begin(); i != m_memberList.end(); /* empty */)
+		{
+			Object *obj = *i;
+			_STL::list<Object *>::iterator next = i;
+			++next;
+			if (!contain->isValidContainerFor(obj, false, true))
+			{
+				if (remove(obj))
+					return false;
+			}
+			i = next;
+		}
+	}
+	return true;
+}
 
 // FUNCTION: BFME2 0x0036D805 size=50 name=?rva0036D805@AIGroup@@QAEXH@Z evidence=?:placeholder tier=A
 void AIGroup::rva0036D805(CommandSourceType cmdSource)
@@ -1747,14 +1788,87 @@ void AIGroup::groupOneRing()
 // FUNCTION: BFME2 0x00371AE2 size=2518 name=?moveVehicleToPos@AIGroup@@QAE_NPBVCoord3D@@W4CommandSourceType@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
 // FUNCTION: BFME2 0x003724B8 size=137 name=?privateGatherAndMoveInFormationToPosition@BfmeC986@@QAEDHHHHH@Z evidence=N:ledger tier=A
+Bool AIGroup::privateGatherAndMoveInFormationToPosition(const Coord3D *pos, CommandSourceType cmdSource, Int mode, Object *ignoreObject, Bool flag)
+{
+	if (rva0036E357())
+	{
+		Bool canFormUp = false;
+		for (_STL::list<Object *>::iterator i = m_memberList.begin(); i != m_memberList.end(); ++i)
+		{
+			Object *obj = *i;
+			if (obj)
+			{
+				Locomotor *locomotor = obj->getCurLocomotor();
+				if (locomotor && locomotor->m_template->m_formationPriority != 0)
+					canFormUp = true;
+			}
+		}
+		if (!canFormUp)
+			return false;
+
+		rva0036D6B4();
+		if (!computeGroundPath(pos, cmdSource))
+			return false;
+		createFormation(cmdSource, mode);
+		moveFormationToPos(pos, cmdSource, mode, flag, false);
+	}
+	return true;
+}
 
 // FUNCTION: BFME2 0x00372541 size=48 name=?bfmeGo986C@BfmeC986@@QAEXHHHH@Z evidence=N:ledger tier=A
+void AIGroup::groupMoveInFormationToPosition(const Coord3D *pos, CommandSourceType cmdSource, Bool flag, Bool flag2)
+{
+	if (rva0036E357())
+	{
+		rva0036D6B4();
+		moveFormationToPos(pos, cmdSource, 0, flag, flag2);
+	}
+}
 
 // FUNCTION: BFME2 0x00372571 size=1432 name=?groupMoveToPosition@AIGroup@@QAEXPAURva00372571Params@@H@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x00372B09 size=176 name=?groupAttackMoveToPosition@AIGroup@@QAEXPBVCoord3D@@HW4CommandSourceType@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+void AIGroup::groupAttackMoveToPosition(const Coord3D *pos, Int maxShotsToFire, CommandSourceType cmdSource)
+{
+	Real numUnits = m_memberList.size();
+	if (numUnits > 1.0f && TheAI->getAiData()->m_attackMoveUsesFormations && cmdSource == CMD_FROM_PLAYER
+		&& TheAI->getAiData()->m_useFormations)
+	{
+		if (privateGatherAndMoveInFormationToPosition(pos, CMD_FROM_PLAYER, 1, NULL, true))
+			return;
+	}
+
+	for (_STL::list<Object *>::iterator i = m_memberList.begin(); i != m_memberList.end(); ++i)
+	{
+		AIUpdateInterface *ai = (*i)->getAI();
+		if (ai)
+		{
+			if ((*i)->isAbleToAttack())
+				ai->aiAttackMoveToPosition(pos, maxShotsToFire, cmdSource);
+			else
+				ai->aiMoveToPosition(pos, cmdSource);
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x00372BB9 size=76 name=?rva00372BB9@AIGroup@@QAEXPBXH@Z evidence=?:placeholder tier=A
+void AIGroup::rva00372BB9(Object *target, Int cmdSource)
+{
+	ContainModuleInterface *contain = target->getContain();
+	if (contain)
+	{
+		GroupMoveParms parms;
+		parms.m_addWaypoint = false;
+		parms.m_target = target;
+		parms.m_ignoreObject = target;
+		parms.m_facing = NULL;
+		parms.m_formation = -1;
+		parms.m_player = NULL;
+		parms.m_attackMove = false;
+		parms.m_pos = contain->containSlot86();
+		groupMoveToPosition(&parms, CMD_FROM_PLAYER);
+	}
+}
 
 // FUNCTION: BFME2 0x00372C05 size=29 name=?rva00372C05@AIGroup@@QAEXXZ evidence=?:placeholder tier=A
 void AIGroup::rva00372C05()
@@ -1767,6 +1881,19 @@ void AIGroup::rva00372C05()
 }
 
 // FUNCTION: BFME2 0x00372C22 size=82 name=?groupGatherAndMoveInFormationToPosition@BfmeC986@@QAEXHHHH@Z evidence=N:ledger tier=A
+void AIGroup::groupGatherAndMoveInFormationToPosition(const Coord3D *pos, CommandSourceType cmdSource, Object *ignoreObject, Bool flag)
+{
+	if (!privateGatherAndMoveInFormationToPosition(pos, cmdSource, 0, ignoreObject, flag))
+	{
+		GroupMoveParms parms = { pos, false, NULL, NULL, NULL, -1, NULL, false };
+		groupMoveToPosition(&parms, cmdSource);
+	}
+}
 
 // FUNCTION: BFME2 0x00372C74 size=52 name=?groupGatherAndAttackInFormationToPosition@BfmeC986@@QAEXHHHH@Z evidence=N:ledger tier=A
+void AIGroup::groupGatherAndAttackInFormationToPosition(const Coord3D *pos, CommandSourceType cmdSource, Object *ignoreObject, Bool flag)
+{
+	if (!privateGatherAndMoveInFormationToPosition(pos, cmdSource, 1, ignoreObject, flag))
+		groupAttackMoveToPosition(pos, 0x7FFFFFFF, cmdSource);
+}
 
