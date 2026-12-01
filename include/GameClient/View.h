@@ -59,6 +59,7 @@ public:
 		SHAKE_CINE_INSANE
 	};
 	View();	// 0x0025EDE6
+	void initMembers();	// 0x0025EF23: stores the default camera state; init sets the screen size and then runs it
 	// The marker list at +0x80 (role names; the map still spells the rows as members of an address-named list class: `this` is the View).
 	void exchangeLink(void **link);							// 0x0025ED7D (the ledger's name: stores the list head into *link and makes link the head, i.e. pushes a marker on the front)
 	CameraMarker *findCameraMarker(const AsciiString &name) const;	// 0x0025F385: the marker with that name, or 0 (retail's `this` is the View: both read the list head at +0x80; ScriptActions 0x003BAAE4 passes TheTacticalView; the map still spells it find@CameraMarkerList)

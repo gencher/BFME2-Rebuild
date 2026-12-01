@@ -197,6 +197,12 @@ void View::setHeightAboveGround(Real height)
 // FUNCTION: BFME2 0x0025EF23 size=206 name=?bfmeTailBFG@BfmeThingBFG@@QAEXXZ evidence=N:ledger tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x0025F00D size=19 name=?bfmeGoBFG@BfmeThingBFG@@QAEXXZ evidence=N:ledger tier=B hypothesis:cohesion
+void View::init()
+{
+	m_width = 640;
+	m_height = 480;
+	initMembers();
+}
 
 // FUNCTION: BFME2 0x0025F020 size=749 name=?xfer@View@@MAEXPAVXfer@@@Z evidence=N:ledger tier=B hypothesis:cohesion
 void View::xfer(Xfer *xfer)

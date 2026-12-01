@@ -2759,6 +2759,26 @@
       },
       "before": "StrategicInGameUIRegionDetailsStructuresPage.cpp 0x005E228D MISNAMED (bytes identical)",
       "after": "StrategicInGameUIRegionDetailsStructuresPage.cpp 0x005E228D MATCH"
+    },
+    {
+      "id": "view-init-virtual",
+      "rva": "0x0025F00D",
+      "op": "set_name",
+      "replace": true,
+      "name": "?init@View@@UAEXXZ",
+      "change": "replace the primary name: slot 4 of the View table is SubsystemInterface::init, which View overrides; the 19-byte body sets the screen size (640 by 480) and runs the member initialiser, Zero Hour View::init",
+      "pin": {
+        "size": 19,
+        "role": "owned",
+        "name": "?bfmeGoBFG@View@@UAEXXZ"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "the View table holds 0x0025F00D at slot 4 (+0x10); W3DView::init 0x0008C224 overrides the same slot; retail stores 0x280 at +0x18 (m_width) and 0x1E0 at +0x1C (m_height) then jumps to 0x0025EF23",
+        "verified": "verify_tu laptop/t2 View.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "View.cpp 0x0025F00D MISNAMED (bytes identical)",
+      "after": "View.cpp 0x0025F00D MATCH"
     }
   ]
 }
