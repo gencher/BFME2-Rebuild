@@ -195,6 +195,10 @@ public:
 	void getBridgeAttackPoints(const Object *bridge, TBridgeAttackInfo *attackInfo);	// 0x0027D483
 	Bool isBridgeBroken(const Object *bridge);	// 0x0027D447
 	void setActiveBoundary(Int boundary);	// 0x0028069E (ScriptActions::doBorderSwitch 0x003BC3A8)
+	void LoadAmbientLightmap(const AsciiString &fileName);	// 0x002817F2 (the ledger's name): frees the old buffer, then reads the file
+	// 0x0027DA58 (map: ?Rva0027DA58@W3DTerrainLogic, but GameLogic 0x0023E628 calls it on TheTerrainLogic): delete[] the
+	// ambient lightmap buffer at +0x24 and clear it; LoadAmbientLightmap 0x002817F2 calls it first.
+	void FreeAmbientLightmap();
 	// ScriptConditions::evaluateBridgeBroken/Repaired (0x003E3D95, 0x003E3DC6)
 	// test the byte at +0x44 before asking about a bridge.
 	Bool anyBridgesDamageStatesChanged() const { return m_bridgeDamageStatesChanged; }

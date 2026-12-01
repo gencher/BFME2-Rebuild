@@ -4628,6 +4628,44 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
+    },
+    {
+      "id": "pair-int-asciistring-less",
+      "rva": "0x00240CE0",
+      "op": "add_name",
+      "name": "??$?MHVAsciiString@@@_STL@@YA_NABU?$pair@HVAsciiString@@@0@0@Z",
+      "change": "add accepted name: the placeholder operator<(TreeKey00242F5E) is STLport's operator< for pair<int, AsciiString>, the key compare of GameLogic's control bar override map",
+      "pin": {
+        "size": 47,
+        "role": "owned",
+        "name": "??M@YA_NABUTreeKey00242F5E@@0@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x00240CE0 compares the Int at +0 of both operands (jg -> true, jl -> false) and then calls AsciiString's operator< 0x0005598C on the +4 members: STLport's template operator<(const pair<T1,T2>&, const pair<T1,T2>&). Its operands are the map keys built by make_pair<int, AsciiString> 0x0023FC23 (accepted name) in GameLogic::setControlBarOverride 0x0024792F and getCommandButtonOverride 0x00246F8E, and _M_find 0x00241BD2 calls it",
+        "verified": "verify_tu mac/cr10 GameLogic.cpp GameLogicDispatch.cpp Team.cpp --base 50399494a --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "0x00240CE0 MISNAMED; GameLogic::getCommandButtonOverride 0x00246F8E WRONG_REFERENCE (code target identity at 0x240CE0)",
+      "after": "0x00240CE0 MATCH, 0x00246F8E MATCH"
+    },
+    {
+      "id": "hashtable-asciistring-buildablestatus-clear-fold",
+      "rva": "0x003A2A41",
+      "op": "add_name",
+      "name": "?clear@?$hashtable@U?$pair@$$CBVAsciiString@@W4BuildableStatus@@@_STL@@VAsciiString@@U?$hash@VAsciiString@@@rts@@U?$_Select1st@U?$pair@$$CBVAsciiString@@W4BuildableStatus@@@_STL@@@2@U?$equal_to@VAsciiString@@@2@V?$allocator@U?$pair@$$CBVAsciiString@@W4BuildableStatus@@@_STL@@@2@@_STL@@QAEXXZ",
+      "change": "add accepted name: the hashtable clear at 0x003A2A41 is also the clear of GameLogic's buildable override map (pair<const AsciiString, BuildableStatus>), identical code for a four-byte mapped value",
+      "pin": {
+        "size": 73,
+        "role": "owned",
+        "name": "?rva003A2A41@Rva000427195@@QAEXXZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "GameLogic::reset 0x002442A4 calls 0x003A2A41 on this+0x10 (m_thingTemplateBuildableOverrides, whose operator[] 0x002460C3 is hash_map<AsciiString, BuildableStatus, ...>) and the accepted name already names the ThingTemplate * instantiation: clear only walks the buckets, releases each node's AsciiString key and frees the 0xC-byte node, so both instantiations compile to the same bytes and ICF keeps one copy",
+        "verified": "verify_tu mac/cr10 GameLogic.cpp GameLogicDispatch.cpp Team.cpp --base 50399494a --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "GameLogic::reset 0x002442A4 WRONG_REFERENCE (code target identity at 0x3A2A41)",
+      "after": "0x002442A4 MATCH"
     }
   ]
 }

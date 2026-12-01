@@ -10,8 +10,9 @@
 //    byte gaps of the measured size.
 //  - Slots 14..16 of the primary table are __purecall here; W3DGameLogic
 //    fills them with factories that allocate W3DTerrainLogic (0x00041FCF),
-//    W3DGhostObjectManager (0x00042004) and a 0x10-byte object (0x00042036).
-//    Slot 16's name is unknown, so it is not declared yet.
+//    W3DGhostObjectManager (0x00042004) and a 0x10-byte object (0x00042036):
+//    init stores slot 16's result in TheBuffLogic and runs init/setName on its
+//    SubsystemInterface at +4, BuffLogic's layout (SIZE 0x10).
 //  - Primary slots 1 (init 0x00243EE7), 9 (reset 0x002442A4), 10 (update, the
 //    shared empty body 0x000B3FD0) and 13 (updatePhase 0x0024555A; the map spells
 //    it update(int), but the slot is SubsystemInterface::updatePhase) override it.
@@ -31,6 +32,8 @@
 #include "Common/AsciiString.h"
 #include "Common/OpaqueRefElement4.h"
 #include "Common/SubsystemInterface.h"
+#include "GameLogic/ArmySummarySystem.h"
+#include <map>
 
 class ArmySummary;
 class Object;
@@ -44,12 +47,15 @@ class WindowLayout;
 class UpdateModule;
 class TerrainLogic;
 class GhostObjectManager;
+class BuffLogic;
 class ThingTemplate;
 class Team;
 class CommandButton;
 class GameInfo;
+class PolygonTrigger;
 class Rva0023E928;
 struct CreateMask;
+enum GameDifficulty;
 struct Region3D;
 
 // The object table: retail's instantiation is
@@ -59,6 +65,12 @@ typedef _STL::hash_map<ObjectID, Object *, rts::hash<ObjectID>, _STL::equal_to<O
 // The buildable overrides keyed by template name: retail's operator[] COMDAT 0x002460C3 is
 // hash_map<AsciiString, BuildableStatus, rts::hash<AsciiString>, equal_to<AsciiString> >.
 typedef _STL::hash_map<AsciiString, BuildableStatus, rts::hash<AsciiString>, _STL::equal_to<AsciiString> > BuildableOverrideMap;
+// The control bar overrides keyed by (slot, command set name): setControlBarOverride 0x0024792F and
+// getCommandButtonOverride 0x00246F8E build the key with make_pair<int, AsciiString> 0x0023FC23, and the
+// tree's key compare 0x00240CE0 tests the Int first and then AsciiString's operator<; the mapped value
+// (node +0x18) is the CommandButton pointer.
+typedef _STL::map<_STL::pair<Int, AsciiString>, const CommandButton *> ControlBarOverrideMap;
+typedef char ControlBarOverrideMapSize[(sizeof(ControlBarOverrideMap) == 0xC) ? 1 : -1];
 // Pooled, like ObjectIDList: its push_back 0x001EC03C -> insert 0x001EBD16 -> node creator 0x001EB9AC pops the
 // freelist (FreelistPool::pop 0x002393E2); destroyObject 0x00242C09 and prepareLogicForObjectLoad 0x00242C86 call it.
 typedef _STL::list<Object *, FreelistAllocator<Object *> > ObjectPointerList;
@@ -86,6 +98,7 @@ public:
 	virtual ~DOTManager();
 	virtual void loadPostProcess();
 	UnsignedInt rva0043B72D(Int objectID);	// 0x0043B72D
+	void rva0043B725();			// 0x0043B725: GameLogic::reset calls it (clears the +4 container)
 
 protected:
 	virtual const char *GetSnapshotName() const;
@@ -115,6 +128,7 @@ public:
 	virtual void loadPostProcess();
 	void enumerateRegisteredClaimants(Int playerMask, TerrainClaimantCallback *callback);	// 0x00359D42
 	void newMap(Region3D *extent, Real cellSize);	// sizes the claim grid to the map extent
+	void rva0035A1D8();			// 0x0035A1D8: GameLogic::reset calls it (clears the claims and the grid)
 
 protected:
 	virtual const char *GetSnapshotName() const;
@@ -149,6 +163,7 @@ public:
 protected:
 	virtual TerrainLogic *createTerrainLogic() = 0;			// slot 14
 	virtual GhostObjectManager *createGhostObjectManager() = 0;	// slot 15
+	virtual BuffLogic *createBuffLogic() = 0;			// slot 16
 
 	// Snapshot, secondary table 0x00BEE120
 	virtual void loadPostProcess();			// slot 1, 0x00242D1D
@@ -194,10 +209,13 @@ public:
 	void startNewGame(Bool fromSave);	// 0x00248558
 	void loadMapINI(AsciiString mapName);	// 0x0023E3CE
 	void logicMessageDispatcher(GameMessage *msg, void *userData);	// 0x00377613
+	void prepareNewGame(Int gameMode, GameDifficulty diff, Int rankPoints);	// 0x00377064 (Zero Hour's; map placeholder rva00377064)
+	void clear();				// 0x0023D2D8: clears +0x38
 	void processDestroyList();		// 0x002413DF
 	void prepareLogicForObjectLoad();	// 0x00242C86
 	void registerObject(Object *obj);	// 0x00242AE9
 	ObjectTOCEntry *findTOCEntryByName(AsciiString name);	// 0x00240167
+	ObjectTOCEntry *findTOCEntryById(UnsignedShort id);	// 0x0023E7B4 (Zero Hour's; map placeholder rva0023E7B4)
 	void addTOCEntry(AsciiString name, UnsignedShort id);	// 0x00245F14
 	void xferObjectTOC(Xfer *xfer);	// 0x00245F79
 	void QueueForNotifyPathfindCellChanged(Object *obj);	// 0x00241C25
@@ -209,6 +227,13 @@ public:
 	void CreateWOTRMPPlayers();		// 0x0023E99A
 	void CreateMPPlayers(Bool isSkirmish, Int progressCount);	// names every slot's player and adds its side and singleton team
 	void updateLoadProgress(Int progress);	// Zero Hour's: forwards to the load screen when there is one
+	void deleteLoadScreen();		// 0x0023C7D2 (Zero Hour's; map placeholder rva0023C7D2): deletes m_loadScreen and clears it
+	void startNewGame_Init(Bool loadingSaveGame);	// 0x00241230
+	void startNewGame_PlaceMPBuildings(Bool loadingSaveGame, Int *progress);	// 0x002421F5
+	void startNewGame_OpenLoadScreen(Bool loadingSaveGame, GameInfo *game);	// 0x00244CB0
+private:
+	LoadScreen *getLoadScreen(Bool loadingSaveGame);	// 0x0023DD48 (private in the map: AAE)
+public:
 	void startNewGame_LoadMap(Bool loadingSaveGame, Int *progress);	// loads the map, its sides, players and teams, and every subsystem's new-map state
 	void loadAmbientLightmap(AsciiString mapName);	// the map folder's ambientlightmap.tga, when the map is not a save
 	void startNewGame_LoadObjects(Bool loadingSaveGame);	// creates the map objects
@@ -232,6 +257,11 @@ public:
 	void rva0023F8DA();	// 0x0023F8DA: appends the game-over details of every slot to the last slot-name string, once
 	void rva0023E0C7();	// 0x0023E0C7: adds the observer side and its team to the sides list, then validates the sides
 	void rva0023D68E(Bool on);		// 0x0023D68E: passes the flag to every object's drawable (base sites only when set)
+	// 0x0023D661 (map placeholder rva0023D661, typed int): a polygon trigger is going away: every object forgets it
+	// (Object 0x0028B31A), then the audio manager (slot 96). Named after the audio callback it ends in.
+	void onPolygonTriggerDeleted(PolygonTrigger *trigger);
+	void rva0023E7D9();			// 0x0023E7D9: frees the +0x48 chain and the files listed at +0x50 (the destructor and reset call it)
+	void rva00376D49();			// 0x00376D49: the window cleanup (the destructor and reset call it)
 
 	UnsignedInt getFrame() const { return m_frame; }
 	UnsignedInt getTimestamp() const { return m_unk0x38; }	// the network command timestamp (W3DDisplay's network stats show it)
@@ -252,7 +282,7 @@ public:
 	void updateObjectsChangedTriggerAreas() { m_frameObjectsChangedTriggerAreas = m_frame; }
 
 	BuildableOverrideMap m_thingTemplateBuildableOverrides;	// +0x10 template name -> BuildableStatus (setBuildableStatusOverride 0x00246F71)
-	unsigned char m_unk0x24[0xC];		// +0x24 _STL::map<int, ?> (ctor 0x0024613C)
+	ControlBarOverrideMap m_controlBarOverrides;	// +0x24 (ctor 0x0024613C; reset clears it with 0x0024191A)
 	Real m_unk0x30;				// +0x30
 	Real m_unk0x34;				// +0x34
 	UnsignedInt m_unk0x38;			// +0x38 the network command timestamp
@@ -326,7 +356,8 @@ public:
 	InvisibilityManager *m_manager178;	// +0x178
 	Int m_unk0x17C;				// +0x17C
 	UnsignedInt m_frameObjectsChangedTriggerAreas; // +0x180 Object::initObject 0x002934E7 stores the frame
-	unsigned char m_unk0x184[0x30];		// +0x184 a class with ctor 0x0040E039 (the +0x184 forwarders' target)
+	ArmySummarySystem m_armySummarySystem;	// +0x184 (ctor 0x0040E039, dtor 0x0040DB52; the +0x184 forwarders' target)
+	Int m_unk0x1B0;				// +0x1B0 not set by the ctor; init stores -1
 	Int m_unk0x1B4;				// +0x1B4
 	WindowLayout *m_background;		// +0x1B8 window cleanup 0x00376D49 owns it
 	Bool m_backgroundPending;		// +0x1BC
