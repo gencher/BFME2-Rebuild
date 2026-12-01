@@ -962,6 +962,42 @@ Coord3D cellToWorld(Bool centerInCell, const ICoord2D &cell, PathfindLayerEnum l
 }
 
 // FUNCTION: BFME2 0x002E8C6E size=262 name=?AdjustMeleeOffset@Pathfinder@@QAEXPAVObject@@0PAVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+// Moves a melee attacker's offset from the target out to the first cell it can stand in: a labeled contact point
+// when the AI finds one; otherwise up to 20 steps of the offset from the target's centre, skipping wall cells for
+// a target that walks on walls and obstacle cells for the others; the offset is scaled to the step found. Off the
+// map, or with no free cell, it stays as it is.
+void Pathfinder::AdjustMeleeOffset(Object *obj, Object *target, Coord3D *offset)
+{
+	PathfindLayerEnum layer = (PathfindLayerEnum)target->rva0028B511();
+	if (obj->getAI() && obj->getAI()->findNearestLabeledContactPointOnTarget(target, offset, obj->getPosition(), false))
+		return;
+	Bool found = false;
+	Coord3D center;
+	target->rva0028C2DD(&center);
+	Int i;
+	for (i = 0; i < 20; i++)
+	{
+		Coord3D pos = *offset;
+		pos.scale((Real)i);
+		pos.add(&center);
+		PathfindCell *cell = getCell(layer, &pos);
+		if (cell == NULL)
+			break;
+		if (target->isKindOf(KINDOF_WALK_ON_TOP_OF_WALL))
+		{
+			if (isWallLayer(cell->getLayer()))
+				continue;
+		}
+		else if (cell->getType() == PathfindCell::CELL_OBSTACLE)
+		{
+			continue;
+		}
+		found = true;
+		break;
+	}
+	if (found)
+		offset->scale((Real)i);
+}
 
 // FUNCTION: BFME2 0x002E8D74 size=54 name=?rva002E8D74@Rva002E8D74@@QAEMHH@Z evidence=?:placeholder tier=A
 
