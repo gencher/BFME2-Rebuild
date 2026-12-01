@@ -1942,6 +1942,25 @@
       "after": "pathfinder.cpp 0x002E6DB8 MATCH"
     },
     {
+      "id": "pathfinder-is-ground-or-bridge-layer-bool",
+      "rva": "0x002E6E6C",
+      "op": "add_name",
+      "name": "?isGroundOrBridgeLayer@@YA_NH@Z",
+      "change": "add accepted name: the function returns Bool, not int; it is an inline the compiler keeps calling through this out-of-line copy",
+      "pin": {
+        "size": 19,
+        "role": "owned",
+        "name": "?isGroundOrBridgeLayer@@YAHH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "all twelve retail callers (0x002E92D7, 0x002EC531, 0x002EC901, 0x002ECA1F, 0x002ECB4C, 0x002F0840, 0x002F137A, 0x002F155C, 0x002F32A4, 0x002F4E80, 0x002F5A72, 0x002F7606) test al after the call and pop the argument, the shape of a Bool select-any copy; an int result is tested with test eax,eax. The 19-byte body (xor eax,eax; inc eax; ...; ret) compiles identically as Bool. The name is not listed at any other RVA",
+        "verified": "verify_tu mac/cr6c pathfinder.cpp --base c79a5dd76 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "pathfinder.cpp 0x002E6E6C MISNAMED (compiled ?isGroundOrBridgeLayer@@YA_NH@Z); 0x002ECAFF WRONG_REFERENCE through it",
+      "after": "pathfinder.cpp 0x002E6E6C MATCH; 0x002ECAFF MATCH"
+    },
+    {
       "id": "pathfindrequestring-clear-copy",
       "rva": "0x002E7F2F",
       "op": "add_name",
@@ -2055,6 +2074,25 @@
       },
       "before": "pathfinder.cpp 0x002E98C6 MISNAMED with the Coord3D pointer parameter",
       "after": "0x002E98C6 MATCH under the typed name"
+    },
+    {
+      "id": "pathfinder-iteratecells-coord3d-obstaclerun",
+      "rva": "0x002EAE20",
+      "op": "add_name",
+      "name": "??$iterateCellsAlongLine@UObstacleRunStruct@@@Pathfinder@@QAEHPBVCoord3D@@0W4PathfindLayerEnum@@PAUObstacleRunStruct@@@Z",
+      "change": "add accepted name: the Coord3D overload of the cell walk is the same member template as its ICoord2D overload, instantiated for ObstacleRunStruct; the ledger spells it as a non-template member over Rva002E6F92Info",
+      "pin": {
+        "size": 63,
+        "role": "owned",
+        "name": "?rva002EAE20@Pathfinder@@QAEHPBVCoord3D@@0W4PathfindLayerEnum@@PAURva002E6F92Info@@@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "the 63-byte body converts both ends with worldToCell (0x002E7875) and calls the ICoord2D walk of the same block type at 0x002E8348, whose overlay entry names it the ObstacleRunStruct instance; the compiled template instance is byte-identical. The name is not listed at any other RVA",
+        "verified": "verify_tu mac/cr6c pathfinder.cpp --base c79a5dd76 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "MISSING",
+      "after": "MATCH"
     },
     {
       "id": "pathfinder-iteratecells-groundpathpassable",
@@ -2188,6 +2226,25 @@
       },
       "before": "MISSING",
       "after": "MATCH"
+    },
+    {
+      "id": "pathfinder-getwallheight-class-coord3d",
+      "rva": "0x002EF68C",
+      "op": "add_name",
+      "name": "?GetWallHeight@Pathfinder@@QAEMW4PathfindLayerEnum@@PBVCoord3D@@PAV3@@Z",
+      "change": "add accepted name: the last parameter is a Coord3D pointer, and Coord3D is a class, so its back-reference is PAV3 like the PBVCoord3D before it; the ledger's name spells that occurrence PAU3",
+      "pin": {
+        "size": 636,
+        "role": "owned",
+        "name": "?GetWallHeight@Pathfinder@@QAEMW4PathfindLayerEnum@@PBVCoord3D@@PAU3@@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "Coord3D's class key is V (retail exports ??0Matrix4D@@QAE@ABVCoord3D@@@Z, and this row's own first Coord3D parameter is PBVCoord3D); a decorated name cannot spell one class with two keys, so PAU3 is a generator artifact (the same case as the existing entry pathfinder-findclosesthierarchicalpath-class-coord3d). The 636-byte body compiles byte-identically",
+        "verified": "verify_tu mac/cr6c pathfinder.cpp --base c79a5dd76 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "pathfinder.cpp 0x002EF68C MISNAMED (compiled ...PBVCoord3D@@PAV3@@Z); 0x002F11A1 WRONG_REFERENCE through it",
+      "after": "pathfinder.cpp 0x002EF68C MATCH; 0x002F11A1 MATCH"
     },
     {
       "id": "pathfinder-objectidset-tree-ctor",
@@ -2343,6 +2400,44 @@
       "after": "MATCH"
     },
     {
+      "id": "pathfinder-iteratecells-coord3d-viewattackblocked",
+      "rva": "0x002F30B0",
+      "op": "add_name",
+      "name": "??$iterateCellsAlongLine@UViewAttackBlockedStruct@@@Pathfinder@@QAEHPBVCoord3D@@0W4PathfindLayerEnum@@PAUViewAttackBlockedStruct@@@Z",
+      "change": "add accepted name: the Coord3D overload of the cell walk is the same member template as its ICoord2D overload, instantiated for ViewAttackBlockedStruct; the ledger spells it as a non-template member over the placeholder type Rva002F18D4Info",
+      "pin": {
+        "size": 63,
+        "role": "owned",
+        "name": "?iterateCellsAlongLine@Pathfinder@@QAEHPBVCoord3D@@0W4PathfindLayerEnum@@PAURva002F18D4Info@@@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "the 63-byte body converts both ends with worldToCell (0x002E7875) and calls the ICoord2D walk of the same block type at 0x002F1F3F, whose overlay entry names it the ViewAttackBlockedStruct instance; the compiled template instance is byte-identical and its call resolves to that row. The name is not listed at any other RVA",
+        "verified": "verify_tu mac/cr6c pathfinder.cpp --base c79a5dd76 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "MISSING",
+      "after": "MATCH"
+    },
+    {
+      "id": "pathfinder-iteratecells-coord3d-segmentintersects",
+      "rva": "0x002F30EF",
+      "op": "add_name",
+      "name": "??$iterateCellsAlongLine@UsegmentIntersectsStruct@@@Pathfinder@@QAEHPBVCoord3D@@0W4PathfindLayerEnum@@PAUsegmentIntersectsStruct@@@Z",
+      "change": "add accepted name: the Coord3D overload of the cell walk is the same member template as its ICoord2D overload, instantiated for segmentIntersectsStruct; the ledger spells it as a non-template member over the placeholder type Rva002F1BD5Info",
+      "pin": {
+        "size": 63,
+        "role": "owned",
+        "name": "?iterateCellsAlongLine@Pathfinder@@QAEHPBVCoord3D@@0W4PathfindLayerEnum@@PAURva002F1BD5Info@@@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "the 63-byte body converts both ends with worldToCell (0x002E7875) and calls the ICoord2D walk of the same block type at 0x002F203F, whose overlay entry names it the segmentIntersectsStruct instance; the compiled template instance is byte-identical and its call resolves to that row. The name is not listed at any other RVA",
+        "verified": "verify_tu mac/cr6c pathfinder.cpp --base c79a5dd76 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "MISSING",
+      "after": "MATCH"
+    },
+    {
       "id": "pathfinder-adjusttargetdestination-typed",
       "rva": "0x002F3BB3",
       "op": "add_name",
@@ -2455,6 +2550,25 @@
       },
       "before": "pathfinder.cpp 0x002F83CE MISNAMED (compiled ...PBVCoord3D@@30PAV5@@Z)",
       "after": "pathfinder.cpp 0x002F83CE MATCH"
+    },
+    {
+      "id": "pathfinder-iteratecells-coord3d-approachtotarget",
+      "rva": "0x002F9578",
+      "op": "add_name",
+      "name": "??$iterateCellsAlongLine@UApproachToTargetStruct@@@Pathfinder@@QAEHPBVCoord3D@@0W4PathfindLayerEnum@@PAUApproachToTargetStruct@@@Z",
+      "change": "add accepted name: the Coord3D overload of the cell walk is the same member template as its ICoord2D overload, instantiated for ApproachToTargetStruct; the ledger spells it as a non-template member over the placeholder type Rva002F4D8BInfo",
+      "pin": {
+        "size": 63,
+        "role": "owned",
+        "name": "?iterateCellsAlongLine@Pathfinder@@QAEHPBVCoord3D@@0W4PathfindLayerEnum@@PAURva002F4D8BInfo@@@Z"
+      },
+      "evidence": {
+        "kind": "judge-reason",
+        "detail": "the 63-byte body converts both ends with worldToCell (0x002E7875) and calls the ICoord2D walk of the same block type at 0x002F6C22, whose overlay entry names it the ApproachToTargetStruct instance; the compiled template instance is byte-identical and its call resolves to that row. The name is not listed at any other RVA",
+        "verified": "verify_tu mac/cr6c pathfinder.cpp --base c79a5dd76 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "MISSING",
+      "after": "MATCH"
     },
     {
       "id": "pathfinder-adjusthordemeleedestination-typed",
