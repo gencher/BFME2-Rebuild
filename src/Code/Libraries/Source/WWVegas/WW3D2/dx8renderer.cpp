@@ -33,6 +33,7 @@
 #include "WWLib/mempool_block.h"
 
 typedef MultiListIterator<DX8TextureCategoryClass> TextureCategoryListIterator;
+typedef MultiListIterator<DX8FVFCategoryContainer> FVFCategoryListIterator;
 
 // The visible and delayed lists share this task pool (retail 0x00DF3690).
 DEFINE_AUTO_POOL(MatPassTaskClass, 256);
@@ -516,9 +517,46 @@ DX8MeshRendererClass::DX8MeshRendererClass(void) :
 }
 
 // FUNCTION: BFME2 0x00145C30 size=600 name=?Register_Mesh_Type@DX8MeshRendererClass@@QAEXPAVMeshModelClass@@@Z evidence=N:ledger tier=A
+void DX8MeshRendererClass::Register_Mesh_Type(MeshModelClass *mmc)
+{
+	bool skin = (mmc->Get_Flag(MeshModelClass::SKIN) && mmc->VertexBoneLink);
+	bool sorting = ((!!mmc->Get_Flag(MeshModelClass::SORT)) && WW3D::Is_Sorting_Enabled() && (mmc->Get_Sort_Level() == MeshModelClass::SORT_LEVEL_NONE));
+
+	if (skin) {
+		FVFCategoryListIterator it(TextureCategoryContainerListSkin);
+		while (!it.Is_Done()) {
+			DX8FVFCategoryContainer *container = it.Peek_Obj();
+			if (sorting == container->Is_Sorting() && container->Check_If_Mesh_Fits(mmc)) {
+				container->Add_Mesh(mmc);
+				return;
+			}
+			it.Next();
+		}
+
+		DX8FVFCategoryContainer *new_container = new DX8SkinFVFCategoryContainer(sorting, false);
+		TextureCategoryContainerListSkin->Add_Tail(new_container);
+		new_container->Add_Mesh(mmc);
+	} else if (mmc->PolygonRendererList.Is_Empty()) {
+		unsigned fvf = DX8FVFCategoryContainer::Define_FVF(mmc, EnableLighting);
+
+		for (int i = 0; i < TextureCategoryContainerListsRigid.Count(); ++i) {
+			FVFCategoryList *list = TextureCategoryContainerListsRigid[i];
+			DX8FVFCategoryContainer *container = list->Peek_Head();
+			if (container && container->Get_FVF() != fvf) continue;
+
+			Add_Rigid_Mesh_To_Container(list, fvf, mmc);
+			break;
+		}
+
+		if (i == TextureCategoryContainerListsRigid.Count()) {
+			FVFCategoryList *new_fvf_category = new FVFCategoryList();
+			TextureCategoryContainerListsRigid.Add(new_fvf_category);
+			Add_Rigid_Mesh_To_Container(new_fvf_category, fvf, mmc);
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x00145F20 size=123 name=?Log_Statistics_String@DX8MeshRendererClass@@QAEX_N@Z evidence=N:ledger tier=A
-typedef MultiListIterator<DX8FVFCategoryContainer> FVFCategoryListIterator;
 
 static void Log_Container_List(FVFCategoryList &container_list, bool only_visible)
 {
