@@ -3680,6 +3680,67 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
+    },
+    {
+      "id": "psthreadclass-ctor-mutex",
+      "rva": "0x0055436A",
+      "op": "set_name",
+      "replace": true,
+      "name": "??0PSThreadClass@@QAE@PAVMutexClass@@@Z",
+      "change": "set name: the constructor argument is the queue mutex (stored at +0x68, the class's MutexClass pointer), not an untyped pointer",
+      "pin": {
+        "size": 79,
+        "role": "owned",
+        "name": "??0PSThreadClass@@QAE@PAX@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x0055436A calls ThreadClass(0), builds the request map at +0x5C and stores [ebp+8] into +0x68, the member Thread_Function locks as the queue mutex; the compiled body matches byte for byte and only the name differs",
+        "verified": "verify_tu laptop/t3 PersistentStorageThread.cpp --overlay-effect"
+      },
+      "before": "0x0055436A MISNAMED",
+      "after": "0x0055436A MATCH"
+    },
+    {
+      "id": "resetonlinemiscpref-thread-param",
+      "rva": "0x0055478A",
+      "op": "set_name",
+      "replace": true,
+      "name": "?resetOnlineMiscPref@@YAXHHHHHHPAVPSThreadClass@@@Z",
+      "change": "set name: the last argument is the PSThreadClass instance whose operation count (+0x54) is decremented, not a MiscPrefOwner",
+      "pin": {
+        "size": 140,
+        "role": "owned",
+        "name": "?resetOnlineMiscPref@@YAXHHHHHHPAUMiscPrefOwner@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the final dec dword [esi+0x54] is PSThreadClass::m_opCount (decrOpCount), the persistence callback's user parameter",
+        "verified": "verify_tu laptop/t3 PersistentStorageThread.cpp --overlay-effect"
+      },
+      "before": "0x0055478A MISSING",
+      "after": "0x0055478A MATCH"
+    },
+    {
+      "id": "psrequestmap-tree-ctor",
+      "rva": "0x001F068F",
+      "op": "add_name",
+      "name": "??0?$_Rb_tree@HU?$pair@$$CBHPAVPSRequest@@@_STL@@U?$_Select1st@U?$pair@$$CBHPAVPSRequest@@@_STL@@@2@U?$less@H@2@V?$allocator@U?$pair@$$CBHPAVPSRequest@@@_STL@@@2@@_STL@@QAE@ABU?$less@H@1@ABV?$allocator@U?$pair@$$CBHPAVPSRequest@@@_STL@@@1@@Z",
+      "shared_with": [],
+      "change": "add accepted name to ICF fold F001F068F: the shared _Rb_tree(const less &, const allocator &) body (node with an int key and a pointer value) is also the tree constructor of PSThreadClass's request map, reached through map<int, PSRequest *>::map()",
+      "pin": {
+        "size": 42,
+        "role": "icf_fold",
+        "name": "??0?$_Rb_tree@EU?$pair@$$CBEH@_STL@@U?$_Select1st@U?$pair@$$CBEH@_STL@@@2@U?$less@E@2@V?$allocator@U?$pair@$$CBEH@_STL@@@2@@_STL@@QAE@ABU?$less@E@1@ABV?$allocator@U?$pair@$$CBEH@_STL@@@1@@Z",
+        "fold_group": "F001F068F"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "the compiled _Rb_tree constructor for map<int, PSRequest *> has the same bytes as the fold body; PSThreadClass::PSThreadClass 0x0055436A compiles byte-identical and is WRONG_REFERENCE only on this binding",
+        "verified": "verify_tu --overlay-effect PersistentStorageThread.cpp"
+      },
+      "before": "0x0055436A WRONG_REFERENCE",
+      "after": "0x0055436A MATCH"
     }
   ]
 }
