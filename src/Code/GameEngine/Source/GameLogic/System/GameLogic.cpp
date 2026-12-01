@@ -91,12 +91,30 @@
 #include "profile/Profile.h"
 #include "WW3D2/AssetInit.h"
 #include "Win32Device/Win32GameEngine.h"
+#include "GameClient/ParticleSys.h"
+#include "GameClient/ControlBar.h"
+#include "GameClient/SpellStore.h"
+#include "GameClient/TerrainVisual.h"
+#include "GameClient/View.h"
+#include "Common/Recorder.h"
+#include "Common/VictorySystem.h"
+#include "GameLogic/SkirmishAI/SkirmishAIManager.h"
+#include "GameNetwork/Network.h"
+#include "GameLogic/TimingLog.h"
+#include "Common/CreateMask.h"
+#include "WWMath/Matrix3D.h"
+#include "GameClient/Display.h"
+#include "Common/ModelConditionFlags.h"
+#include "GameLogic/Module/ModuleData.h"
 #include <string.h>
 
 extern LivingWorldLogic *TheLivingWorldLogic;
 
 // The game logic singleton (retail VA 0x00DFE78C).
 GameLogic *TheGameLogic = NULL;
+
+// The unit timing benchmark's state (VA 0x00DFE7A8).
+TimingLog TheTimingLog;
 
 // Disables the close item of the application window's system menu while a game starts: the constructor
 // greys SC_CLOSE out and the destructor enables it again. Retail keeps both as out-of-line copies
@@ -115,6 +133,52 @@ public:
 };
 
 // FUNCTION: BFME2 0x0023D494 size=371 name=?rva0023D494@Rva0023C641@@QAEXXZ evidence=?:placeholder tier=B hypothesis:cohesion
+void TimingLog::open()
+{
+	bfmeClearReceiverFlag(0);
+	TheWritableGlobalData->m_unk0xC69 = FALSE;
+	TheWritableGlobalData->m_useFPSLimit = FALSE;
+	TheWritableGlobalData->m_useShadowVolumes = FALSE;
+	TheWritableGlobalData->m_useShadowDecals = FALSE;
+	DebugDisableAssertDialog();
+	HideControlBar(TRUE);
+
+	m_curThing = TheThingFactory->firstTemplate();
+	m_startTiming = TRUE;
+	m_gotUnit = FALSE;
+
+	SYSTEMTIME now;
+	char date[MAX_PATH];
+	char fileName[MAX_PATH];
+	GetLocalTime(&now);
+	GetDateFormat(LOCALE_SYSTEM_DEFAULT, DATE_SHORTDATE, &now, NULL, date, MAX_PATH);
+	Int length = strlen(date);
+	date[length] = '-';
+	++length;
+	date[length] = '\0';
+	GetTimeFormat(LOCALE_SYSTEM_DEFAULT, TIME_NOSECONDS, &now, NULL, date + length, MAX_PATH - length);
+	for (Int i = 0; date[i]; ++i)
+	{
+		if (date[i] == '/' || date[i] == ':')
+			date[i] = '_';
+	}
+	strcpy(fileName, "TimingLog");
+	strcat(fileName, date);
+	strcat(fileName, ".csv");
+	m_timingLog = fopen(fileName, "w");
+	write("Full,TotalVerts/Skin/Sort,Less Fill,NoParticles,No Spawn-NoPart,Logic,Thing,Model,Kind,Side,DrawCalls All,DrawCalls NoPart-NoSpawn,DrawCalls NoSpawn\n");
+
+	TheWritableGlobalData->m_useShadowVolumes = FALSE;
+	Coord3D thePos;
+	thePos.x = 50.0f;
+	thePos.y = 50.0f;
+	thePos.z = 0.0f;
+	TheTacticalView->lookAt(&thePos);
+	m_unitTypes = 0;
+	m_mode = 0;
+	m_veryFirstTime = TRUE;
+}
+
 
 // FUNCTION: BFME2 0x0023D607 size=13 name=?Rva0023D607Get@@YAEXZ evidence=?:placeholder tier=B hypothesis:cohesion
 Bool isLinearCampaignRunning()
@@ -1369,6 +1433,327 @@ void GameLogic::loadPostProcess()
 // FUNCTION: BFME2 0x002431A9 size=6 name=?name@Rva002431A9Named@@QBEPBDXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002431CB size=2429 name=?rva002431CB@Rva002431CB@@QAEXXZ evidence=?:placeholder tier=A
+// The vertex counts of the "all" pass (TotalVerts/Skin/Sort) and the camera height the "all, no animation" pass
+// moves away from.
+static Int s_vertexCounts[3];
+static Real s_savedHeightAboveGround = 100.0f;
+
+void TimingLog::update()
+{
+	Real frames = TheGameEngine->m_maxFPS * 2.0f;
+	if (!isTiming())
+		return;
+
+	if (m_settleFrames > 0)
+	{
+		m_settleFrames--;
+		if (m_settleFrames > 0)
+			return;
+		QueryPerformanceCounter((LARGE_INTEGER *)&m_startTime64);
+		QueryPerformanceFrequency((LARGE_INTEGER *)&m_freq64);
+		m_drawCallTotal = 0;
+		m_timeFrames = 2;
+		return;
+	}
+
+	if (m_timeFrames > 0)
+	{
+		m_timeFrames--;
+		if (m_timeFrames > 0)
+			return;
+
+		m_drawCallTotal = TheDisplay->getLastFrameDrawCalls();
+		QueryPerformanceCounter((LARGE_INTEGER *)&m_endTime64);
+		double timeToUpdate = (double)(m_endTime64 - m_startTime64) / (double)m_freq64;
+		Coord3D thePos;
+		thePos.x = 400.0f;
+		thePos.y = 300.0f;
+		thePos.z = 0.0f;
+		timeToUpdate = timeToUpdate * 1000000.0 / (frames * 100.0f);
+
+		if (m_mode == 0)
+		{
+			m_timeLogic = timeToUpdate;
+			m_drawCallLogic = m_drawCallTotal * 0.01f;
+			m_mode = 4;
+			m_settleFrames = 2;
+			s_savedHeightAboveGround = TheTacticalView->getHeightAboveGround();
+			TheTacticalView->lookAt(&thePos);
+			return;
+		}
+		if (m_mode == 4)
+		{
+			m_timeAll = timeToUpdate;
+			m_drawCallAll = m_drawCallTotal * 0.01f;
+			TheDisplay->getLastFrameVertexCounts(s_vertexCounts);
+			s_vertexCounts[1] /= 100;
+			s_vertexCounts[2] /= 100;
+			s_vertexCounts[0] /= 100;
+			m_mode = 3;
+			m_settleFrames = 2;
+			TheTacticalView->setZoomLimited(FALSE);
+			TheTacticalView->setHeightAboveGround(700.0f);
+			TheTacticalView->setZoom(2.2f);
+			return;
+		}
+		if (m_mode == 3)
+		{
+			m_timeAllNoAnim = timeToUpdate;
+			m_mode = 1;
+			m_settleFrames = 2;
+			if (TheParticleSystemManager->getParticleCount() > 1)
+				TheParticleSystemManager->reset();
+			TheTacticalView->setZoom(1.0f);
+			TheTacticalView->setHeightAboveGround(s_savedHeightAboveGround);
+			TheTacticalView->lookAt(&thePos);
+			return;
+		}
+		if (m_mode == 1)
+		{
+			m_timeNoPart = timeToUpdate;
+			m_drawCallNoPart = m_drawCallTotal * 0.01f;
+			m_mode = 2;
+			Object *obj = TheGameLogic->m_objList;
+			Bool gotSpawn = FALSE;
+			while (obj)
+			{
+				if (obj->getTemplate() != m_curThing && !obj->testStatus(OBJECT_STATUS_HORDE_MEMBER))
+				{
+					TheGameLogic->destroyObject(obj);
+					gotSpawn = TRUE;
+				}
+				obj = obj->getNextObject();
+			}
+			if (gotSpawn)
+			{
+				m_settleFrames = 2;
+				return;
+			}
+		}
+		if (m_mode == 2)
+		{
+			m_timeNoSpawn = timeToUpdate;
+			m_drawCallNoSpawn = m_drawCallTotal * 0.01f;
+		}
+
+		if (m_curThing == NULL)
+			return;
+
+		AsciiString remark;
+		AsciiString thingName = m_curThing->getName();
+		if (m_veryFirstTime)
+			thingName.set("No Object");
+		{
+			AsciiString type;
+			if (m_unitTypes == 0)
+				type.set("Infantry");
+			else if (m_unitTypes == 1)
+				type.set("Machine");
+			else if (m_unitTypes == 3)
+				type.set("Monster");
+			else if (m_unitTypes == 2)
+				type.set("Cavalry");
+			else if (m_unitTypes == 4)
+				type.set("Structure");
+			else
+				type.set("Other");
+
+			AsciiString modelName;
+			ModelConditionFlags state;
+			state.clear();
+			const ModuleInfo &mi = m_curThing->m_drawModuleInfo;
+			if (mi.getCount() > 0)
+			{
+				const ModuleData *mdd = mi.getNthData(0);
+				if (mdd)
+					modelName = mdd->getBestModelNameForWB(state);
+			}
+			if (m_veryFirstTime)
+			{
+				modelName.set("**NO MODEL**");
+				m_veryFirstTime = FALSE;
+			}
+
+			remark.format("%.1f,%d/%d/%d,%.1f,%.1f,%.1f,%.1f,%s,%s,%s,%s,%.1f,%.1f,%.1f\n",
+				m_timeAll, s_vertexCounts[0], s_vertexCounts[1], s_vertexCounts[2],
+				m_timeAllNoAnim, m_timeNoPart, m_timeNoSpawn, m_timeLogic,
+				thingName.str(), modelName.str(), type.str(), m_side.str(),
+				m_drawCallAll, m_drawCallNoPart, m_drawCallNoSpawn);
+			write(remark.str());
+		}
+		TheParticleSystemManager->reset();
+		m_gotUnit = FALSE;
+	}
+
+	if (!m_singleUnit.isEmpty() && m_curThing && m_startTiming)
+	{
+		if (m_curThing->getName().compare(m_singleUnit) == 0)
+		{
+			close();
+			return;
+		}
+		while (m_curThing->friend_getNextTemplate() && m_curThing->friend_getNextTemplate()->getName().compare(m_singleUnit) != 0)
+			m_curThing = m_curThing->friend_getNextTemplate();
+	}
+
+	Object *obj = TheGameLogic->m_objList;
+	while (obj)
+	{
+		TheGameLogic->destroyObject(obj);
+		obj = obj->getNextObject();
+	}
+	TheTerrainVisual->reset();
+
+	if (m_startTiming && m_curThing && !m_gotUnit)
+	{
+		TheWritableGlobalData->m_framesPerSecondLimit = 10000;
+		TheWritableGlobalData->m_useFPSLimit = FALSE;
+		while (!m_gotUnit)
+		{
+			if (m_veryFirstTime)
+			{
+				m_gotUnit = TRUE;
+				break;
+			}
+			m_curThing = m_curThing->friend_getNextTemplate();
+			if (m_curThing == NULL)
+			{
+				m_unitTypes++;
+				if (m_unitTypes == 6)
+				{
+					m_startTiming = FALSE;
+					close();
+					TheMessageStream->appendMessage(GameMessage::MSG_CLEAR_GAME_DATA);
+					break;
+				}
+				m_curThing = TheThingFactory->firstTemplate();
+			}
+
+			const ThingTemplate *cur = m_curThing;
+			Bool single = cur->getName().compare(m_singleUnit) == 0;
+			const ThingTemplate *btt = m_curThing;
+			if (!single && !m_side.isEmpty())
+			{
+				if (btt->m_side.compareNoCase(m_side) != 0)
+					continue;
+				if (m_unitTypes == 0)
+				{
+					if (!btt->isKindOf(KINDOF_INFANTRY))
+						continue;
+					if (btt->isKindOf(KINDOF_MACHINE))
+						continue;
+					if (btt->isKindOf(KINDOF_STRUCTURE))
+						continue;
+				}
+				else if (m_unitTypes == 1)
+				{
+					if (!btt->isKindOf(KINDOF_MACHINE))
+						continue;
+					if (btt->isKindOf(KINDOF_MONSTER))
+						continue;
+					if (btt->isKindOf(KINDOF_STRUCTURE))
+						continue;
+				}
+				else if (m_unitTypes == 2)
+				{
+					if (!btt->isKindOf(KINDOF_CAVALRY))
+						continue;
+					if (btt->isKindOf(KINDOF_MONSTER) || btt->isKindOf(KINDOF_MACHINE))
+						continue;
+					if (btt->isKindOf(KINDOF_STRUCTURE))
+						continue;
+				}
+				else if (m_unitTypes == 3)
+				{
+					if (!btt->isKindOf(KINDOF_MONSTER))
+						continue;
+					if (btt->isKindOf(KINDOF_STRUCTURE))
+						continue;
+				}
+				else if (m_unitTypes == 4)
+				{
+					if (!btt->isKindOf(KINDOF_STRUCTURE))
+						continue;
+				}
+				else
+				{
+					if (btt->isKindOf(KINDOF_INFANTRY) || btt->isKindOf(KINDOF_CAVALRY) || btt->isKindOf(KINDOF_MONSTER) || btt->isKindOf(KINDOF_MACHINE))
+						continue;
+					if (btt->isKindOf(KINDOF_STRUCTURE))
+						continue;
+				}
+			}
+
+			if (btt->getName().startsWith("CINE"))
+				continue;
+			if (btt->getName().compare("GLAInfantryAngryMobNexus") == 0)
+				continue;
+			if (btt->getName().compare("FlockOfBirds") == 0)
+				continue;
+			if (btt->m_editorSorting == 13)
+				continue;
+			if (btt->isKindOf(KINDOF_OPTIMIZED_SOUND))
+				continue;
+			if (!m_singleUnit.isEmpty() && btt->getName().compareNoCase(m_singleUnit) != 0)
+				continue;
+
+			for (Int i = 0; i < 10; ++i)
+			{
+				for (Int j = 0; j < 10; ++j)
+				{
+					Coord3D pos;
+					pos.x = i * 20.0f + 300.0f;
+					pos.y = j * 20.0f + 300.0f;
+					pos.z = TheTerrainLogic->getGroundHeight(pos.x, pos.y);
+					if (!btt->isKindOf(KINDOF_OPTIMIZED_PROP) && !(btt->isKindOf(KINDOF_TREE) || btt->isKindOf(KINDOF_SHRUB)))
+					{
+						Team *team = ThePlayerList->getNthPlayer(1)->getDefaultTeam();
+						CreateMask mask;
+						memset(&mask, 0, sizeof(mask));
+						Object *newObj = TheThingFactory->newObject(btt, team, &mask, INVALID_ID);
+						if (newObj == NULL)
+							break;
+						m_gotUnit = TRUE;
+						newObj->setOrientation(0.0f);
+						newObj->setPosition(&pos);
+						newObj->rva0028CBFD();
+						team->setActive();
+						TheAI->pathfinder()->AddObjectToPathfindMap(newObj);
+					}
+					else
+					{
+						Matrix3D mtx(true);
+						Real scale = btt->m_scale;
+						if (btt->isKindOf(KINDOF_TREE))
+							TheTerrainLogic->addTree(btt, &pos, &mtx, scale);
+						else if (btt->isKindOf(KINDOF_SHRUB))
+							TheTerrainLogic->rva00280176(btt, &pos, &mtx, scale);
+						else
+							TheTerrainLogic->rva0027D3D9(btt, &pos, &mtx, scale);
+						m_gotUnit = TRUE;
+					}
+				}
+			}
+		}
+
+		if (m_gotUnit)
+		{
+			m_settleFrames = 4;
+			if (m_veryFirstTime)
+			{
+				HideControlBar(TRUE);
+				m_settleFrames *= 100;
+			}
+			Coord3D lookPos;
+			lookPos.x = 800.0f;
+			lookPos.y = 800.0f;
+			lookPos.z = 0.0f;
+			TheTacticalView->lookAt(&lookPos);
+			m_mode = 0;
+		}
+	}
+}
+
 
 // FUNCTION: BFME2 0x00243B52 size=78 name=?destroyAllObjectsImmediate@GameLogic@@QAEXXZ evidence=N:ledger tier=A
 void GameLogic::destroyAllObjectsImmediate()
@@ -2088,6 +2473,95 @@ void GameLogic::formatPlayerStartWaypointName(AsciiString *out)
 }
 
 // FUNCTION: BFME2 0x00248278 size=736 name=?rva00248278@GameLogic@@QAEX_N@Z evidence=?:placeholder tier=A
+void GameLogic::rva00248278(Bool loadingSaveGame)
+{
+	TheParticleSystemManager->rva001F9F66();
+	Sleep(1);
+	TheControlBar->rva0031D64F();
+	TheControlBar->rva0031AD48(FALSE);
+	rva0043D467();
+	TheTerrainVisual->slot5();
+	Sleep(1);
+	updateLoadProgress(95);
+	Sleep(1);
+	TheTacticalView->setAngleAndPitchToDefault();
+	Sleep(1);
+	TheTacticalView->slot79();
+	Sleep(1);
+	if (TheRecorder)
+		TheRecorder->initControls();
+
+	TheAssetStreaming->update();
+	bfmeReleaseQueuedDeviceInterfaces();
+	AsciiString startingCamName = TheNameKeyGenerator->keyToName(TheKey_InitialCameraPosition);
+	formatPlayerStartWaypointName(&startingCamName);
+	TheAssetStreaming->update();
+	bfmeReleaseQueuedDeviceInterfaces();
+
+	updateLoadProgress(96);
+	TheTacticalView->initHeightForMap();
+	TheTacticalView->setAngleAndPitchToDefault();
+	TheTacticalView->slot79();
+
+	Waypoint *way = Rva00506CC3FindWaypoint(startingCamName);
+	if (way)
+	{
+		Coord3D pos = *way->getLocation();
+		TheTacticalView->resetCamera(&pos, 0, 0.0f, 0.0f);
+	}
+	else
+	{
+		Coord3D pos;
+		pos.x = 50.0f;
+		pos.y = 50.0f;
+		pos.z = 0.0f;
+		TheTacticalView->resetCamera(&pos, 0, 0.0f, 0.0f);
+	}
+
+	updateLoadProgress(97);
+	ThePartitionManager->update();
+	TheAssetStreaming->update();
+	bfmeReleaseQueuedDeviceInterfaces();
+
+	if (!loadingSaveGame)
+		ThePlayerList->newMap();
+	TheVictorySystem->newMap();
+	TheSkirmishAIManager->rva002A95F9();
+	TheTeamFactory->rva003A262C();
+
+	if (!loadingSaveGame && rva0023C666())
+	{
+		TheAssetStreaming->update();
+		bfmeReleaseQueuedDeviceInterfaces();
+		for (Int i = 0; i < MAX_PLAYER_COUNT; ++i)
+		{
+			Player *player = ThePlayerList->getNthPlayer(i);
+			if (player && player->m_playerType == PLAYER_HUMAN)
+			{
+				player->rva003805BB((Real)m_unk0x94, FALSE);
+				player->setScalarBaseRankLevel(player->getRankLevel());
+			}
+		}
+	}
+
+	if (rva0023C6FD())
+		m_unk0x118 = TheWritableGlobalData->m_powerLimit;
+
+	if (isInMultiplayerGame() && TheNetwork)
+	{
+		TheNetwork->loadProgressComplete();
+		TheNetwork->vslot3C(0);
+	}
+
+	if (!TheWritableGlobalData->m_unk0x1110)
+	{
+		AssetLoadMode mode;
+		AssetList assets;
+		TheScriptEngine->rva00205358(&assets, &mode);
+		bfmeMergeReceiverKeys((Int)&assets);
+	}
+}
+
 
 // FUNCTION: BFME2 0x00248558 size=546 name=?startNewGame@GameLogic@@QAEX_N@Z evidence=N:ledger tier=A
 void GameLogic::startNewGame(Bool loadingSaveGame)

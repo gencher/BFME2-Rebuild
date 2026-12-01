@@ -187,6 +187,11 @@ public:
 	Object *rva00283D70(const Coord3D *position);	// 0x00283D70 (FireSpreadUpdate::update 0x0048B7FD: the object a forest-fire position belongs to)
 	void rva0027F28E(const Coord3D *pos, float radius, int arg);	// 0x0027F28E (ElvenWoodSpecialPower::rva004C3B17, TaintSpecialPower::rva004C49AE)
 	void rva0027D1A4(const Coord3D *pos, float radius, int arg);	// 0x0027D1A4
+	// Map objects drawn by the terrain rather than created as objects (TheTimingLog's update 0x002431CB and the
+	// new-game map object pass 0x00246422 pick by KindOf): trees, shrubs (KINDOF_SHRUB) and optimized props.
+	void addTree(const ThingTemplate *tmpl, const Coord3D *pos, const Matrix3D *mtx, Real scale);		// 0x00283642
+	void rva00280176(const ThingTemplate *tmpl, const Coord3D *pos, const Matrix3D *mtx, Real scale);	// 0x00280176 (KINDOF_SHRUB)
+	void rva0027D3D9(const ThingTemplate *tmpl, const Coord3D *pos, const Matrix3D *mtx, Real scale);	// 0x0027D3D9 (KINDOF_OPTIMIZED_PROP)
 	PathfindLayerEnum getHighestLayerForDestination(const Coord3D *, bool = false);
 	PathfindLayerEnum getLayerForDestination(Object *obj, const Coord3D *pos);
 	void deleteBridges();							// 0x0027D5AD (frees the bridge list; Zero Hour's name)

@@ -252,6 +252,7 @@ public:
 	Bool rva0042219();			// 0x00042219, mode gate
 	char rva0023C6FD();			// 0x0023C6FD (returns char in the map; SpecialPowerModule::rva00493251 gates the MP/skirmish filter on it)
 	Bool rva00085124();			// 0x00085124, mode 4-or-7 predicate
+	Bool rva0023C666();			// 0x0023C666 (map placeholder in G0023C3E9; the new-game steps test it before handing out rank points)
 	Bool rva001DCD1C();			// 0x001DCD1C
 	void rva0023CD9E(Bool paused, Int mode, Bool affectInput);	// 0x0023CD9E
 	void rva0023D0C2(Object *obj, Int value);	// 0x0023D0C2, +0x184 forwarder

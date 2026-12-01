@@ -141,6 +141,9 @@ protected:
 
 	UnsignedByte m_unk0x10[0x3C];
 	_STL::list<ParticleSystemHandle> m_systems;			// 0x4C (findParticleSystemByID walks it)
+	UnsignedInt m_particleCount;						// 0x50 TheTimingLog's update 0x002431CB resets the manager while it is above 1 (Zero Hour's getParticleCount)
+public:
+	UnsignedInt getParticleCount() const { return m_particleCount; }
 };
 
 extern ParticleSystemManager *TheParticleSystemManager;

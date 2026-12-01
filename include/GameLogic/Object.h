@@ -637,6 +637,7 @@ public:
 	void rva00293105();										// 0x00293105
 	void rva0023D3AF(void *arg);								// 0x0023D3AF
 	void rva00346C53(ObjectStatusTypes bit, Bool set);			// 0x00346C53
+	void rva0028CBFD();											// 0x0028CBFD (TheTimingLog's update 0x002431CB calls it on each object it places)
 	void rva00294C1A(Object *victim, Bool flag, Real amount);	// 0x00294C1A
 	void setModelConditionStateForHorde(ModelConditionFlagType flag);
 	void clearModelConditionStateForHorde(ModelConditionFlagType flag);

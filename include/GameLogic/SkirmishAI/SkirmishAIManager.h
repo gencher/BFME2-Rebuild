@@ -58,6 +58,7 @@ public:
 
     void UnRegister(Object *object);
     void rva002A9365(Object *object);
+    void rva002A95F9();	// 0x002A95F9 (GameLogic's new-game step 0x00248278 calls it after the players' newMap)
     Rva002A8F24Record *rva002A8F24(Player *player);
     Rva002A8AB1Record *rva002A8AB1(Player *player);
 

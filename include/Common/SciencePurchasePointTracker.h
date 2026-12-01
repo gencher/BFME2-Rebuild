@@ -46,6 +46,8 @@ public:
 	Int getSciencePurchasePoints() const { return m_sciencePurchasePoints; }
 	Real getSkillPoints() const { return m_skillPoints; }
 	Int getRankLevel() const { return m_rankLevel; }
+	Bool rva003805BB(Real skillPoints, Bool useScalarTable);	// 0x003805BB: adds skill points scaled by +0x10 and, when the flag is set outside a living-world battle, by +0x08's entry for (rank level - +0x18)
+	void setScalarBaseRankLevel(Int rankLevel);	// stores +0x18 (retail calls the folded setter 0x002E6A93); GameLogic 0x00248278 sets it to the rank level after the rank points
 	Int getRankLevelLimit();	// 0x003802DF (the map spells it ?getRankLevelLimit@SciencePurchasePointTracker@@QAEHXZ, non-const; ScriptConditions 0x003E4519 compares the rank level with it)
 
 	void *m_unk0x04;							// +0x04 resetRank takes the intrinsic points from its +4
@@ -53,7 +55,7 @@ public:
 	Real m_skillPoints;							// +0x0C
 	Real m_skillPointsModifier;					// +0x10 (the ctor's constant)
 	Int m_rankLevel;							// +0x14
-	Int m_unk0x18;								// +0x18 (1 after the ctor and resetRank)
+	Int m_unk0x18;								// +0x18 (1 after the ctor and resetRank): the rank level the skill point scalar table counts from
 	Int m_sciencePurchasePoints;				// +0x1C
 	Int m_rankLevelLimit;						// +0x20 (0x7FFFFFFF)
 	Int m_unk0x24;								// +0x24

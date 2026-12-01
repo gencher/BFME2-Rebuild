@@ -24,4 +24,7 @@ void Rva0043D15FUpdate();	// updates the store when it exists
 void *Rva0043CCC2Get();	// the store's state, created on first use; InGameUI::init calls it
 void Rva0043CCC7Set();		// marks the store for a reset (its byte at +4); InGameUI::reset calls it
 
+// 0x0043D467 (SpellStore.cpp, map placeholder): GameLogic's new-game step 0x00248278 calls it after the control bar setup.
+void rva0043D467();
+
 #endif
