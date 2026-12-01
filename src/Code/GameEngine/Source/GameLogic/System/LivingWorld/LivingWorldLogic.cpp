@@ -1508,9 +1508,49 @@ const char *LivingWorldLogic::GetSnapshotName() const
 
 // FUNCTION: BFME2 0x002B964F size=606 name=??1LivingWorldLogic@@UAE@XZ evidence=N:ledger tier=A
 
-
 // FUNCTION: BFME2 0x002B98AD size=331 name=?init@LivingWorldLogic@@UAEXXZ evidence=N:ledger tier=A
-
+void LivingWorldLogic::init()
+{
+	m_previousTurnPhase = -1;
+	m_turnPhase = 0;
+	m_frame = 0;
+	m_phaseStartFrame = 0;
+	if (m_flagB4 && isTutorialRunning())
+		TheCampaignManager->getTutorial()->resetTasks();
+	processArmyDestroyList();
+	m_genericSpawnArmyUsers.clear();
+	clearArmies();
+	deleteCityArmies();
+	m_regionManager->reset();
+	deleteAllPlayers();
+	deleteDelayedEvents();
+	m_delayedRegionVictories.clear();
+	deleteRegionAwardDisputes();
+	m_flagB4 = false;
+	m_flagB5 = true;
+	m_flagB6 = false;
+	stopAlertTimer();
+	m_battleRegionIndex = -1;
+	m_difficulty = 1;
+	m_lastConquestScriptless = false;
+	m_campaignAdvancePending = false;
+	m_movieBeacons.clear();
+	m_turn = 0;
+	m_gameOver = false;
+	m_gameOverExitFrame = 0;
+	m_endPhaseRequested = false;
+	m_localPlayerHasBattles = false;
+	m_alliesShareControl = true;
+	m_localPlayerHasDisputes = false;
+	m_exitRequested = false;
+	m_leavingGame = false;
+	m_soloWarningSent = false;
+	m_allyWarningSent = false;
+	m_autoResolveSession.clear();
+	m_messages.clear();
+	m_currentMessage.clear();
+	hideEndGame();
+}
 
 // FUNCTION: BFME2 0x002B99F8 size=141 name=?spawnBuilding@LivingWorldLogic@@QAEXPBURva002B99F8Request@@@Z evidence=N:ledger tier=A
 

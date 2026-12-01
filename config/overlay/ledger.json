@@ -391,6 +391,25 @@
       "after": "0x000B3094 and 0x000B3885 MATCH"
     },
     {
+      "id": "delayedregionvictory-copy-ptrs-fold",
+      "rva": "0x000B6569",
+      "op": "add_name",
+      "name": "??$__copy_ptrs@PAUDelayedRegionVictory@@PAU1@@_STL@@YAPAUDelayedRegionVictory@@PAU1@00ABU__false_type@0@@Z",
+      "change": "add accepted name: vector<DelayedRegionVictory>'s erase copy step resolves to this shared 29-byte __copy_ptrs body for 12-byte records",
+      "pin": {
+        "size": 29,
+        "role": "comdat",
+        "name": "??$__copy_ptrs@PAUBfmePod12@@PAU1@@_STL@@YAPAUBfmePod12@@PAU1@00ABU__false_type@0@@Z"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "LivingWorldLogic::init (0x002B98AD) clears its vector<DelayedRegionVictory> at +0x148 (12-byte records: player, region id, flags; AddDelayedRegionVictory 0x002B9B42) through the erase fold 0x002A133B, whose copy step at 0x002A134E calls 0x000B6569; the compiled vector<DelayedRegionVictory>::erase calls __copy_ptrs<DelayedRegionVictory*, DelayedRegionVictory*> there. Without the name the judge pairs the compiled copy by shape with the unit's 4-byte-stride __copy_ptrs row 0x002B4410 (callee 0x002B442D steps by 4) and reports an inconsistent relocation binding",
+        "verified": "verify_tu mac/cr1b LivingWorldLogic.cpp --base efde9be72 --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B98AD WRONG_REFERENCE (inconsistent relocation binding for this __copy_ptrs)",
+      "after": "LivingWorldLogic.cpp 0x002B98AD MATCH"
+    },
+    {
       "id": "w3dtruckdraw-loadpostprocess-slot1",
       "rva": "0x000CDE47",
       "op": "add_name",
@@ -2364,6 +2383,25 @@
       "after": "0x004F6234 MATCH"
     },
     {
+      "id": "aptref-livingworldmessage-copy-ptrs",
+      "rva": "0x004F6A35",
+      "op": "add_name",
+      "name": "??$__copy_ptrs@PAV?$AptRef@VLivingWorldMessage@@@@PAV1@@_STL@@YAPAV?$AptRef@VLivingWorldMessage@@@@PAV1@00ABU__false_type@0@@Z",
+      "change": "add accepted name: vector<AptRef<LivingWorldMessage> >'s erase copy step resolves to this 29-byte __copy_ptrs body for 4-byte reference handles",
+      "pin": {
+        "size": 29,
+        "role": "comdat",
+        "name": "??$__copy_ptrs@PAUTreeHintRef00217D4C@@PAU1@@_STL@@YAPAUTreeHintRef00217D4C@@PAU1@00ABU__false_type@0@@Z"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "LivingWorldLogic::init (0x002B98AD) clears its queued message vector at +0x154 (AptRef<LivingWorldMessage> handles; LivingWorldLogic::peekMessage 0x002B3638 copies the first one) through the erase 0x000819EC, whose copy step at 0x00081A00 calls 0x004F6A35; the compiled vector<AptRef<LivingWorldMessage> >::erase calls __copy_ptrs<AptRef<LivingWorldMessage>*> there. Without the name the judge pairs the compiled copy by shape with this unit's own __copy_ptrs row 0x002B4410 and reports an inconsistent relocation binding",
+        "verified": "verify_tu mac/cr1b LivingWorldLogic.cpp --base efde9be72 --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B98AD WRONG_REFERENCE (inconsistent relocation binding for this __copy_ptrs)",
+      "after": "LivingWorldLogic.cpp 0x002B98AD MATCH"
+    },
+    {
       "id": "vector-aptref-livingworldmessage-alloc-ctor-fold",
       "rva": "0x004F710A",
       "op": "add_name",
@@ -2644,6 +2682,26 @@
       "after": "LivingWorldLogic.cpp 0x002B93B3 MATCH"
     },
     {
+      "id": "aptref-livingworldmessage-destroy-aux-fold",
+      "rva": "0x004F72ED",
+      "op": "add_name",
+      "name": "??$__destroy_aux@PAV?$AptRef@VLivingWorldMessage@@@@@_STL@@YAXPAV?$AptRef@VLivingWorldMessage@@@@0ABU__false_type@0@@Z",
+      "change": "add accepted name to ICF fold F004F72ED: vector<AptRef<LivingWorldMessage> >'s erase destroys the tail through this 27-byte __destroy_aux body (explicit destructor through the handle's scalar deleting destructor with flag 0)",
+      "pin": {
+        "size": 27,
+        "role": "icf_fold",
+        "name": "??$__destroy_aux@PAUTreeHintRef00217D4C@@@_STL@@YAXPAUTreeHintRef00217D4C@@0ABU__false_type@0@@Z",
+        "fold_group": "F004F72ED"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "LivingWorldLogic::init (0x002B98AD) clears its message vector at +0x154 through the erase 0x000819EC, whose destroy step at 0x00081A0B calls the _Destroy fold 0x005F97BC, which calls 0x004F72ED; that loop calls the 4-byte handle's ??_G 0x005F8FCC (release the target at +0, free when flag bit 0 is set), the same 34-byte body ??_G?$AptRef@VLivingWorldMessage@@@@ compiles to. Without the name the judge pairs the compiled __destroy_aux by shape with this unit's row 0x002B44C1 (a different 4-byte holder whose ??_G 0x002B2F49 is 40 bytes) and reports an inconsistent relocation binding",
+        "verified": "verify_tu mac/cr1b LivingWorldLogic.cpp --base efde9be72 --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B98AD WRONG_REFERENCE (inconsistent relocation binding for this __destroy_aux)",
+      "after": "LivingWorldLogic.cpp 0x002B98AD MATCH"
+    },
+    {
       "id": "pathfindcellinfo-ctor",
       "rva": "0x0052DB99",
       "op": "add_name",
@@ -2856,6 +2914,25 @@
       },
       "before": "0x0039C2B5 ~ScoreKeeper and 0x0039CAE1 ScoreKeeper::ScoreKeeper WRONG_REFERENCE (hand-written stand-in at 0x5B804E)",
       "after": "0x0039C2B5 MATCH, 0x0039CAE1 MATCH"
+    },
+    {
+      "id": "aptref-livingworldmessage-copy",
+      "rva": "0x005E1A87",
+      "op": "add_name",
+      "name": "??$__copy@PAV?$AptRef@VLivingWorldMessage@@@@PAV1@H@_STL@@YAPAV?$AptRef@VLivingWorldMessage@@@@PAV1@00ABUrandom_access_iterator_tag@0@PAH@Z",
+      "change": "add accepted name: the element-wise copy behind vector<AptRef<LivingWorldMessage> >'s erase is this 47-byte __copy body (4-byte stride, the handle's operator= fold 0x002174A4)",
+      "pin": {
+        "size": 47,
+        "role": "comdat",
+        "name": "??$__copy@PAUTreeHintRef00217D4C@@PAU1@H@_STL@@YAPAUTreeHintRef00217D4C@@PAU1@00ABUrandom_access_iterator_tag@0@PAH@Z"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "LivingWorldLogic::init (0x002B98AD) clears its message vector at +0x154 through the erase 0x000819EC; its copy step __copy_ptrs 0x004F6A35 calls 0x005E1A87, which assigns each 4-byte handle through 0x002174A4 (AptRef<T>::operator= fold). The compiled __copy<AptRef<LivingWorldMessage>*> is byte-identical. Without the name the judge places the compiled copy by shape on this unit's row 0x002B442D, whose assignment 0x002B2F97 is a different 52-byte operator= (a holder this unit emits first), crediting a body retail discards",
+        "verified": "verify_tu mac/cr1b LivingWorldLogic.cpp --base efde9be72 --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "LivingWorldLogic.cpp 0x002B442D MATCH (compiled __copy<AptRef<LivingWorldMessage>*> placed by shape)",
+      "after": "LivingWorldLogic.cpp 0x002B442D MISSING; 0x002B98AD MATCH"
     },
     {
       "id": "buildqueuedetails-back-rollover",
