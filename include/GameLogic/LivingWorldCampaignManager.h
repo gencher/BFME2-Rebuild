@@ -13,11 +13,14 @@ class AsciiString;
 class LivingWorldCampaign;
 class LivingWorldPlayer;
 class SpawnArmy;
+class Xfer;
 class LivingWorldTutorial;
 
 class LivingWorldCampaignManager : public SubsystemInterface, public Snapshot
 {
 public:
+	virtual void loadPostProcess();				// Snapshot slot 1
+	virtual void xfer(Xfer *xfer);				// Snapshot slot 3
 	Bool hasTutorial();					// the current campaign has a tutorial and a War of the Ring game runs
 	LivingWorldTutorial *getTutorial();			// the current campaign's tutorial, or 0
 	Bool advanceCampaignAct();				// enters the current campaign's next act; false past the last one

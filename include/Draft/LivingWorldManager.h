@@ -13,6 +13,7 @@
 #include "GameLogic/LivingWorldObservers.h"
 
 class INI;
+class Xfer;
 class LivingWorldLogic;
 class LivingWorldEyeTower;
 class LivingWorldRegionEffectsManager;
@@ -27,6 +28,8 @@ public:
 	virtual void init();
 	virtual void reset();
 	virtual void update();
+	virtual void loadPostProcess();				// Snapshot slot 1
+	virtual void xfer(Xfer *xfer);				// Snapshot slot 3
 
 	bool rva00210DC9();
 	void attachLogic(LivingWorldLogic *logic);		// stores the logic and joins its LivingWorldObserver list

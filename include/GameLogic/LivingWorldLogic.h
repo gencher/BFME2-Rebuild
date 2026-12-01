@@ -204,7 +204,7 @@ public:
 
 	// Fresh ids for the objects the campaign creates; each counter is saved with the logic.
 	Int allocateBuildingID();
-	Int allocateBuildingTemplateID();
+	Int allocateSpawnArmyID();
 	Int allocatePlayerID();
 
 	// Empty the containers the logic owns.
@@ -213,6 +213,10 @@ public:
 	void clearArmies();
 	void deleteDelayedEvents();
 	void deleteQueuedDelayedEvents();
+	// Save games: the campaign state follows the id counters when a War of the Ring game runs.
+	UnsignedInt loadCampaignState(Xfer *xfer);		// returns the version it read
+	void saveCampaignState(Xfer *xfer);
+	void scheduleLoadGameParchmentFade();			// queues the two parchment map fades a loaded campaign game plays
 	void activateQueuedDelayedEvents();		// the queued delayed events replace the running ones, which are deleted
 	void removeMovieBeacons();
 	void deleteRegionAwardDisputes();
@@ -226,7 +230,7 @@ public:
 	Int m_nextArmyID;								// +0x9C
 	Int m_nextBuildingID;								// +0xA0
 	Int m_nextBuildPlotID;								// +0xA4
-	Int m_nextBuildingTemplateID;							// +0xA8
+	Int m_nextSpawnArmyID;								// +0xA8, saved through XferLivingWorldSpawnArmyID
 	Int m_nextPlayerID;								// +0xAC, -1 before the first player
 	LivingWorldRegionManager *m_regionManager;					// +0xB0
 	bool m_flagB4;									// +0xB4: a War of the Ring game is running
@@ -281,11 +285,6 @@ typedef char LivingWorldLogicTurnOffset[offsetof(LivingWorldLogic, m_turn) == 0x
 typedef char LivingWorldLogicAutoResolveOffset[offsetof(LivingWorldLogic, m_autoResolveSession) == 0x178 ? 1 : -1];
 
 extern LivingWorldLogic *TheLivingWorldLogic;
-
-// Save-game transfers of the logic's enumerated values: each hands the value to Xfer::XferEnum under its type name.
-void XferDelayedEventType(Xfer *xfer, Int *type);
-void XferLivingWorldTurnPhase(Xfer *xfer, Int *phase);
-void XferLivingWorldRegionVictoryFlags(Xfer *xfer, UnsignedInt *flags);
 
 // Advances the campaign to its next act once the movie that requested it has played.
 void continueCampaignAfterMovie();

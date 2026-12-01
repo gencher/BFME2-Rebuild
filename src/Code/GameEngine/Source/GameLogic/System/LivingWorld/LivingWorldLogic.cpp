@@ -31,6 +31,8 @@
 #include "GameClient/GameClient.h"
 #include "GameNetwork/GameInfo.h"
 #include "Draft/LivingWorldManager.h"
+#include "GameLogic/LivingWorldRegionDistances.h"
+#include "GameLogic/LivingWorldXfer.h"
 
 // The campaign logic singleton (retail VA 0x00DFEF10).
 LivingWorldLogic *TheLivingWorldLogic = NULL;
@@ -412,9 +414,9 @@ int LivingWorldLogic::rva002B3166()
 }
 
 // FUNCTION: BFME2 0x002B3171 size=11 name=?bump@Rva002B3171BumpCounter@@QAEHXZ evidence=?:placeholder tier=A
-Int LivingWorldLogic::allocateBuildingTemplateID()
+Int LivingWorldLogic::allocateSpawnArmyID()
 {
-	return ++m_nextBuildingTemplateID;
+	return ++m_nextSpawnArmyID;
 }
 
 // FUNCTION: BFME2 0x002B317C size=11 name=?bump@Rva002B317CBumpCounter@@QAEHXZ evidence=?:placeholder tier=A
@@ -1508,7 +1510,7 @@ void LivingWorldLogic::removePlayerByID(int id)
 
 // FUNCTION: BFME2 0x002B93B3 size=654 name=??0LivingWorldLogic@@QAE@XZ evidence=N:ledger tier=A
 LivingWorldLogic::LivingWorldLogic()
-	: m_localPlayer(0), m_nextArmyID(0), m_nextBuildingID(0), m_nextBuildPlotID(0), m_nextBuildingTemplateID(0),
+	: m_localPlayer(0), m_nextArmyID(0), m_nextBuildingID(0), m_nextBuildPlotID(0), m_nextSpawnArmyID(0),
 	  m_nextPlayerID(-1), m_flagB4(false), m_flagB5(true), m_flagB6(false), m_battleRegionIndex(0),
 	  m_campaignAdvancePending(false), m_hasCampaignState(false), m_alertSoundDelay(0), m_alertTimerActive(false),
 	  m_lastConquestScriptless(false), m_difficulty(1), m_actResults(0), m_frame(0), m_phaseStartFrame(0),
@@ -1648,8 +1650,88 @@ void LivingWorldLogic::AddDelayedRegionVictory(LivingWorldRegion *region, int pl
 // FUNCTION: BFME2 0x002BC5C9 size=10 name=?Rva002BC5C9ClearMap@@YAXXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002BC5D3 size=128 name=?loadPostProcess@LivingWorldLogic@@UAEXXZ evidence=N:ledger tier=A
+void LivingWorldLogic::loadPostProcess()
+{
+	if (m_hasCampaignState)
+	{
+		TheCampaignManager->loadPostProcess();
+		m_regionManager->loadPostProcess();
+		TheLivingWorldManager->loadPostProcess();
+		TheLivingWorldRegionDistances.clear();
+		buildLivingWorldRegionDistances();
+		setLocalPlayer(m_localPlayer);
+		if (!isSelectionLocked())
+			TheLivingWorld->setActive(false);
+		if (m_alertTimerActive)
+			stopAlertTimer();
+	}
+}
 
 // FUNCTION: BFME2 0x002BC653 size=477 name=?xfer@LivingWorldLogic@@UAEXPAVXfer@@@Z evidence=N:ledger tier=A
+void LivingWorldLogic::xfer(Xfer *xfer)
+{
+	if (xfer->IsCRC())
+	{
+		if (!m_flagB4 || !isSelectionLocked())
+			return;
+	}
+	Xfer::Version version(1, 6);
+	*xfer == version;
+	XferLivingWorldArmyID(xfer, &m_nextArmyID);
+	XferLivingWorldBuildingID(xfer, &m_nextBuildingID);
+	XferLivingWorldBuildPlotID(xfer, &m_nextBuildPlotID);
+	XferLivingWorldSpawnArmyID(xfer, &m_nextSpawnArmyID);
+	if (version.m_minimum >= 5)
+		XferLivingWorldPlayerID(xfer, &m_nextPlayerID);
+	if (xfer->IsLoading())
+	{
+		*xfer == m_hasCampaignState;
+		if (!m_hasCampaignState)
+		{
+			TheLivingWorld->rva002BED10();
+			return;
+		}
+		TheLivingWorld->rva002BED10();
+		loadCampaignState(xfer);
+	}
+	else
+	{
+		m_hasCampaignState = m_flagB4;
+		*xfer == m_hasCampaignState;
+		if (!m_hasCampaignState)
+			return;
+		saveCampaignState(xfer);
+	}
+	TheCampaignManager->xfer(xfer);
+	*xfer == m_flagB5;
+	if (xfer->IsLoading())
+	{
+		TheLivingWorldRegionDistances.clear();
+		if (m_flagB5)
+			activateQueuedDelayedEvents();
+		else
+			deleteDelayedEvents();
+	}
+	m_regionManager->xfer(xfer);
+	TheGameLogic->rva0023CFE4(xfer);
+	if (!xfer->IsCRC())
+	{
+		TheLivingWorldManager->xfer(xfer);
+		if (version.m_minimum >= 6)
+			*xfer == *TheLivingWorld;
+	}
+	if (xfer->IsLoading())
+	{
+		if (isSelectionLocked())
+			scheduleLoadGameParchmentFade();
+		else
+			TheLivingWorld->setActive(false);
+	}
+	if (version.m_minimum >= 2)
+		*xfer == m_turn;
+	else if (xfer->IsLoading())
+		m_turn = 0;
+}
 
 // FUNCTION: BFME2 0x002BC8C9 size=108 name=?resize@Rva002BC8C9Vector@@QAEXIURva002BC47DElement@@@Z evidence=?:placeholder tier=A
 
