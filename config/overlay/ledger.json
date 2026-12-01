@@ -4222,6 +4222,26 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
+    },
+    {
+      "id": "w3dshadermanager-settexture-asset",
+      "rva": "0x00072B25",
+      "op": "set_name",
+      "replace": true,
+      "name": "?setTexture@W3DShaderManager@@SAXHABVTextureAsset@@@Z",
+      "change": "replace the primary name: the ledger spells the texture parameter with the provisional class TextureHandle; the slot array at 0x00DE1F8C holds the shader manager's texture handles, the type the rest of the tree calls TextureAsset",
+      "pin": {
+        "size": 21,
+        "role": "owned",
+        "name": "?setTexture@W3DShaderManager@@SAXHABVTextureHandle@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "mov ecx,[esp+4]; push [esp+8]; lea ecx,[ecx*4+0x00DE1F8C]; call 0x000424D0 (the texture handle assignment); ret: a static with an int stage and a handle reference, assigning slot [stage] of the eight-handle table; compiled bytes equal retail with the TextureAsset spelling",
+        "verified": "python3 ~/g2tools/quick.py laptop/t4 src/Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DShroud.cpp 0x00072B25 --psdk --diff: bytes match, status MISNAMED without the entry"
+      },
+      "before": "0x00072B25 MISNAMED (bytes match, name differs)",
+      "after": "0x00072B25 MATCH"
     }
   ]
 }
