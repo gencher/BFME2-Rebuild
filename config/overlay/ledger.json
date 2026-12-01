@@ -1093,6 +1093,26 @@
       "after": "0x003F24D6 MISSING again (overlay-effect: the only changed row); 0x003F20B0, 0x003F2739 MATCH"
     },
     {
+      "id": "view-init-virtual",
+      "rva": "0x0025F00D",
+      "op": "set_name",
+      "replace": true,
+      "name": "?init@View@@UAEXXZ",
+      "change": "replace the primary name: slot 4 of the View table is SubsystemInterface::init, which View overrides; the 19-byte body sets the screen size (640 by 480) and runs the member initialiser, Zero Hour View::init",
+      "pin": {
+        "size": 19,
+        "role": "owned",
+        "name": "?bfmeGoBFG@View@@UAEXXZ"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "the View table holds 0x0025F00D at slot 4 (+0x10); W3DView::init 0x0008C224 overrides the same slot; retail stores 0x280 at +0x18 (m_width) and 0x1E0 at +0x1C (m_height) then jumps to 0x0025EF23",
+        "verified": "verify_tu laptop/t2 View.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "View.cpp 0x0025F00D MISNAMED (bytes identical)",
+      "after": "View.cpp 0x0025F00D MATCH"
+    },
+    {
       "id": "headertemplate-registrylanguage-asciistring",
       "rva": "0x002604BA",
       "op": "add_name",
@@ -1977,6 +1997,26 @@
       "after": "MATCH"
     },
     {
+      "id": "hotkeymanager-addmessageaction",
+      "rva": "0x003597A8",
+      "op": "set_name",
+      "replace": true,
+      "name": "?addMessageAction@HotKeyManager@@QAEXABV?$AptRef@VHotKeyAction@@@@H@Z",
+      "change": "replace the primary name: the ledger spells the action argument as a placeholder tree hint handle; it is the AptRef<HotKeyAction> handle the manager keeps in its message-action map",
+      "pin": {
+        "size": 27,
+        "role": "owned",
+        "name": "?addMessageAction@HotKeyManager@@QAEXABUTreeHintRef00217D4C@@H@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "retail indexes the +0x24 message-type map with the key and assigns the handle through the out-of-line AptRef::operator= (0x002174A4); the map value type is AptRef<HotKeyAction> as for the other two maps",
+        "verified": "verify_tu laptop/t2 HotKey.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "HotKey.cpp 0x003597A8 MISNAMED (bytes identical)",
+      "after": "HotKey.cpp 0x003597A8 MATCH"
+    },
+    {
       "id": "terrainresourcemanager-enumerateregisteredclaimants",
       "rva": "0x00359D42",
       "op": "set_name",
@@ -2053,6 +2093,26 @@
       },
       "before": "HordeContain.cpp 0x00474EA8 WRONG_REFERENCE (inconsistent relocation binding for map<ObjectID, int>'s _M_insert) once xfer is written",
       "after": "HordeContain.cpp 0x00474EA8 MATCH, 0x0046E455 MATCH with map<int, HordeBackAwayGoal>'s _M_insert"
+    },
+    {
+      "id": "experiencecurve-update",
+      "rva": "0x0039B1E2",
+      "op": "set_name",
+      "replace": true,
+      "name": "?update@ExperienceCurve@@QAEXH@Z",
+      "change": "replace the primary name: the ledger puts the 23-byte updater on ExperienceTracker, but it writes +8 (a scale) and +0xC (a level) and reads the table at +0x10 of the 0x14-byte per-level scale object the tracker holds at +0x2C (built by 0x0039AE30), not of the tracker itself; ExperienceTracker has no such fields at those offsets",
+      "pin": {
+        "size": 23,
+        "role": "owned",
+        "name": "?bfmeUpdate@ExperienceTracker@@QAEXH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "retail 0x0039B1E2 stores its argument at this+0xC, calls the lookup 0x0039B145 on the same this (which reads the vector pointer at this+0x10) and stores the float result at this+8; the constructor 0x0039AE30 initialises +8 to 1.0 and +0xC to 1 and sets +4 to the owning tracker, and the tracker multiplies by [m_helper+8] in 0x0039AF9B",
+        "verified": "verify_tu laptop/t2 ExperienceTracker.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "ExperienceTracker.cpp 0x0039B1E2 MISNAMED (bytes identical)",
+      "after": "ExperienceTracker.cpp 0x0039B1E2 MATCH"
     },
     {
       "id": "kindof-bitflags-getbitnameslist",
@@ -3242,6 +3302,26 @@
       },
       "before": "LivingWorldLogic.cpp 0x002B442D MATCH (compiled __copy<AptRef<LivingWorldMessage>*> placed by shape)",
       "after": "LivingWorldLogic.cpp 0x002B442D MISSING; 0x002B98AD MATCH"
+    },
+    {
+      "id": "regiondetailsstructures-icon-getbuildplot",
+      "rva": "0x005E228D",
+      "op": "set_name",
+      "replace": true,
+      "name": "?getBuildPlot@Icon@Impl@RegionDetailsStructuresPage@StrategicInGameUI@@AAEPAVLivingWorldBuildPlot@@XZ",
+      "change": "replace the primary name: the ledger spells the return type as a struct BuildPlot of StrategicInGameUI; the slot reads the region plot vector at +0x170 whose elements are LivingWorldBuildPlot (the class LivingWorldRegion::m_plots holds)",
+      "pin": {
+        "size": 19,
+        "role": "owned",
+        "name": "?getBuildPlot@Icon@Impl@RegionDetailsStructuresPage@StrategicInGameUI@@AAEPAUBuildPlot@4@XZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "retail loads the page at icon+0x10, the region at page+0xC, the plot vector start at region+0x170 and returns start[icon+0x14]; LivingWorldRegion keeps its LivingWorldBuildPlot pointer vector at +0x170 (CreateBuildPlots, rva003F2106)",
+        "verified": "verify_tu laptop/t2 StrategicInGameUIRegionDetailsStructuresPage.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "StrategicInGameUIRegionDetailsStructuresPage.cpp 0x005E228D MISNAMED (bytes identical)",
+      "after": "StrategicInGameUIRegionDetailsStructuresPage.cpp 0x005E228D MATCH"
     },
     {
       "id": "buildqueuedetails-back-rollover",

@@ -4,6 +4,7 @@
 // Extent is a hypothesis; only Object VERIFIED establishes recovery.
 // Edges: left=unknown-rows right=unknown-rows
 #include "GameLogic/ExperienceTracker.h"
+#include "GameLogic/ExperienceCurve.h"
 #include "Common/ThingTemplate.h"
 // FUNCTION: BFME2 0x0039ABFF size=13 name=?rva0039ABFF@ExperienceTracker@@QBE_NXZ evidence=?:placeholder
 
@@ -59,6 +60,11 @@ Bool ExperienceTracker::isTrainable() const
 // FUNCTION: BFME2 0x0039B16F size=115 name=?rva0039B16F@ExperienceTracker@@QAEXM_N000M@Z evidence=?:placeholder
 
 // FUNCTION: BFME2 0x0039B1E2 size=23 name=?bfmeUpdate@BfmeThingEFC@@QAEXH@Z evidence=N:ledger
+void ExperienceCurve::update(Int level)
+{
+	m_baseLevel = level;
+	m_scale = at(level);
+}
 
 // FUNCTION: BFME2 0x0039B1F9 size=19 name=?rva0039B1F9@BfmeThingEFC@@QAEXXZ evidence=?:placeholder
 

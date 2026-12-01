@@ -5,6 +5,8 @@
 // Extents and edges are hypotheses; byte verification alone does not establish original TU boundaries.
 // Edges: left=unknown-rows right=no-edge-evidence; proof_first=false
 // Hypothesis rules: hypothesis:K, hypothesis:cohesion
+#include "GameClient/StrategicRegionDetailsStructuresIcon.h"
+#include "GameLogic/LivingWorldRegion.h"
 // FUNCTION: BFME2 0x005E2144 size=26 name=?rva005E2144@Rva005E2138@@QAEX_N@Z evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x005E215E size=12 name=?OnRegionDetailsStructuresIconSlotLeftClicked@Icon@Impl@RegionDetailsStructuresPage@StrategicInGameUI@@UAEXH@Z evidence=N:ledger tier=B hypothesis:cohesion
@@ -28,6 +30,10 @@
 // FUNCTION: BFME2 0x005E2226 size=17 name=?rva005E2226@Rva005E2226@@QAEXXZ evidence=?:placeholder tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x005E228D size=19 name=?getBuildPlot@Icon@Impl@RegionDetailsStructuresPage@StrategicInGameUI@@AAEPAUBuildPlot@4@XZ evidence=N:ledger tier=B hypothesis:cohesion
+LivingWorldBuildPlot *StrategicInGameUI::RegionDetailsStructuresPage::Impl::Icon::getBuildPlot()
+{
+	return m_owner->m_region->GetBuildPlotByIndex(m_index);
+}
 
 // FUNCTION: BFME2 0x005E22A0 size=152 name=?Update@Icon@Impl@RegionDetailsStructuresPage@StrategicInGameUI@@QAEXXZ evidence=N:ledger tier=A
 

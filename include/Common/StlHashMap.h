@@ -5,6 +5,7 @@
 //             +0x04 _M_buckets (vector<void *>: start +0x04, finish +0x08),
 //             +0x10 _M_num_elements; SIZE 0x14.
 //   _Hashtable_node: +0x00 _M_next, +0x04 key, +0x08 mapped value.
+// begin is out of line too (68 bytes, one body per layout), declared here and never defined.
 // _M_find is out of line in retail (one body per key type, folded across the
 // enum keys), so it is declared here and never defined: an inline definition
 // would be inlined into callers and change their bytes.
@@ -73,6 +74,7 @@ public:
 	typedef unsigned int size_type;
 
 	iterator find(const _Key &__key) { return iterator(_M_find(__key), this); }
+	iterator begin();
 	iterator end() { return iterator(0, this); }
 	size_type size() const { return _M_num_elements; }
 
@@ -95,6 +97,7 @@ public:
 	typedef typename _Ht::size_type size_type;
 
 	iterator find(const _Key &__key) { return _M_ht.find(__key); }
+	iterator begin() { return _M_ht.begin(); }
 	iterator end() { return _M_ht.end(); }
 	size_type size() const { return _M_ht.size(); }
 

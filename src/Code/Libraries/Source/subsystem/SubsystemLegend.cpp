@@ -6,6 +6,7 @@
 // Extents and edges are hypotheses; byte verification alone does not establish original TU boundaries.
 // Edges: left=unknown-rows right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:K
+#include "Common/SubsystemLegend.h"
 // FUNCTION: BFME2 0x001B49C4 size=117 name=?rva001B49C4@SubsystemLegend@@QAEPAUIniLoadFileList@@VAsciiString@@@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-class
 // FUNCTION: BFME2 0x001B4A39 size=147 name=??0BfmeVectorRecord001B4A39@@QAE@ABU0@@Z evidence=N:ledger tier=B hypothesis:mm1-neighbour-callers
 // FUNCTION: BFME2 0x001B4ACC size=116 name=??1BfmeVectorRecord001B4A39@@QAE@XZ evidence=N:ledger tier=B hypothesis:mm1-contiguity-callers

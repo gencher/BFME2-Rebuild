@@ -50,7 +50,7 @@ class AIGroup : public Snapshot
 {
 public:
 	Bool isIdle() const;								// 0x0036DF4D: every living member with an AI is idle
-	const _STL::vector<ObjectID> &getAllIDs();				// 0x0036F710: rebuilds the +0x30 vector from the members' object IDs and returns it (Zero Hour's AIGroup::getAllIDs)
+	const _STL::vector<ObjectID> &getAllIDs() const;				// 0x0036F710: rebuilds the +0x30 vector from the members' object IDs and returns it (Zero Hour's AIGroup::getAllIDs)
 	static void rotateOffset(const Coord3D *from, const Coord3D *to, Coord2D *offset);	// 0x0036CBF9
 	Real getSpeed();								// 0x0036E333: recomputes the group speed first when the group is dirty
 	void add(Object *obj);							// 0x0036E5F1: joins the group when the object has an AI or is a structure or always selectable
@@ -142,7 +142,7 @@ protected:
 	Path *m_groundPath;									// +0x14
 	Coord3D m_position;									// +0x18 (WorldBuilder name; the constructor 0x0036E4C7 zeroes it)
 	Coord3D m_spacing;									// +0x24 (WorldBuilder name; the constructor sets (10, 0, 0) from 0x00BC2428)
-	_STL::vector<ObjectID> m_lastRequestedIDs;		// +0x30: getAllIDs rebuilds it from the members object IDs and returns it by reference
+	mutable _STL::vector<ObjectID> m_lastRequestedIDs;		// +0x30: getAllIDs rebuilds it from the members object IDs and returns it by reference
 };
 // SIZE 0x3C
 
