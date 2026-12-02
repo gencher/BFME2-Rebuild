@@ -8,18 +8,11 @@
 
 #include "Common/GameType.h"
 #include "GameLogic/Module/ClientBehaviorModule.h"
+#include "GameLogic/Module/SelectedValueInterface.h"
 
 class Thing;
 class ModuleData;
 class Xfer;
-
-// The interface subobject at +0x0C. Its table has three slots; only the last (the selected value getter) is declared,
-// the two before it take argument types that are not recovered yet.
-class SelectedValueInterface
-{
-public:
-	virtual bool getSelectedValue(UnsignedInt *value) = 0;
-};
 
 class RandomSoundSelectorClientBehavior : public ClientBehaviorModule, public SelectedValueInterface
 {

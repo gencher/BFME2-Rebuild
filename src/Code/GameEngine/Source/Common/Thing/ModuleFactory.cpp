@@ -28,8 +28,14 @@ extern "C" unsigned char *__cdecl _mbscpy(unsigned char *,const unsigned char *)
 #include "GameLogic/Module/SpawnedModelConditionCreateModuleData.h"
 #include "GameLogic/Module/SpawnPointProductionExitUpdateModuleData.h"
 #include "GameLogic/Module/HijackerUpdateModuleData.h"
+#include "GameLogic/Module/ModelConditionSoundSelectorClientBehavior.h"
+#include "GameLogic/Module/RandomSoundSelectorClientBehaviorModuleData.h"
 #include "Common/BitFlagsIO.h"
 // FUNCTION: BFME2 0x00255C26 size=56 name=?friend_newModuleInstance@ModelConditionSoundSelectorClientBehavior@@SAPAVModule@@PAVThing@@PBVModuleData@@@Z evidence=N:ledger tier=B hypothesis:mm1-neighbour-callers
+Module *ModelConditionSoundSelectorClientBehavior::friend_newModuleInstance(Thing *thing, const ModuleData *moduleData)
+{
+	return new ModelConditionSoundSelectorClientBehavior(thing, moduleData);
+}
 // FUNCTION: BFME2 0x00255C5E size=74 name=?makeDecoratedNameKey@ModuleFactory@@KA?AW4NameKeyType@@ABVAsciiString@@W4ModuleType@@@Z evidence=N:ledger
 NameKeyType ModuleFactory::makeDecoratedNameKey(const AsciiString &name, ModuleType type)
 {
@@ -402,10 +408,24 @@ ModuleData *SubObjectsUpgradeModuleData::friend_newModuleData(INI *ini)
 }
 
 // FUNCTION: BFME2 0x0025785C size=102 name=??0RandomSoundSelectorClientBehaviorModuleData@@QAE@XZ evidence=N:ledger
+RandomSoundSelectorClientBehaviorModuleData::RandomSoundSelectorClientBehaviorModuleData()
+{
+	m_chance = 0.5f;
+	m_voicePriority = 0;
+	m_unk0x1DC = false;
+	m_rerollOnEveryFrame = true;
+}
 
 // FUNCTION: BFME2 0x002578DE size=76 name=??1RandomSoundSelectorClientBehaviorModuleData@@UAE@XZ evidence=N:ledger
 
 // FUNCTION: BFME2 0x0025792A size=84 name=?friend_newModuleData@RandomSoundSelectorClientBehaviorModuleData@@SAPAVModuleData@@PAVINI@@@Z evidence=N:ledger
+ModuleData *RandomSoundSelectorClientBehaviorModuleData::friend_newModuleData(INI *ini)
+{
+	RandomSoundSelectorClientBehaviorModuleData *data = new RandomSoundSelectorClientBehaviorModuleData;
+	if (ini)
+		ini->initFromINIMultiProc(data, RandomSoundSelectorClientBehaviorModuleData::buildFieldParse);
+	return data;
+}
 
 // FUNCTION: BFME2 0x0025797E size=107 name=??0TunnelContainModuleData@@QAE@XZ evidence=N:ledger
 
