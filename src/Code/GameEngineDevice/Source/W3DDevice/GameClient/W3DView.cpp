@@ -1837,9 +1837,9 @@ void W3DView::init()
 // FUNCTION: BFME2 0x0008D139 size=164 name=?setAngle@W3DView@@UAEXM@Z evidence=N:ledger tier=B hypothesis:cohesion
 void W3DView::setAngle(Real angle)
 {
-	if (TheGameClient->m_unk0xC0[0] && m_zoomLimited)
+	if (TheGameClient->m_unk0xC0 && m_zoomLimited)
 		return;
-	if (TheGameClient->m_unk0xC0[1] && m_zoomLimited)
+	if (TheGameClient->m_unk0xC1 && m_zoomLimited)
 		return;
 	if (m_cameraAngleLocked)
 		return;
@@ -1895,7 +1895,7 @@ void W3DView::setAngleAndPitchToDefault()
 // FUNCTION: BFME2 0x0008D2B8 size=265 name=?setHeightAboveGround@W3DView@@UAEXM@Z evidence=N:ledger tier=B hypothesis:cohesion
 void W3DView::setHeightAboveGround(Real z)
 {
-	if (TheGameClient->m_unk0xC0[0] && m_zoomLimited)
+	if (TheGameClient->m_unk0xC0 && m_zoomLimited)
 		return;
 	if (m_cameraHeightLocked)
 		return;
@@ -1923,7 +1923,7 @@ void W3DView::setHeightAboveGround(Real z)
 // FUNCTION: BFME2 0x0008D3C1 size=182 name=?setZoom@W3DView@@UAEXM@Z evidence=N:ledger tier=B hypothesis:cohesion
 void W3DView::setZoom(Real zoom)
 {
-	if (TheGameClient->m_unk0xC0[0] && m_zoomLimited)
+	if (TheGameClient->m_unk0xC0 && m_zoomLimited)
 		return;
 	if (m_cameraMovementMode || m_doingRotateCamera || m_doingPitchCamera || m_doingZoomCamera || m_doingScriptedCameraLock || m_doingScriptedPitch)
 		return;

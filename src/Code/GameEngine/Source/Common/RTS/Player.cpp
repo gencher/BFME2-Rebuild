@@ -305,7 +305,7 @@ bool Player::hasPrereqsForScience(ScienceType t) const
 // FUNCTION: BFME2 0x002A9ED2 size=7 name=?get@Rva002A9ED2DwordField@@QBEHXZ evidence=?:placeholder tier=A
 Int Player::getLightPoints() const
 {
-	return m_lightPoints;
+	return m_lightPointSystem.m_lightPoints;
 }
 
 // FUNCTION: BFME2 0x002A9ED9 size=34 name=?rva002A9ED9@Player@@QAE_NPBVSpecialPowerTemplate@@@Z evidence=?:placeholder tier=A
@@ -1100,6 +1100,10 @@ void Player::allowToBuild(const ThingTemplate *tmpl)
 // FUNCTION: BFME2 0x002AC2CF size=113 name=?rva002AC2CF@Rva002AC2CFTarget@@QAEXHHH@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002AC360 size=6 name=?name@Rva002AC360Named@@QBEPBDXZ evidence=?:placeholder tier=A
+const char *LightPointSystem::GetSnapshotName() const
+{
+	return "LightPointSystem";
+}
 
 // FUNCTION: BFME2 0x002AC3E0 size=69 name=?getRelationship@Player@@QBE?AW4Relationship@@PBV1@@Z evidence=N:ledger tier=A
 Relationship Player::getRelationship(const Player *other) const
@@ -1573,7 +1577,7 @@ void Player::becomingTeamMember(Object *obj, Bool yes)
 int Player::rva002AD629(AsciiString const &name)
 {
 	NameKeyType key = TheNameKeyGenerator->nameToKey(name);
-	_STL::map<Int, Int>::iterator it = m_intValuesByNameKey.find(key);
+	_STL::map<NameKeyType, Int>::iterator it = m_intValuesByNameKey.find(key);
 	if (it != m_intValuesByNameKey.end())
 		return it->second;
 	return 0;
@@ -2071,6 +2075,15 @@ void Player::initPlayerUpgrades()
 // FUNCTION: BFME2 0x002B0E55 size=138 name=?rva002B0E55@Rva002B0E55@@QAEXPBUOther002B0E55@@PBVAsciiString@@@Z evidence=?:placeholder tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x002B0F3C size=576 name=??0Player@@QAE@H@Z evidence=N:ledger tier=B hypothesis:cohesion
+Player::Player(Int playerIndex)
+	: m_playerIndex(playerIndex), m_upgradeList(NULL), m_battlePlanBonuses(NULL), m_buildList(NULL), m_ai(NULL),
+	  m_resourceGatheringManager(NULL), m_tunnelSystem(NULL), m_playerRelations(NULL), m_teamRelations(NULL),
+	  m_unk0x33F(false), m_livingWorldPlayerID(-1), m_currentSelection(NULL), m_unitRevivalTracker(this), m_planningModeState(0)
+{
+	for (Int i = 0; i < 10; ++i)
+		m_squads[i] = NULL;
+	init(NULL);
+}
 
 // FUNCTION: BFME2 0x002B117C size=6 name=?Rva002B117CGet@@YAHXZ evidence=?:placeholder tier=B hypothesis:cohesion
 // Returns the address of a string literal (the ledger types the row as int).

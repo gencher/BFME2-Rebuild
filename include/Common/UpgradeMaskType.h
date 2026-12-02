@@ -20,7 +20,7 @@
 
 struct UpgradeMaskType
 {
-	UpgradeMaskType();							// RVA 0x001EAE6F
+	UpgradeMaskType() throw();					// RVA 0x001EAE6F (throw(): callers keep no unwind state around the call)
 	UpgradeMaskType(const UpgradeMaskType &that) { memcpy(m_bits, that.m_bits, sizeof(m_bits)); }
 	void set(const UpgradeMaskType &other);	// the word-wise OR of other into this mask
 	void clear();								// RVA 0x001EAE86

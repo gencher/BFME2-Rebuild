@@ -13,6 +13,19 @@ extern RayEffectSystem *TheRayEffects;
 #include "GameClient/GameClient.h"
 #include "GameClient/View.h"
 #include "GameClient/InGameUI.h"
+#include "Common/Xfer.h"
+#include "Common/ThingTemplate.h"
+#include "Common/ThingFactory.h"
+#include "Common/UnicodeString.h"
+#include "Common/XferException.h"
+#include "Common/GameAudio.h"
+#include "Common/DynamicAudioEventInfo.h"
+#include "Common/MapObject.h"
+#include "Common/StaticNameKey.h"
+#include "GameClient/Eva.h"
+#include "GameClient/ScoredKillEvaAnnouncerController.h"
+#include "GameLogic/GameLogic.h"
+#include "GameClient/DrawGroupInfo.h"
 #include "GameLogic/Object.h"
 #include "Common/AsciiString.h"
 #include "Common/FreelistPool.h"
@@ -109,11 +122,11 @@ static Bool shouldSaveDrawable(const Drawable *draw)
 // FUNCTION: BFME2 0x00238FC0 size=51 name=?restorePriorDisplayMode@Rva00238E1B@@QAEXXZ evidence=?:placeholder
 void GameClient::restorePriorDisplayMode()
 {
-	m_unk0xCC[0] = m_unk0xCC[3];
-	m_unk0xCC[1] = m_unk0xCC[4];
-	m_unk0xC8[1] = true;
-	m_unk0xC8[2] = false;
-	m_unk0xCC[2] = m_unk0xCC[5];
+	m_unk0xCC = m_unk0xD8;
+	m_unk0xD0 = m_unk0xDC;
+	m_unk0xC9 = true;
+	m_unk0xCA = false;
+	m_unk0xD4 = m_unk0xE0;
 }
 
 // FUNCTION: BFME2 0x00238FF3 size=72 name=?rva00238FF3@Rva00238E1B@@QAEXPAVRva00238FF3Arg@@@Z evidence=?:placeholder
@@ -291,6 +304,52 @@ void GameClient::addTOCEntry(AsciiString name, unsigned short id)
 // FUNCTION: BFME2 0x0023ABDD size=89 name=?rva0023ABDD@Rva0023ABDD@@QAEXXZ evidence=?:placeholder
 
 // FUNCTION: BFME2 0x0023AC36 size=347 name=?xferDrawableTOC@GameClient@@QAEXPAVXfer@@@Z evidence=N:ledger
+void GameClient::xferDrawableTOC(Xfer *xfer)
+{
+	xfer->Version1();
+
+	m_drawableTOC.clear();
+
+	UnsignedInt tocCount = 0;
+	if (xfer->IsStoring())
+	{
+		AsciiString templateName;
+
+		for (Drawable *draw = getDrawableList(); draw; draw = draw->getNextDrawable())
+		{
+			if (!shouldSaveDrawable(draw))
+				continue;
+
+			templateName = draw->getTemplate()->getName();
+			if (findTOCEntryByName(templateName) != 0)
+				continue;
+			addTOCEntry(draw->getTemplate()->getName(), ++tocCount);
+		}
+
+		*xfer == tocCount;
+
+		for (_STL::list<DrawableTOCEntry>::iterator it = m_drawableTOC.begin(); it != m_drawableTOC.end(); ++it)
+		{
+			DrawableTOCEntry *tocEntry = &(*it);
+			*xfer == tocEntry->name;
+			*xfer == tocEntry->id;
+		}
+	}
+	else
+	{
+		AsciiString templateName;
+		UnsignedShort id;
+
+		*xfer == tocCount;
+
+		for (UnsignedInt i = 0; i < tocCount; ++i)
+		{
+			*xfer == templateName;
+			*xfer == id;
+			addTOCEntry(templateName, id);
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x0023AE08 size=1128 name=??1GameClient@@UAE@XZ evidence=N:ledger
 
@@ -299,8 +358,228 @@ void GameClient::addTOCEntry(AsciiString name, unsigned short id)
 // FUNCTION: BFME2 0x0023B383 size=390 name=?rva0023B383@GameClient@@QAEXPAVDict@@PAVThingTemplate@@PBUCoord3D@@@Z evidence=?:placeholder
 
 // FUNCTION: BFME2 0x0023B509 size=1806 name=?xfer@GameClient@@MAEXPAVXfer@@@Z evidence=N:ledger
+void GameClient::xfer(Xfer *xfer)
+{
+	if (xfer->IsLightCRC())
+		return;
+
+	Xfer::Version version(1, 4);
+	*xfer == version;
+
+	*xfer == m_frame;
+
+	xferDrawableTOC(xfer);
+
+	Drawable *draw;
+	UnsignedShort drawableCount = 0;
+	for (draw = getDrawableList(); draw; draw = draw->getNextDrawable())
+	{
+		if (xfer->IsStoring() && !shouldSaveDrawable(draw))
+			continue;
+		drawableCount++;
+	}
+	*xfer == drawableCount;
+
+	DrawableTOCEntry *tocEntry;
+	ObjectID objectID;
+	if (xfer->IsStoring())
+	{
+		for (draw = getDrawableList(); draw; draw = draw->getNextDrawable())
+		{
+			if (!shouldSaveDrawable(draw))
+				continue;
+
+			tocEntry = findTOCEntryByName(draw->getTemplate()->getName());
+			if (tocEntry == 0)
+				throw XferException(5, 0);
+
+			*xfer == tocEntry->id;
+			xfer->BeginBlock("Drawable");
+			objectID = draw->getObject() ? draw->getObject()->getID() : INVALID_ID;
+			XferObjectID(xfer, &objectID);
+			*xfer == *static_cast<Snapshot *>(draw);
+			xfer->EndBlock();
+		}
+	}
+	else
+	{
+		UnsignedShort tocID;
+		const ThingTemplate *thingTemplate;
+		for (UnsignedShort i = 0; i < drawableCount; ++i)
+		{
+			*xfer == tocID;
+			tocEntry = findTOCEntryById(tocID);
+			if (tocEntry == 0)
+				throw XferException(5, 0);
+
+			thingTemplate = TheThingFactory->findTemplate(tocEntry->name);
+			if (thingTemplate == 0)
+			{
+				xfer->SkipBlock("Drawable");
+				continue;
+			}
+
+			xfer->BeginBlock("Drawable");
+			XferObjectID(xfer, &objectID);
+			if (objectID != INVALID_ID)
+			{
+				Object *object = TheGameLogic->findObjectByID(objectID);
+				if (object == 0)
+					throw XferException(5, 0);
+
+				draw = object->getDrawable();
+				if (draw == 0)
+					throw XferException(5, 0);
+
+				const ThingTemplate *drawTemplate = draw->getTemplate();
+				if (drawTemplate->Overridable::getFinalOverride() != thingTemplate->Overridable::getFinalOverride())
+				{
+					TheGameClient->destroyDrawable(draw);
+					draw = TheThingFactory->newDrawable(thingTemplate, 0, -1);
+					TheGameLogic->bindObjectAndDrawable(object, draw);
+				}
+			}
+			else
+			{
+				draw = TheThingFactory->newDrawable(thingTemplate, 0, -1);
+				if (draw == 0)
+					throw XferException(5, 0);
+			}
+
+			*xfer == *static_cast<Snapshot *>(draw);
+			xfer->EndBlock();
+		}
+	}
+
+	if (!xfer->IsCRC())
+	{
+		if (xfer->IsStoring())
+		{
+			_STL::list<UnicodeString> *lines = Rva00433B18Get();
+			int numLines = lines->size();
+			*xfer == numLines;
+			for (_STL::list<UnicodeString>::const_iterator it = lines->begin(); it != lines->end(); ++it)
+			{
+				UnicodeString line = *it;
+				*xfer == line;
+			}
+		}
+		else
+		{
+			int numLines = 0;
+			*xfer == numLines;
+			Rva00433C75(AsciiString::TheEmptyString, true);
+			while (numLines-- > 0)
+			{
+				UnicodeString line;
+				*xfer == line;
+				Rva00433C18(line, false);
+			}
+		}
+
+		if (version.m_minimum > 1)
+		{
+			bool exists;
+			float value = MapObject::TheWorldDict.getReal(TheKey_cameraYawAngle.key(), &exists);
+			*xfer == exists;
+			*xfer == value;
+			if (exists && xfer->IsLoading())
+			{
+				NameKeyType key = TheKey_cameraYawAngle.key();
+				MapObject::TheWorldDict.setReal(key, value);
+			}
+		}
+	}
+
+	XferObjectID(xfer, &m_unk0xB8);
+	*xfer == *static_cast<Snapshot *>(TheEva);
+	if (version.m_minimum >= 4)
+		*xfer == *static_cast<Snapshot *>(TheScoredKillEvaAnnouncerController);
+	*xfer == m_unk0xBC;
+	*xfer == m_unk0xC0;
+	*xfer == m_unk0xC1;
+
+	if (version.m_minimum >= 3)
+	{
+		*xfer == m_unk0x138;
+		if (xfer->IsLoading())
+		{
+			rva0023ABDD();
+
+			int count;
+			*xfer == count;
+			m_audioEvents.reserve(count);
+			for (int i = 0; i < count; ++i)
+			{
+				AsciiString eventName;
+				*xfer == eventName;
+				AudioEventInfoRef info = TheAudio->findAudioEventInfo(eventName);
+				DynamicAudioEventInfoRef event;
+				if (info.get() == 0)
+					event.set(new DynamicAudioEventInfo(0));
+				else
+					event.set(new DynamicAudioEventInfo(*info.get(), 0));
+				{
+					AsciiString name;
+					*xfer == name;
+					event.get()->overrideAudioName(name);
+					event.get()->xferNoName(xfer);
+					TheAudio->addUnownedAudioEventInfo(event.get());
+					m_audioEvents.push_back(event);
+				}
+			}
+
+			*xfer == count;
+			m_audioHandles.reserve(count);
+			for (int j = 0; j < count; ++j)
+			{
+				AudioHandle handle = 1;
+				TheAudio->xferAudioHandle(xfer, &handle);
+				m_audioHandles.push_back(handle);
+			}
+		}
+		else
+		{
+			int count = m_audioEvents.size();
+			*xfer == count;
+			for (int i = 0; i < count; ++i)
+			{
+				AsciiString eventName = m_audioEvents[i].get()->getOriginalName();
+				*xfer == eventName;
+				AsciiString name = m_audioEvents[i].get()->m_audioName;
+				*xfer == name;
+				m_audioEvents[i].get()->xferNoName(xfer);
+			}
+
+			count = m_audioHandles.size();
+			*xfer == count;
+			for (int j = 0; j < count; ++j)
+			{
+				AudioHandle handle = m_audioHandles[j];
+				TheAudio->xferAudioHandle(xfer, &handle);
+			}
+		}
+	}
+	else
+	{
+		rva0023ABDD();
+		m_unk0x138 = 0;
+	}
+}
 
 // FUNCTION: BFME2 0x0023BC36 size=389 name=??0GameClient@@QAE@XZ evidence=N:ledger
+GameClient::GameClient()
+	: m_frame(0), m_drawableList(0), m_nextDrawableID(1), m_unk0xB0(0), m_commandTranslator(0), m_unk0xB8(INVALID_ID),
+	  m_unk0xBC(""), m_unk0xC0(false), m_unk0xC1(false), m_renderedObjectCount(0), m_unk0xC8(false), m_unk0xC9(false),
+	  m_unk0xCA(false), m_unk0xCC(0), m_unk0xD0(0), m_unk0xD4(0), m_unk0xD8(0), m_unk0xDC(0), m_unk0xE0(0), m_unk0x138(0)
+{
+	for (int i = 0; i < MAX_CLIENT_TRANSLATORS; i++)
+		m_translators[i] = -1;
+
+	m_drawableTOC.clear();
+
+	TheDrawGroupInfo = new DrawGroupInfo;
+}
 
 // FUNCTION: BFME2 0x0023BDD7 size=273 name=?rva0023BDD7@@YAHPAX_N@Z evidence=?:placeholder
 

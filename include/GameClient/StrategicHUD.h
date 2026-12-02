@@ -11,6 +11,11 @@
 #include "GameClient/AptCommandMap.h"
 
 class UnicodeString;
+class AptPlayer;
+
+// Tells the movie clip of one level about a changed count: the player, the level, the clip's name, the
+// event name and the value.
+int Rva0052519DFire(AptPlayer *player, int level, const char *name, const char *event, int *value);
 
 namespace StrategicHUD
 {
@@ -51,12 +56,14 @@ class StrategicHUD::BattlePromptArmyPanelMovieClip::Impl : public DelegateTarget
 public:
 	void OnClicked(const char *path);
 	void SetArmyNameString(const UnicodeString &text);
+	void SetUnitIconCount(int count);
 	void SetUnitIconString(int index, const char *kind, const UnicodeString &text);
 	void OnUnitIconRollOver(const char *indexText);
 	void OnUnitIconRollOut(const char *indexText);
 
 	struct UnitIcon
 	{
+		UnitIcon() : m_image(0), m_count(-1) {}
 		int m_image;
 		int m_count;
 	};

@@ -412,6 +412,44 @@
       "after": "0x0009A64D MATCH"
     },
     {
+      "id": "dynamicaudioeventinforef-clear",
+      "rva": "0x000A8C9B",
+      "op": "add_name",
+      "name": "?clear@DynamicAudioEventInfoRef@@QAEXXZ",
+      "change": "add accepted name: the four-byte counted-handle clear (release a non-null pointee, null the pointer) is shared by every handle class; the dynamic audio event handle's setter 0x000A8CE5 calls it exactly as OpaqueRefElement4's does",
+      "pin": {
+        "size": 19,
+        "role": "owned",
+        "name": "?clear@OpaqueRefElement4@@QAEXXZ"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "retail setter 0x000A8CE5 (body shared with OpaqueRefElement4) calls 0x000A8C9B; GameClient::xfer 0x0023B509 stores freshly created DynamicAudioEventInfo pointers into its DynamicAudioEventInfoRef holder through that setter (rows 0x00239ED8/0x0023AD91 name the holder vector's element with the placeholder Rva0036CA00Str)",
+        "verified": "verify_tu --overlay-effect GameClient.cpp"
+      },
+      "before": "0x0023B509 WRONG_REFERENCE",
+      "after": "0x0023B509 MATCH"
+    },
+    {
+      "id": "uniticon-vector-fill-insert",
+      "rva": "0x000B02B6",
+      "op": "add_name",
+      "name": "?_M_fill_insert@?$vector@UUnitIcon@Impl@BattlePromptArmyPanelMovieClip@StrategicHUD@@V?$allocator@UUnitIcon@Impl@BattlePromptArmyPanelMovieClip@StrategicHUD@@@_STL@@@_STL@@QAEXPAUUnitIcon@Impl@BattlePromptArmyPanelMovieClip@StrategicHUD@@IABU3456@@Z",
+      "change": "add accepted name: the linker folded the 8-byte-element vector fill-insert COMDATs; the army panel's icon vector (UnitIcon, two ints) is another instance whose resize calls this body",
+      "pin": {
+        "size": 223,
+        "role": "comdat",
+        "name": "?_M_fill_insert@?$vector@UBfmeE8@@V?$allocator@UBfmeE8@@@_STL@@@_STL@@QAEXPAUBfmeE8@@IABU3@@Z"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "retail resize 0x005FF96A (vector<UnitIcon>, m_icons at +0x30 of the army panel Impl) calls 0x000B02B6 for the growing case; the 8-byte vector<T> fill-insert instantiations are byte-identical and folded to one copy",
+        "verified": "verify_tu --overlay-effect StrategicHUDBattlePromptArmyPanelMovieClip.cpp"
+      },
+      "before": "0x005FF96A, 0x005FF9D8 WRONG_REFERENCE",
+      "after": "0x005FF96A, 0x005FF9D8 MATCH"
+    },
+    {
       "id": "scriptedmodeldraw-applysubobjectvisibility",
       "rva": "0x000B3885",
       "op": "add_name",
@@ -1512,6 +1550,28 @@
       "after": "version.cpp 0x002385E6 MATCH"
     },
     {
+      "id": "gameclient-drawable-hash-dtor-thunk",
+      "rva": "0x00239DF9",
+      "op": "add_name",
+      "name": "??1?$hash_map@W4DrawableID@@PAVDrawable@@U?$hash@W4DrawableID@@@rts@@U?$equal_to@W4DrawableID@@@4@V?$allocator@U?$pair@$$CBW4DrawableID@@PAVDrawable@@@_STL@@@_STL@@@_STL@@QAE@XZ",
+      "shared_with": [
+        "0x00239CC9"
+      ],
+      "change": "add accepted name to the 5-byte jmp thunk: GameClient's constructor unwind entry for the drawable hash (+0x18) jumps to the thunk, which jumps to the hash_map destructor 0x00239CC9; the ledger spells the thunk with a disassembler label (j_00239df9)",
+      "pin": {
+        "size": 5,
+        "role": "thunk",
+        "name": "?j_00239df9@@YAXXZ"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x00239DF9 is jmp 0x00239CC9 (hash_map<DrawableID, Drawable *> destructor, 57 bytes, row accepts this exact name); GameClient::GameClient 0x0023BC36 builds the hash at +0x18 with 0x0023BC17 and its unwind funclet calls 0x00239DF9; ~hash_map compiles to the same 5-byte jmp",
+        "verified": "verify_tu --overlay-effect GameClient.cpp"
+      },
+      "before": "0x0023BC36 WRONG_REFERENCE",
+      "after": "0x0023BC36 MATCH"
+    },
+    {
       "id": "pair-int-asciistring-less",
       "rva": "0x00240CE0",
       "op": "add_name",
@@ -1876,6 +1936,65 @@
       },
       "before": "InGameUI.cpp 0x002A4646, 0x002A4A0C WRONG_REFERENCE (inconsistent relocation binding inside the burst list chain)",
       "after": "InGameUI.cpp 0x002A4646, 0x002A4A0C MATCH"
+    },
+    {
+      "id": "command-bonuses-vector-dtor",
+      "rva": "0x002AE486",
+      "op": "set_name",
+      "replace": true,
+      "name": "??1?$vector@UCommandPointsBonus@@V?$allocator@UCommandPointsBonus@@@_STL@@@_STL@@QAE@XZ",
+      "change": "set name: the body is the destructor of the vector<CommandPointsBonus> Command keeps at +0x20",
+      "pin": {
+        "size": 63,
+        "role": "comdat",
+        "name": "??1?$vector@VRva002A73B8@@V?$allocator@VRva002A73B8@@@_STL@@@_STL@@QAE@XZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "Command's destructor 0x002AE627 destroys the member at +0x20 with a call to 0x002AE486; Command.h types +0x20 as _STL::vector<CommandPointsBonus>; an identical body at 0x002B0B32 serves UnitRevivalTracker's vector",
+        "verified": "verify_tu --overlay-effect Player.cpp"
+      },
+      "before": "Player.cpp 0x002B0F3C WRONG_REFERENCE (compiled vector<UnitRevivalEntry> dtor bound to both 0x002AE486 and 0x002B0B32)",
+      "after": "Player.cpp 0x002B0F3C MATCH"
+    },
+    {
+      "id": "playerrelationhash-dtor-thunk",
+      "rva": "0x002AE76B",
+      "op": "add_name",
+      "name": "??1?$hash_map@HW4Relationship@@U?$hash@H@rts@@U?$equal_to@H@_STL@@V?$allocator@U?$pair@$$CBHW4Relationship@@@_STL@@@5@@_STL@@QAE@XZ",
+      "change": "add accepted name: the 5-byte jmp thunk is the destructor of the hash_map<int, Relationship> Player keeps at +0x2BC (the table PlayerRelationMap holds too)",
+      "pin": {
+        "size": 5,
+        "role": "thunk",
+        "name": "?j_002ae76b@@YAXXZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "Player's constructor unwinds +0x2BC through this thunk (state 13), whose jmp lands on 0x002AE53E (hashtable dtor: clear 0x003A2A41, free the bucket vector); the constructor of the same member is 0x002AF625, which PlayerRelationMap's constructor 0x002AF6F7 calls for its hash_map<int, Relationship>",
+        "verified": "verify_tu --overlay-effect Player.cpp"
+      },
+      "before": "Player.cpp 0x002B0F3C WRONG_REFERENCE",
+      "after": "Player.cpp 0x002B0F3C MATCH"
+    },
+    {
+      "id": "unitrevivaltracker-entries-vector-dtor",
+      "rva": "0x002B0B32",
+      "op": "set_name",
+      "replace": true,
+      "name": "??1?$vector@VUnitRevivalEntry@@V?$allocator@VUnitRevivalEntry@@@_STL@@@_STL@@QAE@XZ",
+      "change": "set name: the body is the destructor of the vector<UnitRevivalEntry> at UnitRevivalTracker +0x4",
+      "pin": {
+        "size": 63,
+        "role": "comdat",
+        "name": "??1?$vector@URva002E2690Element@@V?$allocator@URva002E2690Element@@@_STL@@@_STL@@QAE@XZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the tracker's destructor 0x002B0B8E is `add ecx,4; jmp 0x002B0B32` and the tracker keeps its vector<UnitRevivalEntry> at +0x4 (UnitRevivalTracker.h); Player's constructor unwinds +0x738 through that thunk",
+        "verified": "verify_tu --overlay-effect Player.cpp"
+      },
+      "before": "Player.cpp 0x002B0F3C WRONG_REFERENCE (the compiled vector<UnitRevivalEntry> destructor is paired with the identical placeholder row 0x002AE486 and bound to both)",
+      "after": "Player.cpp 0x002B0F3C MATCH"
     },
     {
       "id": "livingworldlogic-getalliessharecontrol-copy",
@@ -4363,6 +4482,46 @@
       },
       "before": "GameLogic::reset 0x002442A4 WRONG_REFERENCE (code target identity at 0x3A2A41)",
       "after": "0x002442A4 MATCH"
+    },
+    {
+      "id": "hashtable-clear-int-relationship-shared",
+      "rva": "0x003A2A41",
+      "op": "add_name",
+      "name": "?clear@?$hashtable@U?$pair@$$CBHW4Relationship@@@_STL@@HU?$hash@H@rts@@U?$_Select1st@U?$pair@$$CBHW4Relationship@@@_STL@@@2@U?$equal_to@H@2@V?$allocator@U?$pair@$$CBHW4Relationship@@@_STL@@@2@@_STL@@QAEXXZ",
+      "change": "add accepted name: this body is the one hashtable::clear every hash table destructor calls; the ledger lists only the ThingTemplate map instance, Player's int-keyed tables are another instance of the same code",
+      "pin": {
+        "size": 73,
+        "role": "owned",
+        "name": "?rva003A2A41@Rva000427195@@QAEXXZ"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "hashtable::clear 0x003A2A41 is called by dozens of unrelated hash table destructors (0x001FDEDB, 0x002AE53E, 0x00621070, ThingFactory's, LivingWorldManager's ...), so the linker folded the per-type bodies into this one",
+        "verified": "verify_tu --overlay-effect Player.cpp"
+      },
+      "shared_with": [],
+      "before": "Player.cpp 0x002B0F3C WRONG_REFERENCE",
+      "after": "Player.cpp 0x002B0F3C MATCH"
+    },
+    {
+      "id": "hashtable-clear-int-uint-shared",
+      "rva": "0x003A2A41",
+      "op": "add_name",
+      "name": "?clear@?$hashtable@U?$pair@$$CBHI@_STL@@HU?$hash@H@2@U?$_Select1st@U?$pair@$$CBHI@_STL@@@2@U?$equal_to@H@2@V?$allocator@U?$pair@$$CBHI@_STL@@@2@@_STL@@QAEXXZ",
+      "change": "add accepted name: this body is the one hashtable::clear every hash table destructor calls; the ledger lists only the ThingTemplate map instance, Player's int-keyed tables are another instance of the same code",
+      "pin": {
+        "size": 73,
+        "role": "owned",
+        "name": "?rva003A2A41@Rva000427195@@QAEXXZ"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "hashtable::clear 0x003A2A41 is called by dozens of unrelated hash table destructors (0x001FDEDB, 0x002AE53E, 0x00621070, ThingFactory's, LivingWorldManager's ...), so the linker folded the per-type bodies into this one",
+        "verified": "verify_tu --overlay-effect Player.cpp"
+      },
+      "shared_with": [],
+      "before": "Player.cpp 0x002B0F3C WRONG_REFERENCE",
+      "after": "Player.cpp 0x002B0F3C MATCH"
     },
     {
       "id": "kindof-bitflags-getbitnameslist",

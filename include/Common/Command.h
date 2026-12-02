@@ -43,7 +43,7 @@ struct CommandPointsBonus
 class Command : public Snapshot
 {
 public:
-	Command();					// 0x002AE5EB
+	Command() throw();			// 0x002AE5EB (throw(): Player's constructor keeps no unwind state around the call)
 	virtual ~Command();			// 0x002AE627 (deleting 0x002AF53E)
 
 	void Init(Int playerIndex, Bool flag);					// 0x002A71BC

@@ -9,6 +9,7 @@ class Dict;
 // Labels follow the BFME1 donor and literal HANDICAP key names in retail.
 class Handicap {
 public:
+    Handicap();	// the four handicaps start at 1.0f (the ledger keeps a placeholder spelling)
     enum HandicapType { BUILDCOST, BUILDTIME };
     float getHandicap(HandicapType,const ThingTemplate *) const;
     void readFromDict(const Dict *);
