@@ -6240,8 +6240,8 @@
       "id": "win32localfs-getfilelist",
       "rva": "0x00604895",
       "op": "add_name",
-      "name": "?getFileListInDirectory@Win32LocalFileSystem@@UAEXPBD000PAVFileNameList@@H@Z",
-      "change": "add accepted name: the ledger spells the last two arguments void *; they are the set of file names the enumerator fills and the recursion flag, forwarded untouched to the wide enumerator in slot 15",
+      "name": "?getFileListInDirectory@Win32LocalFileSystem@@UAEXPBD000PAV?$set@VAsciiString@@U?$less_than_nocase@VAsciiString@@@rts@@V?$allocator@VAsciiString@@@_STL@@@_STL@@_N@Z",
+      "change": "add accepted name: the ledger spells the last two arguments void *; they are the set of file names the enumerator fills and the recursion flag (a bool, as in slot 15), forwarded untouched to the wide enumerator in slot 15",
       "pin": {
         "size": 179,
         "role": "owned",
@@ -6409,6 +6409,26 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
+    },
+    {
+      "id": "win32localfs-getfilelist-wide",
+      "rva": "0x00604E34",
+      "op": "set_name",
+      "replace": true,
+      "name": "?getFileListInDirectory@Win32LocalFileSystem@@UAEXPAG000PAV?$set@VAsciiString@@U?$less_than_nocase@VAsciiString@@@rts@@V?$allocator@VAsciiString@@@_STL@@@_STL@@_N@Z",
+      "change": "set name: the ledger spells the file name set and the recursion flag as void *; the fifth argument is the set of file names (find and insert through the set at +0x0) and the sixth is a bool (read as a byte, recursed with unchanged)",
+      "pin": {
+        "size": 645,
+        "role": "owned",
+        "name": "?getFileListInDirectory@Win32LocalFileSystem@@UAEXPAG000PAX1@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "slot 15 of the table at 0x0087A9A8 (called by 0x00604895 through [vtable+0x3C]); the body tests the sixth argument with cmp byte [ebp+0x1c], looks each found name up with the set's _M_find 0x0002C751 and inserts it with set::insert 0x0002CA26, and recurses through [vtable+0x3C]",
+        "verified": "verify_tu laptop/t5 Win32LocalFileSystem.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "Win32LocalFileSystem.cpp 0x00604E34 MISNAMED",
+      "after": "Win32LocalFileSystem.cpp 0x00604E34 MATCH"
     }
   ]
 }

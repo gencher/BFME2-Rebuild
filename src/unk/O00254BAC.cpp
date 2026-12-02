@@ -6,7 +6,7 @@
 // Edges: left=unknown-rows right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:cohesion, hypothesis:name:invented
 #include "Common/NameKeyGenerator.h"
-#include "Draft/ModelConditionSoundSelectorClientBehavior.h"
+#include "GameLogic/Module/ModelConditionSoundSelectorClientBehavior.h"
 // FUNCTION: BFME2 0x00254BAC size=69 name=?getModuleNameKey@ModelConditionSoundSelectorClientBehavior@@UBE?AW4NameKeyType@@XZ evidence=N:ledger tier=B hypothesis:name:invented
 NameKeyType ModelConditionSoundSelectorClientBehavior::getModuleNameKey() const
 {
