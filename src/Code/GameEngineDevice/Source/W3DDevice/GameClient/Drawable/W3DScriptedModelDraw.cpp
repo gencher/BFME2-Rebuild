@@ -23,6 +23,8 @@ void rva000C48DB(void*,void*,void*,void*);
 #include "Common/BitFlagsIO.h"
 #include "WW3D2/MaterialInfoClass.h"
 #include "WW3D2/VertexMaterialClass.h"
+#include "WW3D2/HLodClass.h"
+#include "WW3D2/Shadow.h"
 #include "GameLogic/Object.h"
 #include "Common/BfmeFixedObject60.h"
 #include "Common/BfmeThingVKE.h"
@@ -204,16 +206,17 @@ void parseShadowBool(INI *ini, void *instance, void *store, const void *userData
 // FUNCTION: BFME2 0x000B2E14 size=21 name=?releaseShadows@W3DModelDraw@@UAEXXZ evidence=N:ledger tier=A
 void W3DScriptedModelDraw::releaseShadows()
 {
-	if (m_shadow)
+	if (m_shadow != NULL)
 		m_shadow->release();
-	m_shadow = 0;
+	m_shadow = NULL;
 }
+
 
 // FUNCTION: BFME2 0x000B2E29 size=35 name=?setShadowsEnabled@W3DModelDraw@@UAEX_N@Z evidence=N:ledger tier=A
 void W3DScriptedModelDraw::setShadowsEnabled(Bool enable)
 {
-	if (m_shadow)
-		m_shadow->enableShadowRender(enable && !m_unk0x4B);
+	if (m_shadow != NULL)
+		m_shadow->m_enabled = (enable && !m_unk0x4B) ? true : false;
 	m_shadowEnabled = enable;
 }
 
@@ -386,13 +389,15 @@ void W3DScriptedModelDraw::setPauseAnimation(Bool pauseAnim)
 		return;
 
 	m_pauseAnimation = pauseAnim;
-	if (m_renderObject && m_renderObject->Class_ID() == RenderObjClass::CLASSID_HLOD)
+
+	if (m_renderObject != NULL && m_renderObject->Class_ID() == RenderObjClass::CLASSID_HLOD)
 	{
 		float framenum, dummy;
 		int mode, numFrames;
+
 		HLodClass *hlod = static_cast<HLodClass *>(m_renderObject);
 		HAnimClass *anim = hlod->Peek_Animation_And_Info(framenum, numFrames, mode, dummy);
-		if (anim)
+		if (anim != NULL)
 		{
 			if (m_pauseAnimation)
 			{

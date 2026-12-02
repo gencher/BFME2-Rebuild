@@ -26,6 +26,9 @@
 // Hypothesis rules: hypothesis:Z, hypothesis:cohesion, hypothesis:init-votes, hypothesis:padding
 // ParticleBufferClass statics (Zero Hour's part_buf.cpp definitions): the per-LOD maximum screen sizes, all
 // NO_MAX_SCREEN_SIZE (FLT_MAX) in game.dat (.data 0x00DB6BE0, 17 floats), and the active-buffer count (.bss 0x00DFCEE8).
+const unsigned int ParticleBufferClass::PermutationArray[16] = {
+	11, 3, 7, 14, 0, 13, 1, 2, 5, 12, 15, 6, 9, 8, 4, 10
+};
 float ParticleBufferClass::LODMaxScreenSizes[17] = { 3.402823466e+38F, 3.402823466e+38F, 3.402823466e+38F, 3.402823466e+38F, 3.402823466e+38F, 3.402823466e+38F, 3.402823466e+38F, 3.402823466e+38F, 3.402823466e+38F, 3.402823466e+38F, 3.402823466e+38F, 3.402823466e+38F, 3.402823466e+38F, 3.402823466e+38F, 3.402823466e+38F, 3.402823466e+38F, 3.402823466e+38F };
 unsigned int ParticleBufferClass::TotalActiveCount = 0;
 
@@ -498,6 +501,47 @@ bool ParticleBufferClass::Is_Complete()
 	return IsEmitterDead && !NonNewNum && !NewNum;
 }
 
+void ParticleBufferClass::Generate_APT(ShareBufferClass<unsigned int> **apt, unsigned int &active_point_count)
+{
+	if (NonNewNum < (int)MaxNum || DecimationThreshold > 0) {
+		// In the general case, a range in a circular buffer can be composed of up
+		// to two subranges. Find the Start - End subranges.
+		// This differs from other similar code segments because we want to access
+		// the subranges in memory order (rather than in queue order) this time.
+		unsigned int sub1_start;	// Start of subrange 1.
+		unsigned int sub1_end;		// End of subrange 1.
+		unsigned int sub2_start;	// Start of subrange 2.
+		unsigned int sub2_end;		// End of subrange 2.
+		unsigned int i;				// Loop index.
+		if ((Start < End) || ((Start == End) && NonNewNum == 0)) {
+			sub1_start = Start;
+			sub1_end = End;
+			sub2_start = End;
+			sub2_end = End;
+		} else {
+			sub1_start = 0;
+			sub1_end = End;
+			sub2_start = Start;
+			sub2_end = MaxNum;
+		}
+		// Generate APT:
+		unsigned int *apt_ptr = APT->Get_Array();
+		for (i = sub1_start; i < sub1_end; i++) {
+			if (PermutationArray[i & 0xF] >= DecimationThreshold) {
+				apt_ptr[active_point_count++] = i;
+			}
+		}
+		for (i = sub2_start; i < sub2_end; i++) {
+			if (PermutationArray[i & 0xF] >= DecimationThreshold) {
+				apt_ptr[active_point_count++] = i;
+			}
+		}
+		*apt = APT;
+	} else {
+		active_point_count = NonNewNum;
+	}
+}
+
 // FUNCTION: BFME2 0x001A8630 size=357 name=?Combine_Color_And_Alpha@ParticleBufferClass@@IAEXXZ evidence=N:ledger tier=A
 void ParticleBufferClass::Combine_Color_And_Alpha()
 {
@@ -896,6 +940,11 @@ void ParticleBufferClass::Get_New_Particles(void)
 	}
 }
 
+static inline Vector3 scaleVec3(const Vector3 &a, float k)
+{
+	return Vector3((a.X * k), (a.Y * k), (a.Z * k));
+}
+
 // FUNCTION: BFME2 0x001AB670 size=3923 name=?Update_Non_New_Particles@ParticleBufferClass@@IAEXI@Z evidence=N:ledger tier=A
 void ParticleBufferClass::Update_Non_New_Particles(unsigned int elapsed)
 {
@@ -922,22 +971,22 @@ void ParticleBufferClass::Update_Non_New_Particles(unsigned int elapsed)
 		Vector3 *prev_pos = Position[pingpong ^ 0x1]->Get_Array();
 
 		if (HasAccel) {
-			Vector3 delta_v = Accel * fp_elapsed_time;
-			Vector3 accel_p = Accel * (0.5f * fp_elapsed_time * fp_elapsed_time);
+			Vector3 delta_v = scaleVec3(Accel, fp_elapsed_time);
+			Vector3 accel_p = scaleVec3(Accel, (0.5f * fp_elapsed_time * fp_elapsed_time));
 			for (i = Start; i < sub1_end; i++) {
-				position[i] = prev_pos[i] + Velocity[i] * fp_elapsed_time + accel_p;
+				position[i] = prev_pos[i] + scaleVec3(Velocity[i], fp_elapsed_time) + accel_p;
 				Velocity[i] += delta_v;
 			}
 			for (i = sub2_start; i < End; i++) {
-				position[i] = prev_pos[i] + Velocity[i] * fp_elapsed_time + accel_p;
+				position[i] = prev_pos[i] + scaleVec3(Velocity[i], fp_elapsed_time) + accel_p;
 				Velocity[i] += delta_v;
 			}
 		} else {
 			for (i = Start; i < sub1_end; i++) {
-				position[i] += Velocity[i] * fp_elapsed_time;
+				position[i] += scaleVec3(Velocity[i], fp_elapsed_time);
 			}
 			for (i = sub2_start; i < End; i++) {
-				position[i] += Velocity[i] * fp_elapsed_time;
+				position[i] += scaleVec3(Velocity[i], fp_elapsed_time);
 			}
 		}
 	} else {
@@ -945,22 +994,22 @@ void ParticleBufferClass::Update_Non_New_Particles(unsigned int elapsed)
 		Vector3 *position = Position[0]->Get_Array();
 
 		if (HasAccel) {
-			Vector3 delta_v = Accel * fp_elapsed_time;
-			Vector3 accel_p = Accel * (0.5f * fp_elapsed_time * fp_elapsed_time);
+			Vector3 delta_v = scaleVec3(Accel, fp_elapsed_time);
+			Vector3 accel_p = scaleVec3(Accel, (0.5f * fp_elapsed_time * fp_elapsed_time));
 			for (i = Start; i < sub1_end; i++) {
-				position[i] += Velocity[i] * fp_elapsed_time + accel_p;
+				position[i] += scaleVec3(Velocity[i], fp_elapsed_time) + accel_p;
 				Velocity[i] += delta_v;
 			}
 			for (i = sub2_start; i < End; i++) {
-				position[i] += Velocity[i] * fp_elapsed_time + accel_p;
+				position[i] += scaleVec3(Velocity[i], fp_elapsed_time) + accel_p;
 				Velocity[i] += delta_v;
 			}
 		} else {
 			for (i = Start; i < sub1_end; i++) {
-				position[i] += Velocity[i] * fp_elapsed_time;
+				position[i] += scaleVec3(Velocity[i], fp_elapsed_time);
 			}
 			for (i = sub2_start; i < End; i++) {
-				position[i] += Velocity[i] * fp_elapsed_time;
+				position[i] += scaleVec3(Velocity[i], fp_elapsed_time);
 			}
 		}
 	}

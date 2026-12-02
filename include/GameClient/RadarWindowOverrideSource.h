@@ -1,9 +1,7 @@
 #pragma once
 // RadarWindowOverrideSource: what the game's radar window lookups consult before falling back to
 // "ControlBar.wnd:LeftHUD" (Radar::newMap 0x002D7B6B, ControlBar::reset and update test the global too).
-// Only the two accessors the map names are declared; the layout is not recovered (both read the
-// record at +0x10: hasOverrideWindow 0x002D35D6 tests its flags byte at +0x60 against 7, the window
-// is its pointer at +0x64). TheRadarWindowOverrideSource's VA is 0x00DFF028.
+// The accessors read the flags and input window from the owned AptPalantir (+0x10).
 // It is a subsystem: the object's vftable has SubsystemInterface's shape (slot 2 is its
 // loadIniFilesFromLegend, slots 3-8 and 11 its inline bodies), and InGameUI::update calls
 // update (slot 10) through the global.

@@ -180,6 +180,14 @@ void W3DRoadBuffer::adjustStacking(int topUniqueID, int bottomUniqueID)
 }
 
 // FUNCTION: BFME2 0x000D4A24 size=39 name=?setMap@W3DRoadBuffer@@QAEXPAVWorldHeightMap@@@Z evidence=N:ledger tier=B hypothesis:K
+void W3DRoadBuffer::setMap(WorldHeightMap *pMap)
+{
+	if (pMap)
+		pMap->Add_Ref();
+	if (m_map)
+		m_map->Release_Ref();
+	m_map = pMap;
+}
 
 // FUNCTION: BFME2 0x000D4A4B size=49 name=?updateLighting@W3DRoadBuffer@@QAEXXZ evidence=N:ledger tier=B hypothesis:K
 void W3DRoadBuffer::updateLighting()

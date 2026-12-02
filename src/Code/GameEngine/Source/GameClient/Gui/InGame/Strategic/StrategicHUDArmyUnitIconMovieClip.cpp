@@ -17,24 +17,24 @@
 // FUNCTION: BFME2 0x005FD05E size=11 name=?Get_Shader_Array@GapFillerClass@@QBEPAVShaderClass@@H@Z evidence=N:ledger tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x005FD069 size=59 name=?OnUpgradeIconRollOver@ArmyUnitIconMovieClip@StrategicHUD@@QAEXPBD@Z evidence=N:ledger tier=B hypothesis:K
-void StrategicHUD::ArmyUnitIconMovieClip::OnUpgradeIconRollOver(const char *iconIndexText)
+void StrategicHUD::ArmyUnitIconMovieClip::OnUpgradeIconRollOver(const char *path)
 {
-	if (iconIndexText && isdigit(*iconIndexText))
+	if (path && isdigit(*path))
 	{
-		int index = atoi(iconIndexText);
-		if (index >= 0 && index < UPGRADE_ICON_COUNT && m_upgradeImages[index])
-			m_currentUpgradeIcon = index;
+		int index = atoi(path);
+		if (index >= 0 && index < 4 && m_upgradeImages[index] != 0)
+			m_rollOverUpgradeIndex = index;
 	}
 }
 
 // FUNCTION: BFME2 0x005FD0A4 size=58 name=?OnUpgradeIconRollOut@ArmyUnitIconMovieClip@StrategicHUD@@QAEXPBD@Z evidence=N:ledger tier=B hypothesis:K
-void StrategicHUD::ArmyUnitIconMovieClip::OnUpgradeIconRollOut(const char *iconIndexText)
+void StrategicHUD::ArmyUnitIconMovieClip::OnUpgradeIconRollOut(const char *path)
 {
-	if (iconIndexText && isdigit(*iconIndexText))
+	if (path && isdigit(*path))
 	{
-		int index = atoi(iconIndexText);
-		if (index >= 0 && index < UPGRADE_ICON_COUNT && m_currentUpgradeIcon == index)
-			m_currentUpgradeIcon = -1;
+		int index = atoi(path);
+		if (index >= 0 && index < 4 && m_rollOverUpgradeIndex == index)
+			m_rollOverUpgradeIndex = -1;
 	}
 }
 

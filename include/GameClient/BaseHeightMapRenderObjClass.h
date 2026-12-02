@@ -37,6 +37,8 @@ class W3DBibBuffer;
 class W3DRoadBuffer;
 class W3DBridgeBuffer;
 class RefRenderObjListIterator;
+class Vector3;
+enum Scorches;
 
 // One scorch mark. The terrain keeps 500 of them (stride 0x1C) and saves each one as its own Snapshot.
 class TScorch : public Snapshot
@@ -94,8 +96,8 @@ public:
 
 	Bool getMaximumVisibleBox(const FrustumClass &frustum, AABoxClass *box, Bool ignoreMaxHeight);
 	void CheckCorners(Int x, Int y, Int heightMax, Int heightMin, Int slopeMax, Int slopeMin, Bool *heightIn, Bool *slopeIn);
+	void addScorch(Vector3 location, Real radius, Scorches type);	// 0x00067EA3
 	Bool isClearLineOfSight(const Coord3D &start, const Coord3D &end) const;
-	void removeAllTerrainBibs();
 	void updateScorches();
 	void drawScorches();
 	void writeEnvironmentData(DataChunkOutput *chunk);
@@ -111,6 +113,12 @@ public:
 	Bool rva00067298(Real x, Real y);
 	UnsignedByte rva0006730B(Real x, Real y);
 	void loadRoadsAndBridges(W3DTerrainLogic *terrain, Bool saveGame);
+	void addTerrainBib(Vector3 corners[4], ObjectID id, Bool highlight);
+	void addTerrainBibDrawable(Vector3 corners[4], DrawableID id, Bool highlight);
+	void removeTerrainBib(ObjectID id);
+	void removeTerrainBibDrawable(DrawableID id);
+	void removeAllTerrainBibs();
+	void removeTerrainBibHighlighting();
 
 	Int getStaticDiffuse(Int x, Int y, Bool alpha);
 	void updateTreeBuffer();									// 0x00068D43: forwards to the tree buffer when there is one
@@ -170,8 +178,11 @@ typedef char BaseHeightMapEnvName0Offset[(offsetof(BaseHeightMapRenderObjClass, 
 typedef char BaseHeightMapEnvName1Offset[(offsetof(BaseHeightMapRenderObjClass, m_environmentName1) == 0x382C) ? 1 : -1];
 typedef char BaseHeightMapSize[(sizeof(BaseHeightMapRenderObjClass) == 0x3884) ? 1 : -1];
 typedef char BaseHeightMapMapOffset[(offsetof(BaseHeightMapRenderObjClass, m_map) == 0x37C0) ? 1 : -1];
+typedef char BaseHeightMapMinHeightOffset[(offsetof(BaseHeightMapRenderObjClass, m_minHeight) == 0x37D8) ? 1 : -1];
+typedef char BaseHeightMapMaxHeightOffset[(offsetof(BaseHeightMapRenderObjClass, m_maxHeight) == 0x37DC) ? 1 : -1];
 typedef char BaseHeightMapWaterDepthOffset[(offsetof(BaseHeightMapRenderObjClass, m_transparentWaterDepth) == 0x37E4) ? 1 : -1];
 typedef char BaseHeightMapWaterOpacityOffset[(offsetof(BaseHeightMapRenderObjClass, m_minWaterOpacity) == 0x37E8) ? 1 : -1];
+typedef char BaseHeightMapBibBufferOffset[(offsetof(BaseHeightMapRenderObjClass, m_bibBuffer) == 0x385C) ? 1 : -1];
 typedef char BaseHeightMapShroudOffset[(offsetof(BaseHeightMapRenderObjClass, m_shroud) == 0x3878) ? 1 : -1];
 typedef char BaseHeightMapNeedFullUpdateOffset[(offsetof(BaseHeightMapRenderObjClass, m_needFullUpdate) == 0x37D4) ? 1 : -1];
 
