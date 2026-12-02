@@ -101,6 +101,7 @@
 #include "GameLogic/SkirmishAI/SkirmishAIManager.h"
 #include "GameNetwork/Network.h"
 #include "GameLogic/TimingLog.h"
+#include "Common/MemoryReadFile.h"
 #include "GameLogic/LivingWorldBattle.h"
 #include "GameLogic/LivingWorldRegionManager.h"
 #include "GameClient/LivingWorld.h"
@@ -602,6 +603,27 @@ ObjectTOCEntry *GameLogic::findTOCEntryById(UnsignedShort id)
 
 
 // FUNCTION: BFME2 0x0023E7D9 size=97 name=?rva0023E7D9@Rva0023E7D9@@QAEXXZ evidence=?:placeholder tier=A
+void GameLogic::rva0023E7D9()
+{
+	while (m_crcRecords)
+	{
+		CRCRecord *next = m_crcRecords->m_next;
+		delete m_crcRecords;
+		m_crcRecords = next;
+	}
+	for (m_crcLogCursor = m_crcLogs.begin(); m_crcLogCursor != m_crcLogs.end(); ++m_crcLogCursor)
+	{
+		MemoryReadFile *crcLog = *m_crcLogCursor;
+		if (crcLog)
+		{
+			Int size;
+			freeBlock(crcLog->bfmeTakeEC(&size));
+		}
+	}
+	m_crcLogs.clear();
+	m_crcRecords = NULL;
+}
+
 
 // FUNCTION: BFME2 0x0023E928 size=27 name=?rva0023E928@Rva0023E928@@QBE?AVUnicodeString@@XZ evidence=?:placeholder tier=A
 

@@ -54,6 +54,7 @@ class CommandButton;
 class GameInfo;
 class PolygonTrigger;
 class Rva0023E928;
+class MemoryReadFile;
 class LivingWorldPlayer;
 struct CreateMask;
 enum GameDifficulty;
@@ -138,6 +139,18 @@ protected:
 private:
 	unsigned char m_unk0x04[0x10];			// +0x04 not recovered
 	_STL::list<TerrainClaimant> m_claimants;	// +0x14
+};
+
+// One logic CRC frame: GameLogic::ProcessCRC 0x00241529 allocates 0x18 bytes per frame, counts the players that
+// sent a CRC for it and unlinks it once all of them did; rva0023E7D9 deletes the chain.
+struct CRCRecord
+{
+	UnsignedInt m_frame;		// +0x00 the list is sorted by it
+	UnsignedInt m_crc;			// +0x04 the first CRC reported for the frame
+	Int m_numPlayers;			// +0x08 players counted so far
+	UnsignedInt m_playerMask;	// +0x0C 1 << player index of each counted player
+	MemoryReadFile *m_crcLog;	// +0x10 the local deep-CRC log of the frame (also in m_crcLogs)
+	CRCRecord *m_next;			// +0x14
 };
 
 // One object table-of-contents record: a template name and the short ID a save file uses
@@ -300,9 +313,9 @@ public:
 	Bool m_unk0x3C;				// +0x3C
 	UnsignedInt m_frame;			// +0x40
 	Bool m_unk0x44;				// +0x44
-	Int m_unk0x48;				// +0x48
-	unsigned char m_unk0x4C[4];		// +0x4C not set by the ctor
-	_STL::list<Int> m_unk0x50;		// +0x50 (_List_base<int> ctor, cleared at the end of the ctor)
+	CRCRecord *m_crcRecords;		// +0x48 the frames whose logic CRCs are still being collected, by frame (ProcessCRC)
+	_STL::list<MemoryReadFile *>::iterator m_crcLogCursor;	// +0x4C not set by the ctor: ProcessCRC and rva0023E7D9 walk m_crcLogs with it
+	_STL::list<MemoryReadFile *> m_crcLogs;	// +0x50 the deep-CRC logs of the recent frames (_List_base ctor, cleared at the end of the ctor)
 	AsciiString m_unk0x54;			// +0x54 the game report's header text (bfmePopulateGameReport; the destructor releases it)
 	_STL::vector<AsciiString> m_unk0x58;	// +0x58 one name per player slot: rva0023FB58 returns a const AsciiString & into it
 	AsciiString m_unk0x64;			// +0x64 the game report's command-line summary (bfmePopulateGameReport)
