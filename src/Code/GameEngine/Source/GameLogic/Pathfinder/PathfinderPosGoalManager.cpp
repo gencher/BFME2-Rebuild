@@ -11,6 +11,9 @@
 #include "Common/ThingTemplate.h"
 #include "GameLogic/Module/AIUpdate.h"
 #include "GameLogic/PathfinderPosGoalManager.h"
+#include "GameLogic/AI.h"
+#include "GameLogic/AIPathfind.h"
+#include "WWLib/mempool.h"
 // FUNCTION: BFME2 0x004DD619 size=30 name=?Rva004DD619Footprint@@YAPAVXfer@@PAV1@PAH@Z evidence=?:placeholder tier=A
 Xfer *XferPathfinderFootprintAngle(Xfer *xfer, Int *value)
 {
@@ -43,6 +46,34 @@ Xfer *XferPathfinderFootprintAngle(Xfer *xfer, Int *value)
 // FUNCTION: BFME2 0x004DD8FA size=233 name=?RemoveObjPtr@PathfinderPosGoalManager@@QAEXPAURva004DD843Slot@@@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x004DD9E3 size=183 name=?rva004DD9E3@Rva004DD9E3@@QAEHHHH@Z evidence=?:placeholder tier=A
+// Links the object into the cell at (cellX, cellY) on each layer: the cell gets an info if it has none, and a pooled
+// link joins the front of the record's list in it; the record remembers the cell (the link keeps the one before).
+Int PathfinderGoalCellVisitor::visitCell(Object *obj, Int cellX, Int cellY)
+{
+	for (Int i = 0; i < 2; i++)
+	{
+		if (m_layers[i] == LAYER_INVALID)
+			break;
+		PathfindCell *cell = TheAI->pathfinder()->getCell((PathfindLayerEnum)m_layers[i], cellX, cellY);
+		if (cell == NULL)
+			continue;
+		if (cell->m_info == NULL)
+		{
+			ICoord2D pos;
+			pos.x = cellX;
+			pos.y = cellY;
+			cell->allocateInfo(pos);
+		}
+		PathfindCellObjectLink *link = PathfindCellObjectLink::s_pool.Allocate_Object_Memory();
+		link->m_cell = cell;
+		link->m_object = m_object;
+		link->m_ownerNextCell = m_slot->m_cells;
+		link->m_next = cell->m_info->m_objectLists[m_list];
+		cell->m_info->m_objectLists[m_list] = link;
+		m_slot->m_cells = cell;
+	}
+	return 0;
+}
 
 // FUNCTION: BFME2 0x004DDA9A size=724 name=?ProcessConvexPoly@Pathfinder@@QAEHPAH0HHPAVRva004DD9E3@@@Z evidence=N:ledger tier=A
 

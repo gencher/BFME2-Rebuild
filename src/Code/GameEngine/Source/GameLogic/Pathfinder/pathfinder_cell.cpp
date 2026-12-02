@@ -8,6 +8,9 @@
 #include "GameLogic/PathfindCell.h"
 #include "Common/Xfer.h"
 #include "GameLogic/Object.h"
+#include "GameLogic/Module/BodyModule.h"
+#include "Common/KindOf.h"
+#include "Common/ThingTemplate.h"
 // FUNCTION: BFME2 0x0052D84C size=464 name=?DoXfer@PathfindCell@@QAEXPAVXfer@@@Z evidence=N:ledger tier=B hypothesis:Z
 void PathfindCell::DoXfer(Xfer *xfer)
 {
@@ -183,7 +186,7 @@ Int PathfindCell::ReleaseClosedList(PathfindCellInfo *head)
 // FUNCTION: BFME2 0x0052DED3 size=28 name=?rva0052DED3@PathfindCell@@QAEXXZ evidence=?:placeholder tier=A
 void PathfindCell::rva0052DED3()
 {
-	m_unk0x04 = 0;
+	m_waypoint = NULL;
 	m_unk0x08 = 0xFFFF;
 	m_type = 0;
 	m_layer = 1;
@@ -199,6 +202,32 @@ void PathfindCell::rva0052DED3()
 }
 
 // FUNCTION: BFME2 0x0052DEEF size=194 name=?rva0052DEEF@PathfindCell@@QAE_NPBURva0052DEEFArg@@_NPAUIn002E6BA1@@@Z evidence=?:placeholder tier=A
+// (Zero Hour's setTypeAsObstacle) a rubble obstacle leaves rubble and no info; any other makes the cell an
+// obstacle cell recording the obstacle, whether it is a fence and whether units can see through it.
+Bool PathfindCell::setTypeAsObstacle(Object *obstacle, Bool isFence, const ICoord2D *pos)
+{
+	if (m_type != CELL_CLEAR && m_type != CELL_BRIDGE_IMPASSABLE)
+		return false;
+	Bool isRubble = false;
+	if (obstacle->getBodyModule() && obstacle->getBodyModule()->getDamageState() == BODY_RUBBLE)
+		isRubble = true;
+	if (isRubble)
+	{
+		m_type = CELL_RUBBLE;
+		if (m_info)
+		{
+			m_info->m_obstacleID = INVALID_ID;
+			ReleaseInfo();
+		}
+		return true;
+	}
+	m_type = CELL_OBSTACLE;
+	allocateInfo(*pos);
+	m_info->m_obstacleID = obstacle->getID();
+	m_info->m_flag1 = isFence;
+	m_info->m_flag2 = obstacle->isKindOf(KINDOF_CAN_SEE_THROUGH_STRUCTURE);
+	return true;
+}
 
 // FUNCTION: BFME2 0x0052DFB1 size=65 name=?rva0052DFB1@PathfindCell@@QAE_NPBURva0052DFB1Arg@@@Z evidence=?:placeholder tier=A
 

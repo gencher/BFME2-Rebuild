@@ -165,6 +165,8 @@ public:
 	void setPortal(Int cellX, Int cellY, Bool add, Int portalID);	// 0x0053155E (provisional name): the block's setPortal
 	Bool hasPortals(Int cellX, Int cellY);					// 0x005315C8 (provisional name): the block holds a portal
 	Int GetPortal(Int cellX, Int cellY, Int index);			// 0x0053161A
+	UnsignedShort rva00532041(Int profile, Int cellX, Int cellY, PathfindCell **map);	// (map placeholder name) the effective zone of the cell for the profile
+	Bool rva005318DB(Int profile, PathfindCell *from, PathfindCell *to);	// (map placeholder name) whether the profile can step between the two cells' zones
 
 	CellType m_cells[MAX_ZONES];				// +0x0C, one packed cell per zone
 	ZoneBucketTable m_zoneBuckets;				// +0x1770C
