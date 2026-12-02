@@ -42,5 +42,7 @@ struct AssetLoadMode
 void bfmeStepReceiverRecord(Int assets);
 // The asset manager's receiver merges the list's keys (0x0061F010, G0061ED80.cpp; the map types the list as an int).
 void bfmeMergeReceiverKeys(Int assets);
+// 0x0061F090 (G0061ED80.cpp, map placeholder): the asset receiver's progress in percent, 100 when there is none.
+UnsignedInt rva0061F090();
 
 #endif

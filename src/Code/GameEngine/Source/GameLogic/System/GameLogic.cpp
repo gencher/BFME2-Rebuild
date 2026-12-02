@@ -101,7 +101,13 @@
 #include "GameLogic/SkirmishAI/SkirmishAIManager.h"
 #include "GameNetwork/Network.h"
 #include "GameLogic/TimingLog.h"
+#include "GameClient/Shell.h"
 #include "Common/MemoryReadFile.h"
+#include "GameNetwork/GameSpy/StagingRoomGameInfo.h"
+#include "GameNetwork/GameSpy/PeerDefs.h"
+#include "GameNetwork/GameSpy/ThreadUtils.h"
+#include "GameClient/RadarWindowOverrideSource.h"
+#include "GameClient/WindowLayout.h"
 #include "GameLogic/LivingWorldBattle.h"
 #include "GameLogic/LivingWorldRegionManager.h"
 #include "GameClient/LivingWorld.h"
@@ -231,7 +237,7 @@ void GameLogic::addCampaignCarryover(Bool loadingSaveGame)
 // FUNCTION: BFME2 0x0023D6F0 size=10 name=?get@Rva0023D6F0SarAvgField@@QBEHXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0023D6FA size=70 name=?rva0023D6FA@@YAHPAVObject@@@Z evidence=?:placeholder tier=A
-Int rva0023D6FA(Object *obj)
+Int rva0023D6FA(Object *obj, void *userData)
 {
 	if (obj && obj->isKindOf(KINDOF_COMMANDCENTER))
 	{
@@ -933,6 +939,110 @@ void GameLogic::CreateMPPlayers(Bool isSkirmish, Int progressCount)
 
 
 // FUNCTION: BFME2 0x0023F52C size=864 name=?rva0023F52C@GameLogic@@QAEX_N@Z evidence=?:placeholder tier=A
+void GameLogic::rva0023F52C(Bool loadingSaveGame)
+{
+	if (m_gameMode == 4)
+	{
+		if (TheShell->getScreenCount() == 0)
+			TheShell->push(AsciiString("MainMenu.apt"));
+		else if (TheShell->top())
+		{
+			TheShell->top()->hide(FALSE);
+			TheShell->top()->bringForward();
+		}
+		HideControlBar(TRUE);
+	}
+	else if (m_gameMode == 7)
+	{
+		if (TheShell->top())
+		{
+			TheShell->top()->hide(FALSE);
+			TheShell->top()->bringForward();
+		}
+		HideControlBar(TRUE);
+	}
+	else
+	{
+		if (TheStatsCollector)
+			TheStatsCollector->reset();
+		else if (TheWritableGlobalData->m_playStats > 0)
+		{
+			TheStatsCollector = new StatsCollector;
+			TheStatsCollector->reset();
+		}
+
+		if (m_gameMode == 3)
+		{
+			ThePlayerList->setLocalPlayer(ThePlayerList->findPlayerWithNameKey(TheNameKeyGenerator->nameToKey("ReplayObserver")));
+			TheControlBar->setObserverLookAtPlayer(ThePlayerList->getNthPlayer(TheRecorder->m_unk0xE6C));
+			TheRadar->forceOn(TRUE);
+			TheShroudManager->rva007397D0();
+			if (TheTaintManager)
+				TheTaintManager->rva006C0820();
+			TheControlBar->setControlBarSchemeByPlayer(ThePlayerList->getLocalPlayer());
+		}
+		else
+		{
+			Player *localPlayer = ThePlayerList->getLocalPlayer();
+			ThePlayerList->setLocalPlayer(ThePlayerList->getNeutralPlayer());
+			ThePlayerList->setLocalPlayer(localPlayer);
+			TheControlBar->setControlBarSchemeByPlayer(ThePlayerList->getLocalPlayer());
+			TheControlBar->setObserverLookAtPlayer(NULL);
+		}
+	}
+
+	TheTacticalView->slot81(TRUE);
+
+	TheAssetStreaming->update();
+	bfmeReleaseQueuedDeviceInterfaces();
+	if (TheTimingLog.m_enabled)
+		TheTimingLog.open();
+	TheAssetStreaming->update();
+	bfmeReleaseQueuedDeviceInterfaces();
+
+	if (TheRecorder->isMultiplayer())
+	{
+		for (Int i = 0; i < MAX_PLAYER_COUNT; ++i)
+		{
+			Player *player = ThePlayerList->getNthPlayer(i);
+			if (player && player->isPlayerActive())
+				player->iterateObjects(rva0023D6FA, NULL);
+		}
+	}
+	TheControlBar->rva0031BAC3(ThePlayerList->getLocalPlayer());
+
+	if (!loadingSaveGame)
+		theRadarWindowOverrideSource->rva002D55EF();
+
+	if (rva00085124())
+		HideControlBar(TRUE);
+	else
+		ShowControlBar(FALSE);
+
+	if (TheGameSpyGame && m_gameMode == 5)
+		updateBuddyStatus(BUDDY_PLAYING, 0, WideCharStringToMultiByte(TheGameSpyGame->GameInfo::getGameName().str()));
+
+	if (!loadingSaveGame)
+	{
+		for (Drawable *draw = TheGameClient->getDrawableList(); draw; draw = draw->getNextDrawable())
+		{
+			TheAssetStreaming->update();
+			bfmeReleaseQueuedDeviceInterfaces();
+			draw->rva00278C6B();
+		}
+	}
+
+	if (TheTacticalView && TheTacticalView->slot115())
+		TheTacticalView->slot116(0, 0, 0, TRUE);
+
+	while (rva0061F090() < 100)
+	{
+		TheAssetStreaming->update();
+		bfmeReleaseQueuedDeviceInterfaces();
+		Sleep(1);
+	}
+}
+
 
 // FUNCTION: BFME2 0x0023F88C size=78 name=?rva0023F88C@Rva0023E7D9@@QAEX_N@Z evidence=?:placeholder tier=A
 void GameLogic::resetCRCTracking(Bool loadingSaveGame)

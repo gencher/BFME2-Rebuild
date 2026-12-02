@@ -237,6 +237,7 @@ public:
  void changedTeam(); // 0x002742AC
  void setIndicatorColor(Int color);	// 0x002741DE
  void rva002724FD(const AsciiString &name, Bool a, Bool b, Real c, Real d);	// 0x002724FD, object-draw slot 34
+ void rva00278C6B();	// 0x00278C6B: the drawable's level-start step (GameLogic 0x0023F52C calls it on every drawable of a new game)
  bool rva00278689(const AsciiString &, bool, bool);	// 0x00278689, the sub-object show test the Lua CurDrawable callbacks call
  // 0x00272414, ?rva00272414@Drawable@@QAEXPBV?$vector@VAsciiString@@V?$allocator@VAsciiString@@@_STL@@@_STL@@@Z: takes a pointer to a vector<AsciiString> (SubObjectsUpgrade passes ExcludeSubobjects); spelled void* here because this header cannot see the vector type
  void rva00272414(const void *names);

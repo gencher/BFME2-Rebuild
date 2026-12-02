@@ -189,7 +189,7 @@ public:
 	virtual void slot113();	// slot 113, target 0x005DAA6C (name and signature not evidenced)
 	virtual void slot114(const AsciiString &markerName);	// slot 114, target 0x0047A69C (name and signature not evidenced)
 	virtual Bool slot115();	// slot 115, target 0x0010857B; Mouse 0x001EDE9C tests the result (name not evidenced)
-	virtual void slot116();	// slot 116, target 0x001F01E8 (name and signature not evidenced)
+	virtual void slot116(Int a, Int b, Int c, Bool d);	// slot 116, target 0x001F01E8 (`ret 0x10`); GameLogic 0x0023F52C passes 0, 0, 0, true when slot 115 holds (name not evidenced)
 	virtual void slot117();	// slot 117, target 0x0021914D (name and signature not evidenced)
 	virtual void slot118();	// slot 118, target 0x001F34E9 (name and signature not evidenced)
 	virtual void slot119();	// slot 119, target 0x000B3FD0 (name and signature not evidenced)

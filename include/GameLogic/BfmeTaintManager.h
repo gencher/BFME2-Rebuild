@@ -22,6 +22,7 @@ public:
 	void rva006C0800(void (*callback)(int, int, int));
 	void setExtents(const Region3D *extent, Real cellSize);	// forwards to TaintManagerImpl::SetExtents
 	void resetTaint();	// forwards to the implementation's reset
+	void rva006C0820();	// 0x006C0820: forwards to the implementation's 0x006C0DA0 (GameLogic 0x0023F52C, replay start)
 	void bfmeApplyCircleWorld(const BfmePointFC *center, float radius, int strength,
 		bool flag, int objectID);
 
