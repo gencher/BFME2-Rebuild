@@ -2,13 +2,9 @@
 // stlport46
 // bfmealloc_alloconly
 // platformsdk
-#undef _CRTIMP
-#define _CRTIMP __declspec(dllimport)
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
-#undef _CRTIMP
-#define _CRTIMP
 // Portions derived from Command & Conquer Generals Zero Hour, (c) Electronic Arts Inc., GPL-3.0-or-later; see LICENSE and NOTICE.
 #include "GameClient/InGameUI.h"
 #include "Common/MessageStream.h"
@@ -95,8 +91,6 @@ static const Real placementOpacity = 0.45f;
 InGameUI *TheInGameUI = NULL;
 GameWindow *InGameUI::m_replayWindow = NULL;	// .bss 0x00DFEDF4, right after TheInGameUI 0x00DFEDF0
 typedef unsigned short WideChar;
-// msvcr71's counted vswprintf (?vswprintf@@YAHPAGIPBGPAD@Z).
-__declspec(dllimport) int __cdecl vswprintf(unsigned short *, unsigned int, const unsigned short *, va_list);
 // The engine error code the formatters throw when the buffer overflows (retail stores 0xDEAD0002).
 enum ErrorCode
 {

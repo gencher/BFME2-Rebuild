@@ -27,8 +27,6 @@ ArmorStore *TheArmorStore = NULL;
 // Set by ArmorStore::attemptReload, reported once by its refresh slot (retail .bss 0x009FDBC8, after the store pointer).
 bool g_armorReloaded = false;
 
-// msvcr71 exports _strcmpi (import slot VA 0x00BBA518).
-namespace ArmorCRT { extern "C" __declspec(dllimport) int __cdecl _strcmpi(const char *, const char *); }
 
 // FUNCTION: BFME2 0x001D8E7F size=9 name=?rva001D8E7F@ArmorTemplate@@QBE_NXZ evidence=?:placeholder tier=B hypothesis:Z
 // +0x74 is -1 after clear(); positive marks the template (role unproven, placeholder name).
@@ -55,7 +53,7 @@ void ArmorTemplate::parseArmorCoefficients(INI *ini, void *instance, void *store
 	ArmorTemplate *self = (ArmorTemplate *)instance;
 	const char *damageName = ini->getNextToken();
 	Real coefficient = ini->dup_002EE10(ini->getNextToken());
-	if (ArmorCRT::_strcmpi(damageName, "Default") == 0)
+	if (_strcmpi(damageName, "Default") == 0)
 	{
 		for (Int i = 0; i < DAMAGE_NUM_TYPES; ++i)
 			self->m_damageCoefficient[i] = coefficient;

@@ -23,7 +23,6 @@
 #include "GameLogic/Module/SupplyTruckAIInterface.h"
 #include "GameClient/Drawable.h"
 
-namespace SupplyWarehouseCRT { extern "C" __declspec(dllimport) double __cdecl ceil(double); }
 
 #define SUPPLY_WAREHOUSE_FILE "C:\\projects\\bfme2patch103\\bfme2\\Code\\GameEngine\\Source\\GameLogic\\Object\\Update\\DockUpdate\\SupplyWarehouseDockUpdate.cpp"	// retail passes the __FILE__ literal
 
@@ -135,7 +134,7 @@ Bool SupplyWarehouseDockUpdate::action(Object *docker, Object *drone)
 // A script sets the warehouse's cash value: the boxes needed to hold it, rounded up.
 void SupplyWarehouseDockUpdate::setCashValue(Int cashValue)
 {
-	m_boxesStored = (Int)SupplyWarehouseCRT::ceil(cashValue / (Real)TheWritableGlobalData->m_valuePerSupplyBox);
+	m_boxesStored = (Int)ceil(cashValue / (Real)TheWritableGlobalData->m_valuePerSupplyBox);
 	Drawable *draw = m_object->getDrawable();
 	if (draw)
 		draw->updateDrawableSupplyStatus(static_cast<const SupplyWarehouseDockUpdateModuleData *>(getModuleData())->StartingBoxes, m_boxesStored);
