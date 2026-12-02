@@ -204,6 +204,7 @@ public:
 	Bool getUnkBit21() const { return m_unkBit21; }
 	Bool getUnkBit22() const { return m_unkBit22; }
 	Bool getFlag23() const { return m_flag23; }
+	UnsignedShort getZone() const { return m_unk0x08; }	// (Zero Hour's getZone) the zone setZone stores
 
 	// Whether units have their goal in the cell (the info block's first object list) or are present in it (the
 	// fourth). Inline: the movement test expands both (as a Bool it tests); retail keeps their copies just before

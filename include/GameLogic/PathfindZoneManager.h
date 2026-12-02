@@ -26,6 +26,7 @@
 class Xfer;
 class PathfindCell;
 class PathfindLayer;
+struct PathfindMoveCheck;
 
 // One 16x16-cell zone block (0x44 bytes: IsPassable steps y by 0x44; the map's
 // placeholder class Rva00531132). +0 counts the portal IDs held from +4 (at most 12:
@@ -167,6 +168,7 @@ public:
 	Int GetPortal(Int cellX, Int cellY, Int index);			// 0x0053161A
 	UnsignedShort rva00532041(Int profile, Int cellX, Int cellY, PathfindCell **map);	// (map placeholder name) the effective zone of the cell for the profile
 	Bool rva005318DB(Int profile, PathfindCell *from, PathfindCell *to);	// (map placeholder name) whether the profile can step between the two cells' zones
+	UnsignedShort rva0053241F(const PathfindMoveCheck *check, UnsignedShort zone);	// (map placeholder name) the zone that stands for zone under the movement test (FindGroundPath compares two)
 
 	CellType m_cells[MAX_ZONES];				// +0x0C, one packed cell per zone
 	ZoneBucketTable m_zoneBuckets;				// +0x1770C

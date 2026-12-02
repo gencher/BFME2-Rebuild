@@ -3843,6 +3843,188 @@ template Int Pathfinder::iterateCellsAlongLine<ApproachToTargetStruct>(const Coo
 template Int Pathfinder::iterateCellsAlongLine<TightenPathStruct>(const Coord3D *, const Coord3D *, PathfindLayerEnum, TightenPathStruct *);
 
 // FUNCTION: BFME2 0x002F95F6 size=1988 name=?FindGroundPath@Pathfinder@@QAEPAVPath@@PAVObject@@PBVCoord3D@@1H@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+// (Zero Hour's findGroundPath) a ground path for a diameter-wide object to the nearest cell around rawTo that is
+// clear for the diameter, inside the zones the hierarchical search marks passable, avoiding fire.
+Path *Pathfinder::FindGroundPath(Object *obj, const Coord3D *from, const Coord3D *rawTo, Int pathDiameter)
+{
+	m_zoneManager.clearPassableFlags();
+	m_unk0x1C1D8 = 0;
+	m_unk0x1C1DC = 0;
+	m_waypointCells.clear();
+	{
+		Coord3D hierarchicalTo;
+		if (!internal_findHierarchicalPath(true, 1, obj, from, rawTo, false, false, &hierarchicalTo))
+			m_zoneManager.setAllPassable();
+	}
+	if (rawTo->x == 0.0f && rawTo->y == 0.0f)
+		return NULL;
+	if (m_isMapReady == false)
+		return NULL;
+	Coord3D adjustTo = *rawTo;
+	Coord3D clipFrom = *from;
+	clip(&clipFrom, &adjustTo);
+	m_isTunneling = false;
+	PathfindLayerEnum destinationLayer = TheTerrainLogic->getLayerForDestination(obj, &adjustTo);
+	ICoord2D cell;
+	worldToCell(&cell, true, &adjustTo);
+	if (pathDiameter != clearCellForDiameter(0, cell.x, cell.y, destinationLayer, pathDiameter, true))
+	{
+		Int offset = 1;
+		ICoord2D newCell;
+		const Int MAX_OFFSET = 8;
+		while (offset < MAX_OFFSET)
+		{
+			newCell = cell;
+			cell.x += offset;
+			if (clearCellForDiameter(0, cell.x, cell.y, destinationLayer, pathDiameter, true) == pathDiameter) break;
+			cell.y += offset;
+			if (clearCellForDiameter(0, cell.x, cell.y, destinationLayer, pathDiameter, true) == pathDiameter) break;
+			cell.x -= offset;
+			if (clearCellForDiameter(0, cell.x, cell.y, destinationLayer, pathDiameter, true) == pathDiameter) break;
+			cell.x -= offset;
+			if (clearCellForDiameter(0, cell.x, cell.y, destinationLayer, pathDiameter, true) == pathDiameter) break;
+			cell.y -= offset;
+			if (clearCellForDiameter(0, cell.x, cell.y, destinationLayer, pathDiameter, true) == pathDiameter) break;
+			cell.y -= offset;
+			if (clearCellForDiameter(0, cell.x, cell.y, destinationLayer, pathDiameter, true) == pathDiameter) break;
+			cell.x += offset;
+			if (clearCellForDiameter(0, cell.x, cell.y, destinationLayer, pathDiameter, true) == pathDiameter) break;
+			cell.x += offset;
+			if (clearCellForDiameter(0, cell.x, cell.y, destinationLayer, pathDiameter, true) == pathDiameter) break;
+			offset++;
+			cell = newCell;
+		}
+		if (offset >= MAX_OFFSET)
+			return NULL;
+	}
+	PathfindCell *goalCell = getCell(destinationLayer, cell.x, cell.y);
+	if (goalCell == NULL)
+		return NULL;
+	goalCell->allocateInfo(cell);
+	PathfindLayerEnum layer = TheTerrainLogic->getLayerForDestination(obj, from);
+	PathfindCell *parentCell = getClampedCell(layer, &clipFrom);
+	if (parentCell == NULL)
+		return NULL;
+	if (parentCell != goalCell)
+	{
+		ICoord2D startCellNdx;
+		parentCell->allocateInfo(*worldToCell(&startCellNdx, true, &clipFrom));
+	}
+	Int slopeLimit = obj->getTemplate()->getSlopeLimitIndex();
+	Bool canPathThroughGates = obj->getTemplate()->canPathThroughGates();
+	PathfindMoveCheck moveCheck;
+	moveCheck.set(1, !canPathThroughGates, slopeLimit - 1, obj->rva0028AFBB(), obj->rva0028AC62());
+	Int zone1 = m_zoneManager.rva0053241F(&moveCheck, parentCell->getZone());
+	Int zone2 = m_zoneManager.rva0053241F(&moveCheck, goalCell->getZone());
+	if (zone1 != zone2)
+	{
+		goalCell->ReleaseInfo();
+		parentCell->ReleaseInfo();
+		return NULL;
+	}
+	parentCell->StartPathfind((Int)goalCell);
+	parentCell->setTotalCost(rva002F0A72(parentCell, goalCell));
+	AddToOpenList(parentCell);
+	while ((parentCell = popOpenList()) != NULL)
+	{
+		if (parentCell == goalCell)
+		{
+			m_isTunneling = false;
+			Path *path = BuildGroundPath(from, goalCell, false, pathDiameter);
+			cleanOpenAndClosedLists();
+			parentCell->ReleaseInfo();
+			return path;
+		}
+		parentCell->PutOnClosedList(&m_closedList);
+		CheckChangeLayers(parentCell, NULL);
+		ICoord2D start, end;
+		start.x = parentCell->getXIndex();
+		start.y = parentCell->getYIndex();
+		end.x = goalCell->getXIndex();
+		end.y = goalCell->getYIndex();
+		GroundCellsStruct info;
+		info.m_pathfinder = this;
+		info.m_centerInCell = false;
+		info.m_goalCell = goalCell;
+		info.m_pathDiameter = pathDiameter;
+		iterateCellsAlongLine(&start, &end, (PathfindLayerEnum)parentCell->getLayer(), &info);
+		static const Int delta_x[] = { 1, 0, -1, 0, 1, -1, -1, 1 };
+		static const Int delta_y[] = { 0, 1, 0, -1, 1, 1, -1, -1 };
+		const Int numNeighbors = 8;
+		const Int firstDiagonal = 4;
+		ICoord2D newCellCoord;
+		PathfindCell *newCell;
+		const Int adjacent[5] = { 0, 1, 2, 3, 0 };
+		Bool neighborFlags[8] = { false, false, false, false, false, false, false };
+		UnsignedInt newCostSoFar;
+		for (Int i = 0; i < numNeighbors; i++)
+		{
+			neighborFlags[i] = false;
+			// determine neighbor cell to try
+			newCellCoord.x = parentCell->getXIndex() + delta_x[i];
+			newCellCoord.y = parentCell->getYIndex() + delta_y[i];
+			// get the neighboring cell
+			newCell = getCell((PathfindLayerEnum)parentCell->getLayer(), newCellCoord.x, newCellCoord.y);
+			// check if cell is on the map
+			if (newCell == NULL)
+				continue;
+			if (newCell->getLayer() == LAYER_GROUND && !m_zoneManager.IsPassable(newCellCoord.x, newCellCoord.y))
+			{
+				Bool passable = false;
+				if (m_zoneManager.IsPassable(newCellCoord.x + 3, newCellCoord.y + 3)) passable = true;
+				if (m_zoneManager.IsPassable(newCellCoord.x - 3, newCellCoord.y + 3)) passable = true;
+				if (m_zoneManager.IsPassable(newCellCoord.x + 3, newCellCoord.y - 3)) passable = true;
+				if (m_zoneManager.IsPassable(newCellCoord.x - 3, newCellCoord.y - 3)) passable = true;
+				if (!passable)
+					continue;
+			}
+			// check if this neighbor cell is already on the open (waiting to be tried)
+			// or closed (already tried) lists
+			if (newCell->getOpen() || newCell->getClosed())
+				continue;
+			if (newCell != goalCell)
+			{
+				if (i >= firstDiagonal)
+				{
+					// make sure one of the adjacent sides is open.
+					if (!neighborFlags[adjacent[i - 4]] && !neighborFlags[adjacent[i - 3]])
+						continue;
+				}
+				if (newCell->getType() != PathfindCell::CELL_CLEAR)
+					continue;
+				if (newCell->getPinched())
+					continue;
+				neighborFlags[i] = true;
+				newCell->allocateInfo(newCellCoord);
+			}
+			Int clearDiameter = clearCellForDiameter(0, newCellCoord.x, newCellCoord.y, (PathfindLayerEnum)newCell->getLayer(), pathDiameter, false);
+			newCostSoFar = newCell->CalcCostSoFar(parentCell);
+			newCostSoFar += CalcExtraCosts(obj, parentCell, &newCellCoord, pathDiameter, pathDiameter, true);
+			if (clearDiameter < pathDiameter)
+			{
+				Int delta = pathDiameter - clearDiameter;
+				newCostSoFar += 0.6f * (delta * PATHFIND_CELL_SIZE);
+			}
+			Coord3D pos;
+			pos.x = (Real)(newCellCoord.x * 10);
+			pos.y = (Real)(newCellCoord.y * 10);
+			if (TheTriggerManager->isBurning(&pos, 0))
+				newCostSoFar += 10;
+			newCell->m_info->m_flag0 = 0;
+			Int costRemaining = rva002F0A72(newCell, goalCell);
+			newCell->setCostSoFar(newCostSoFar);
+			// keep track of path we're building - point back to cell we moved here from
+			newCell->SetParentCell(parentCell);
+			newCell->setTotalCost(newCell->getCostSoFar() + costRemaining);
+			AddToOpenList(newCell);
+		}
+	}
+	m_isTunneling = false;
+	cleanOpenAndClosedLists();
+	goalCell->ReleaseInfo();
+	return NULL;
+}
+
 
 // FUNCTION: BFME2 0x002F9DBA size=1096 name=?GetMoveAwayFromPath@Pathfinder@@QAEPAVPath@@PAVObject@@0PAV2@01@Z evidence=N:ledger tier=A
 // (Zero Hour's getMoveAwayFromPath) a path to the nearest cell where obj's footprint keeps clear of otherObj,
