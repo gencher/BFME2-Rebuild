@@ -5065,6 +5065,44 @@
       },
       "before": "O00421744.cpp 0x00425B75 MATCH through the placeholder rename (the overlay changes no verdict; it records the real name)",
       "after": "O00421744.cpp 0x00425B75 MATCH under the real name"
+    },
+    {
+      "id": "aiupdate-canautoacquire",
+      "rva": "0x0036CC7E",
+      "op": "add_name",
+      "name": "?canAutoAcquire@AIUpdateInterface@@QBE_NXZ",
+      "change": "add accepted name: Zero Hour's AIUpdateInterface::canAutoAcquire for the uncalled copy the ledger spells with a placeholder class",
+      "pin": {
+        "size": 11,
+        "role": "owned",
+        "name": "?get@Rva0036CC7ECmpBoolField@@QBE_NXZ"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "getModuleData() at +0x0C, byte test of AutoAcquireEnemiesWhenIdle +0x1C != 0: Zero Hour's AIUpdate.h inline (return getAIUpdateModuleData()->m_autoAcquireEnemiesWhenIdle), which AIGroup::groupIdle and groupMoveToPosition expand; the header inline compiles to these 11 bytes",
+        "verified": "verify_tu mac/cr11b src/unk/O00421744.cpp src/Code/GameEngine/Source/GameLogic/AI/AIGroup.cpp --base 902fbfff6 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "AIGroup.cpp 0x0036CC7E MISSING (the compiled name pairs with no row)",
+      "after": "AIGroup.cpp 0x0036CC7E MATCH"
+    },
+    {
+      "id": "aiupdate-canautoacquirewhilestealthed",
+      "rva": "0x0036CC89",
+      "op": "add_name",
+      "name": "?canAutoAcquireWhileStealthed@AIUpdateInterface@@QBE_NXZ",
+      "change": "add accepted name: Zero Hour's AIUpdateInterface::canAutoAcquireWhileStealthed for the uncalled copy the ledger spells with a placeholder class",
+      "pin": {
+        "size": 11,
+        "role": "owned",
+        "name": "?get@Rva0036CC89CmpBoolField@@QBE_NXZ"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "getModuleData() +0x1C AND AAS_Idle_Stealthed (2): Zero Hour's AIUpdate.h inline (m_autoAcquireEnemiesWhenIdle & AAS_Idle_Stealthed), expanded by AIGroup::groupIdle and groupMoveToPosition; the header inline compiles to these 11 bytes",
+        "verified": "verify_tu mac/cr11b src/unk/O00421744.cpp src/Code/GameEngine/Source/GameLogic/AI/AIGroup.cpp --base 902fbfff6 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "AIGroup.cpp 0x0036CC89 MISSING (the compiled name pairs with no row)",
+      "after": "AIGroup.cpp 0x0036CC89 MATCH"
     }
   ]
 }
