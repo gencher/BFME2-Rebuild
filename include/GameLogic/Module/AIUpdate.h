@@ -124,6 +124,16 @@ enum LocomotorSetType
 	LOCOMOTORSET_INVALID = -1,
 	LOCOMOTORSET_NORMAL = 0
 };
+// Zero Hour's AutoAcquireEnemiesWhenIdle bits (AIUpdate.h): canAutoAcquireWhileStealthed tests AAS_Idle_Stealthed.
+enum AutoAcquireStates
+{
+	AAS_Idle						= 0x01,
+	AAS_Idle_Stealthed				= 0x02,
+	AAS_Idle_No						= 0x04,
+	AAS_Idle_Not_While_Attacking	= 0x08,
+	AAS_Idle_Attack_Buildings		= 0x10
+};
+
 class LocomotorTemplate;
 typedef _STL::vector<const LocomotorTemplate *> LocomotorTemplateVector;	// Zero Hour's typedef
 typedef _STL::map<LocomotorSetType, LocomotorTemplateVector> LocomotorTemplateMap;	// Zero Hour's typedef
@@ -227,8 +237,8 @@ public:
 	// Zero Hour's inline accessors over the module data (+0x1C AutoAcquireEnemiesWhenIdle, bit 1 while stealthed):
 	// AIGroup::groupIdle 0x0036FC23 reads [data+0x1C] twice in place.
 	const AIUpdateModuleData *getAIUpdateModuleData() const { return (const AIUpdateModuleData *)getModuleData(); }
-	Bool canAutoAcquire() const { return getAIUpdateModuleData()->m_autoAcquireEnemiesWhenIdle != 0; }
-	Bool canAutoAcquireWhileStealthed() const { return ((getAIUpdateModuleData()->m_autoAcquireEnemiesWhenIdle >> 1) & 1) != 0; }
+	Bool canAutoAcquire() const { return getAIUpdateModuleData()->m_autoAcquireEnemiesWhenIdle; }
+	Bool canAutoAcquireWhileStealthed() const { return getAIUpdateModuleData()->m_autoAcquireEnemiesWhenIdle & AAS_Idle_Stealthed; }
 public:
 	AIUpdateInterface(Thing *thing, const ModuleData *moduleData);	// 0x0026E9BD
 
