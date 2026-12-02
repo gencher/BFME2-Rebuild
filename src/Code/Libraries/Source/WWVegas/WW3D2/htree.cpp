@@ -15,6 +15,8 @@
 #include "WWLib/chunkio.h"
 #include "WW3D2/hcanim.h"
 #include "WW3D2/motchan.h"
+#include "WW3D2/hrawanim.h"
+#include "WWMath/FloatToLong.h"
 
 // Bone lookup uses the msvcr71 import. The capture vector releases storage through the direct CRT allocator.
 namespace Msvcr71 { extern "C" __declspec(dllimport) __declspec(nothrow) int __cdecl _strcmpi(const char *, const char *); }
@@ -311,6 +313,70 @@ void HTreeClass::Anim_Update(const Matrix3D &root, HAnimClass *motion, float fra
 }
 
 // FUNCTION: BFME2 0x00163A80 size=2850 name=?Anim_Update@HTreeClass@@QAEXABVMatrix3D@@PAVHRawAnimClass@@M@Z evidence=N:ledger tier=B hypothesis:K
+void HTreeClass::Anim_Update(const Matrix3D &root, HRawAnimClass *motion, float frame)
+{
+	Pivot[0].Current = root;
+	Pivot[0].IsVisible = true;
+	Pivot[0].Fade = 1.0f;
+
+	// Get integer frame
+	int iframe = Float_To_Long(frame);
+	if (iframe >= motion->Get_Num_Frames()) {
+		iframe = 0;
+	}
+
+	NodeMotionStruct *nodemotion = motion->Get_Node_Motion_Array();
+	nodemotion++;	// skip the root node
+
+	PivotClass *pivot = &Pivot[1];
+	PivotClass *endpivot = pivot + (NumPivots - 1);
+	PivotClass *lastAnimPivot = &Pivot[motion->Get_Num_Pivots()];
+
+	int captured = Get_First_Captured_Bone();
+
+	PivotTransform xform;
+	for (; pivot < endpivot; pivot++, nodemotion++) {
+		PivotTransform::Multiply(pivot->Parent->Current, pivot->Base, &pivot->Current);
+
+		// Don't update this pivot if the animation has no data for it.
+		if (pivot < lastAnimPivot) {
+			xform.Translation.Set(0.0f, 0.0f, 0.0f);
+			if (nodemotion->X != NULL) nodemotion->X->Get_Vector(iframe, &xform.Translation.X);
+			if (nodemotion->Y != NULL) nodemotion->Y->Get_Vector(iframe, &xform.Translation.Y);
+			if (nodemotion->Z != NULL) nodemotion->Z->Get_Vector(iframe, &xform.Translation.Z);
+
+			if (ScaleFactor != 1.0f) {
+				xform.Translation *= ScaleFactor;
+			}
+
+			if (nodemotion->Q != NULL) {
+				nodemotion->Q->Get_Vector_As_Quat(iframe, xform.Rotation);
+				pivot->Current.PostMul(xform);
+			} else {
+				pivot->Current.Translate(xform.Translation);
+			}
+
+			if (nodemotion->Fade != NULL) {
+				float fade = 1.0f;
+				nodemotion->Fade->Get_Vector(iframe, &fade);
+				pivot->Fade = fade;
+			} else {
+				pivot->Fade = 1.0f;
+			}
+
+			// The visibility channel is read through its const inline reader.
+			if (nodemotion->Vis != NULL) {
+				pivot->IsVisible = (static_cast<const BitChannelClass *>(nodemotion->Vis)->Get_Bit(iframe) == 1);
+			} else {
+				pivot->IsVisible = true;
+			}
+		}
+
+		if (pivot->Index == captured) {
+			captured = Capture_Update(captured);
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x001645B0 size=4715 name=?Blend_Update@HTreeClass@@QAEXABVMatrix3D@@PAVHAnimClass@@M1MM@Z evidence=N:ledger tier=B hypothesis:K
 

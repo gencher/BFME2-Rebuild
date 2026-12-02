@@ -59,6 +59,8 @@ public:
 	virtual bool Has_Visibility(int pivot);
 	virtual bool Has_VisibilityF(int pivot);
 
+	NodeMotionStruct *Get_Node_Motion_Array(void) { return NodeMotion; }
+
 private:
 	bool read_channel(ChunkLoadClass &cload, MotionChannelClass **newchan, bool pre30);
 	void add_channel(MotionChannelClass *newchan);
