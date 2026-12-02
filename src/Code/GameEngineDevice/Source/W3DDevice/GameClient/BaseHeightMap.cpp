@@ -34,6 +34,9 @@
 #include "WWMath/CollisionMath.h"
 #include "WWMath/FloatToLong.h"
 #include "WWMath/TriClass.h"
+#include "GameLogic/AI.h"
+#include "GameLogic/AIPathfind.h"
+#include "GameLogic/TerrainLogic.h"
 #include <math.h>
 #include <stdlib.h>
 
@@ -88,8 +91,246 @@ double integerPower(double value, int exponent)
 // FUNCTION: BFME2 0x00066A9A size=55 name=?vslot130@BaseHeightMapRenderObjClass@@UAEXXZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x00066AD1 size=920 name=?isClearLineOfSight@BaseHeightMapRenderObjClass@@QBE_NABVCoord3D@@0@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+Bool BaseHeightMapRenderObjClass::isClearLineOfSight(const Coord3D &pos, const Coord3D &posOther) const
+{
+	if (m_map == NULL)
+		return false;	// doh. should not happen.
+
+	const Real MAP_XY_FACTOR_INV = 1.0f / MAP_XY_FACTOR;
+
+	Int borderSize = m_map->getBorderSize();
+	Int start_x = Float_To_Long(floorf(pos.x * MAP_XY_FACTOR_INV)) + borderSize;
+	Int start_y = Float_To_Long((Real)floor(pos.y * MAP_XY_FACTOR_INV)) + borderSize;
+	Int end_x = Float_To_Long(floorf(posOther.x * MAP_XY_FACTOR_INV)) + borderSize;
+	Int end_y = Float_To_Long(floorf(posOther.y * MAP_XY_FACTOR_INV)) + borderSize;
+	Int delta_x = abs(end_x - start_x);			// The difference between the x's
+	Int delta_y = abs(end_y - start_y);			// The difference between the y's
+	Int x = start_x;							// Start x off at the first pixel
+	Int y = start_y;							// Start y off at the first pixel
+
+	Int xinc1, xinc2;
+	if (end_x >= start_x)						// The x-values are increasing
+	{
+		xinc1 = 1;
+		xinc2 = 1;
+	}
+	else										// The x-values are decreasing
+	{
+		xinc1 = -1;
+		xinc2 = -1;
+	}
+
+	Int yinc1, yinc2;
+	if (end_y >= start_y)						// The y-values are increasing
+	{
+		yinc1 = 1;
+		yinc2 = 1;
+	}
+	else										// The y-values are decreasing
+	{
+		yinc1 = -1;
+		yinc2 = -1;
+	}
+
+	Int den, num, numadd, numpixels;
+	if (delta_x >= delta_y)						// There is at least one x-value for every y-value
+	{
+		xinc1 = 0;								// Don't change the x when numerator >= denominator
+		yinc2 = 0;								// Don't change the y for every iteration
+		den = delta_x;
+		num = delta_x / 2;
+		numadd = delta_y;
+		numpixels = delta_x;					// There are more x-values than y-values
+	}
+	else										// There is at least one y-value for every x-value
+	{
+		xinc2 = 0;								// Don't change the x for every iteration
+		yinc1 = 0;								// Don't change the y when numerator >= denominator
+		den = delta_y;
+		num = delta_y / 2;
+		numadd = delta_x;
+		numpixels = delta_y;					// There are more y-values than x-values
+	}
+
+	Real nsInv = 1.0f / numpixels;
+	Real z = pos.z;
+	Real dz = posOther.z - z;
+	Real zinc = dz * nsInv;
+
+	Bool sawGround = false;
+	Bool result = true;
+	const UnsignedShort *data = m_map->getDataPtr();
+	Int xExtent = m_map->getXExtent();
+	Int yExtent = m_map->getYExtent();
+	for (Int curpixel = 0; curpixel < numpixels; curpixel++)
+	{
+		if (x < 0 ||
+				y < 0 ||
+				x >= xExtent-1 ||
+				y >= yExtent-1)
+		{
+			// once we go off the map, we're done
+			break;
+		}
+
+		Int layer = LAYER_GROUND;
+		Coord3D cellCenter;
+		if (TheAI && TheAI->pathfinder() && TheTerrainLogic)
+		{
+			cellCenter.x = (x - borderSize) * MAP_XY_FACTOR + MAP_XY_FACTOR / 2;
+			cellCenter.y = (y - borderSize) * MAP_XY_FACTOR + MAP_XY_FACTOR / 2;
+			cellCenter.z = 0.0f;
+			layer = TheAI->pathfinder()->GetGroundLayer(&cellCenter);
+		}
+
+		Int idx = x + y*xExtent;
+		float height = data[idx];
+		height = __max(height, data[idx + 1]);
+		height = __max(height, data[idx + xExtent]);
+		height = __max(height, data[idx + xExtent + 1]);
+		height *= MAP_HEIGHT_SCALE;
+
+		if (layer != LAYER_GROUND)
+		{
+			if (sawGround)
+			{
+				Real layerHeight = TheTerrainLogic->getLayerHeight(cellCenter.x, cellCenter.y, (PathfindLayerEnum)layer) - 20.0f;
+				if (layerHeight > height)
+					height = layerHeight;
+			}
+		}
+		else
+		{
+			sawGround = true;
+		}
+
+		// if terrainHeight > z, we can't see, so punt.
+		// add a little fudge to account for slop.
+		const Real LOS_FUDGE = 0.5f;
+		if (height > z + LOS_FUDGE)
+		{
+			result = false;
+			break;
+		}
+
+		z += zinc;
+
+		// continue with the maintenance.
+		num += numadd;							// Increase the numerator by the top of the fraction
+		if (num >= den)							// Check if numerator >= denominator
+		{
+			num -= den;							// Calculate the new numerator value
+			x += xinc1;							// Change the x as appropriate
+			y += yinc1;							// Change the y as appropriate
+		}
+		x += xinc2;								// Change the x as appropriate
+		y += yinc2;								// Change the y as appropriate
+	}
+
+	return result;
+}
 
 // FUNCTION: BFME2 0x00066E69 size=591 name=?EstimateMaxHeightAlongLine@BaseHeightMapRenderObjClass@@QBEMABVCoord3D@@0@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+Real BaseHeightMapRenderObjClass::EstimateMaxHeightAlongLine(const Coord3D &pos, const Coord3D &posOther) const
+{
+	if (m_map == NULL)
+		return 0.0f;
+
+	Real result = 0.0f;
+	const Real MAP_XY_FACTOR_INV = 1.0f / MAP_XY_FACTOR;
+
+	Int borderSize = m_map->getBorderSize();
+	Int start_x = Float_To_Long(floorf(pos.x * MAP_XY_FACTOR_INV)) + borderSize;
+	Int start_y = REAL_TO_INT_FLOOR(pos.y * MAP_XY_FACTOR_INV) + borderSize;
+	Int end_x = Float_To_Long(floorf(posOther.x * MAP_XY_FACTOR_INV)) + borderSize;
+	Int end_y = Float_To_Long(floorf(posOther.y * MAP_XY_FACTOR_INV)) + borderSize;
+	Int delta_x = abs(end_x - start_x);			// The difference between the x's
+	Int delta_y = abs(end_y - start_y);			// The difference between the y's
+	Int x = start_x;							// Start x off at the first pixel
+	Int y = start_y;							// Start y off at the first pixel
+
+	Int xinc1, xinc2;
+	if (end_x >= start_x)						// The x-values are increasing
+	{
+		xinc1 = 1;
+		xinc2 = 1;
+	}
+	else										// The x-values are decreasing
+	{
+		xinc1 = -1;
+		xinc2 = -1;
+	}
+
+	Int yinc1, yinc2;
+	if (end_y >= start_y)						// The y-values are increasing
+	{
+		yinc1 = 1;
+		yinc2 = 1;
+	}
+	else										// The y-values are decreasing
+	{
+		yinc1 = -1;
+		yinc2 = -1;
+	}
+
+	Int den, num, numadd, numpixels;
+	if (delta_x >= delta_y)						// There is at least one x-value for every y-value
+	{
+		xinc1 = 0;								// Don't change the x when numerator >= denominator
+		yinc2 = 0;								// Don't change the y for every iteration
+		den = delta_x;
+		num = delta_x / 2;
+		numadd = delta_y;
+		numpixels = delta_x;					// There are more x-values than y-values
+	}
+	else										// There is at least one y-value for every x-value
+	{
+		xinc2 = 0;								// Don't change the x for every iteration
+		yinc1 = 0;								// Don't change the y when numerator >= denominator
+		den = delta_y;
+		num = delta_y / 2;
+		numadd = delta_x;
+		numpixels = delta_y;					// There are more y-values than x-values
+	}
+
+	const UnsignedShort *data = m_map->getDataPtr();
+	Int xExtent = m_map->getXExtent();
+	Int yExtent = m_map->getYExtent();
+	for (Int curpixel = 0; curpixel < numpixels; curpixel++)
+	{
+		if (x < 0 ||
+				y < 0 ||
+				x >= xExtent-1 ||
+				y >= yExtent-1)
+		{
+			// once we go off the map, we're done
+			break;
+		}
+
+		Int idx = x + y*xExtent;
+		float height = data[idx];
+		height = __max(height, data[idx + 1]);
+		height = __max(height, data[idx + xExtent]);
+		height = __max(height, data[idx + xExtent + 1]);
+		height *= MAP_HEIGHT_SCALE;
+
+		if (height > result)
+			result = height;
+
+		// continue with the maintenance.
+		num += numadd;							// Increase the numerator by the top of the fraction
+		if (num >= den)							// Check if numerator >= denominator
+		{
+			num -= den;							// Calculate the new numerator value
+			x += xinc1;							// Change the x as appropriate
+			y += yinc1;							// Change the y as appropriate
+		}
+		x += xinc2;								// Change the x as appropriate
+		y += yinc2;								// Change the y as appropriate
+	}
+
+	return result;
+}
 
 // FUNCTION: BFME2 0x000670B8 size=250 name=?getMaxCellHeight@BaseHeightMapRenderObjClass@@UBEMMM@Z evidence=N:ledger tier=A
 Real BaseHeightMapRenderObjClass::getMaxCellHeight(Real x, Real y) const
