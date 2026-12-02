@@ -186,6 +186,7 @@ public:
 	void accumulateRTSBattleStatsIntoLivingWorldScoreKeeper();	// 0x002A9994
 	void setBuildList(BuildListInfo *buildList);	// 0x002A99D2 (PlayerList::newGame 0x002A8008)
 	void rva002A99FA();	// 0x002A99FA
+	void onStructureUndone(Object *structure);	// shared empty body 0x0047A69C (AISkirmishPlayer::adjustBuildList calls it for the removed command center)
 	void rva002A9EFB(Int);	// 0x002A9EFB (SpecialPowerModule::triggerSpecialPower hands it the power's +0x30 value)
 	void setPlayerType(PlayerType, bool);	// 0x002A9A18
 	Int getPlayerDifficulty() const;	// 0x002A9BF2 (Team::setTeamTargetObject 0x0039D84A)

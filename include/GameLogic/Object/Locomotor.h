@@ -71,6 +71,7 @@ public:
 	void startMove();										// Zero Hour's name; empty in BFME 2 (folded with the other bare returns)
 	Bool isChargeSpeedActive(Object *obj);					// 0x001E468F (map placeholder class Rva001E468F): the template can charge and the object has status 0x16 or 0x1E, or its owner-flag byte +0x249 is set and it has kind 0x84; getMaxSpeed 0x001E46E1 asks it
 	Real getMaxTurnRate(Object *obj) const;					// 0x001E3E9F
+	Int getTurning() const { return (Int)m_unk0xA8; }
 	Real getCurrentSpeed() const;							// +0x40; callers call it out of line (a folded float getter)
 	// Provisional names (no strings); the map files these under placeholder class Rva001E46E1.
 	Real getMaxAcceleration(Object *obj);					// 0x001E4845: getMaxSpeed / template Acceleration, capped by +0x30
@@ -136,7 +137,7 @@ public:
 	AirborneState m_airborneState;				// +0x9C, xfer'd as 4 raw bytes
 	Real m_unk0xA0;								// +0xA0
 	Real m_unk0xA4;								// +0xA4
-	UnsignedInt m_unk0xA8;						// +0xA8
+	UnsignedInt m_unk0xA8;						// +0xA8 the turning state: -1 turning negative, 0 none, 1 positive (W3DTankDraw::doDrawModule reads it)
 	Int m_unk0xAC;								// +0xAC, 100
 };
 
