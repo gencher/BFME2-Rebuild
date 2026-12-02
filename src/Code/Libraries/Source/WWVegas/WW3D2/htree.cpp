@@ -157,13 +157,6 @@ void HTreeClass::Control_Bone(int boneindex, const Matrix3D &relative_tm, bool w
 // FUNCTION: BFME2 0x001620D0 size=442 name=?Get_Bone_Control@HTreeClass@@QBEXHAAVMatrix3D@@@Z evidence=N:ledger tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x00162290 size=18 name=?rva00162290@HTreeClass@@QBEHXZ evidence=?:placeholder tier=B hypothesis:K
-int HTreeClass::Get_First_Captured_Bone(void) const
-{
-	if (CaptureList.empty()) {
-		return -1;
-	}
-	return CaptureList[0].BoneIndex;
-}
 
 // FUNCTION: BFME2 0x001622B0 size=1335 name=?Capture_Update@HTreeClass@@QAEHH@Z evidence=N:ledger tier=B hypothesis:K
 int HTreeClass::Capture_Update(int pivot_index)
@@ -193,6 +186,27 @@ int HTreeClass::Capture_Update(int pivot_index)
 
 
 // FUNCTION: BFME2 0x001628A0 size=769 name=?Base_Update@HTreeClass@@QAEXABVMatrix3D@@@Z evidence=N:ledger tier=B hypothesis:K
+void HTreeClass::Base_Update(const Matrix3D &root)
+{
+	PivotClass *pivot;
+
+	Pivot[0].Current = root;
+	Pivot[0].IsVisible = true;
+	Pivot[0].Fade = 1.0f;
+
+	int captured = Get_First_Captured_Bone();
+
+	for (int piv_idx = 1; piv_idx < NumPivots; piv_idx++) {
+		pivot = &Pivot[piv_idx];
+		PivotTransform::Multiply(pivot->Parent->Current, pivot->Base, &pivot->Current);
+		pivot->IsVisible = true;
+		pivot->Fade = 1.0f;
+
+		if (piv_idx == captured) {
+			captured = Capture_Update(captured);
+		}
+	}
+}
 // FUNCTION: BFME2 0x00162BB0 size=3785 name=?Anim_Update@HTreeClass@@QAEXABVMatrix3D@@PAVHAnimClass@@M@Z evidence=N:ledger tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x00163A80 size=2850 name=?Anim_Update@HTreeClass@@QAEXABVMatrix3D@@PAVHRawAnimClass@@M@Z evidence=N:ledger tier=B hypothesis:K

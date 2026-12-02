@@ -49,7 +49,14 @@ public:
 	int Get_Parent_Index(int index) const;
 	void Scale(float factor);
 	bool Is_Bone_Captured(int boneindex) const;
-	int Get_First_Captured_Bone(void) const;			// 0x00162290 (role name: the first record of the sorted capture list, -1 when empty)
+	// 0x00162290 (role name): the first record of the sorted capture list, -1 when empty. The pose updates expand it in place.
+	int Get_First_Captured_Bone(void) const
+	{
+		if (CaptureList.empty()) {
+			return -1;
+		}
+		return CaptureList.front().BoneIndex;
+	}
 	void Control_Bone(int boneindex, const Matrix3D &relative_tm, bool world_space_translation);
 	// Reads the transform a captured bone is currently controlled with.
 	void Get_Bone_Control(int boneindex, Matrix3D &out) const;

@@ -24,9 +24,7 @@ struct PivotTransform
 	PivotTransform &operator=(const Matrix3D &m)
 	{
 		Rotation = Build_Quaternion(m);
-		Translation.X = m[0][3];
-		Translation.Y = m[1][3];
-		Translation.Z = m[2][3];
+		m.Get_Translation(&Translation);
 		return *this;
 	}
 	static void Multiply(const PivotTransform &a, const PivotTransform &b, PivotTransform *res)
