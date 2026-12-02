@@ -68,11 +68,14 @@ public:
   void doNamedShowSpecialPowerDisplay(Parameter *unit);
   void doMoviePlayRadar(const AsciiString &movieName);
   void doAudioSetVolume(int whichToAffect, float newVolumeLevel);
+  void doDebugMessage(const AsciiString &msg, Bool pause);
   void doDamageTeamMembers(const AsciiString &team, float amount);
   void doModifyBuildableStatus(const AsciiString &objectType, int buildableStatus);
   void doRotateCamera(float rotations, float sec, float easeIn, float easeOut);
   void doStopCameraFollowUnit();
   void doFreezeTime();
+  void doRadarForceEnable();
+  void doRadarRevertNormal();
   void doUnfreezeTime();
 protected:
   void doNamedCustomColor(Parameter *unit, int color);

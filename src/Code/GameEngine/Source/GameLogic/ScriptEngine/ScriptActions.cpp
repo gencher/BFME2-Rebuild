@@ -148,6 +148,10 @@ void ScriptActions::setSuppressNewWindows(bool suppress)
 // FUNCTION: BFME2 0x003BA8F3 size=69 name=?Rva003BA8F3Get@@YAEXZ evidence=?:placeholder tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x003BA938 size=11 name=?rva003BA938@@YGXABVAsciiString@@_N@Z evidence=?:placeholder tier=B hypothesis:cohesion
+void ScriptActions::doDebugMessage(const AsciiString &msg, Bool pause)
+{
+	TheScriptEngine->AppendDebugMessage(msg, pause);
+}
 
 // FUNCTION: BFME2 0x003BA943 size=44 name=?rva003BA943@ScriptActions@@IAEXPAVParameter@@_N@Z evidence=?:placeholder tier=B hypothesis:cohesion
 
@@ -1260,8 +1264,16 @@ void ScriptActions::doDestroyAllContained(Parameter *unitParameter, Int damageTy
 }
 
 // FUNCTION: BFME2 0x003BC466 size=10 name=?Rva003BC466RadarForceOn@@YAXXZ evidence=?:placeholder tier=A
+void ScriptActions::doRadarForceEnable()
+{
+	TheRadar->forceOn(true);
+}
 
 // FUNCTION: BFME2 0x003BC470 size=10 name=?Rva003BC470RadarRevertNormal@@YAXXZ evidence=?:placeholder tier=A
+void ScriptActions::doRadarRevertNormal()
+{
+	TheRadar->forceOn(false);
+}
 
 // FUNCTION: BFME2 0x003BC47A size=49 name=?doScreenShake@ScriptActions@@QAEXH@Z evidence=N:ledger tier=A
 void ScriptActions::doScreenShake(Int intensity)
