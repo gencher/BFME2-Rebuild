@@ -12,6 +12,8 @@
 #include "WW3D2/HLodClass.h"
 #include "WW3D2/MeshClass.h"
 #include "GameLogic/TerrainLogic.h"
+#include "GameClient/Drawable.h"
+#include "GameClient/DrawableInfo.h"
 #include "GameClient/BaseHeightMapRenderObjClass.h"
 #include <math.h>
 #define SHADOW_EXTRUSION_BUFFER 0.1f			// amount to extend a shadow volume beyond what is needed to hit the ground
@@ -328,6 +330,38 @@ void W3DVolumetricShadow::Update(Bool forceUpdate)
 // FUNCTION: BFME2 0x000F42FF size=1745 name=?RenderDynamicMeshVolume@W3DVolumetricShadow@@IAEXHHPBVMatrix3D@@@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x000F49D0 size=231 name=?RenderVolume@W3DVolumetricShadow@@IAEXHH@Z evidence=N:ledger tier=A
+void W3DVolumetricShadow::RenderVolume(Int meshIndex, Int lightIndex)
+{
+	RenderObjClass *robj = m_robj;
+
+	// bring the model's transform up to date with its drawable
+	if (robj && m_robj->Get_User_Data())
+	{
+		Drawable *draw = static_cast<DrawableInfo *>(m_robj->Get_User_Data())->m_drawable;
+		if (draw && !draw->m_unk0x43D[4])
+			m_robj->Set_Transform(*draw->getTransformMatrix());
+	}
+	else if (m_robj && m_robj->Peek_Animation())
+	{
+		m_robj->Update_Sub_Object_Transforms();
+	}
+
+	W3DShadowGeometryMesh *meshInfo = m_geometry->getMesh(meshIndex);
+	RenderObjClass *mesh;
+	if (meshInfo->m_meshRobjIndex >= 0)
+		mesh = static_cast<HLodClass *>(robj)->Peek_Lod_Model(0, meshInfo->m_meshRobjIndex);
+	else
+		mesh = m_robj;
+
+	const Matrix3D *meshXform = &mesh->Get_Transform();
+	if (meshInfo->m_unk30 && mesh->Class_ID() == RenderObjClass::CLASSID_MESH)
+		meshXform = &Matrix3D::Identity;
+
+	if (m_shadowVolume[0][meshIndex]->m_flags & 1)
+		RenderDynamicMeshVolume(meshIndex, lightIndex, meshXform);
+	else
+		RenderMeshVolume(meshIndex, lightIndex, meshXform);
+}
 
 // FUNCTION: BFME2 0x000F4AB7 size=4116 name=?renderShadows@W3DVolumetricShadowManager@@QAEXAAVRenderInfoClass@@@Z evidence=N:ledger tier=B hypothesis:K
 

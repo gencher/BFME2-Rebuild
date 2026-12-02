@@ -79,6 +79,7 @@ public:
 	void Transform_Min_Max_AABox(const Vector3 &min, const Vector3 &max, Vector3 *set_min, Vector3 *set_max) const;	// 0x00712B60
 	void Transform_Center_Extent_AABox(const Vector3 &center, const Vector3 &extent, Vector3 *set_center, Vector3 *set_extent) const;	// 0x00712CA0
 	int Is_Orthogonal() const;											// 0x00712D90
+	static const Matrix3D Identity;										// the shared identity matrix (.data; W3DVolumetricShadow::RenderVolume points at it)
 	static bool Solve_Linear_System(Matrix3D &system);					// 0x00712F30
 	void Set(const Quaternion &rot, const Vector3 &pos);				// 0x00713260
 	void Get_Inverse(Matrix3D &set_inverse) const;						// 0x00713290
