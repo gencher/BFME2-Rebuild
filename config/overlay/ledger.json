@@ -1293,6 +1293,46 @@
       "after": "CreateAHero.cpp 0x0021F5E3 MATCH"
     },
     {
+      "id": "armysummarycategory-ctor",
+      "rva": "0x0022078E",
+      "op": "set_name",
+      "replace": true,
+      "name": "??0ArmySummaryCategory@@QAE@XZ",
+      "change": "set name: the constructor of the 0xC-byte army-summary category record (Name, PluralName, Filter); the ledger spells it as LocomotorStore, a different class that has its own constructor",
+      "pin": {
+        "size": 54,
+        "role": "owned",
+        "name": "??0LocomotorStore@@QAE@XZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the field table at VA 0x00BE6AD0 read by the record's INI parser (0x00220FC4, the only caller of 0x0022078E) lists Name (+0), PluralName (+4) and Filter (+8, parsed by the ObjectFilter parser 0x00361CA5); the constructor zeroes the two AsciiStrings and runs ObjectFilter's constructor (0x003623E5) at +8; its container is the vector the army-summary description code builds, 0xC-byte stride (0x00220AEB)",
+        "verified": "verify_tu laptop/t5 ArmySummaryDescription.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "ArmySummaryDescription.cpp 0x0022078E MISNAMED (bytes identical)",
+      "after": "ArmySummaryDescription.cpp 0x0022078E MATCH"
+    },
+    {
+      "id": "armysummarycategory-dtor",
+      "rva": "0x002207C4",
+      "op": "set_name",
+      "replace": true,
+      "name": "??1ArmySummaryCategory@@QAE@XZ",
+      "change": "set name: the destructor of the army-summary category record; the ledger spells it as LocomotorStore's destructor",
+      "pin": {
+        "size": 68,
+        "role": "owned",
+        "name": "??1LocomotorStore@@QAE@XZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x002207C4 runs ObjectFilter's destructor (0x00360D26) on +8 and releases the AsciiStrings at +4 and +0 (0x00036410); its callers are the range destroyer 0x00220AEB (0xC stride), the record parser 0x00220FC4 and a deleting thunk at 0x00220906",
+        "verified": "verify_tu laptop/t5 ArmySummaryDescription.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "ArmySummaryDescription.cpp 0x002207C4 MISNAMED (bytes identical)",
+      "after": "ArmySummaryDescription.cpp 0x002207C4 MATCH"
+    },
+    {
       "id": "delayedworldtexteventmodule-gettype-fold",
       "rva": "0x0022C4CB",
       "op": "add_name",
@@ -1348,6 +1388,26 @@
       },
       "before": "0x002376C6 MISNAMED; 0x002376CC WRONG_REFERENCE",
       "after": "0x002376C6 MATCH; 0x002376CC MATCH"
+    },
+    {
+      "id": "destroyversionrecords-entry-pointers",
+      "rva": "0x002385E6",
+      "op": "set_name",
+      "replace": true,
+      "name": "?destroyVersionRecords@@YAXPAUVersionBlockEntry@@0@Z",
+      "change": "set name: the range destroyer takes the record pointers (VersionBlockEntry*, stepping 0x18 bytes and calling the entry destructor 0x00238580 on each); the ledger spells the pointers as void*",
+      "pin": {
+        "size": 25,
+        "role": "owned",
+        "name": "?destroyVersionRecords@@YAXPAX0@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x006385E6: loop esi from [esp+8] to [esp+0xC] step 0x18, 'mov ecx,esi; call 0x00638580' (~VersionBlockEntry, which frees the two string buffers at +0xC and +0), ret; 0x002385FF (~VersionBlockParserInner) pushes the record range and calls it",
+        "verified": "verify_tu laptop/t5 version.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "version.cpp 0x002385E6 MISNAMED",
+      "after": "version.cpp 0x002385E6 MATCH"
     },
     {
       "id": "opencontain-moduledata-condmap-tree-erase",
@@ -3607,6 +3667,26 @@
       },
       "before": "0x003734A4 MISNAMED",
       "after": "0x003734A4 MATCH or PARTIAL (see push_back reference)"
+    },
+    {
+      "id": "mineshaftportalbehaviour-xfer-slot3",
+      "rva": "0x00373A0F",
+      "op": "set_name",
+      "replace": true,
+      "name": "?xfer@MineshaftPortalBehaviour@@UAEXPAVXfer@@@Z",
+      "change": "set name: the row is Snapshot::xfer (slot 3 of the behaviour's Snapshot table) overridden by MineshaftPortalBehaviour; the ledger spells it DoXfer, a name no Snapshot subclass can override slot 3 with",
+      "pin": {
+        "size": 325,
+        "role": "owned",
+        "name": "?DoXfer@MineshaftPortalBehaviour@@UAEXPAVXfer@@@Z"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "the table at VA 0x00C17DD0 holds 0x00373800, 0x00497805, 0x003730F6 (GetSnapshotName, '\"MineshaftPortalBehaviour\"') and 0x00373A0F at slot 3; the body calls UpdateModule::xfer (0x0044DF9F), tests IsLightCRC, transfers a Version(1,1), a waypoint id, two Bools and the pending ObjectID list (the Snapshot::xfer shape)",
+        "verified": "verify_tu laptop/t5 MineshaftPortalBehaviour.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "MineshaftPortalBehaviour.cpp 0x00373A0F MISNAMED (bytes identical)",
+      "after": "MineshaftPortalBehaviour.cpp 0x00373A0F MATCH"
     },
     {
       "id": "map-int-uint-minsert-fold",

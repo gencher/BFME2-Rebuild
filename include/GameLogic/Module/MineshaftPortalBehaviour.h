@@ -17,6 +17,7 @@ class Thing;
 class ModuleData;
 class Xfer;
 class Object;
+class Waypoint;
 
 // UpdateModule ends at 0x20; this class's members follow it.
 typedef char MineshaftPortalBehaviour_base_size[(sizeof(UpdateModule) == 0x20) ? 1 : -1];
@@ -49,7 +50,7 @@ protected:
 
 public:
 	_STL::vector<ObjectID> m_pending;              // +0x28
-	Int m_unk0x34;                                 // +0x34
+	Waypoint *m_waypoint;                          // +0x34
 	Bool m_unk0x38;                                // +0x38; xfer Bool
 	Bool m_unk0x39;                                // +0x39; xfer Bool
 };

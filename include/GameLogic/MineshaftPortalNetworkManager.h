@@ -14,6 +14,7 @@
 #include "Common/SubsystemInterface.h"
 
 class Player;
+class Waypoint;
 class Xfer;
 
 class MineshaftPortalNetworkManager : public SubsystemInterface, public Snapshot
@@ -26,6 +27,7 @@ public:
 	virtual void update();
 
 	Bool hasUsableNetwork(Player *player);
+	void addWaypoint(Waypoint *waypoint, Player *player);
 
 protected:
 	virtual void loadPostProcess() {}
@@ -35,5 +37,7 @@ protected:
 private:
 	_STL::map<Int, _STL::vector<Int> *> m_networks;	// +0x10
 };
+
+extern MineshaftPortalNetworkManager *TheMineshaftPortalNetworkManager;
 
 #endif
