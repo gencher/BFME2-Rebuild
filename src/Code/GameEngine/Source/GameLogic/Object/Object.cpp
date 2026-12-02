@@ -1756,12 +1756,8 @@ void Object::doSpecialPower(const SpecialPowerTemplate *spt, UnsignedInt command
 	{
 		static NameKeyType key_AutoAbilityBehavior = TheNameKeyGenerator->nameToKey("AutoAbilityBehavior");
 		UpdateModule *autoAbility = findUpdateModule(key_AutoAbilityBehavior);
-		if (isDisabled())
-		{
-			DisabledMaskType processed = autoAbility->getDisabledTypesToProcess();
-			if (!processed.test(&m_disabledMask))
-				return;
-		}
+		if (isDisabled() && !m_disabledMask.anyIntersectionWith(autoAbility->getDisabledTypesToProcess()))
+			return;
 	}
 	else if (isDisabled())
 		return;
@@ -1782,12 +1778,8 @@ void Object::doSpecialPowerAtObject(const SpecialPowerTemplate *spt, Object *tar
 	{
 		static NameKeyType key_AutoAbilityBehavior = TheNameKeyGenerator->nameToKey("AutoAbilityBehavior");
 		UpdateModule *autoAbility = findUpdateModule(key_AutoAbilityBehavior);
-		if (isDisabled())
-		{
-			DisabledMaskType processed = autoAbility->getDisabledTypesToProcess();
-			if (!processed.test(&m_disabledMask))
-				return;
-		}
+		if (isDisabled() && !m_disabledMask.anyIntersectionWith(autoAbility->getDisabledTypesToProcess()))
+			return;
 	}
 	else if (isDisabled())
 		return;
