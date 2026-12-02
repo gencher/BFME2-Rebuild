@@ -19,6 +19,7 @@
 #include "GameClient/FXParticleSystem.h"
 #include "GameClient/Drawable.h"
 #include "GameLogic/Object.h"
+#include "GameClient/W3DRoadBuffer.h"
 
 // The particle system manager singleton (retail VA 0x00DFDD04).
 ParticleSystemManager *TheParticleSystemManager = NULL;
@@ -221,6 +222,10 @@ IDirect3DVertexDeclaration9 *FXParticleSystem::ParticleSystemManager::GetVertexD
 // FUNCTION: BFME2 0x001F4983 size=7 name=?get@Rva001F4983LeaGetter@@QBEPAXXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x001F499E size=7 name=?getBounds@RoadSegment@@QAEABVSphereClass@@XZ evidence=N:ledger tier=A
+const SphereClass &RoadSegment::getBounds()
+{
+	return m_bounds;
+}
 
 // FUNCTION: BFME2 0x001F49A5 size=7 name=?get@Rva001F49A5LeaGetter@@QBEPAXXZ evidence=?:placeholder tier=A
 

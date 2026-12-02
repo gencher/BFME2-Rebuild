@@ -12,6 +12,7 @@
 #include "GameLogic/TerrainLogic.h"
 #include "GameLogic/Bridge.h"
 #include "GameLogic/GameLogic.h"
+#include "GameLogic/TerrainResourceManager.h"
 #include "GameNetwork/GameInfo.h"
 #include "GameLogic/Object.h"
 #include "GameLogic/Module/UpdateModule.h"

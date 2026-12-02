@@ -107,39 +107,8 @@ protected:
 	virtual void xfer(Xfer *xfer);
 };
 
-// The terrain cell claim manager GameLogic +0x170 owns: a Snapshot. Only the members its users need are declared.
-// The listener enumerateRegisteredClaimants calls once for each claimant a player mask selects.
-class TerrainClaimantCallback
-{
-public:
-	virtual void call(ObjectID claimant, Real value, Bool flag) = 0;	// slot 0
-};
-
-// One registered claimant: the object that holds the claim and what it registered with it.
-struct TerrainClaimant
-{
-	ObjectID m_object;	// +0x08 of the list node
-	Real m_value;		// +0x0C
-	Bool m_flag;		// +0x10
-};
-
-class TerrainResourceManager : public Snapshot
-{
-public:
-	virtual ~TerrainResourceManager();
-	virtual void loadPostProcess();
-	void enumerateRegisteredClaimants(Int playerMask, TerrainClaimantCallback *callback);	// 0x00359D42
-	void newMap(Region3D *extent, Real cellSize);	// sizes the claim grid to the map extent
-	void rva0035A1D8();			// 0x0035A1D8: GameLogic::reset calls it (clears the claims and the grid)
-
-protected:
-	virtual const char *GetSnapshotName() const;
-	virtual void xfer(Xfer *xfer);
-
-private:
-	unsigned char m_unk0x04[0x10];			// +0x04 not recovered
-	_STL::list<TerrainClaimant> m_claimants;	// +0x14
-};
+// The terrain cell claim manager GameLogic +0x170 owns (GameLogic/TerrainResourceManager.h).
+class TerrainResourceManager;
 
 // One logic CRC frame: GameLogic::ProcessCRC 0x00241529 allocates 0x18 bytes per frame, counts the players that
 // sent a CRC for it and unlinks it once all of them did; rva0023E7D9 deletes the chain.

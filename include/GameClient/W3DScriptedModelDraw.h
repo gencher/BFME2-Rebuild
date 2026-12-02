@@ -363,6 +363,6 @@ protected:
 	AsciiString m_buttonImageName;	// 0x2E4: the button image name m_buttonImage was looked up for
 };
 
-typedef char W3DScriptedModelDrawSize[(sizeof(W3DScriptedModelDraw) == 0x2E8) ? 1 : -1];
+typedef char W3DScriptedModelDraw_size[(sizeof(W3DScriptedModelDraw) == 0x2E8) ? 1 : -1];
 
 #endif

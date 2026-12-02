@@ -11,7 +11,7 @@
 #include "Common/AsciiString.h"
 #include "WWLib/RefCountClass.h"
 
-// World units per height-map cell.
+// World units per height-map cell along X and Y (Zero Hour keeps it in MapObject.h).
 #define MAP_XY_FACTOR (10.0f)
 // World units per height step (16-bit samples).
 #define MAP_HEIGHT_SCALE (MAP_XY_FACTOR / 256.0f)
