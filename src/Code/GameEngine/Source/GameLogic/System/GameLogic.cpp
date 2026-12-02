@@ -561,42 +561,6 @@ void GameLogic::loadMapINI(AsciiString mapName)
 
 
 // FUNCTION: BFME2 0x0023E628 size=396 name=?rva0023E628@GameLogic@@QAEXVAsciiString@@@Z evidence=?:placeholder tier=A
-void GameLogic::loadAmbientLightmap(AsciiString mapName)
-{
-	if (!TheMapCache)
-	{
-		// Need the map cache to get the map and user map directories.
-		return;
-	}
-
-	char filename[_MAX_PATH];
-	char fullFledgeFilename[_MAX_PATH];
-
-	memset(filename, 0, _MAX_PATH);
-	strcpy(filename, mapName.str());
-
-	// a map extracted from a save game: use the pristine map's folder instead
-	if (TheGameState->isInSaveDirectory(UnicodeString(AsciiString(filename))))
-		strcpy(filename, TheGameState->getSaveGameInfo()->m_unk0x8.str());
-
-	// sanity
-	int length = strlen(filename);
-	if (length < 4)
-		return;
-
-	// back up over the ".map" extension and to the first directory separator
-	char *extension = filename + length - 4;
-	while ((extension > filename) && (*extension != '\\') && (*extension != '/'))
-		--extension;
-	*extension = 0;
-
-	sprintf(fullFledgeFilename, "%s\\ambientlightmap.tga", filename);
-	if (TheFileSystem->doesFileExist(fullFledgeFilename))
-		TheTerrainLogic->LoadAmbientLightmap(AsciiString(fullFledgeFilename));
-	else
-		TheTerrainLogic->FreeAmbientLightmap();
-}
-
 
 // FUNCTION: BFME2 0x0023E7B4 size=37 name=?rva0023E7B4@Rva0023E7B4@@QAEPAXG@Z evidence=?:placeholder tier=A
 ObjectTOCEntry *GameLogic::findTOCEntryById(UnsignedShort id)
