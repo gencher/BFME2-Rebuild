@@ -87,6 +87,8 @@ public:
 	~WaterTracksRenderSystem(void);
 	WaterTracksObj *bindTrack(waveType type);		// Track object to be controlled by owner
 	void init(void);
+	void unbindTrack(WaterTracksObj *mod);
+	WaterTracksObj *findTrack(Vector2 &start, Vector2 &end, waveType type);
 	void shutdown(void);
 	void releaseTrack(WaterTracksObj *track);
 	void ReAcquireResources(void);
