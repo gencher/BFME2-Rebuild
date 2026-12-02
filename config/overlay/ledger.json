@@ -412,6 +412,25 @@
       "after": "0x0009A64D MATCH"
     },
     {
+      "id": "uniticon-vector-fill-insert",
+      "rva": "0x000B02B6",
+      "op": "add_name",
+      "name": "?_M_fill_insert@?$vector@UUnitIcon@Impl@BattlePromptArmyPanelMovieClip@StrategicHUD@@V?$allocator@UUnitIcon@Impl@BattlePromptArmyPanelMovieClip@StrategicHUD@@@_STL@@@_STL@@QAEXPAUUnitIcon@Impl@BattlePromptArmyPanelMovieClip@StrategicHUD@@IABU3456@@Z",
+      "change": "add accepted name: the linker folded the 8-byte-element vector fill-insert COMDATs; the army panel's icon vector (UnitIcon, two ints) is another instance whose resize calls this body",
+      "pin": {
+        "size": 223,
+        "role": "comdat",
+        "name": "?_M_fill_insert@?$vector@UBfmeE8@@V?$allocator@UBfmeE8@@@_STL@@@_STL@@QAEXPAUBfmeE8@@IABU3@@Z"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "retail resize 0x005FF96A (vector<UnitIcon>, m_icons at +0x30 of the army panel Impl) calls 0x000B02B6 for the growing case; the 8-byte vector<T> fill-insert instantiations are byte-identical and folded to one copy",
+        "verified": "verify_tu --overlay-effect StrategicHUDBattlePromptArmyPanelMovieClip.cpp"
+      },
+      "before": "0x005FF96A, 0x005FF9D8 WRONG_REFERENCE",
+      "after": "0x005FF96A, 0x005FF9D8 MATCH"
+    },
+    {
       "id": "scriptedmodeldraw-applysubobjectvisibility",
       "rva": "0x000B3885",
       "op": "add_name",

@@ -106,6 +106,17 @@ void StrategicHUD::BattlePromptArmyPanelMovieClip::Impl::SetUnitIconString(int i
 // FUNCTION: BFME2 0x005FF9C5 size=19 name=?rva005FF9C5@Rva005FF9C5@@QAEXI@Z evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x005FF9D8 size=118 name=?SetUnitIconCount@Impl@BattlePromptArmyPanelMovieClip@StrategicHUD@@QAEXH@Z evidence=N:ledger tier=B hypothesis:K
+void StrategicHUD::BattlePromptArmyPanelMovieClip::Impl::SetUnitIconCount(int count)
+{
+	int current = m_icons.size();
+	if (count == current)
+		return;
+
+	Rva0052519DFire(g_bfmeAptWindowManager, m_level, m_name.str(), "SetUnitIconCount", &count);
+	m_icons.resize(count);
+	for (int i = current; i < count; ++i)
+		SetUnitIconString(i, "Quantity", UnicodeString::TheEmptyString);
+}
 
 // FUNCTION: BFME2 0x005FFA4E size=8 name=?rva005FFA4E@Rva005FFA4E@@QAEXH@Z evidence=?:placeholder tier=B hypothesis:K
 
