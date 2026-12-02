@@ -12,7 +12,7 @@
 #include "GameNetwork/GameInfo.h"
 // .bss 0x00E03138, after MeshInstancingManager.cpp's TheMeshInstancingManager 0x00E03134 (link order);
 // Zero Hour's VictoryConditions.cpp global. The class spelling is the Draft header's.
-VictoryConditions *TheVictoryConditions = 0;
+VictoryConditionsInterface *TheVictoryConditions = 0;
 
 // FUNCTION: BFME2 0x0041FE35 size=46 name=?areAllies@@YA_NPBVPlayer@@0@Z evidence=N:ledger tier=B hypothesis:K
 

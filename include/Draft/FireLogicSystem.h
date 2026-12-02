@@ -77,6 +77,7 @@ public:
   Cell *m_cellBlock;                // +0x74 NewMap's single block of m_width * m_height cells the columns point into
   Int m_width;                      // +0x78 cells along x (NewMap: floor(extent.hi.x / 10) + 1)
   Int m_height;                     // +0x7C cells along y
+  UnsignedByte m_unk0x80[0xA0 - 0x80]; // +0x80 not recovered (GameEngine::init allocates 0xA0 bytes)
 };
 #pragma pack(pop)
 typedef char FireLogicSystemCellSize[(sizeof(FireLogicSystem::Cell) == 0x14) ? 1 : -1];
@@ -85,7 +86,6 @@ typedef char FireLogicSystemMaterialsOffset[(offsetof(FireLogicSystem, m_materia
 typedef char FireLogicSystemCellsOffset[(offsetof(FireLogicSystem, m_cells) == 0x70) ? 1 : -1];
 typedef char FireLogicSystemHeightOffset[(offsetof(FireLogicSystem, m_height) == 0x7C) ? 1 : -1];
 // DRAFT STILL NEEDS:
-// - binary allocation size unknown
 // - multiple distinct vtables; primary/secondary relationship unresolved
 // - slot 0x18 target 0x000D43D0: target is not a C++ member declaration
 // - slot 0x20 target 0x000B3FD0: folded/non-deleting destructor target requires slot identity evidence

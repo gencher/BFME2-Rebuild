@@ -14,6 +14,7 @@
 #include "Common/AsciiString.h"
 #include "Common/BitFlags11.h"
 #include "GameClient/CreateAHeroCamera.h"
+#include "Common/SubsystemInterface.h"
 #include "GameLogic/CreateAHeroDataList.h"
 #include "GameLogic/CreateAHeroData.h"
 
@@ -55,9 +56,14 @@ public:
 	unsigned char m_bits[4];
 };
 
-class CreateAHeroManager
+class CreateAHeroManager : public SubsystemInterface
 {
 public:
+	CreateAHeroManager();
+	virtual ~CreateAHeroManager();
+	virtual void init();
+	virtual void reset();
+	virtual void update();
 	class CreateAHeroSubClass;
 	class CreateAHeroClass;
 	// A sub-class's bling groups: bling key -> the bling ids of the group (retail's STLport map at sub-class +0x24).
@@ -71,6 +77,7 @@ public:
 	// Bling count of a hero's bling group (retail 0x00219239; a null hero counts as zero).
 	Int GetBlingCount(Int blingKey, const class CreateAHeroHero *hero) const;
 	void *GetBling(UnsignedInt index);				// 0x00219D85: the bling record at index, or null
+	void BindHeroToObjectAndUpdate(class Object *object);
 	class CreateAHeroData *rva002197A6(Int objectID);		// 0x002197A6: the create-a-hero record of the object with this ID, or null (RespawnUpdate::getDeadImage 0x004AF2DE; a CreateAHeroHero)
 	const AsciiString &GetBlingNameTag(Int blingKey, const class CreateAHeroHero *hero, UnsignedInt index);	// 0x00219DAA
 	const AsciiString &GetBlingDescTag(Int blingKey, const class CreateAHeroHero *hero, UnsignedInt index);	// 0x00219DEA
@@ -241,7 +248,6 @@ public:
 		UnsignedInt size() const { return (UnsignedInt)(last - first); }
 	};
 
-	unsigned char m_pad00[0x0C];		// +0x00..+0x0B, not yet recovered
 	CreateAHeroData m_localHero;		// +0x0C, the hero of the local player (GetHeroForPlayer returns its address when there is no game info)
 	ClassArray m_classes;				// +0x14C (first, last)
 	unsigned char m_unk0x154[0x08];		// +0x154..+0x15B

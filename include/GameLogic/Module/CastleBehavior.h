@@ -76,6 +76,10 @@ public:
 	static NameKeyType rva0003955DA();
 	static Module *rva000395708(Object *object);	// The object's CastleMemberBehavior
 
+	// The pack and unpack commands (Object::doCommandButton) ask these first.
+	Bool rva0039718B(Player *player);	// the player owns the castle and can afford its unpack cost
+	Bool rva00395686(Player *player, ThingTemplate *castleTemplate);	// the player owns the castle and can afford the template
+
 	void playEvaEventsForCastlePacking();
 	Bool checkForAutoPack();
 	Object *buildCastleStructure(BuildListInfo *info, Bool flag);

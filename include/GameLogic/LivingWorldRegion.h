@@ -67,7 +67,9 @@ public:
 	void rva003F0FA3(void *request);			// Picks the list by the request's name
 
 private:
-	unsigned char m_unk0x04[0xFC - 0x04];			// +0x04 base listener and definition, not recovered
+	unsigned char m_unk0x04[0x14 - 0x04];			// +0x04 base listener, not recovered
+	AsciiString m_name;					// +0x14 the definition's first field (Object::initObject copies it)
+	unsigned char m_unk0x18[0xFC - 0x18];			// +0x18 the rest of the definition, not recovered
 	_STL::vector<Coord2D> m_plotPositions;			// +0xFC: CreateBuildPlots makes one plot per position
 	unsigned char m_unk0x108[0x11C - 0x108];		// +0x108 not recovered
 	bool m_unk0x11C;					// +0x11C: a set flag makes rva003F02E4 true
@@ -77,6 +79,7 @@ private:
 	AsciiString m_fortressDisplayDescription;		// +0x128: the text key of the fortress description
 public:
 	int getOwnerPlayerID() const { return m_ownerPlayerID; }
+	const AsciiString &getName() const { return m_name; }
 
 	int m_regionID;					// +0x12C (LivingWorldRegionManager::findPendingBattleByRegionID 0x0020E53D compares it)
 	unsigned char m_unk0x130[0x13C - 0x130];		// +0x130 not recovered

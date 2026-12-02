@@ -8,14 +8,14 @@
 
 class AptPlayer;
 class AudioManager;
-class FXParticleSystemManager;
+class FileSystem;
 class FunctionLexicon;
 class GameClient;
 class GameLogic;
 class MessageStream;
 class ModuleFactory;
 class Radar;
-class Rva0060061A;
+class ParticleSystemManager;
 class ThingFactory;
 
 class GameEngine : public SubsystemInterface
@@ -27,7 +27,7 @@ public:
 	virtual void reset();									// 0x00229708
 	virtual void update();									// 0x00225DA9
 
-	virtual void init(Int argc, char **argv);				// 0x0022E2E4
+	virtual void init(Int argc, char *argv[]);				// 0x0022E2E4
 	virtual void execute();									// 0x0022D290, updates until m_quitting.
 	virtual Bool notifySubsystems();						// 0x00225AD5, gated call to 0x001B505F.
 	virtual Bool refreshSubsystems();						// 0x00225AFF, refreshes then clears reload states.
@@ -45,7 +45,7 @@ protected:
 	// The initialisation routine passes all these factory results to typed
 	// subsystem initializers. Slot 27's result is the settings object built
 	// by 0x00600611, whose class spelling remains unresolved.
-	virtual Rva0060061A *vfunc_0x6C();						// 0x00225F44, consumed at 0x0022E3AB.
+	virtual FileSystem *createFileSystem();
 	virtual GameLogic *createGameLogic() = 0;				// 0x0022F67C
 	virtual GameClient *createGameClient() = 0;				// 0x0022F342
 	virtual MessageStream *createMessageStream();			// 0x00225F12
@@ -53,7 +53,7 @@ protected:
 	virtual ThingFactory *createThingFactory() = 0;			// 0x0022EFE1
 	virtual FunctionLexicon *createFunctionLexicon() = 0;	// 0x0022E8F2
 	virtual Radar *createRadar() = 0;						// 0x0022F6CD
-	virtual FXParticleSystemManager *createFXParticleSystemManager() = 0;	// 0x0022EAF6
+	virtual ParticleSystemManager *createParticleSystemManager() = 0;	// 0x0022EAF6
 	virtual AudioManager *createAudioManager() = 0;			// 0x0022E6BB
 	virtual AptPlayer *createAptPlayer() = 0;				// 0x0022F1B5
 
@@ -79,13 +79,18 @@ public:
 	Real m_clientFrameRatio;									// +0x3C, used by Drawable's interpolation.
 
 private:
-	UnsignedByte m_unk0x40[0x18];
+	UnsignedByte m_unk0x40[4];
+	Real m_unk0x44;											// +0x44, init: the client frames per logic frame as a Real
+	Real m_unk0x48;											// +0x48, init: 0
+	Int m_unk0x4C;											// +0x4C, init: decoded from the protected value
+	Int m_unk0x50;											// +0x50
+	UnsignedInt m_unk0x54;									// +0x54, init: timeGetTime()
 
 public:
 	Real m_instantNetFPS;									// +0x58, the "Instant_Net_FPS" column of the play stats.
 
 private:
-	UnsignedByte m_unk0x5C[4];
+	Int m_unk0x5C;											// +0x5C
 
 	void updateClientFrameCounter();						// 0x00225D68
 	void updateClientFrameRatio();							// 0x00225D78

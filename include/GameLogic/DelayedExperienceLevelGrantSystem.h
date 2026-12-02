@@ -39,4 +39,6 @@ protected:
 // SIZE 0x18
 typedef char DelayedExperienceLevelGrantSystemSize[(sizeof(DelayedExperienceLevelGrantSystem) == 0x18) ? 1 : -1];
 
+extern DelayedExperienceLevelGrantSystem *TheDelayedExperienceLevelGrantSystem;
+
 #endif

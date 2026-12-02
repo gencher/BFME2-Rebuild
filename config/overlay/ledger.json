@@ -935,6 +935,28 @@
       "after": "0x00180EB0, 0x00180EF0, 0x00180F70 MATCH"
     },
     {
+      "id": "armorstore-ctor",
+      "rva": "0x001D9670",
+      "op": "add_name",
+      "shared_with": [
+        "0x00360BB8"
+      ],
+      "name": "??0ArmorStore@@QAE@XZ",
+      "change": "add accepted name: 0x001D9670 is ArmorStore's inline constructor (SubsystemInterface base, the template hash_map at +0x0C, vectors at +0x20 and +0x2C; Armor.h's inline body): GameEngine::init allocates 0x38 bytes for TheArmorStore and calls it. The upstream ??0ArmorStore at 0x00360BB8 is the 0x20-byte object registered as TheDamageFXStore; the spelling is shared until that row is renamed.",
+      "pin": {
+        "size": 124,
+        "role": "comdat",
+        "name": "??0Armor@@QAE@XZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "GameEngine::init 0x0022ECD5..0x0022ED05: push 0x38, operator new, call 0x001D9670, registered under \"TheArmorStore\" (global 0x00DFDBC4); 0x00360BB8 is called after push 0x20 for \"TheDamageFXStore\"",
+        "verified": "verify_tu.py laptop/g2 src/Code/GameEngine/Source/Common/GameEngine.cpp --base dev --overlay=FILE --overlay-effect --why"
+      },
+      "before": "GameEngine::init 0x0022E2E4 WRONG_REFERENCE on this call target",
+      "after": "the call resolves; GameEngine::init MATCH"
+    },
+    {
       "id": "locomotor-isabovequarterspeed-bool",
       "rva": "0x001E543F",
       "op": "set_name",
@@ -973,6 +995,28 @@
       },
       "before": "CastleSystem.cpp 0x0039834C MISNAMED (the map<int, unsigned int> _M_insert, unknown elsewhere, placed on the CastleToUnpackForFaction tree's _M_insert)",
       "after": "0x0039834C left to its own instance"
+    },
+    {
+      "id": "locomotorstore-ctor",
+      "rva": "0x001E7270",
+      "op": "add_name",
+      "shared_with": [
+        "0x0022078E"
+      ],
+      "name": "??0LocomotorStore@@QAE@XZ",
+      "change": "add accepted name: 0x001E7270 is LocomotorStore's constructor (SubsystemInterface base, vtable 0x00BDE970, the template map at +0x0C, a vector at +0x18); GameEngine::init allocates 0x24 bytes and calls it for TheLocomotorStore. The upstream name at 0x0022078E (no vptr store, two pointer members) is another class's; this entry shares the spelling until that row is renamed.",
+      "pin": {
+        "size": 68,
+        "role": "comdat",
+        "name": "??0Rva001E72B4@@QAE@XZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "GameEngine::init 0x0022EC12..0x0022EC2E: push 0x24, operator new, call 0x001E7270, result registered under \"TheLocomotorStore\" (global 0x00DFDC5C); 0x001E7270 calls SubsystemInterface::SubsystemInterface and stores the vtable",
+        "verified": "verify_tu.py laptop/g2 src/Code/GameEngine/Source/Common/GameEngine.cpp --base dev --overlay=FILE --overlay-effect --why"
+      },
+      "before": "GameEngine::init 0x0022E2E4 WRONG_REFERENCE on this call target",
+      "after": "the call resolves; GameEngine::init MATCH"
     },
     {
       "id": "locomotorset-xfer-snapshot-slot",
@@ -1333,6 +1377,26 @@
       "after": "ArmySummaryDescription.cpp 0x002207C4 MATCH"
     },
     {
+      "id": "bfmecrcwriter-deleting-dtor",
+      "rva": "0x00226317",
+      "op": "add_name",
+      "name": "??_GBFMECRCWriter@@UAEPAXI@Z",
+      "change": "add accepted name: 0x00226317 is BFMECRCWriter's scalar deleting destructor (slot 0 of its vtable 0x007E70B0, installed by the constructor 0x00225A2D): it calls the folded destructor 0x00225A50 (jmp ~XferSave) and frees. The upstream name is the placeholder Rva00225A50, so the judge pairs any identical ??_G in GameEngine.cpp's object with it (SplineService's, whose own copy is 0x00225AAE).",
+      "pin": {
+        "size": 28,
+        "role": "icf_fold",
+        "name": "??_GRva00225A50@@UAEPAXI@Z",
+        "fold_group": "F00226317"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "vtable 0x007E70B0 slot 0 = 0x00226317; 0x00225A2D stores 0x00BE70B0",
+        "verified": "verify_tu.py laptop/g2 src/Code/GameEngine/Source/Common/GameEngine.cpp --base dev --overlay=FILE --overlay-effect --why"
+      },
+      "before": "GameEngine::init 0x0022E2E4 WRONG_REFERENCE on this call target",
+      "after": "the call resolves; GameEngine::init MATCH"
+    },
+    {
       "id": "delayedworldtexteventmodule-gettype-fold",
       "rva": "0x0022C4CB",
       "op": "add_name",
@@ -1350,6 +1414,44 @@
       },
       "before": "LivingWorldLogic.cpp 0x0022C4CB LivingWorldLogic.cpp 0x002BB49C, 0x002B93B3, 0x002BB5DD, 0x002BBA45, 0x002BC653 WRONG_REFERENCE (code target identity at 0x22C4CB)",
       "after": "LivingWorldLogic.cpp 0x002BB49C MATCH; 0x002B93B3, 0x002BB5DD, 0x002BBA45, 0x002BC653 MATCH"
+    },
+    {
+      "id": "gameinfo-slot7-fold",
+      "rva": "0x0022C4CB",
+      "op": "add_name",
+      "name": "?slot7@GameInfo@@UBEHXZ",
+      "change": "add accepted name: 0x0022C4CB (mov eax,2; ret) is also GameInfo's inline slot 7, emitted with SkirmishGameInfo's vtable 0x007E7480 (slot 7 = 0x0022C4CB) in this object; the folded body keeps UpdateModule::getUpdatePhase's name too",
+      "pin": {
+        "size": 4,
+        "role": "owned",
+        "name": "?getUpdatePhase@UpdateModule@@MBE?AW4SleepyUpdatePhase@@XZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "vtable 0x007E7480 slot 7 = 0x0022C4CB; GameInfo.h: virtual Int slot7() const { return 2; }",
+        "verified": "verify_tu.py laptop/g2 src/Code/GameEngine/Source/Common/GameEngine.cpp --base dev --overlay=FILE --overlay-effect --why"
+      },
+      "before": "GameEngine::init 0x0022E2E4 WRONG_REFERENCE on this call target",
+      "after": "the call resolves; GameEngine::init MATCH"
+    },
+    {
+      "id": "skirmishgameinfo-getsnapshotname",
+      "rva": "0x0022C4D9",
+      "op": "add_name",
+      "name": "?GetSnapshotName@SkirmishGameInfo@@UBEPBDXZ",
+      "change": "add accepted name: 0x0022C4D9 (returns \"SkirmishGameInfo\") is slot 2 of SkirmishGameInfo's vtable 0x007E7480, GameInfo's GetSnapshotName slot (GameInfo's own is 0x0037BB4D); the upstream spelling is a non-virtual name().",
+      "pin": {
+        "size": 6,
+        "role": "owned",
+        "name": "?GetSnapshotName@SkirmishGameInfo@@UBEPBDXZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "vtable 0x007E7480 slot 2 = 0x0022C4D9; the constructor 0x0022C45B stores 0x00BE7480",
+        "verified": "verify_tu.py laptop/g2 src/Code/GameEngine/Source/Common/GameEngine.cpp --base dev --overlay=FILE --overlay-effect --why"
+      },
+      "before": "GameEngine::init 0x0022E2E4 WRONG_REFERENCE on this call target",
+      "after": "the call resolves; GameEngine::init MATCH"
     },
     {
       "id": "globaldata-attemptreload-virtual",
@@ -2575,6 +2677,25 @@
       "after": "pathfinder.cpp 0x002E6E6C MATCH; 0x002ECAFF MATCH"
     },
     {
+      "id": "firelogicsystem-isburning-copy",
+      "rva": "0x002E6EFF",
+      "op": "add_name",
+      "name": "?isBurning@FireLogicSystem@@QAE_NPBVCoord3D@@I@Z",
+      "change": "add accepted name: the 140-byte row is the uncalled copy of the FireLogicSystem header inline that tests whether the cell at a world position burns, a thiscall member taking the position and one unused unsigned argument and returning a bool; the ledger spells the position as the placeholder Rva002E6EFFPosition",
+      "pin": {
+        "size": 140,
+        "role": "owned",
+        "name": "?rva002E6EFF@FireLogicSystem@@QAE_NPBURva002E6EFFPosition@@I@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "mov edi,ecx ... ret 8: thiscall with two stack arguments; reads [arg+0] and [arg+4] as floats, (v + 0.5f) * 0.1f through floor and fld/fistp into x and y, bounds x against [this+0x78] and y against [this+0x7C], then compares the word at +6 of the 0x14-byte cell m_cells[x][y] (this+0x70) with zero (the burn rate ChangeBurnRate writes). The same body is expanded at six retail sites, five in the pathfinder unit and one in AIBuildableStructure, all reading TheFireLogicSystem; no call or data reference reaches the copy, so no caller binds the placeholder. The name is not listed at any other RVA",
+        "verified": "verify_tu mac/cr6f pathfinder.cpp --base c676d0b5e --overlay=<branch overlay> --overlay-effect --psdk"
+      },
+      "before": "MISSING",
+      "after": "MATCH"
+    },
+    {
       "id": "pathfindrequestring-clear-copy",
       "rva": "0x002E7F2F",
       "op": "add_name",
@@ -2684,25 +2805,6 @@
         "kind": "retail-bytes",
         "detail": "push esi; mov esi,ecx; ... ret 4: thiscall with one stack argument; on the allocate path eax is the new info stored to [esi], on the other path the info's +0x0C is cleared, so nothing is returned (a returning form compiles to 54 bytes with an extra mov eax,[esi]); the body (pool fill 0x0052DBCD when the free list is empty, then getACellInfo 0x002E8B7A with &s_freeList, this, pos) is expanded at 46 retail sites in three units and no call reaches the copy, so no caller binds the placeholder. The name is not listed at any other RVA",
         "verified": "verify_tu mac/cr6e pathfinder.cpp --base f1af17e1d --overlay=config/overlay/ledger.json --overlay-effect (ported from cr6d's experiment branch mac/r6-exp-fi)"
-      },
-      "before": "MISSING",
-      "after": "MATCH"
-    },
-    {
-      "id": "firelogicsystem-isburning-copy",
-      "rva": "0x002E6EFF",
-      "op": "add_name",
-      "name": "?isBurning@FireLogicSystem@@QAE_NPBVCoord3D@@I@Z",
-      "change": "add accepted name: the 140-byte row is the uncalled copy of the FireLogicSystem header inline that tests whether the cell at a world position burns, a thiscall member taking the position and one unused unsigned argument and returning a bool; the ledger spells the position as the placeholder Rva002E6EFFPosition",
-      "pin": {
-        "size": 140,
-        "role": "owned",
-        "name": "?rva002E6EFF@FireLogicSystem@@QAE_NPBURva002E6EFFPosition@@I@Z"
-      },
-      "evidence": {
-        "kind": "retail-bytes",
-        "detail": "mov edi,ecx ... ret 8: thiscall with two stack arguments; reads [arg+0] and [arg+4] as floats, (v + 0.5f) * 0.1f through floor and fld/fistp into x and y, bounds x against [this+0x78] and y against [this+0x7C], then compares the word at +6 of the 0x14-byte cell m_cells[x][y] (this+0x70) with zero (the burn rate ChangeBurnRate writes). The same body is expanded at six retail sites, five in the pathfinder unit and one in AIBuildableStructure, all reading TheFireLogicSystem; no call or data reference reaches the copy, so no caller binds the placeholder. The name is not listed at any other RVA",
-        "verified": "verify_tu mac/cr6f pathfinder.cpp --base c676d0b5e --overlay=<branch overlay> --overlay-effect --psdk"
       },
       "before": "MISSING",
       "after": "MATCH"
@@ -4400,6 +4502,28 @@
       "after": "CreateAHeroHero.cpp 0x00406F51 MATCH"
     },
     {
+      "id": "lightpointsystem-ctor",
+      "rva": "0x00421242",
+      "op": "add_name",
+      "shared_with": [
+        "0x002AC340"
+      ],
+      "name": "??0LightPointSystem@@QAE@XZ",
+      "change": "add accepted name: 0x00421242 is the constructor of the subsystem GameEngine::init registers as TheLightPointSystem (SubsystemInterface base, vtable 0x00C3BE00, a vector at +0x0C; 0x18 bytes), placed in LightPointSystem.cpp's object beside friend_parseLightPointLevelDefinition. The upstream ??0LightPointSystem at 0x002AC340 (no SubsystemInterface base) is shared until that row is renamed.",
+      "pin": {
+        "size": 33,
+        "role": "comdat",
+        "name": "??0Rva00421242@@QAE@XZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "GameEngine::init 0x0022F0E0..0x0022F11A: push 0x18, operator new, call 0x00421242, registered under \"TheLightPointSystem\" (global 0x00E03158); 0x00421242 calls SubsystemInterface::SubsystemInterface 0x001B4E63",
+        "verified": "verify_tu.py laptop/g2 src/Code/GameEngine/Source/Common/GameEngine.cpp --base dev --overlay=FILE --overlay-effect --why"
+      },
+      "before": "GameEngine::init 0x0022E2E4 WRONG_REFERENCE on this call target",
+      "after": "the call resolves; GameEngine::init MATCH"
+    },
+    {
       "id": "formationassistant-criterialess-draglength",
       "rva": "0x004216FE",
       "op": "add_name",
@@ -5804,6 +5928,28 @@
       "after": "LivingWorldLogic.cpp 0x002B98AD MATCH"
     },
     {
+      "id": "skirmishgameinfo-xfer-fold",
+      "rva": "0x004FDAC7",
+      "op": "add_name",
+      "shared_with": [
+        "0x003FFA3C"
+      ],
+      "name": "?xfer@SkirmishGameInfo@@UAEXPAVXfer@@@Z",
+      "change": "add accepted name: 0x004FDAC7 (skip on a light CRC, else version then GameInfo::xfer 0x003FFA3C) is slot 3 of SkirmishGameInfo's vtable 0x007E7480 as well as GameSpyStagingRoom's: the two identical overrides were folded. Upstream spells 0x003FFA3C (GameInfo's own xfer, slot 3 of GameInfo's table 0x008193C8) as SkirmishGameInfo::xfer; the spelling is shared until that row is renamed.",
+      "pin": {
+        "size": 39,
+        "role": "owned",
+        "name": "?xfer@GameSpyStagingRoom@@UAEXPAVXfer@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "vtable 0x007E7480 slot 3 = 0x004FDAC7; GameInfo table 0x008193C8 slot 3 = 0x003FFA3C, which 0x004FDAC7 calls",
+        "verified": "verify_tu.py laptop/g2 src/Code/GameEngine/Source/Common/GameEngine.cpp --base dev --overlay=FILE --overlay-effect --why"
+      },
+      "before": "GameEngine::init 0x0022E2E4 WRONG_REFERENCE on this call target",
+      "after": "the call resolves; GameEngine::init MATCH"
+    },
+    {
       "id": "workeraiupdate-getpreferreddockid",
       "rva": "0x0052AF70",
       "op": "add_name",
@@ -6195,6 +6341,25 @@
       "after": "0x005F691D MATCH"
     },
     {
+      "id": "setlanguagename-const",
+      "rva": "0x00600665",
+      "op": "add_name",
+      "name": "?setLanguageName@@YAXPBD@Z",
+      "change": "add accepted name: setLanguageName (strcpy of its argument into the 8-byte language name) only reads its argument, and its only caller, GameEngine::init, passes GetRegistryLanguage().str(), a const char *. The upstream spelling with char * was harvested from an earlier fork body, not from retail evidence.",
+      "pin": {
+        "size": 17,
+        "role": "owned",
+        "name": "?setLanguageName@@YAXPAD@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x00600665: push [esp+4]; push TheLangName; call strcpy; GameEngine::init 0x0022E37A..0x0022E395 passes the AsciiString's buffer (+8, or the shared empty string)",
+        "verified": "verify_tu.py laptop/g2 src/Code/GameEngine/Source/Common/GameEngine.cpp --base dev --overlay=FILE --overlay-effect --why"
+      },
+      "before": "FileSystem.cpp setLanguageName MISNAMED with the const parameter",
+      "after": "MATCH"
+    },
+    {
       "id": "waypointmap-tree-ctor",
       "rva": "0x00603AE0",
       "op": "add_name",
@@ -6273,6 +6438,26 @@
       },
       "before": "Win32LocalFileSystem.cpp 0x00604948 MISNAMED",
       "after": "Win32LocalFileSystem.cpp 0x00604948 MATCH"
+    },
+    {
+      "id": "win32localfs-getfilelist-wide",
+      "rva": "0x00604E34",
+      "op": "set_name",
+      "replace": true,
+      "name": "?getFileListInDirectory@Win32LocalFileSystem@@UAEXPAG000PAV?$set@VAsciiString@@U?$less_than_nocase@VAsciiString@@@rts@@V?$allocator@VAsciiString@@@_STL@@@_STL@@_N@Z",
+      "change": "set name: the ledger spells the file name set and the recursion flag as void *; the fifth argument is the set of file names (find and insert through the set at +0x0) and the sixth is a bool (read as a byte, recursed with unchanged)",
+      "pin": {
+        "size": 645,
+        "role": "owned",
+        "name": "?getFileListInDirectory@Win32LocalFileSystem@@UAEXPAG000PAX1@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "slot 15 of the table at 0x0087A9A8 (called by 0x00604895 through [vtable+0x3C]); the body tests the sixth argument with cmp byte [ebp+0x1c], looks each found name up with the set's _M_find 0x0002C751 and inserts it with set::insert 0x0002CA26, and recurses through [vtable+0x3C]",
+        "verified": "verify_tu laptop/t5 Win32LocalFileSystem.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "Win32LocalFileSystem.cpp 0x00604E34 MISNAMED",
+      "after": "Win32LocalFileSystem.cpp 0x00604E34 MATCH"
     },
     {
       "id": "bfmegoemea-int-uchar",
@@ -6409,26 +6594,6 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
-    },
-    {
-      "id": "win32localfs-getfilelist-wide",
-      "rva": "0x00604E34",
-      "op": "set_name",
-      "replace": true,
-      "name": "?getFileListInDirectory@Win32LocalFileSystem@@UAEXPAG000PAV?$set@VAsciiString@@U?$less_than_nocase@VAsciiString@@@rts@@V?$allocator@VAsciiString@@@_STL@@@_STL@@_N@Z",
-      "change": "set name: the ledger spells the file name set and the recursion flag as void *; the fifth argument is the set of file names (find and insert through the set at +0x0) and the sixth is a bool (read as a byte, recursed with unchanged)",
-      "pin": {
-        "size": 645,
-        "role": "owned",
-        "name": "?getFileListInDirectory@Win32LocalFileSystem@@UAEXPAG000PAX1@Z"
-      },
-      "evidence": {
-        "kind": "retail-bytes",
-        "detail": "slot 15 of the table at 0x0087A9A8 (called by 0x00604895 through [vtable+0x3C]); the body tests the sixth argument with cmp byte [ebp+0x1c], looks each found name up with the set's _M_find 0x0002C751 and inserts it with set::insert 0x0002CA26, and recurses through [vtable+0x3C]",
-        "verified": "verify_tu laptop/t5 Win32LocalFileSystem.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
-      },
-      "before": "Win32LocalFileSystem.cpp 0x00604E34 MISNAMED",
-      "after": "Win32LocalFileSystem.cpp 0x00604E34 MATCH"
     }
   ]
 }

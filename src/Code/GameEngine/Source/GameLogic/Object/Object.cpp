@@ -87,6 +87,28 @@
 #include "GameLogic/ScriptEngine.h"
 #include "GameLogic/Module/DieModule.h"
 #include "GameLogic/Module/SpecialAbilityUpdate.h"
+#include "GameLogic/ExperienceTracker.h"
+#include "GameLogic/GlobalWeatherSystem.h"
+#include "GameLogic/AttributeModifierStore.h"
+#include "GameClient/RadarWindowOverrideSource.h"
+#include "GameLogic/LivingWorldRegionManager.h"
+#include "GameLogic/LivingWorldRegion.h"
+#include "GameLogic/LivingWorldPlayer.h"
+#include "GameLogic/WeaponStore.h"
+#include "Common/Dict.h"
+#include "Common/StaticNameKey.h"
+#include "Common/AudioEventRef.h"
+#include "Common/AudioEventInfo.h"
+#include "Common/GameAudio.h"
+#include "GameLogic/Module/StancesBehavior.h"
+#include "GameLogic/Module/CastleBehavior.h"
+#include "GameLogic/Module/BehaviorSlot32Interface.h"
+#include "GameLogic/Module/GateOpenAndCloseBehavior.h"
+#include "GameLogic/Module/ProductionUpdate.h"
+#include "Common/XferException.h"
+#include "Common/Xfer.h"
+#include "GameClient/CommandXlat.h"
+#include "Common/MessageStream.h"
 
 // setDisabled 0x00291C9B disables until this frame.
 enum { FOREVER = 0x3FFFFFFF };
@@ -883,10 +905,10 @@ SpecialPowerModuleInterface *Object::getSpecialPowerModule(const SpecialPowerTem
 }
 
 // FUNCTION: BFME2 0x0028BBE1 size=18 name=?rva0028BBE1@Rva0028BBE1@@QAEXPAX@Z evidence=?:placeholder tier=A
-void Object::rva0028BBE1(void *guarded)
+void Object::rva0028BBE1(Object *guarded)
 {
 	if (m_guardingHelper)
-		m_guardingHelper->setGuardedObject((Object *)guarded);
+		m_guardingHelper->setGuardedObject(guarded);
 }
 
 // FUNCTION: BFME2 0x0028BBF3 size=18 name=?rva0028BBF3@Object@@QAEXPAV1@@Z evidence=?:placeholder tier=A
@@ -1222,6 +1244,16 @@ Bool Object::isSlaved() const
 // FUNCTION: BFME2 0x0028C59F size=14 name=?rva0028C59F@Rva0028C59F@@QAEXXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0028C5CC size=95 name=?Rva0028C5CCGet@@YAPAVRva0028C5CC@@PAV1@PAD@Z evidence=?:placeholder tier=A
+Xfer *XferFourBytes(Xfer *xfer, UnsignedByte *bytes)
+{
+	UnsignedInt count = 4;
+	*xfer == count;
+	if (count != 4)
+		throw XferException(0, 0);
+	for (UnsignedInt i = 0; i < 4; ++i)
+		*xfer == bytes[i];
+	return xfer;
+}
 
 // FUNCTION: BFME2 0x0028C6F7 size=4 name=?get@Rva0028C6F7Const@@SAHXZ evidence=?:placeholder tier=A
 
@@ -1621,7 +1653,7 @@ void Object::releaseWeaponLock(WeaponLockType lockType)
 // FUNCTION: BFME2 0x0028D8EB size=21 name=?rva0028D8EB@Rva0028D8EB@@QAE_NH@Z evidence=?:placeholder tier=A
 Bool Object::hasSpecialPower(SpecialPowerType type) const
 {
-	return Rva001E4426Test(const_cast<UnsignedInt *>(m_specialPowerBits), type);
+	return Rva001E4426Test(const_cast<UnsignedInt *>(m_specialPowerBits.m_bits), type);
 }
 
 // FUNCTION: BFME2 0x0028D900 size=154 name=?rva0028D900@Object@@QAE_NPAM0@Z evidence=?:placeholder tier=A
@@ -2962,6 +2994,122 @@ void Object::clearScriptStatus(ObjectScriptStatusBit bit)
 }
 
 // FUNCTION: BFME2 0x002934E7 size=1087 name=?initObject@Object@@QAEXXZ evidence=N:ledger tier=A
+void Object::initObject()
+{
+	for (Int i = 0; i < WeaponSet::WEAPONSLOT_COUNT; ++i)
+		m_lastWeaponCondition[i] = -1;
+
+	TheGameLogic->rva0023FABE(this);
+
+	updateUpgradeModules();
+
+	Player *controller = getControllingPlayer();
+	if (controller)
+	{
+		rva0028DA67();
+		if (!m_isReceivingDifficultyBonus && TheScriptEngine->m_objectsShouldReceiveDifficultyBonus)
+			setReceivingDifficultyBonus(true);
+
+		if (controller->getNumBattlePlansActive() > 0)
+			controller->applyBattlePlanBonusesForObject(this);
+	}
+
+	for (BehaviorModule **module = m_behaviors; *module; ++module)
+	{
+		SpecialPowerModuleInterface *sp = (*module)->getSpecialPower();
+		if (!sp)
+			continue;
+		const SpecialPowerTemplate *spTemplate = sp->getSpecialPowerTemplate();
+		if (!spTemplate)
+			continue;
+		UnsignedInt type = spTemplate->getSpecialPowerType();
+		m_specialPowerBits.set(type);
+	}
+
+	if (!isKindOf(KINDOF_PROJECTILE) && !isKindOf(KINDOF_INERT))
+	{
+		TheScriptEngine->notifyOfObjectCreationOrDestruction();
+		TheGameLogic->updateObjectsChangedTriggerAreas();
+	}
+
+	m_weaponSet.updateWeaponSet(this);
+
+	const WeaponTemplate *crushWeapon = getTemplate()->m_crushWeapon;
+	if (crushWeapon)
+	{
+		m_crushWeapon = TheWeaponStore->allocateNewWeapon(crushWeapon, PRIMARY_WEAPON);
+		m_crushWeapon->setOwnerID(getID());
+		m_crushWeapon->loadAmmoNow(this);
+	}
+	const WeaponTemplate *crushRevengeWeapon = getTemplate()->m_crushRevengeWeapon;
+	if (crushRevengeWeapon)
+	{
+		m_crushRevengeWeapon = TheWeaponStore->allocateNewWeapon(crushRevengeWeapon, PRIMARY_WEAPON);
+		m_crushRevengeWeapon->setOwnerID(getID());
+		m_crushRevengeWeapon->loadAmmoNow(this);
+	}
+
+	if (isKindOf(KINDOF_SCARY) || isKindOf(KINDOF_HERO))
+		TheEmotionSystem->RegisterScaryObject(this);
+
+	if (isKindOf(KINDOF_ARMY_SUMMARY) && TheGameLogic->rva002034E9())
+	{
+		LivingWorldRegion *region = TheLivingWorldLogic->getRegionManager()->rva0020EAF6(TheLivingWorldLogic->getBattleRegionIndex());
+		m_livingWorldRegionName = region ? region->getName() : AsciiString::TheEmptyString;
+	}
+
+	if (isKindOf(KINDOF_CREATE_A_HERO) && !TheGameLogic->m_unk0x6F)
+		TheCreateAHeroManager->BindHeroToObjectAndUpdate(this);
+
+	if (theRadarWindowOverrideSource)
+		theRadarWindowOverrideSource->rva002D3726(this);
+
+	if (m_experienceTracker)
+	{
+		m_experienceTracker->rva0039B28F(false);
+		m_experienceTracker->rva0039B246();
+	}
+
+	if (TheGameLogic->m_unk0x114 != 3 && !isKindOf(KINDOF_HERO) && !isKindOf(KINDOF_STRUCTURE))
+	{
+		UnsignedInt index = 0;
+		Int playerID = getControllingPlayer()->m_livingWorldPlayerID;
+		LivingWorldPlayer *wotrPlayer = TheLivingWorldLogic->findPlayer(playerID, &index);
+		if (wotrPlayer)
+		{
+			AsciiString modName;
+			modName.format("AttributeMod_WOTR_Player_%d", index);
+			Int modIndex = TheAttributeModifierStore->rva00214713(TheNameKeyGenerator->nameToKey(modName));
+			AttributeModifierEntry *mod = modIndex != -1 ? TheAttributeModifierStore->rva002149A5(modIndex) : NULL;
+			if (mod)
+			{
+				mod->rva004045B4(3, wotrPlayer->m_unk0x284 * 0.01f + 1.0f, NULL);
+				mod->rva004045B4(1, wotrPlayer->m_unk0x288 * 0.01f, NULL);
+				mod->rva004045B4(6, wotrPlayer->m_unk0x28C * 0.01f + 1.0f, NULL);
+				addAttributeModifierToPool(modName, -1);
+			}
+		}
+	}
+
+	TheGlobalWeatherSystem->rva00318333(this, false);
+
+	if (TheGameLogic->rva0023C6FD())
+	{
+		if (isKindOf(KINDOF_STRUCTURE) || isFactionStructure() || isKindOf(KINDOF_INFANTRY) || isKindOf(KINDOF_CAVALRY)
+			|| isKindOf(KINDOF_MONSTER) || isKindOf(KINDOF_MACHINE) || isKindOf(KINDOF_HERO))
+		{
+			Int handicap = -controller->getHandicapPercent();
+			if (handicap > 0 && handicap <= 100 && handicap % 5 == 0)
+			{
+				AsciiString modName;
+				modName.format("HandicapPercent%d", handicap);
+				addAttributeModifierToPool(modName, -1);
+			}
+		}
+	}
+
+	getControllingPlayer()->getScoreKeeper()->addObjectBuilt(this, 1);
+}
 
 // FUNCTION: BFME2 0x00293926 size=47 name=?rva00293926@Object@@QAE_NW4KindOfType@@@Z evidence=?:placeholder tier=A
 Bool Object::rva00293926(KindOfType kind)
@@ -3188,6 +3336,219 @@ Bool Object::rva002943B2(const Player *player)
 // FUNCTION: BFME2 0x00294F5E size=589 name=?onVeterancyLevelChanged@Object@@QAEXW4VeterancyLevel@@0@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x002951AB size=1617 name=?updateObjValuesFromMapProperties@Object@@QAEXPAVDict@@@Z evidence=N:ledger tier=A
+void Object::updateObjValuesFromMapProperties(Dict *properties)
+{
+	Bool exists;
+
+	AsciiString valStr;
+	Bool valBool = false;
+	Int valInt = 0;
+	Real valReal = 0.0f;
+
+	valStr = properties->getAsciiString(TheKey_objectName, &exists);
+	if (exists)
+		m_name = valStr;
+
+	valInt = properties->getInt(TheKey_objectMaxHPs, &exists);
+	if (exists && valInt >= 0)
+	{
+		BodyModuleInterface *body = getBodyModule();
+		if (body)
+			body->setMaxHealth(valInt, SAME_CURRENTHEALTH);
+	}
+
+	HordeContainInterface *horde = m_contain ? m_contain->getHordeContainInterface() : NULL;
+	if (horde)
+	{
+		horde->set(properties->getInt(TheKey_objectInitialHealth, &exists));
+	}
+	else
+	{
+		valInt = properties->getInt(TheKey_objectInitialHealth, &exists);
+		if (exists)
+		{
+			BodyModuleInterface *body = getBodyModule();
+			if (body)
+				body->setInitialHealth(valInt, false);
+		}
+	}
+
+	valInt = properties->getInt(TheKey_objectExperienceLevel, &exists);
+	if (exists)
+		rva00294759(valInt);
+
+	valInt = properties->getInt(TheKey_objectAggressiveness, &exists);
+	if (exists)
+	{
+		AIUpdateInterface *ai = getAI();
+		if (ai)
+			ai->rva0026DE3B(valInt);
+	}
+
+	valInt = properties->getInt(TheKey_objectInitialStance, &exists);
+	if (exists)
+	{
+		Module *module = findModule(Rva0045EE2CGet());
+		StancesBehavior *stances = static_cast<StancesBehavior *>(module);
+		if (stances)
+			stances->changeStance(valInt);
+	}
+
+	valBool = properties->getBool(TheKey_objectRecruitableAI, &exists);
+	if (exists)
+	{
+		if (getAI())
+			getAI()->m_isRecruitable = valBool;
+	}
+
+	valBool = properties->getBool(TheKey_objectSelectable, &exists);
+	if (exists)
+	{
+		if (valBool != isSelectable())
+			setSelectable(valBool);
+	}
+
+	valReal = properties->getReal(TheKey_objectStoppingDistance, &exists);
+	if (exists && valReal >= 0.5f)
+	{
+		if (getAI() && getAI()->m_curLocomotor)
+			getAI()->m_curLocomotor->m_closeEnoughDist = valReal;
+	}
+
+	valBool = properties->getBool(TheKey_objectEnabled, &exists);
+	if (exists)
+		setScriptStatus((ObjectScriptStatusBit)1, !valBool);
+
+	valBool = properties->getBool(TheKey_objectPowered, &exists);
+	if (exists)
+		setScriptStatus((ObjectScriptStatusBit)2, !valBool);
+
+	valBool = properties->getBool(TheKey_objectIndestructible, &exists);
+	if (exists)
+	{
+		BodyModuleInterface *body = getBodyModule();
+		if (body)
+			body->setIndestructible(valBool);
+	}
+
+	valBool = properties->getBool(TheKey_objectUnsellable, &exists);
+	if (exists)
+		setScriptStatus((ObjectScriptStatusBit)4, valBool);
+
+	valBool = properties->getBool(TheKey_objectTargetable, &exists);
+	if (exists)
+	{
+		setScriptStatus((ObjectScriptStatusBit)0x10, valBool);
+		if (m_drawable)
+			m_drawable->preloadAssets();
+	}
+
+	valInt = properties->getInt(TheKey_objectVisualRange, &exists);
+	if (exists)
+	{
+		if (valInt < 0)
+			valInt = 0;
+		m_visionRange = (Real)valInt;
+	}
+
+	valInt = properties->getInt(TheKey_objectShroudClearingDistance, &exists);
+	if (exists)
+	{
+		if (valInt < 0)
+			valInt = 0;
+		m_shroudClearingRange = (Real)valInt;
+	}
+
+	Int upgradeNum = 0;
+	do
+	{
+		AsciiString keyName;
+		keyName.format("%s%d", TheNameKeyGenerator->keyToName(TheKey_objectGrantUpgrade).str(), upgradeNum);
+		valStr = properties->getAsciiString(TheNameKeyGenerator->nameToKey(keyName), &exists);
+		if (exists)
+		{
+			const UpgradeTemplate *ut = TheUpgradeCenter->findUpgrade(valStr);
+			if (ut)
+				giveUpgrade(ut);
+		}
+		else
+		{
+			valStr.clear();
+		}
+		++upgradeNum;
+	} while (!valStr.isEmpty());
+
+	Drawable *drawable = m_drawable;
+	if (drawable)
+	{
+		Real scale = properties->getReal(TheKey_objectPrototypeScale, &exists);
+		if (exists && scale != 1.0f)
+		{
+			drawable->setInstanceScale(drawable->getInstanceScale() * scale);
+			drawable->rva00274176(true);
+		}
+
+		valInt = properties->getInt(TheKey_objectTime, &exists);
+		if (exists)
+		{
+			switch (valInt)
+			{
+			case 1:
+				clearModelConditionState(MODELCONDITION_NIGHT);
+				break;
+			case 2:
+				setModelConditionState(MODELCONDITION_NIGHT);
+				break;
+			}
+		}
+
+		valInt = properties->getInt(TheKey_objectWeather, &exists);
+		if (exists)
+		{
+			switch (valInt)
+			{
+			case 1:
+				clearModelConditionState(MODELCONDITION_SNOW);
+				break;
+			case 2:
+				setModelConditionState(MODELCONDITION_SNOW);
+				break;
+			}
+		}
+
+		valStr = properties->getAsciiString(TheKey_objectEventsList, &exists);
+		if (exists && !valStr.isEmpty())
+		{
+			AIUpdateInterface *ai = getAI();
+			LuaEventList *events = TheLuaScriptEngine->rva00337DEF(valStr);
+			if (ai)
+				ai->setEventsList(events);
+		}
+
+		Bool forcedOff = false;
+		Bool enabled = false;
+		OpaqueRefElement4 info;
+		TranslateAudioProperties(properties, drawable, drawable->getTemplate(), &forcedOff, &info, &enabled);
+		if (forcedOff)
+		{
+			drawable->setCustomSoundAmbientOff();
+		}
+		else
+		{
+			if (!enabled)
+				drawable->enableAmbientSoundFromScript(false);
+			if (info.referent)
+			{
+				drawable->rva002781DA(info);
+				AtomicRefCounted *counted = info.referent;
+				TheAudio->addUnownedAudioEventInfo(static_cast<AudioEventInfo *>(counted));
+				drawable->setCustomSoundAmbientInfo(info);
+			}
+			if (enabled && !drawable->getAmbientSoundEnabledFromScript())
+				drawable->enableAmbientSoundFromScript(true);
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x002957FC size=72 name=?rva002957FC@Object@@QAEEXZ evidence=?:placeholder tier=A
 
@@ -3275,6 +3636,327 @@ void Object::onCapture(Player *oldOwner, Player *newOwner)
 }
 
 // FUNCTION: BFME2 0x00296749 size=2231 name=?doCommandButton@Object@@QAEXPBVCommandButton@@H_N@Z evidence=N:ledger tier=A
+void Object::doCommandButton(const CommandButton *commandButton, Int cmdSource, Bool fromAutoAbility)
+{
+	if (fromAutoAbility)
+	{
+		static NameKeyType autoAbilityKey = TheNameKeyGenerator->nameToKey("AutoAbilityBehavior");
+		UpdateModule *autoAbility = findUpdateModule(autoAbilityKey);
+		if (isDisabled() && !m_disabledMask.anyIntersectionWith(autoAbility->getDisabledTypesToProcess()))
+			return;
+	}
+	else if (isDisabled())
+	{
+		return;
+	}
+
+	AIUpdateInterface *ai = getAI();
+	if (!commandButton)
+		return;
+
+	switch (commandButton->getCommandType())
+	{
+		case GUI_COMMAND_SPECIAL_POWER:
+		case GUI_COMMAND_SPELL_BOOK:
+		{
+			const SpecialPowerTemplate *specialPower = commandButton->getSpecialPowerTemplate();
+			if (specialPower)
+			{
+				UnsignedInt options = commandButton->getOptions() | 0x40000;
+				if (fromAutoAbility)
+					options |= 0x20000000;
+				doSpecialPower(specialPower, options, cmdSource == CMD_FROM_SCRIPT);
+			}
+			break;
+		}
+
+		case GUI_COMMAND_STOP:
+			if (ai)
+				ai->aiIdle((CommandSourceType)cmdSource);
+			break;
+
+		case GUI_COMMAND_SWITCH_WEAPON:
+			setWeaponLock(commandButton->getWeaponSlot(), LOCKED_PERMANENTLY);
+			break;
+
+		case GUI_COMMAND_WAKE_AUTO_PICKUP:
+		{
+			Int mode = 0;
+			UnsignedInt options = commandButton->getOptions();
+			if (options & 0x2000)
+				mode = 1;
+			else if (options & 0x4000)
+				mode = 2;
+			else if (options & 0x8000)
+				mode = 3;
+			rva0028C20F(mode);
+			break;
+		}
+
+		case GUI_COMMAND_TOGGLE_WEAPON:
+		{
+			const Weapon *oldWeapon = getCurrentWeapon();
+			Int nextSlot = commandButton->getNextToggleSlot(m_weaponSet.getCurWeaponSlot());
+			releaseWeaponLock(LOCKED_PERMANENTLY);
+			setWeaponLock((WeaponSlotType)nextSlot, LOCKED_PERMANENTLY);
+			if (oldWeapon && oldWeapon->getTemplate()->m_shareTimers && oldWeapon->computeStatus(NULL))
+			{
+				Weapon *newWeapon = getCurrentWeapon();
+				newWeapon->m_whenWeCanFireAgain = oldWeapon->m_whenWeCanFireAgain;
+				newWeapon->cacheStatus((WeaponStatus)1);
+			}
+			break;
+		}
+
+		case GUI_COMMAND_TOGGLE_WEAPONSET:
+		{
+			Object *horde = rva002931F5(false);
+			if (m_weaponSetFlags.test(WEAPONSET_WEAPONSET_TOGGLE_1))
+			{
+				if (horde)
+					clearWeaponSetFlagForHorde(WEAPONSET_WEAPONSET_TOGGLE_1);
+				else
+					clearWeaponSetFlag(WEAPONSET_WEAPONSET_TOGGLE_1);
+			}
+			else
+			{
+				if (horde)
+					setWeaponSetFlagForHorde(WEAPONSET_WEAPONSET_TOGGLE_1);
+				else
+					setWeaponSetFlag(WEAPONSET_WEAPONSET_TOGGLE_1);
+			}
+			if (ai)
+			{
+				if (rva00293926(KINDOF_MP_COUNT_FOR_VICTORY))
+					ai->aiIdle(CMD_FROM_AI);
+				m_firingTracker->coolDown(true);
+			}
+			break;
+		}
+
+		case GUI_COMMAND_FIRE_WEAPON:
+			rva0028C24C();
+			setWeaponLock(commandButton->getWeaponSlot(), LOCKED_TEMPORARILY);
+			if (ai)
+				ai->aiAttackPosition(getPosition(), 1, (CommandSourceType)cmdSource);
+			break;
+
+		case GUI_COMMAND_PLAYER_UPGRADE:
+		case GUI_COMMAND_OBJECT_UPGRADE:
+		case GUI_COMMAND_CASTLE_UPGRADE:
+			if (rva00294ADD(commandButton) == 0)
+			{
+				const UpgradeTemplate *upgrade = commandButton->getUpgradeTemplate();
+				getProductionUpdateInterface(false)->queueUpgrade(upgrade);
+			}
+			break;
+
+		case GUI_COMMAND_FOUNDATION_CONSTRUCT:
+		case GUI_COMMAND_UNIT_BUILD:
+		case GUI_COMMAND_DOZER_CONSTRUCT:
+		{
+			const ThingTemplate *unitType = commandButton->rva0035B570();
+			ProductionUpdateInterface *pu = getProductionUpdateInterface(false);
+			if (pu && unitType)
+				pu->queueCreateUnit(unitType, -1, pu->requestUniqueUnitID(), -1, false, AsciiString::TheEmptyString, false);
+			break;
+		}
+
+		case GUI_COMMAND_REVIVE:
+		{
+			ProductionUpdateInterface *pu = getProductionUpdateInterface(false);
+			Int reviveIndex = commandButton->fieldC0;
+			if (pu && reviveIndex != -1)
+				pu->queueCreateUnit(NULL, reviveIndex, pu->requestUniqueUnitID(), -1, false, AsciiString::TheEmptyString, false);
+			break;
+		}
+
+		case GUI_COMMAND_CASTLE_PACK:
+		{
+			Module *module = findModule(CastleBehavior::rva0003955DA());
+			CastleBehavior *castle = static_cast<CastleBehavior *>(module);
+			if (castle && castle->isUnpacked())
+			{
+				if (castle->isPlayerAllowedToPackOrUnpack(getControllingPlayer(), cmdSource) == true)
+					castle->initiatePack();
+			}
+			break;
+		}
+
+		case GUI_COMMAND_CASTLE_UNPACK:
+		{
+			Module *module = findModule(CastleBehavior::rva0003955DA());
+			CastleBehavior *castle = static_cast<CastleBehavior *>(module);
+			if (castle && castle->canUnpack(true))
+			{
+				if (castle->isPlayerAllowedToPackOrUnpack(getControllingPlayer(), cmdSource)
+					&& castle->rva0039718B(getControllingPlayer()))
+					castle->initiateUnpack(false, NULL);
+			}
+			break;
+		}
+
+		case GUI_COMMAND_CASTLE_UNPACK_EXPLICIT_OBJECT:
+		{
+			const ThingTemplate *castleTemplate = commandButton->rva0035B570();
+			Module *module = findModule(CastleBehavior::rva0003955DA());
+			CastleBehavior *castle = static_cast<CastleBehavior *>(module);
+			if (castleTemplate && castle && castle->canUnpack(true))
+			{
+				if (castle->isPlayerAllowedToPackOrUnpack(getControllingPlayer(), cmdSource)
+					&& castle->rva00395686(getControllingPlayer(), const_cast<ThingTemplate *>(castleTemplate)))
+					castle->initiateUnpack(false, castleTemplate);
+			}
+			break;
+		}
+
+		case GUI_COMMAND_START_SELF_REPAIR:
+		{
+			void *answer = rva0028BD17();
+			BehaviorSlot32Interface *repair = static_cast<BehaviorSlot32Interface *>(answer);
+			if (repair && repair->slot8() && repair->slot7(getControllingPlayer()))
+				repair->slot4(false);
+			break;
+		}
+
+		case GUI_COMMAND_START_NEIGHBORHOOD_REPAIR:
+		{
+			void *answer = rva0028BD17();
+			BehaviorSlot32Interface *repair = static_cast<BehaviorSlot32Interface *>(answer);
+			if (repair && repair->slot8() && repair->slot22(getControllingPlayer()))
+				repair->slot21(false);
+			break;
+		}
+
+		case GUI_COMMAND_CANCEL_NEIGHBORHOOD:
+		{
+			void *answer = rva0028BD17();
+			BehaviorSlot32Interface *repair = static_cast<BehaviorSlot32Interface *>(answer);
+			if (repair && repair->slot25())
+				repair->slot26();
+			break;
+		}
+
+		case GUI_COMMAND_CLOSE_GATE:
+		{
+			pickAndPlayUnitVoiceResponse(TheInGameUI->getAllSelectedDrawables(), GameMessage::MSG_CLOSE_GATE, NULL);
+			GameMessage *msg = TheMessageStream->appendMessage(GameMessage::MSG_CLOSE_GATE);
+			msg->appendObjectIDArgument(getID());
+			break;
+		}
+
+		case GUI_COMMAND_OPEN_GATE:
+		{
+			pickAndPlayUnitVoiceResponse(TheInGameUI->getAllSelectedDrawables(), GameMessage::MSG_OPEN_GATE, NULL);
+			GameMessage *msg = TheMessageStream->appendMessage(GameMessage::MSG_OPEN_GATE);
+			msg->appendObjectIDArgument(getID());
+			break;
+		}
+
+		case GUI_COMMAND_TOGGLE_GATE:
+		{
+			static NameKeyType gateKey = TheNameKeyGenerator->nameToKey("GateOpenAndCloseBehavior");
+			Module *module = findModule(gateKey);
+			GateOpenAndCloseBehavior *gate = static_cast<GateOpenAndCloseBehavior *>(module);
+			if (!gate)
+			{
+				module = findModule(TheNameKeyGenerator->nameToKey("GateProxyBehavior"));
+				gate = static_cast<GateOpenAndCloseBehavior *>(module);
+			}
+			if (gate && gate->slot10())
+			{
+				if (gate->slot6())
+				{
+					pickAndPlayUnitVoiceResponse(TheInGameUI->getAllSelectedDrawables(), GameMessage::MSG_CLOSE_GATE, NULL);
+					gate->close();
+				}
+				else
+				{
+					pickAndPlayUnitVoiceResponse(TheInGameUI->getAllSelectedDrawables(), GameMessage::MSG_OPEN_GATE, NULL);
+					gate->open();
+				}
+			}
+			break;
+		}
+
+		case GUI_COMMAND_EVACUATE:
+			TheInGameUI->setGUICommand(NULL);
+			if (!(commandButton->getOptions() & 0x20))
+			{
+				pickAndPlayUnitVoiceResponse(TheInGameUI->getAllSelectedDrawables(), GameMessage::MSG_EVACUATE, NULL);
+				TheMessageStream->appendMessage(GameMessage::MSG_EVACUATE);
+			}
+			break;
+
+		case GUI_COMMAND_CREW_EVACUATE:
+			TheInGameUI->setGUICommand(NULL);
+			if (!(commandButton->getOptions() & 0x20))
+			{
+				pickAndPlayUnitVoiceResponse(TheInGameUI->getAllSelectedDrawables(), GameMessage::MSG_CREW_EVACUATE, NULL);
+				TheMessageStream->appendMessage(GameMessage::MSG_CREW_EVACUATE);
+			}
+			break;
+
+		case GUI_COMMAND_HORDE_TOGGLE_FORMATION:
+		{
+			GameMessage *msg = TheMessageStream->appendMessage(GameMessage::MSG_HORDE_TOGGLE_FORMATION);
+			msg->appendObjectIDArgument(getID());
+			break;
+		}
+
+		case GUI_COMMAND_HORDE_SET_FORMATION:
+			if (commandButton->rva0035B570())
+			{
+				GameMessage *msg = TheMessageStream->appendMessage(GameMessage::MSG_HORDE_SET_FORMATION);
+				msg->appendObjectIDArgument(getID());
+				msg->appendIntegerArgument(commandButton->rva0035B570()->getTemplateID());
+			}
+			break;
+
+		case GUI_COMMAND_ONE_RING:
+			TheMessageStream->appendMessage(GameMessage::MSG_ONE_RING);
+			break;
+
+		case GUI_COMMAND_EXIT_CONTAINER:
+		{
+			GameMessage *msg = TheMessageStream->appendMessage(GameMessage::MSG_EXIT);
+			msg->appendObjectIDArgument(INVALID_ID);
+			msg->appendObjectIDArgument(getID());
+			break;
+		}
+
+		case GUI_COMMAND_SET_STANCE:
+		{
+			Module *module = findModule(Rva0045EE2CGet());
+			StancesBehavior *stances = static_cast<StancesBehavior *>(module);
+			if (stances)
+			{
+				Int numStances = commandButton->m_stances.size();
+				if (numStances < 1)
+				{
+					if (bfmeRva000387C0())
+					{
+						_bfme_debugRecordCallsite(1);
+						theDebug->SkipNext();
+						(theDebug->CrashBegin(0, 0, 0) << "No stance specified for CommandButton: " << commandButton->getName()).CrashDone(2);
+					}
+				}
+				Int stance = const_cast<CommandButton *>(commandButton)->getStance(0);
+				if (stance < 0 || stance >= 6)
+				{
+					if (bfmeRva000387C0())
+					{
+						_bfme_debugRecordCallsite(1);
+						theDebug->SkipNext();
+						(theDebug->CrashBegin(0, 0, 0) << "Invalid stance specified form CommandButton: " << commandButton->getName()).CrashDone(2);
+					}
+				}
+				stances->changeStance(stance);
+			}
+			break;
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x00297000 size=329 name=?rva00297000@Object@@QAEXPBVCommandButton@@PAV1@HH@Z evidence=?:placeholder tier=A
 

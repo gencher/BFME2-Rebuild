@@ -345,6 +345,7 @@ private:
 	Bool addScience(ScienceType science);	// 0x002AD661 (the map spells it private)
 public:
 	const PlayerTemplate *getPlayerTemplate() const { return m_playerTemplate; }
+	Int getHandicapPercent() const { return m_handicapPercent; }
 	// Colour getters are inline: their out-of-line COMDATs are 0x0004228B (+0x280) and
 	// 0x0028A7B0 (+0x284), which the map names only by placeholder. The map's
 	// getPlayerNightColor at 0x00509D29 reads +0x128: it is a folded getter of another class.
@@ -402,7 +403,7 @@ public:
 	Energy m_energy;			// +0x1BC the ctor 0x002B0F3C builds it inline at 0x002B0FD9 (table 0x00BFDC48, three zeroed words, then an EH state: it has a destructor); ScriptConditions 0x003E417D takes its address
 	unsigned char m_unk0x1CC[0xAC];		// +0x1CC ctor 0x004F599E
 	BuildListInfo *m_buildList;		// +0x278
-	Int m_unk0x27C;				// +0x27C
+	Int m_handicapPercent;				// +0x27C the slot's handicap, a negative percentage (initObject grants the HandicapPercent modifier for its magnitude)
 	Int m_color;				// +0x280
 	Int m_playerNightColor;			// +0x284
 	unsigned char m_unk0x288[0xC];		// +0x288 _STL::map<unsigned char, int> (ctor 0x0033C432)

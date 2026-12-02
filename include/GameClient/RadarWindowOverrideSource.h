@@ -8,6 +8,7 @@
 #include "Common/GameType.h"
 #include "Common/SubsystemInterface.h"
 class GameWindow;
+class Object;
 class AsciiString;
 class AptPalantir;
 
@@ -15,6 +16,7 @@ class RadarWindowOverrideSource : public SubsystemInterface
 {
 public:
 	bool hasOverrideWindow() const;
+	void rva002D3726(Object *object);
 	GameWindow *getOverrideWindow() const;
 	// The script actions' forwarders (ScriptActions 0x003BD270..0x003BD459: each calls one of these through TheRadarWindowOverrideSource;
 	// the map spells them on one placeholder class each). Names are roles from the callers (the control-bar buttons they flash).

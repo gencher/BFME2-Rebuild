@@ -55,4 +55,25 @@ private:
 };
 // SIZE 0x40
 
+// The INI CRC writer GameEngine::init loads the INI files through: an XferSave whose data slot folds the bytes into
+// m_crc. GameEngine::init calls the constructor out of line and destroys the writer through ~XferSave.
+class BFMECRCWriter : public XferSave
+{
+public:
+	BFMECRCWriter(Bool lightCRC)
+	{
+		m_crc = 0;
+		m_lightCRC = lightCRC;
+	}
+
+	virtual Bool IsCRC() const { return true; }									// slot 3
+	virtual Bool IsLightCRC() const { return m_lightCRC; }						// slot 4
+	UnsignedInt getCRC() const { return m_crc; }
+
+private:
+	Bool m_lightCRC;															// +0x40
+	UnsignedInt m_crc;															// +0x44
+};
+// SIZE 0x48
+
 #endif

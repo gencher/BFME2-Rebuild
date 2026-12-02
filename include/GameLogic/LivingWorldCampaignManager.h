@@ -24,7 +24,13 @@ class LivingWorldTutorial;
 class LivingWorldCampaignManager : public SubsystemInterface, public Snapshot
 {
 public:
+	LivingWorldCampaignManager();
+	virtual ~LivingWorldCampaignManager();
+	virtual void init();
+	virtual void reset();
+	virtual void update();
 	virtual void loadPostProcess();				// Snapshot slot 1
+	virtual const char *GetSnapshotName() const;
 	virtual void xfer(Xfer *xfer);				// Snapshot slot 3
 	Bool hasTutorial();					// the current campaign has a tutorial and a War of the Ring game runs
 	LivingWorldTutorial *getTutorial();			// the current campaign's tutorial, or 0

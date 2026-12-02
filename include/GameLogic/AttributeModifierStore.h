@@ -18,6 +18,7 @@ struct AttributeModifierEntry
 
 	const FXList *rva0040327B(Object *object);
 	const FXList *rva004032D3(Object *object);
+	void rva004045B4(Int type, Real value, const _STL::vector<AsciiString> *names);
 };
 
 class AttributeModifierStore : public SubsystemInterface
@@ -33,6 +34,7 @@ public:
 	virtual void update() {}
 
 	Int rva00214713(NameKeyType nameKey);
+	AttributeModifierEntry *rva002149A5(Int index);
 	Int getDuration(Int index);
 	const FXList *getFX(Int index, Object *object);
 	const FXList *getEndFX(Int index, Object *object);

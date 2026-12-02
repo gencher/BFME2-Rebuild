@@ -16,6 +16,8 @@
 class RankInfoStore : public SubsystemInterface
 {
 public:
+	RankInfoStore() {}										// a COMDAT GameEngine::init calls
+	virtual ~RankInfoStore();
 	virtual void init();									// slot 1, 0x001FF8FB (folded with ScienceStore::init)
 	virtual void reset();									// slot 9, 0x002000A4
 	virtual void update();									// slot 10, the folded empty body 0x000B3FD0
@@ -24,5 +26,7 @@ public:
 
 	_STL::vector<RankInfo *> m_rankInfos;					// +0xC
 };
+
+extern RankInfoStore *TheRankInfoStore;
 
 #endif

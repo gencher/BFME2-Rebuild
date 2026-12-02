@@ -40,5 +40,6 @@ extern bool TheDeepCRC;
 extern bool TheLiteCRC;
 extern bool TheXLWCRC;
 extern bool TheBinaryDeepCRC;
+extern bool BFME2WatchdogEnabled;	// set by the watchdog command-line switch; GameEngine::init then creates the watchdog
 
 #endif // _COMMAND_LINE_H_

@@ -17,6 +17,7 @@
 
 #include "Common/GameType.h"
 #include "Common/INI/FieldParse.h"
+#include "Common/SubsystemInterface.h"
 
 class INI;
 class FXList;
@@ -50,6 +51,24 @@ public:
 };
 typedef char DamageFX_DFX_size[(sizeof(DamageFX::DFX) == 0x10) ? 1 : -1];
 typedef char DamageFX_size[(sizeof(DamageFX) == 0x780) ? 1 : -1];
+
+// The DamageFX definitions by name (TheDamageFXStore, Zero Hour's DamageFXStore); GameEngine::init allocates
+// 0x20 bytes for it.
+class DamageFXStore : public SubsystemInterface
+{
+public:
+	DamageFXStore();
+	virtual ~DamageFXStore();
+
+	virtual void init();
+	virtual void reset();
+	virtual void update();
+
+private:
+	UnsignedByte m_unk0x0C[0x20 - 0x0C];	// not recovered yet
+};
+
+extern DamageFXStore *TheDamageFXStore;
 
 
 #endif

@@ -25,4 +25,6 @@ protected:
 	std::vector<PlayerAIType *> m_types;	// +0x0C
 };
 
+extern PlayerAITypeSet *ThePlayerAITypeSet;
+
 #endif

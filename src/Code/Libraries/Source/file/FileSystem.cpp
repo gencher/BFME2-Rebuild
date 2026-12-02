@@ -46,7 +46,7 @@ void trimTrailingWhitespace(char *text)
 }
 
 // FUNCTION: BFME2 0x00600665 size=17 name=?Rva00600665Set@@YAXPAD@Z evidence=?:placeholder tier=B hypothesis:K
-void setLanguageName(char *name)
+void setLanguageName(const char *name)
 {
 	strcpy(TheLangName, name);
 }

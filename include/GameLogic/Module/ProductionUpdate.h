@@ -120,7 +120,7 @@ public:
 	virtual Bool isUpgradeInQueue(const UpgradeTemplate *upgrade) const = 0;									// 6
 	virtual UnsignedInt countUnitTypeInQueue(const ThingTemplate *unitType) const = 0;						// 7
 	virtual Bool queueCreateUnit(const ThingTemplate *unitType, Int, ProductionID productionID, Int, Bool,
-		const AsciiString &, const AsciiString &) = 0;														// 8
+		const AsciiString &, Bool) = 0;	// the last argument is a flag: the body stores its byte in the new entry														// 8
 	virtual Bool rva0049CC36(ProductionID) const = 0;															// 9 0x0049CC36
 	virtual void cancelUnitCreate(ProductionID productionID) = 0;											// 10
 	virtual void rva0049CC61(const ThingTemplate *) = 0;														// 11 0x0049CC61
@@ -172,7 +172,7 @@ public:
 	virtual ProductionUpdateInterface *getProductionUpdateInterface() { return this; }
 	virtual NameKeyType getModuleNameKey() const;						// 0x0049E15E
 	virtual Bool queueUpgrade(const UpgradeTemplate *upgrade);	// ProductionUpdateInterface slot 3, retail word 0x0049D867
-	virtual Bool queueCreateUnit(const ThingTemplate *unitType, Int, ProductionID productionID, Int, Bool, const AsciiString &, const AsciiString &);	// ProductionUpdateInterface slot 8, retail word 0x0049DA34
+	virtual Bool queueCreateUnit(const ThingTemplate *unitType, Int, ProductionID productionID, Int, Bool, const AsciiString &, Bool);	// ProductionUpdateInterface slot 8, retail word 0x0049DA34
 	virtual void pslot12(Int);	// ProductionUpdateInterface slot 12, retail word 0x0049CCF0
 	virtual void pslot17();	// ProductionUpdateInterface slot 17, retail word 0x0057E556
 	virtual void pslot24(UnsignedByte);	// ProductionUpdateInterface slot 24, retail word 0x003BA5D0

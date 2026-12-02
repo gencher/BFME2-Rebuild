@@ -49,6 +49,12 @@ public:
 class ExperienceLevelStore : public SubsystemInterface
 {
 public:
+	ExperienceLevelStore();
+	virtual ~ExperienceLevelStore();
+	virtual void init();
+	virtual void reset();
+	virtual void update();
+
 	Int GetLevelRank(ExperienceLevelHandle levelHandle) const;
 	Int GetRequiredExperience(ExperienceLevelHandle levelHandle) const;
 	Int GetExperienceAwardForLevel(ExperienceLevelHandle levelHandle) const;
@@ -65,6 +71,7 @@ protected:
 	UnsignedInt m_unk0x10;								// 0x10
 	_STL::vector<ExperienceScalarTable *> m_scalarTables;	// 0x14
 	ExperienceScalarTable *m_defaultScalarTable;		// 0x20
+	UnsignedByte m_unk0x24[0x34 - 0x24];				// GameEngine::init allocates 0x34 bytes
 };
 
 // GameEngine::init creates it under the subsystem name "TheExperienceLevelSystem" (the data ledger types it ExperienceLevelSystem).

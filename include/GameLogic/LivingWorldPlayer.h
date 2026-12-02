@@ -88,7 +88,14 @@ private:
 	unsigned char m_unk0x1C4[0x1D8 - 0x1C4];		// +0x1C4 not yet recovered
 	// The constructor clears all 0x80 bytes, and AddUpgrade indexes by UpgradeTemplate::getMaskIndex.
 	UpgradeMaskType m_upgradeMask;
-	unsigned char m_unk0x258[0x2B4 - 0x258];
+	unsigned char m_unk0x258[0x284 - 0x258];
+public:
+	// Percentages Object::initObject turns into the player's War of the Ring attribute modifier.
+	Int m_unk0x284;						// +0x284
+	Int m_unk0x288;						// +0x288
+	Int m_unk0x28C;						// +0x28C
+private:
+	unsigned char m_unk0x290[0x2B4 - 0x290];
 	Int m_conflictResolveType;				// +0x2B4: the constructor clears it with the three ints after it; xfer saves it
 	unsigned char m_unk0x2B8[0x2C4 - 0x2B8];
 	Int m_ordersSubmitted;					// +0x2C4: the AI sets it once its orders are in; UpdateTurnPhase clears it when the phase advances
