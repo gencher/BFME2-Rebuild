@@ -5583,6 +5583,26 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
+    },
+    {
+      "id": "destroyversionrecords-entry-pointers",
+      "rva": "0x002385E6",
+      "op": "set_name",
+      "replace": true,
+      "name": "?destroyVersionRecords@@YAXPAUVersionBlockEntry@@0@Z",
+      "change": "set name: the range destroyer takes the record pointers (VersionBlockEntry*, stepping 0x18 bytes and calling the entry destructor 0x00238580 on each); the ledger spells the pointers as void*",
+      "pin": {
+        "size": 25,
+        "role": "owned",
+        "name": "?destroyVersionRecords@@YAXPAX0@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x006385E6: loop esi from [esp+8] to [esp+0xC] step 0x18, 'mov ecx,esi; call 0x00638580' (~VersionBlockEntry, which frees the two string buffers at +0xC and +0), ret; 0x002385FF (~VersionBlockParserInner) pushes the record range and calls it",
+        "verified": "verify_tu laptop/t5 version.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "version.cpp 0x002385E6 MISNAMED",
+      "after": "version.cpp 0x002385E6 MATCH"
     }
   ]
 }
