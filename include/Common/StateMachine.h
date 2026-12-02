@@ -167,9 +167,8 @@ public:
 	void rva004D7427(const void *obj);							// 0x004D7427
 	Bool isGoalObjectDestroyed() const;							// 0x004D7ADD
 	UnsignedByte bfmeQuery932C();									// 0x004D7383: the current state's slot 15 query, or the flag byte when there is no state (the ledger spells it bfmeQuery932C)
-	Bool getCurrentStateUnk0x1C() const { if (m_currentState) return m_currentState->m_unk0x1C; return true; }	// the current state's byte +0x1C; inline in retail (AIHuntState::update reads it in place)
 	Bool isInIdleState() const { if (m_currentState) return m_currentState->isAttack(); return true; }	// Zero Hour's isInIdleState: inline in retail (AIUpdateInterface::isIdle 0x002645FF reads +4 twice and tail-calls slot 8); no out-of-line copy
-	Bool getCurrentStateFlag() const { if (m_currentState) return m_currentState->m_unk0x1C; return true; }	// the current state's byte +0x1C; inline in retail (AIHuntState::update reads it in place)
+	Bool getCurrentStateUnk0x1C() const { if (m_currentState) return m_currentState->m_unk0x1C; return true; }	// the current state's byte +0x1C; inline in retail (AIHuntState::update reads it in place)
 	Bool isInGuardIdleState() const { if (m_currentState) return m_currentState->isGuardIdle(); return true; }	// 0x002621C9: inline in retail (AIUpdateInterface slot 111 0x00262D8F); the out-of-line copy is the COMDAT
 	Bool rva002621DA() const { if (m_currentState) return m_currentState->unknownQuery11(); return true; }	// 0x002621DA: inline (AIUpdateInterface slot 114 0x00262DAB)
 	Bool rva002621EB() const { if (m_currentState) return m_currentState->unknownQuery12(); return true; }	// 0x002621EB: inline (AIUpdateInterface slot 115 0x00262DBF)

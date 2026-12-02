@@ -29,7 +29,7 @@ BuildingNuggetView *LivingWorldBuildingTemplate::findNugget(const AsciiString &n
 // FUNCTION: BFME2 0x002DFD9F size=151 name=?appendDisplayCommandPointBonus@LivingWorldBuildingTemplate@@QBEXAAVUnicodeString@@@Z evidence=N:ledger tier=A
 void LivingWorldBuildingTemplate::appendDisplayCommandPointBonus(UnicodeString &description) const
 {
-    if (m_kind != 3)
+    if (m_buildingType != 3)
         return;
     BuildingNuggetView *nugget = findNugget(AsciiString("IncreaseCommandPoints"));
     if (nugget)

@@ -18,11 +18,9 @@
 #define BFME2_PATHFINDCELL_H
 
 #include <stddef.h>
-#include "Common/ICoord2D.h"
 #include "Common/GameType.h"
 #include "Common/ICoord2D.h"
 
-class Object;
 class Xfer;
 class PathfindCell;
 class Object;
@@ -195,11 +193,12 @@ public:
 	// with the two layer setters declared just after SetType_Dirty). Removing a declaration between the two
 	// groups breaks that function's match.
 	Bool rva0052E001(Bool set);								// bit 17
-	Bool setFlag18(Bool set);								// bit 18
 	Bool rva0052E0A1(Int value);							// bits 19..20
-	void setFlag21(Bool set);								// bit 21
-	Bool setFlag22(Bool set);								// bit 22
 	Bool setFlag23(Bool set);								// 0x0052E0CE (provisional name): bit 23
+	// The other bit setters (bits 18, 21 and 22), declared after the group above so its call order holds.
+	Bool setFlag18(Bool set);
+	void setFlag21(Bool set);
+	Bool setFlag22(Bool set);
 
 	// Readers of the flag bits (inline: the movement test shifts each flag down and tests bit 0, the
 	// shape of a Bool returned from a one-bit field). Declared after the setters above, which must stay last
