@@ -35,6 +35,9 @@
 #include "Draft/LivingWorldRegionEffectsManager.h"
 #include "GameLogic/LivingWorldRegionDistances.h"
 #include "GameLogic/LivingWorldXfer.h"
+#include "GameLogic/LivingWorldBuilding.h"
+#include "Common/ThingFactory.h"
+#include "Common/ThingTemplate.h"
 
 // The campaign logic singleton (retail VA 0x00DFEF10).
 LivingWorldLogic *TheLivingWorldLogic = NULL;
@@ -201,7 +204,7 @@ Bool LivingWorldLogic::canLocalPlayerControl(Int playerID)
 		if (playerID == m_localPlayer->m_id)
 			return true;
 		if (m_localPlayer->isAlliedWith(playerID))
-			return m_alliesShareControl;
+			return getAlliesShareControl();
 	}
 	return false;
 }
@@ -227,8 +230,23 @@ void LivingWorldLogic::moveArmyToRegion(LivingWorldArmy *army, LivingWorldRegion
 // FUNCTION: BFME2 0x002B2757 size=94 name=?rva002B2757@Rva002B2757@@QAEXPAVRva00318C79Owner@@PAMPAX@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002B27B5 size=87 name=?rva002B27B5@LivingWorldLogic@@QAE_NPAVLivingWorldArmy@@PAVRva00318C32Ret@@@Z evidence=?:placeholder tier=A
+Bool LivingWorldLogic::canArmyEnterRegion(LivingWorldArmy *army, LivingWorldRegion *region)
+{
+	Int entry = m_regionManager->ValidateArmyRegionEntry(army, army->getRegion(), region, 0, 0);
+	if (entry < 0 || entry > 1)
+		return false;
+	if (isTutorialRunning())
+		return TheCampaignManager->getTutorial()->canArmyEnterRegion(army, region);
+	return true;
+}
 
 // FUNCTION: BFME2 0x002B280C size=40 name=?rva002B280C@Rva002B280C@@QAE_NPAUArg54@@@Z evidence=?:placeholder tier=A
+Bool LivingWorldLogic::canOrderArmy(LivingWorldArmy *army)
+{
+	if (isTutorialRunning() && !TheCampaignManager->getTutorial()->canOrderArmy(army))
+		return false;
+	return true;
+}
 
 // FUNCTION: BFME2 0x002B2834 size=36 name=?rva002B2834@LivingWorldLogic@@QAEXPAVLivingWorldArmy@@H@Z evidence=?:placeholder tier=A
 void LivingWorldLogic::haltArmy(LivingWorldArmy *army, Int flags)
@@ -295,10 +313,10 @@ Bool startNextCampaignAct()
 // FUNCTION: BFME2 0x002B2997 size=38 name=?Rva002B2997@@YAXXZ evidence=?:placeholder tier=A
 void continueCampaignAfterMovie()
 {
-	if (TheLivingWorldLogic->m_campaignAdvancePending)
+	if (TheLivingWorldLogic->isCampaignAdvancePending())
 	{
 		TheCampaignManager->advanceCampaignAct();
-		TheLivingWorldLogic->m_campaignAdvancePending = false;
+		TheLivingWorldLogic->setCampaignAdvancePending(false);
 	}
 }
 
@@ -373,6 +391,21 @@ Int LivingWorldLogic::validateArmyMoveToArmy(LivingWorldArmy *army, LivingWorldA
 }
 
 // FUNCTION: BFME2 0x002B2C40 size=75 name=?rva002B2C40@Rva002B2C40@@QAE_NPAUArg54@@0@Z evidence=?:placeholder tier=A
+Bool LivingWorldLogic::canExchangeArmyMembers(LivingWorldArmy *army, LivingWorldArmy *other)
+{
+	if (army->getOwnerPlayerID() != other->getOwnerPlayerID())
+		return false;
+	if (army == other)
+		return false;
+	if (m_turnPhase != 0)
+		return false;
+	if (isTutorialRunning())
+	{
+		if (!TheCampaignManager->getTutorial()->canExchangeArmyMembers(army, other))
+			return false;
+	}
+	return true;
+}
 
 // FUNCTION: BFME2 0x002B2C8B size=20 name=?validateMessageArgumentIndex@@YA_NPBVGameMessage@@H@Z evidence=N:ledger tier=A
 
@@ -497,8 +530,37 @@ Bool LivingWorldLogic::localRetreatsResolved()
 // FUNCTION: BFME2 0x002B3325 size=241 name=?canBuildUnit@LivingWorldLogic@@QAE_NPAULivingWorldBuildingNuggetSpawnArmy@@H@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x002B3416 size=110 name=?rva002B3416@LivingWorldLogic@@QAE_NPAUParent00575EEA@@@Z evidence=?:placeholder tier=A
+Bool LivingWorldLogic::canBuildOnPlot(LivingWorldBuildPlot *plot)
+{
+	if (m_localPlayer == NULL)
+		return false;
+	if (m_turnPhase)
+		return false;
+	if (isTutorialRunning() && !TheCampaignManager->getTutorial()->canBuildOnPlot(plot))
+		return false;
+	if (plot->getBuilding() != NULL)
+		return false;
+	if (plot->getRegion()->m_ownerPlayerID != TheLivingWorldLogic->rva002B2B66())
+		return false;
+	if (plot->getRegion()->CanBuildBuilding(plot, NULL))
+		return true;
+	return false;
+}
 
 // FUNCTION: BFME2 0x002B3484 size=97 name=?rva002B3484@LivingWorldLogic@@QAE_NPAUParent0057605D@@@Z evidence=?:placeholder tier=A
+Bool LivingWorldLogic::canOrderBuilding(LivingWorldBuilding *building)
+{
+	if (m_localPlayer == NULL)
+		return false;
+	if (m_turnPhase != 0)
+		return false;
+	if (isTutorialRunning() && !TheCampaignManager->getTutorial()->canOrderBuilding(building))
+		return false;
+	LivingWorldRegion *region = building->getRegion();
+	if (region != NULL && region->m_ownerPlayerID == rva002B2B66())
+		return true;
+	return false;
+}
 
 // FUNCTION: BFME2 0x002B34E5 size=184 name=?rva002B34E5@Rva002B34E5@@QAEX_N@Z evidence=?:placeholder tier=A
 
@@ -704,8 +766,26 @@ UnsignedInt LivingWorldLogic::getPhaseSecondsLeft()
 // FUNCTION: BFME2 0x002B3E50 size=46 name=?rva002B3E50@@YAXPAURva002B3E50Range@@PAVLivingWorldArmy@@1@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002B3E7E size=88 name=?CanDisbandArmyMember@@YA_NPAVArmySummaryEntry@@@Z evidence=N:ledger tier=A
+static Bool CanDisbandArmyMember(ArmySummaryEntry *entry)
+{
+	if (TheLivingWorldLogic->isTutorialRunning() && !TheCampaignManager->getTutorial()->canDisbandArmyMember(entry))
+		return false;
+	if (entry->m_unk0xC4)
+		return false;
+	const ThingTemplate *unitTemplate = TheThingFactory->findTemplate(entry->getUnitTemplateName());
+	if (unitTemplate == NULL)
+		return false;
+	if (unitTemplate->isKindOf(KINDOF_HERO))
+		return false;
+	return true;
+}
 
 // FUNCTION: BFME2 0x002B3ED6 size=36 name=?CanDisbandArmyMember@@YA_NPAVLivingWorldArmy@@H@Z evidence=N:ledger tier=A
+Bool CanDisbandArmyMember(LivingWorldArmy *army, Int entryID)
+{
+	ArmySummaryEntry *entry = army->m_summary->findEntry(entryID);
+	return entry != NULL && CanDisbandArmyMember(entry);
+}
 
 // FUNCTION: BFME2 0x002B3EFA size=65 name=?DisbandArmy@@YAXPAX@Z evidence=N:ledger tier=A
 
@@ -1052,6 +1132,26 @@ Bool LivingWorldLogic::canIssueOrders()
 }
 
 // FUNCTION: BFME2 0x002B5A5F size=152 name=?rva002B5A5F@LivingWorldLogic@@QAE_NPAUParent00575E4E@@@Z evidence=?:placeholder tier=A
+bool LivingWorldLogic::isArmySelectable(LivingWorldArmy *army)
+{
+	if (m_localPlayer == NULL)
+		return false;
+	if (!canIssueOrders())
+		return false;
+	if (isTutorialRunning() && !TheCampaignManager->getTutorial()->isArmySelectable(army))
+		return false;
+	if (!army->isPlayerControlled())
+		return false;
+	if (army->isOwnedBy(m_localPlayer->getID()) && army->isPlayerControlled())
+	{
+		Int phase = m_turnPhase;
+		if (phase == 0)
+			return true;
+		if (!army->m_heroTemplateName.isEmpty() && phase == 4 && isArmyRetreating(army))
+			return true;
+	}
+	return false;
+}
 
 // FUNCTION: BFME2 0x002B5AF7 size=94 name=?rva002B5AF7@LivingWorldLogic@@QAEXXZ evidence=?:placeholder tier=A
 void LivingWorldLogic::refreshLocalArmies()
@@ -1059,10 +1159,10 @@ void LivingWorldLogic::refreshLocalArmies()
 	LivingWorldPlayer *player = m_localPlayer;
 	if (player)
 	{
-		for (unsigned int i = 0; i < (unsigned int)(player->m_armies.end() - player->m_armies.begin()); ++i)
+		for (unsigned int i = 0; i < (unsigned int)(player->getArmies().end() - player->getArmies().begin()); ++i)
 		{
-			LivingWorldArmy *army = player->m_armies[i];
-			bool flag = rva002B5A5F(army);
+			LivingWorldArmy *army = player->getArmies()[i];
+			bool flag = isArmySelectable(army);
 			army->rva00318C05(flag);
 		}
 	}
@@ -1462,7 +1562,7 @@ void LivingWorldLogic::spawnCity(SpawnArmy *city)
 {
 	if (city->isCity())
 	{
-		LivingWorldArmy *army = new LivingWorldArmy(++m_nextArmyID, city, 0);
+		LivingWorldArmy *army = new LivingWorldArmy(allocateArmyID(), city, 0);
 		army->setPlayerControl(false);
 		m_cityArmies.push_back(army);
 	}
@@ -1511,9 +1611,9 @@ void LivingWorldLogic::rva002B8984(int team)
 // FUNCTION: BFME2 0x002B8A9F size=33 name=?rva002B8A9F@Rva002B8A9F@@QAEXPAVModuleData@@@Z evidence=?:placeholder tier=A
 void LivingWorldLogic::queueArmyForDestruction(LivingWorldArmy *army)
 {
-	if (army->m_destroyPending)
+	if (army->isDestroyPending())
 		return;
-	army->m_destroyPending = true;
+	army->markForDestruction();
 	m_armyDestroyList.push_back(army);
 }
 
@@ -1837,6 +1937,59 @@ void LivingWorldLogic::xferCampaignState(Xfer *xfer)
 }
 
 // FUNCTION: BFME2 0x002BB49C size=321 name=?rva002BB49C@Rva002BB49C@@QAEXPAVXfer@@PAURecVec@@@Z evidence=?:placeholder tier=A
+void LivingWorldLogic::xferDelayedEvents(Xfer *xfer, _STL::vector<DelayedEventModule *> *events)
+{
+	Int count = events->size();
+	*xfer == count;
+	if (xfer->IsLoading())
+	{
+		for (Int i = 0; i < count; ++i)
+		{
+			Int type;
+			XferDelayedEventType(xfer, &type);
+			switch (type)
+			{
+				case 1:
+				{
+					DelayedAudioEventModule *event = new DelayedAudioEventModule;
+					event->xfer(xfer);
+					events->push_back(event);
+					break;
+				}
+				case 2:
+				{
+					DelayedWorldTextEventModule *event = new DelayedWorldTextEventModule;
+					event->xfer(xfer);
+					events->push_back(event);
+					break;
+				}
+				case 4:
+				{
+					DelayedCameraEventModule *event = new DelayedCameraEventModule;
+					event->xfer(xfer);
+					events->push_back(event);
+					break;
+				}
+				case 8:
+				{
+					DelayedSplineCameraEventModule *event = new DelayedSplineCameraEventModule;
+					event->xfer(xfer);
+					events->push_back(event);
+					break;
+				}
+			}
+		}
+	}
+	else
+	{
+		for (Int i = 0; i < count; ++i)
+		{
+			Int type = (*events)[i]->getType();
+			XferDelayedEventType(xfer, &type);
+			(*events)[i]->xfer(xfer);
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x002BB5DD size=169 name=?rva002BB5DD@Rva002BB5DD@@QAEXPAVXfer@@@Z evidence=?:placeholder tier=A
 void LivingWorldLogic::saveCampaignState(Xfer *xfer)
@@ -2099,7 +2252,7 @@ void LivingWorldLogic::UpdateTurnPhase()
 		for (Int i = 0; i < count; ++i)
 		{
 			LivingWorldPlayer *player = GetPlayerAtIndex(i);
-			if (player->m_kind == 1 && !player->hasSubmittedOrders() && !player->m_isEliminated)
+			if (player->isAIPlayer() && !player->hasSubmittedOrders() && !player->m_isEliminated)
 			{
 				player->m_ai.rva004FBB25(m_turnPhase);
 				break;
@@ -2147,7 +2300,7 @@ void LivingWorldLogic::UpdateTurnPhase()
 				repeat = EndTurn();
 				break;
 		}
-		if (!m_messages.empty() || isMessageModal())
+		if (hasQueuedMessages() || isMessageModal())
 			advance = false;
 		if (TheGameLogic->m_unk0x11D)
 			advance = false;
@@ -2158,17 +2311,17 @@ void LivingWorldLogic::UpdateTurnPhase()
 	for (i = 0; i < m_players.size(); ++i)
 	{
 		LivingWorldPlayer *player = m_players[i];
-		if (!player->m_isEliminated && !player->hasSubmittedOrders())
+		if (!player->isEliminated() && !player->hasSubmittedOrders())
 			return;
 	}
 	for (i = 0; i < m_players.size(); ++i)
 	{
 		LivingWorldPlayer *player = m_players[i];
-		if (player && !player->m_isEliminated)
+		if (player && !player->isEliminated())
 		{
-			if (player->m_kind == 1)
+			if (player->isAIPlayer())
 				player->m_ai.rva004FB7B2();
-			player->m_ordersSubmitted = 0;
+			player->setOrdersSubmitted(0);
 		}
 	}
 	m_endPhaseRequested = false;
@@ -2176,6 +2329,30 @@ void LivingWorldLogic::UpdateTurnPhase()
 }
 
 // FUNCTION: BFME2 0x002BD90D size=167 name=?rva002BD90D@LivingWorldLogic@@QAEXIH@Z evidence=?:placeholder tier=A
+void LivingWorldLogic::resolveBattle(UnsignedInt method, LivingWorldBattle *battle)
+{
+	UnsignedInt i;
+	if (method & 2)
+	{
+		for (i = 0; i < m_players.size(); ++i)
+		{
+			LivingWorldPlayer *player = m_players[i];
+			if (player != NULL && player->m_kind == 0)
+				player->setConflictResolveType(0);
+		}
+		StartAutoResolveBattle(battle);
+	}
+	else if (method & 8)
+	{
+		for (i = 0; i < m_players.size(); ++i)
+		{
+			LivingWorldPlayer *player = m_players[i];
+			if (player != NULL && player->m_kind == 0)
+				player->setConflictResolveType(0);
+		}
+		rva002B89E1(battle);
+	}
+}
 
 // FUNCTION: BFME2 0x002BD9B4 size=408 name=?update@LivingWorldLogic@@UAEXXZ evidence=N:ledger tier=A
 

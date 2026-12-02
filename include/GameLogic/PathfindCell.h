@@ -24,6 +24,7 @@
 class Xfer;
 class PathfindCell;
 class Object;
+class Waypoint;
 
 // The per-search block a cell borrows (Zero Hour's PathfindCellInfo). Only the
 // obstacle ID is placed so far: IsObstaclePresent 0x002E6C23 and the zone-change
@@ -40,14 +41,16 @@ class PathfindCellInfo
 {
 public:
 	PathfindCellInfo();								// 0x0052DB99 (the map files it under a placeholder class)
-	void unlink();									// 0x002E6BE2 (the map files it under a placeholder class): leaves the list the info sits in
+	void unlink();									// (inline below) leaves the list the info sits in
 	void linkInto(PathfindCellInfo **head);			// 0x0052DBA4: pushes the info on the front of the list at head
 	void releaseInto(PathfindCellInfo **head);		// 0x0052DD41: leaves its list, joins the list at head and counts one info fewer in use (the ledger files it under a placeholder class)
+	void init(PathfindCell *cell, const ICoord2D &pos);	// (inline below) starts the info for a cell at pos
+	static PathfindCellInfo *getACellInfo(PathfindCellInfo **list, PathfindCell *cell, const ICoord2D &pos);	// (Zero Hour's name) takes the first info off the list and starts it for the cell
 	static PathfindCellInfo *s_freeList;			// the list a cell's info returns to when the cell is destroyed
 	static Int s_infosInUse;						// the count releaseInto lowers
 	ICoord2D m_pos;									// +0x00 the cell's coordinates (DoXfer transfers it first)
 	PathfindCellInfo *m_pathParent;					// +0x08
-	UnsignedByte m_unk0x0C[0x4];					// +0x0C
+	Waypoint *m_waypoint;							// +0x0C the waypoint link the search reached the cell by (PathfindCell::set stores it; init clears it)
 	UnsignedShort m_totalCost;						// +0x10
 	UnsignedShort m_costSoFar;						// +0x12
 	PathfindCellObjectLink *m_objectLists[5];		// +0x14 five object lists (Zero Hour keeps unit IDs here)
@@ -64,6 +67,41 @@ public:
 	PathfindCellInfo *m_next;						// +0x34 the next info in the list
 	PathfindCellInfo **m_prevLink;					// +0x38 the link that points at this info (the previous info's m_next, or the list head)
 };
+
+// Header inlines: retail keeps their uncalled copies at the start of the pathfinder unit, and getACellInfo
+// keeps the info in esi across unlink and init, which a compiler that sees an out-of-line definition in the same
+// unit does not do.
+inline void PathfindCellInfo::unlink()
+{
+	if (m_prevLink)
+	{
+		*m_prevLink = m_next;
+		if (m_next)
+			m_next->m_prevLink = m_prevLink;
+		m_prevLink = NULL;
+		m_next = NULL;
+	}
+}
+
+// No parent or waypoint, zero costs, empty object lists, no obstacle and all flags clear; one more info in use.
+inline void PathfindCellInfo::init(PathfindCell *cell, const ICoord2D &pos)
+{
+	m_cell = cell;
+	m_pos = pos;
+	m_pathParent = NULL;
+	m_waypoint = NULL;
+	m_totalCost = 0;
+	m_costSoFar = 0;
+	for (Int i = 0; i < 5; i++)
+		m_objectLists[i] = NULL;
+	m_obstacleID = INVALID_ID;
+	m_flag0 = 0;
+	m_flag1 = 0;
+	m_flag2 = 0;
+	m_open = 0;
+	m_closed = 0;
+	s_infosInUse++;
+}
 
 class PathfindCell
 {

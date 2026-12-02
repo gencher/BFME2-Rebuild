@@ -25,7 +25,10 @@ private:
 	Int m_livingWorldArmyID;	// +0xB8, XferLivingWorldArmyID via 0x0040C54A
 	Int m_upgradeBuildingID;	// +0xBC, set and cleared by MarkForUpgrades and CancelUpgrades
 	UnsignedInt m_unk0xC0;	// compared as one word at 0x0040C40E
+public:
+	// The troop is marked to be disbanded; such a troop cannot be disbanded again.
 	Bool m_unk0xC4;	// Xfer Bool at 0x0040C55D
+private:
 	Bool m_unk0xC5;	// Xfer Bool at 0x0040C52F
 };
 

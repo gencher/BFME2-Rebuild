@@ -6,9 +6,14 @@
 #include "GameLogic/ExperienceTracker.h"
 #include "GameLogic/ExperienceCurve.h"
 #include "Common/ThingTemplate.h"
+#include "GameLogic/ExperienceLevelStore.h"
 // FUNCTION: BFME2 0x0039ABFF size=13 name=?rva0039ABFF@ExperienceTracker@@QBE_NXZ evidence=?:placeholder
 
 // FUNCTION: BFME2 0x0039AC0C size=23 name=?rva0039AC0C@ExperienceTracker@@QBE?AUExperienceLevelHandle@@XZ evidence=?:placeholder
+ExperienceLevelHandle ExperienceTracker::getCurrentLevelHandle() const
+{
+	return TheExperienceLevelSystem->FindCurrentLevel(this);
+}
 
 // FUNCTION: BFME2 0x0039AC23 size=121 name=?rva0039AC23@ExperienceTracker@@QAEH_N@Z evidence=?:placeholder
 
