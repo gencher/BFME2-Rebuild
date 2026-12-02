@@ -1974,8 +1974,84 @@ Int Pathfinder::CountOverlapHordeGoalUnits(Object *obj, const Coord3D *pos)
 // FUNCTION: BFME2 0x002ECC0D size=342 name=?rva002ECC0D@Pathfinder@@QAE_NPAVObject@@PBVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
 // FUNCTION: BFME2 0x002ECE6A size=436 name=?cellCallback@Rva002ECE6AInfo@@QAEHPAVPathfindCell@@0HH@Z evidence=?:placeholder tier=A
+// BFME 2: when optimizing, a walk that has entered the bit-21 cells may not leave them, nor cross another unit's
+// goal; fire, the footprint, pinched and bit-23 cells (unless allowed) and the movement test stop it.
+Int LinePassableStruct::cellCallback(PathfindCell *from, PathfindCell *to, Int toX, Int toY)
+{
+	if (m_optimizing)
+	{
+		if (to->getUnkBit21())
+			m_inBit21Cells = true;
+		else if (m_inBit21Cells)
+			return 1;
+		for (PathfindCellObjectLink *link = to->m_info ? to->m_info->m_objectLists[0] : NULL; link; link = link->m_next)
+		{
+			Object *other = link->m_object;
+			if (other != m_obj && other->getContainedBy() != m_obj)
+				return 1;
+		}
+	}
+	Coord3D pos;
+	pos.x = (Real)(toX * 10);
+	pos.y = (Real)(toY * 10);
+	if (TheTriggerManager->isBurning(&pos, 0))
+		return 1;
+	m_info.cellX = toX;
+	m_info.cellY = toY;
+	m_info.layer = (PathfindLayerEnum)to->getLayer();
+	if (from)
+	{
+		if (!m_pathfinder->rva002EA658(m_obj, m_info, &m_prevCell))
+			return 1;
+	}
+	else if (!m_pathfinder->checkForMovement(m_obj, m_info))
+		return 1;
+	if (m_info.blockedCount)
+		return 1;
+	else
+	{
+		m_prevCell.x = toX;
+		m_prevCell.y = toY;
+		if (!m_allowPinched && (to->getPinched() || to->getFlag23()))
+			return 1;
+		if (from)
+		{
+			Int layer = to->getLayer();
+			if (Rva001E3679(layer) && from->getLayer() == layer && to->getType() == PathfindCell::CELL_CLEAR)
+				return 0;	// a clear cell of the bridge layer the walk came from
+		}
+		return !m_pathfinder->validMovementPosition(&m_moveCheck, to);
+	}
+}
 
 // FUNCTION: BFME2 0x002ED01E size=174 name=?cellCallback@Rva002ED01EInfo@@QAEHPAVPathfindCell@@0HH@Z evidence=?:placeholder tier=A
+Int LineBlockedStruct::cellCallback(PathfindCell *from, PathfindCell *to, Int toX, Int toY)
+{
+	m_info.cellX = toX;
+	m_info.cellY = toY;
+	m_info.layer = (PathfindLayerEnum)to->getLayer();
+	if (from)
+	{
+		if (!m_pathfinder->rva002EA658(m_obj, m_info, &m_prevCell))
+			return 1;
+	}
+	else if (!m_pathfinder->checkForMovement(m_obj, m_info))
+		return 1;
+	if (m_info.blockedCount)
+		return 1;
+	else
+	{
+		m_prevCell.x = toX;
+		m_prevCell.y = toY;
+		if (from)
+		{
+			Int layer = to->getLayer();
+			if (Rva001E3679(layer) && from->getLayer() == layer && to->getType() == PathfindCell::CELL_CLEAR)
+				return 0;	// a clear cell of the bridge layer the walk came from
+		}
+		return !m_pathfinder->validMovementPosition(&m_moveCheck, to);
+	}
+}
 
 // FUNCTION: BFME2 0x002ED0CC size=142 name=?init@Rva002ED15AInfo@@QAEPAU1@PAX00@Z evidence=?:placeholder tier=A
 HordeMeleeLinePassableStruct::HordeMeleeLinePassableStruct(Pathfinder *pathfinder, Object *obj, Int acceptableSurfaces) :
@@ -1992,6 +2068,35 @@ HordeMeleeLinePassableStruct::HordeMeleeLinePassableStruct(Pathfinder *pathfinde
 }
 
 // FUNCTION: BFME2 0x002ED15A size=191 name=?cellCallback@Rva002ED15AInfo@@QAEHPAVPathfindCell@@0HH@Z evidence=?:placeholder tier=A
+Int HordeMeleeLinePassableStruct::cellCallback(PathfindCell *from, PathfindCell *to, Int toX, Int toY)
+{
+	m_info.cellX = toX;
+	m_info.cellY = toY;
+	m_info.layer = (PathfindLayerEnum)to->getLayer();
+	if (from)
+	{
+		if (!m_pathfinder->rva002EA658(m_obj, m_info, &m_prevCell))
+			return 1;
+	}
+	else if (!m_pathfinder->checkForMovement(m_obj, m_info))
+		return 1;
+	if (m_info.blockedCount)
+		return 1;
+	else
+	{
+		if (m_info.enemyFixed && ++m_enemyFixedCount > 1)
+			return 1;
+		m_prevCell.x = toX;
+		m_prevCell.y = toY;
+		if (from)
+		{
+			Int layer = to->getLayer();
+			if (Rva001E3679(layer) && from->getLayer() == layer && to->getType() == PathfindCell::CELL_CLEAR)
+				return 0;	// a clear cell of the bridge layer the walk came from
+		}
+		return !m_pathfinder->validMovementPosition(&m_moveCheck, to);
+	}
+}
 
 // FUNCTION: BFME2 0x002ED219 size=29 name=?IsGroundLineOnly@Pathfinder@@QAE_NPBVCoord3D@@0@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 Bool Pathfinder::IsGroundLineOnly(const Coord3D *start, const Coord3D *end)
