@@ -102,7 +102,7 @@ void Rva00219440Parse(INI *ini, void *, void *store, const void *)
 // FUNCTION: BFME2 0x002196A9 size=34 name=?rva002196A9@Rva002196A9@@QAEHI@Z evidence=?:placeholder tier=A
 Int CreateAHeroManager::CreateAHeroSubClass::allowsFaction(UnsignedInt faction)
 {
-	return ((&m_factionMask)[faction >> 5] & (1u << (faction & 0x1F))) != 0;
+	return (m_factionMask.words()[faction >> 5] & (1u << (faction & 0x1F))) != 0;
 }
 
 // FUNCTION: BFME2 0x002196CB size=15 name=?get@Rva002196CBDivMovField@@QBEHXZ evidence=?:placeholder tier=A
@@ -240,7 +240,7 @@ void *CreateAHeroManager::CreateAHeroClass::GetFactionMaskType(UnsignedInt index
 {
 	static CreateAHeroZeroMask zeroMask;
 	const CreateAHeroSubClass *sub = rva00219B9E(index);
-	return const_cast<UnsignedInt *>(&sub->m_factionMask);
+	return const_cast<BitFlags<11> *>(&sub->m_factionMask);
 }
 
 // FUNCTION: BFME2 0x00219C93 size=24 name=?GetPreferedFaction@CreateAHeroClass@CreateAHeroManager@@QAEHI@Z evidence=N:ledger tier=A
@@ -1052,6 +1052,20 @@ Bool CreateAHeroManager::FindBlingByUpgradeName(const AsciiString &upgradeName, 
 // FUNCTION: BFME2 0x0021E5B3 size=192 name=??4CreateAHeroSubClass@CreateAHeroManager@@QAEAAV01@ABV01@@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x0021E793 size=199 name=??0CreateAHeroSubClass@CreateAHeroManager@@QAE@ABVAsciiString@@000@Z evidence=N:ledger tier=A
+CreateAHeroManager::CreateAHeroSubClass::CreateAHeroSubClass(const AsciiString &upgradeName, const AsciiString &nameTag,
+	const AsciiString &descTag, const AsciiString &imageName)
+	: m_nameTag(nameTag),
+	  m_descTag(descTag),
+	  m_imageName(imageName),
+	  m_10(0xff00ffff),
+	  m_14(0xff00ffff),
+	  m_18(0xff00ffff),
+	  m_spendableAttributePoints(20),
+	  m_subClassUpgradeName(upgradeName),
+	  m_flag60(false),
+	  m_preferedFaction(6)
+{
+}
 
 // FUNCTION: BFME2 0x0021E954 size=132 name=?AddBling@CreateAHeroSubClass@CreateAHeroManager@@QAEXHI_N@Z evidence=N:ledger tier=A
 

@@ -314,6 +314,26 @@
       "after": "MATCH"
     },
     {
+      "id": "sideslistnotifier-dtor-fold",
+      "rva": "0x0007FAB3",
+      "op": "add_name",
+      "name": "??1SidesListNotifier@@QAE@XZ",
+      "change": "add fold alias: SidesListNotifier's implicit destructor (its only member is a vector of listener pointers at +0) is the shared vector destructor 0x0007FAB3; SidesList keeps the notifier as its third base at +0x10 and unwinds it through this body",
+      "pin": {
+        "size": 14,
+        "role": "icf_fold",
+        "name": "??1?$vector@HV?$allocator@H@_STL@@@_STL@@QAE@XZ",
+        "fold_group": "F0007FAB3"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x0007FAB3 is 'mov eax,[ecx]; test eax,eax; je; push eax; call 0x00030830; pop ecx; ret', the body of an STLport vector destructor. SidesListNotifier (size 0x10, begin/end pair at +0/+4 as dispatch 0x0032AE25 and dispatchIndexed 0x0032AE92 read it) has no destructor of its own, so its implicit destructor is that vector destructor; the SidesList constructor 0x0032EE24 matches byte for byte with the notifier as the third base (vptr stores of the two bases after the notifier constructor) and the judge's only complaint is the unwind funclet's name",
+        "verified": "verify_tu laptop/t3 SidesList.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "SidesList.cpp 0x0032EE24 SidesList() WRONG_REFERENCE (all bytes equal; the unwind funclet names ??1SidesListNotifier@@QAE@XZ)",
+      "after": "SidesList.cpp 0x0032EE24 MATCH"
+    },
+    {
       "id": "aistructurecreeptactic-vslot04",
       "rva": "0x0008BB81",
       "op": "add_name",
