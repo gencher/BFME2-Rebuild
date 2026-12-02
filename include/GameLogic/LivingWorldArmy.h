@@ -37,6 +37,9 @@ public:
 	bool isOwnedBy(Int playerID);						// 0x00318D05
 	void rva00318C05(bool flag);
 	void setPlayerControl(Bool controlled);				// the +0x58 flag: LivingWorldLogic::spawnArmy sets it, spawnCity clears it
+	Bool isPlayerControlled() const { return m_playerControlled; }
+	Bool isDestroyPending() const { return m_destroyPending; }
+	void markForDestruction() { m_destroyPending = true; }
 	void endTurn();							// end-of-turn refresh of the army and its icon
 	void initiateMove(const Coord2D &position, LivingWorldRegion *region, Int flags);
 	void startMoveToTarget();						// starts moving when the target position differs from the position
@@ -51,7 +54,8 @@ public:
 	Real m_posY;								// +0x48
 	unsigned char m_unk0x4C[0x54 - 0x4C];
 	Int m_ownerPlayerID;							// +0x54, isOwnedBy 0x00318CEB and setter 0x0031911F
-	unsigned char m_unk0x58[0x60 - 0x58];
+	Bool m_playerControlled;						// +0x58, setPlayerControl
+	unsigned char m_unk0x59[0x60 - 0x59];
 	AudioHandle m_soundHandle;						// +0x60, removed by stopSound 0x00318BEB
 	unsigned char m_unk0x64[0x75 - 0x64];
 	Bool m_destroyPending;							// +0x75, set once LivingWorldLogic queues the army for destruction

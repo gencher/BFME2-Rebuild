@@ -27,6 +27,7 @@ class LivingWorldArmy;
 class LivingWorldBattle;
 class LivingWorldAutoResolveSession;
 class LivingWorldBuilding;
+class LivingWorldBuildPlot;
 class LivingWorldMessage;
 struct LivingWorldMovieBeacon;
 class LivingWorldPlayer;
@@ -128,7 +129,16 @@ public:
 	int getNumHumanPlayers(bool includeEliminated);
 	void setLocalPlayer(LivingWorldPlayer *player);
 	void cycleLocalPlayer();
-	bool rva002B5A5F(LivingWorldArmy *army);
+	bool isArmySelectable(LivingWorldArmy *army);	// the local player may select and order the army now
+	Bool canExchangeArmyMembers(LivingWorldArmy *army, LivingWorldArmy *other);	// two of a player's armies in the first phase, as the tutorial allows
+	// The local player may build on the plot, or give orders to the building, in the first phase.
+	Bool canBuildOnPlot(LivingWorldBuildPlot *plot);
+	Bool canOrderBuilding(LivingWorldBuilding *building);
+	Bool getAlliesShareControl() const { return m_alliesShareControl; }
+	Bool isCampaignAdvancePending() const { return m_campaignAdvancePending; }
+	Bool hasQueuedMessages() const { return !m_messages.empty(); }
+	Int allocateArmyID() { return ++m_nextArmyID; }
+	void setCampaignAdvancePending(Bool pending) { m_campaignAdvancePending = pending; }
 	void refreshLocalArmies();
 	void destroyArmy(LivingWorldArmy *army);
 	void processArmyDestroyList();
@@ -138,6 +148,10 @@ public:
 	bool AdvanceTurnPhase();
 	void MarkTroopForUpgrades(int entryID, LivingWorldArmy *army, const LivingWorldBuilding *armory);	// 0x002B3FD3
 	void CancelTroopUpgrades(int entryID, LivingWorldArmy *army);	// 0x002B4026
+	// Starts a battle the way its players chose: method bit 2 auto-resolves it, bit 8 loads the real-time
+	// battle; either way the human players' choices are cleared first.
+	void resolveBattle(UnsignedInt method, LivingWorldBattle *battle);
+	Bool rva002B89E1(LivingWorldBattle *battle);	// (loads the battle as a real-time battle)
 
 	int getTotalCampaignScore();
 	Int getStartingCashRTS();
@@ -301,6 +315,9 @@ typedef char LivingWorldLogicTurnOffset[offsetof(LivingWorldLogic, m_turn) == 0x
 typedef char LivingWorldLogicAutoResolveOffset[offsetof(LivingWorldLogic, m_autoResolveSession) == 0x178 ? 1 : -1];
 
 extern LivingWorldLogic *TheLivingWorldLogic;
+
+// The army's troop may be disbanded: it exists, the tutorial allows it, it is not already disbanding and it is no hero.
+Bool CanDisbandArmyMember(LivingWorldArmy *army, Int entryID);
 
 // Advances the campaign to its next act once the movie that requested it has played.
 void continueCampaignAfterMovie();

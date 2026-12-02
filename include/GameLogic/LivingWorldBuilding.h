@@ -25,6 +25,7 @@ public:
     void createIcon();
     void createGhostObject();
     UnsignedByte get() const;
+    LivingWorldRegion *getRegion() const { return m_region; }
     virtual const char *GetSnapshotName() const;
 
 protected:

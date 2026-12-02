@@ -27,10 +27,16 @@ class MapObject
 public:
 	enum Flag
 	{
-		FLAG_IS_WAYPOINT = 0x00000004
+		FLAG_IS_WAYPOINT = 0x00000004,
+		FLAG_BRIDGE_POINT1 = 0x00000010,
+		FLAG_BRIDGE_POINT2 = 0x00000020
 	};
 
 	MapObject *getNext() { return m_nextMapObject; }
+	Bool getFlag(Int flag) const { return (m_objectFlags & flag) != 0; }
+	const Coord3D *getLocation();
+	const AsciiString &getName() const { return m_objectName; }
+	Dict *getProperties() { return &m_properties; }
 	Bool isWaypoint() { return (m_flags & FLAG_IS_WAYPOINT) != 0; }
 	static MapObject *getFirstMapObject() { return *TheMapObjectListPtr; }
 	void setLocation(const Coord3D *location);		// stores the position, then runs the follow-up below

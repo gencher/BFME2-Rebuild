@@ -2,6 +2,7 @@
 // DRAFT: X:vptr-store and retail slot targets
 #pragma once
 #include <stddef.h>
+#include "Draft/FXShaderParameterSourceNamespaceSAS/SourceNamespace_Matrix.h"
 class FXShaderParameterBinder;
 namespace FXShaderParameterSourceNamespaceSAS {
 #pragma pack(push,1) // DRAFT layout policy; all known offsets asserted below
@@ -9,6 +10,11 @@ class SourceNamespace_Skeleton {
 public:
   virtual ~SourceNamespace_Skeleton(); // slot=0x0 target=0x0014F438 mangled=??_GSourceNamespace_Skeleton@FXShaderParameterSourceNamespaceSAS@@UAEPAXI@Z
   virtual void ResolveBindings(char const *, char const *, FXShaderParameterBinder *); // slot=0x4 target=0x0014FFF6 mangled=?ResolveBindings@SourceNamespace_Skeleton@FXShaderParameterSourceNamespaceSAS@@UAEXPBD0PAVFXShaderParameterBinder@@@Z
+
+  class Matrix_MeshToJointToWorld : public SourceNamespace_Matrix {
+  public:
+    virtual void slot02(Matrix4x4 &matrix);
+  };
 };
 #pragma pack(pop)
 }
