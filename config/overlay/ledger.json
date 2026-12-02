@@ -4761,6 +4761,310 @@
       },
       "before": "AIGroup.cpp 0x0036DA02 MISNAMED",
       "after": "AIGroup.cpp 0x0036DA02 MATCH"
+    },
+    {
+      "id": "formationassistant-criterialess-draglength",
+      "rva": "0x004216FE",
+      "op": "add_name",
+      "name": "??RFormationSelectionCriteriaLess@@QBE_NABUFormationSelectionCriteria@@M@Z",
+      "change": "add accepted name: FormationAssistant.cpp's real name and types for the row the ledger spells with a placeholder",
+      "pin": {
+        "size": 26,
+        "role": "owned",
+        "name": "?rva004216FE@Rva004216FE@@QAEHPBURva004216EC@@M@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "uncalled out-of-line copy of the selection criteria comparator inlined into __lower_bound 0x0042299E: thiscall, (criteria, drag length), true when the criteria's +0x04 MaxDragLength is below the length; FormationAssistant::selectFormationTemplate 0x004233F5 runs lower_bound over the criteria deque with it",
+        "verified": "verify_tu mac/cr11b src/unk/O00421744.cpp src/Code/GameEngine/Source/GameLogic/AI/AIGroup.cpp --base 902fbfff6 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "O00421744.cpp 0x004216FE MISSING (the compiled name pairs with no row)",
+      "after": "O00421744.cpp 0x004216FE MATCH"
+    },
+    {
+      "id": "formationassistant-enableformations",
+      "rva": "0x00421718",
+      "op": "add_name",
+      "name": "?enableFormations@FormationAssistant@@SAXXZ",
+      "change": "add accepted name: FormationAssistant.cpp's real name and types for the row the ledger spells with a placeholder",
+      "pin": {
+        "size": 8,
+        "role": "owned",
+        "name": "?Rva00421718@@YAXXZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "stores 1 into the Bool at VA 0x00DC84F5 (initialized 1), the switch init 0x00424DDE, canFormSelection 0x00422CF3, the template choice 0x00422544/0x004233F5 test; no caller in retail",
+        "verified": "verify_tu mac/cr11b src/unk/O00421744.cpp src/Code/GameEngine/Source/GameLogic/AI/AIGroup.cpp --base 902fbfff6 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "O00421744.cpp 0x00421718 MATCH through the placeholder rename (the overlay changes no verdict; it records the real name)",
+      "after": "O00421744.cpp 0x00421718 MATCH under the real name"
+    },
+    {
+      "id": "formationassistant-disableformations",
+      "rva": "0x00421720",
+      "op": "add_name",
+      "name": "?disableFormations@FormationAssistant@@SAXXZ",
+      "change": "add accepted name: FormationAssistant.cpp's real name and types for the row the ledger spells with a placeholder",
+      "pin": {
+        "size": 8,
+        "role": "owned",
+        "name": "?Rva00421720@@YAXXZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "stores 0 into the Bool at VA 0x00DC84F5 (see 0x00421718); no caller in retail",
+        "verified": "verify_tu mac/cr11b src/unk/O00421744.cpp src/Code/GameEngine/Source/GameLogic/AI/AIGroup.cpp --base 902fbfff6 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "O00421744.cpp 0x00421720 MATCH through the placeholder rename (the overlay changes no verdict; it records the real name)",
+      "after": "O00421744.cpp 0x00421720 MATCH under the real name"
+    },
+    {
+      "id": "formationassistant-reset",
+      "rva": "0x00421744",
+      "op": "add_name",
+      "name": "?reset@FormationAssistant@@UAEXXZ",
+      "change": "add accepted name: FormationAssistant.cpp's real name and types for the row the ledger spells with a placeholder",
+      "pin": {
+        "size": 5,
+        "role": "owned",
+        "name": "?disable@Rva00421744ByteSetter@@QAEXXZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "FormationAssistant vftable 0x00C3BEE0 slot 9 (SubsystemInterface::reset): clears the byte +0x34 that ScriptConditions reads for PLAYER_ISSUED_FORMATION_ORDER",
+        "verified": "verify_tu mac/cr11b src/unk/O00421744.cpp src/Code/GameEngine/Source/GameLogic/AI/AIGroup.cpp --base 902fbfff6 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "O00421744.cpp 0x00421744 MATCH through the placeholder rename (the overlay changes no verdict; it records the real name)",
+      "after": "O00421744.cpp 0x00421744 MATCH under the real name"
+    },
+    {
+      "id": "formationassistant-templaterow-hasunitfor",
+      "rva": "0x00421A57",
+      "op": "add_name",
+      "name": "?hasUnitFor@FormationTemplateRow@@QAE_NPAVObject@@@Z",
+      "change": "add accepted name: FormationAssistant.cpp's real name and types for the row the ledger spells with a placeholder",
+      "pin": {
+        "size": 45,
+        "role": "owned",
+        "name": "?rva00421A57@Rva00421A57@@QAE_NH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "a template row (0x18) accepts the object when any ObjectFilter of its +0x0C vector accepts it (ObjectFilter::accepts 0x00362437 with no player); createFormation 0x00424E77 keeps building rows while one does",
+        "verified": "verify_tu mac/cr11b src/unk/O00421744.cpp src/Code/GameEngine/Source/GameLogic/AI/AIGroup.cpp --base 902fbfff6 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "O00421744.cpp 0x00421A57 MATCH through the placeholder rename (the overlay changes no verdict; it records the real name)",
+      "after": "O00421744.cpp 0x00421A57 MATCH under the real name"
+    },
+    {
+      "id": "formationassistant-footprint",
+      "rva": "0x00422377",
+      "op": "add_name",
+      "name": "?getFormationFootprint@@YAXPAUICoord2D@@PAVObject@@@Z",
+      "change": "add accepted name: FormationAssistant.cpp's real name and types for the row the ledger spells with a placeholder",
+      "pin": {
+        "size": 232,
+        "role": "owned",
+        "name": "?Rva00422377Get@@YAXPAURva00422377Out@@PAURva00422377In@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the cells an object covers in a formation row: (1 + 2 * major radius) both ways, or for KINDOF_LARGE_RECTANGLE_PATHFIND (template +0x11F bit 2) 2 * radius + 4 of the shape GeometryInfo 0x006BD9C0 fills (a default GeometryShape, as Geometry.cpp's s_noShape data); buildFormationRow 0x0042481E stores it at slot +0x08",
+        "verified": "verify_tu mac/cr11b src/unk/O00421744.cpp src/Code/GameEngine/Source/GameLogic/AI/AIGroup.cpp --base 902fbfff6 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "O00421744.cpp 0x00422377 MATCH through the placeholder rename (the overlay changes no verdict; it records the real name)",
+      "after": "O00421744.cpp 0x00422377 MATCH under the real name"
+    },
+    {
+      "id": "formationassistant-findtemplateforcount",
+      "rva": "0x00422544",
+      "op": "add_name",
+      "name": "?findFormationTemplateForCount@FormationAssistant@@QAEHPAV?$list@PAVObject@@V?$FreelistAllocator@PAVObject@@@@@_STL@@@Z",
+      "change": "add accepted name: FormationAssistant.cpp's real name and types for the row the ledger spells with a placeholder",
+      "pin": {
+        "size": 244,
+        "role": "owned",
+        "name": "?Rva00422544Find@@YGHPAURva00422544List@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "thiscall member (selectFormationTemplate 0x004233F5 calls it with its own this in ecx; ret 4): the selection criteria whose MaxUnitsSelected is the smallest above the object count, else the largest; -1 while disabled or without criteria",
+        "verified": "verify_tu mac/cr11b src/unk/O00421744.cpp src/Code/GameEngine/Source/GameLogic/AI/AIGroup.cpp --base 902fbfff6 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "O00421744.cpp 0x00422544 MATCH through the placeholder rename (the overlay changes no verdict; it records the real name)",
+      "after": "O00421744.cpp 0x00422544 MATCH under the real name"
+    },
+    {
+      "id": "formationassistant-unittemplateless",
+      "rva": "0x00422CA8",
+      "op": "add_name",
+      "name": "??RFormationUnitTemplateLess@@QBE_NPBUFormationUnit@@0@Z",
+      "change": "add accepted name: FormationAssistant.cpp's real name and types for the row the ledger spells with a placeholder",
+      "pin": {
+        "size": 65,
+        "role": "owned",
+        "name": "??RRva00422CA8@@QBE_NHH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the comparator Formation::optimizeUnits 0x0042550E sorts and upper_bounds its FormationUnit pointers with: both objects found by ID through one TheGameLogic load, false when either is gone, else template address order",
+        "verified": "verify_tu mac/cr11b src/unk/O00421744.cpp src/Code/GameEngine/Source/GameLogic/AI/AIGroup.cpp --base 902fbfff6 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "O00421744.cpp 0x00422CA8 MATCH through the placeholder rename (the overlay changes no verdict; it records the real name)",
+      "after": "O00421744.cpp 0x00422CA8 MATCH under the real name"
+    },
+    {
+      "id": "formationassistant-canformselection",
+      "rva": "0x00422CF3",
+      "op": "add_name",
+      "name": "?canFormSelection@FormationAssistant@@QAE_NPBV?$list@PAVDrawable@@V?$allocator@PAVDrawable@@@_STL@@@_STL@@@Z",
+      "change": "add accepted name: FormationAssistant.cpp's real name and types for the row the ledger spells with a placeholder",
+      "pin": {
+        "size": 41,
+        "role": "owned",
+        "name": "?rva00422CF3HasOne@Rva0022AD10Subsystem@@QAE_NPAX@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "FormationTranslator::WaitForSecondButtonDownStateHandler 0x00431C9D passes TheInGameUI->getAllSelectedDrawables() (InGameUI slot 73): true while the assistant is enabled and the list is not empty",
+        "verified": "verify_tu mac/cr11b src/unk/O00421744.cpp src/Code/GameEngine/Source/GameLogic/AI/AIGroup.cpp --base 902fbfff6 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "O00421744.cpp 0x00422CF3 MATCH through the placeholder rename (the overlay changes no verdict; it records the real name)",
+      "after": "O00421744.cpp 0x00422CF3 MATCH under the real name"
+    },
+    {
+      "id": "formationassistant-selecttemplate",
+      "rva": "0x004233F5",
+      "op": "add_name",
+      "name": "?selectFormationTemplate@FormationAssistant@@QAEHPAV?$list@PAVObject@@V?$FreelistAllocator@PAVObject@@@@@_STL@@M@Z",
+      "change": "add accepted name: FormationAssistant.cpp's real name and types for the row the ledger spells with a placeholder",
+      "pin": {
+        "size": 144,
+        "role": "owned",
+        "name": "?rva004233F5@Rva004233F5@@QAEHPAURva00422544List@@M@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "InGameUI::updateFormationPreview 0x002A4E1F: below ActivationDragDistance (+0x2C) the count-based choice 0x00422544, else lower_bound of the drag length over the criteria (back() when past the end); -1 while disabled",
+        "verified": "verify_tu mac/cr11b src/unk/O00421744.cpp src/Code/GameEngine/Source/GameLogic/AI/AIGroup.cpp --base 902fbfff6 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "O00421744.cpp 0x004233F5 MATCH through the placeholder rename (the overlay changes no verdict; it records the real name)",
+      "after": "O00421744.cpp 0x004233F5 MATCH under the real name"
+    },
+    {
+      "id": "formationassistant-getvalidobjectlist-types",
+      "rva": "0x00423A75",
+      "op": "add_name",
+      "name": "?getValidObjectList@FormationAssistant@@QAE_NPBV?$list@PAVObject@@V?$allocator@PAVObject@@@_STL@@@_STL@@PAVPlayer@@PAV?$list@PAVObject@@V?$FreelistAllocator@PAVObject@@@@@3@@Z",
+      "change": "add accepted name: FormationAssistant.cpp's real name and types for the row the ledger spells with a placeholder",
+      "pin": {
+        "size": 119,
+        "role": "owned",
+        "name": "?getValidObjectList@FormationAssistant@@QAE_NPAVRva001EB130Holder@@PAVPlayer@@0@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "AIGroup::groupMoveToPosition 0x00372571 passes &m_memberList (a plain list<Object *>) and its pooled list<Object *, FreelistAllocator> (constructor 0x001EB984, Object * pool 0x00DB8FEC); the output is cleared through the pooled clear 0x001EB130 and filled with the pooled push_back 0x001EC03C; the ledger spelled both lists with one placeholder",
+        "verified": "verify_tu mac/cr11b src/unk/O00421744.cpp src/Code/GameEngine/Source/GameLogic/AI/AIGroup.cpp --base 902fbfff6 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "O00421744.cpp 0x00423A75 MATCH through the placeholder rename (the overlay changes no verdict; it records the real name)",
+      "after": "O00421744.cpp 0x00423A75 MATCH under the real name"
+    },
+    {
+      "id": "formationassistant-getvalidselectedobjects-types",
+      "rva": "0x00423AEC",
+      "op": "add_name",
+      "name": "?getValidSelectedObjectsForPlayer@FormationAssistant@@QAE_NPAVPlayer@@PAV?$list@W4ObjectID@@V?$FreelistAllocator@W4ObjectID@@@@@_STL@@@Z",
+      "change": "add accepted name: FormationAssistant.cpp's real name and types for the row the ledger spells with a placeholder",
+      "pin": {
+        "size": 147,
+        "role": "owned",
+        "name": "?getValidSelectedObjectsForPlayer@FormationAssistant@@QAE_NPAVPlayer@@PAVRva0029FB3BMember@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the output is InGameUI's pooled ObjectID list (constructor 0x0029FB3B, clear 0x0026549E, push_back 0x002A1B6F of the object's +0x74 ID); WorldBuilder names the function",
+        "verified": "verify_tu mac/cr11b src/unk/O00421744.cpp src/Code/GameEngine/Source/GameLogic/AI/AIGroup.cpp --base 902fbfff6 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "O00421744.cpp 0x00423AEC MATCH through the placeholder rename (the overlay changes no verdict; it records the real name)",
+      "after": "O00421744.cpp 0x00423AEC MATCH under the real name"
+    },
+    {
+      "id": "formationassistant-templaterow-ctor",
+      "rva": "0x00424CB6",
+      "op": "add_name",
+      "name": "??0FormationTemplateRow@@QAE@I@Z",
+      "change": "add accepted name: FormationAssistant.cpp's real name and types for the row the ledger spells with a placeholder",
+      "pin": {
+        "size": 33,
+        "role": "owned",
+        "name": "??0LightSubPoint@@QAE@I@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the formation template row (0x18): its vector of cells sized to the column count (0x0042499E) and an empty filter vector at +0x0C; the template constructor 0x004257AD builds its rows from one; the ledger's LightSubPoint is the neighbouring LightPointSystem unit's name",
+        "verified": "verify_tu mac/cr11b src/unk/O00421744.cpp src/Code/GameEngine/Source/GameLogic/AI/AIGroup.cpp --base 902fbfff6 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "O00421744.cpp 0x00424CB6 MISNAMED",
+      "after": "O00421744.cpp 0x00424CB6 MATCH"
+    },
+    {
+      "id": "formationassistant-init",
+      "rva": "0x00424DDE",
+      "op": "add_name",
+      "name": "?init@FormationAssistant@@UAEXXZ",
+      "change": "add accepted name: FormationAssistant.cpp's real name and types for the row the ledger spells with a placeholder",
+      "pin": {
+        "size": 153,
+        "role": "owned",
+        "name": "?init@Rva00425CE2@@UAEXXZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "FormationAssistant vftable 0x00C3BEE0 slot 1 (SubsystemInterface::init): while enabled, loads Data\\INI\\FormationAssistant.ini and sorts the selection criteria by drag length",
+        "verified": "verify_tu mac/cr11b src/unk/O00421744.cpp src/Code/GameEngine/Source/GameLogic/AI/AIGroup.cpp --base 902fbfff6 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "O00421744.cpp 0x00424DDE MATCH through the placeholder rename (the overlay changes no verdict; it records the real name)",
+      "after": "O00421744.cpp 0x00424DDE MATCH under the real name"
+    },
+    {
+      "id": "formationassistant-template-dtor",
+      "rva": "0x00425801",
+      "op": "add_name",
+      "name": "??1FormationTemplate@@QAE@XZ",
+      "change": "add accepted name: the destructor of FormationAssistant.cpp's formation template, which the ledger names after the neighbouring LightPointSystem unit",
+      "pin": {
+        "size": 5,
+        "role": "thunk",
+        "name": "??1LightPoint@@QAE@XZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the formation template's destructor: a jump to vector<FormationTemplateRow>'s destructor 0x00425717 (its only member with one); the deleter 0x00425B75 calls it before operator delete. The ledger's LightPoint is the neighbouring LightPointSystem unit's name; the template (0x10: rows vector +0x00, name key +0x0C, constructor 0x004257AD) is built by parseFormationTemplate 0x00425842 and kept in the deque at VA 0x00E03174",
+        "verified": "verify_tu mac/cr11b src/unk/O00421744.cpp src/Code/GameEngine/Source/GameLogic/AI/AIGroup.cpp --base 902fbfff6 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "O00421744.cpp 0x00425B75 WRONG_REFERENCE (its call to the destructor thunk 0x00425801 has no accepted name)",
+      "after": "O00421744.cpp 0x00425B75 MATCH"
+    },
+    {
+      "id": "formationassistant-deletetemplate",
+      "rva": "0x00425B75",
+      "op": "add_name",
+      "name": "??RDeleteFormationTemplate@@QBEXPAVFormationTemplate@@@Z",
+      "change": "add accepted name: FormationAssistant.cpp's real name and types for the row the ledger spells with a placeholder",
+      "pin": {
+        "size": 27,
+        "role": "owned",
+        "name": "?Rva00425B75Delete@@YGXPAVLightPoint@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the functor the destructor 0x00425CE2 passes to for_each 0x00425CBE over the template deque: deletes the template (destructor thunk 0x00425801, operator delete); thiscall with an unused this (ret 4)",
+        "verified": "verify_tu mac/cr11b src/unk/O00421744.cpp src/Code/GameEngine/Source/GameLogic/AI/AIGroup.cpp --base 902fbfff6 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "O00421744.cpp 0x00425B75 MATCH through the placeholder rename (the overlay changes no verdict; it records the real name)",
+      "after": "O00421744.cpp 0x00425B75 MATCH under the real name"
     }
   ]
 }
