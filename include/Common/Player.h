@@ -50,6 +50,8 @@
 #include "Common/BitFlags.h"
 #include "Common/StlMap.h"
 #include "Common/Energy.h"
+#include "Common/MissionStats.h"
+#include "Common/LightPointSystem.h"
 #include "Common/UpgradeMaskType.h"
 
 class Coord3D;
@@ -107,6 +109,7 @@ enum UpgradeStatusType;
 typedef _STL::hash_map<Int, Relationship, rts::hash<Int>, _STL::equal_to<Int> > PlayerRelationHash;
 class PlayerRelationMap : public Snapshot
 {
+	friend class Player;						// ~Player deletes it through the protected destructor
 public:
 	PlayerRelationMap();						// 0x002AF6F7
 protected:
@@ -138,6 +141,17 @@ struct ProductionCostModifier
 	_STL::vector<Real> m_changes;		// +0x04
 	ObjectID m_objectID;			// +0x10
 	Bool m_appliesToAll;			// +0x14
+};
+
+// The 36-byte records of the vector at Player +0x3B0 (their copy constructor builds the name, the word, the
+// two vectors and the last word in this order); what they describe is not evidenced.
+struct PlayerVectorRecord
+{
+	AsciiString m_name;				// +0x00
+	UnsignedInt m_unk0x4;				// +0x04
+	_STL::vector<UnsignedInt> m_unk0x8;		// +0x08
+	_STL::vector<AsciiString> m_unk0x14;		// +0x14
+	UnsignedInt m_unk0x20;				// +0x20
 };
 
 struct SpecialPowerReadyTimerType
@@ -402,16 +416,16 @@ public:
 	UpgradeMaskType m_upgradesInProgress;	// +0xBC constructed by 0x001EAE6F; addUpgrade 0x002AE329 sets the template's bit for UPGRADE_STATUS_IN_PRODUCTION
 	UpgradeMaskType m_upgradesCompleted;	// +0x13C constructed by 0x001EAE6F; addUpgrade 0x002AE329 moves the bit here on UPGRADE_STATUS_COMPLETE (Zero Hour's two members)
 	Energy m_energy;			// +0x1BC the ctor 0x002B0F3C builds it inline at 0x002B0FD9 (table 0x00BFDC48, three zeroed words, then an EH state: it has a destructor); ScriptConditions 0x003E417D takes its address
-	unsigned char m_unk0x1CC[0xAC];		// +0x1CC ctor 0x004F599E
+	MissionStats m_missionStats;		// +0x1CC
 	BuildListInfo *m_buildList;		// +0x278
 	Int m_handicapPercent;				// +0x27C the slot's handicap, a negative percentage (initObject grants the HandicapPercent modifier for its magnitude)
 	Int m_color;				// +0x280
 	Int m_playerNightColor;			// +0x284
-	unsigned char m_unk0x288[0xC];		// +0x288 _STL::map<unsigned char, int> (ctor 0x0033C432)
-	unsigned char m_unk0x294[0x14];		// +0x294 _STL::hash_map<int, ?> (ctor 0x001FEAB2)
-	unsigned char m_unk0x2A8[0x14];		// +0x2A8 _STL::hash_map<int, ?> (ctor 0x001FEAB2)
-	unsigned char m_unk0x2BC[0x14];		// +0x2BC _STL::hash_map<int, ?> (ctor 0x002AF625)
-	_STL::map<Int, Int> m_intValuesByNameKey;	// +0x2D0 The player looks up integer values here by the key of an AsciiString.
+	_STL::map<UnsignedByte, UnsignedInt> m_unk0x288;		// +0x288
+	_STL::hash_map<Int, UnsignedInt> m_unk0x294;		// +0x294
+	_STL::hash_map<Int, UnsignedInt> m_unk0x2A8;		// +0x2A8
+	PlayerRelationHash m_unk0x2BC;		// +0x2BC (the instantiation PlayerRelationMap builds at +0x4)
+	_STL::map<NameKeyType, Int> m_intValuesByNameKey;	// +0x2D0 The player looks up integer values here by the key of an AsciiString.
 	AIPlayer *m_ai;				// +0x2DC
 	Int m_mpStartIndex;			// +0x2E0
 	ResourceGatheringManager *m_resourceGatheringManager;	// +0x2E4
@@ -421,9 +435,7 @@ public:
 	_STL::vector<ScienceType> m_sciencesDisabled;	// +0x2FC
 	_STL::vector<ScienceType> m_sciencesHidden;	// +0x308
 	Real m_scavengerBountyPercent;	// +0x314 ScavengerSpecialPower sets this percentage and clears it while the power is paused.
-	Int m_unk0x318;						// +0x318
-	Int m_lightPoints;					// +0x31C getLightPoints 0x002A9ED2
-	unsigned char m_unk0x320[0xC];		// +0x320 ctor 0x002AC340, virtual dtor 0x002AC366
+	LightPointSystem m_lightPointSystem;	// +0x318 getLightPoints reads its +0x4
 	// Pooled, like ObjectIDList: _M_create_node 0x002AC04E takes its cell from the TeamPrototype * pool.
 	PlayerTeamList m_playerTeamPrototypes;	// +0x32C (the dtor clears it)
 	PlayerRelationMap *m_playerRelations;	// +0x330 getRelationship(const Player *) 0x002AC3E0 looks players up here; the dtor deletes it
@@ -442,7 +454,7 @@ public:
 	Int m_visionSpiedBy[20];	// +0x358 Generals' reference count per player (setUnitsVisionSpied 0x002ABA3D walks 20 counters)
 	UnsignedInt m_visionSpiedMask;	// +0x3A8 rebuilt from the counters by setUnitsVisionSpied; read by 0x002AA21C
 	Int m_livingWorldPlayerID;		// +0x3AC -1 in the ctor; ScaleMoney 0x002A9E36 passes it to TheLivingWorldLogic->findPlayer, PlayerList 0x002A7A6F looks players up by it
-	unsigned char m_unk0x3B0[0xC];		// +0x3B0 a vector
+	_STL::vector<PlayerVectorRecord> m_unk0x3B0;		// +0x3B0
 	ScoreKeeper m_scoreKeeper;		// +0x3BC
 	_STL::list<ProductionCostModifier *> m_productionCostModifiers;	// +0x6F4 getProductionCostChangeBasedOnTemplate 0x002ACD6B walks it
 	// SpellRechargeModifierUpgrade's player state: upgradeImplementation 0x004B5F9F counts up

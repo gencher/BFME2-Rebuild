@@ -224,6 +224,7 @@ typedef char TeamRelationsOffset[(offsetof(Team, m_teamRelations) == 0x118) ? 1 
 typedef _STL::hash_map<UnsignedInt, Relationship, rts::hash<UnsignedInt>, _STL::equal_to<UnsignedInt> > TeamRelationHash;
 class TeamRelationMap : public Snapshot
 {
+	friend class Player;						// ~Player deletes it through the protected destructor
 public:
 	TeamRelationMap();							// 0x003A3959
 protected:
@@ -366,6 +367,7 @@ public:
 	TeamPrototype(TeamFactory *factory, const AsciiString &ownerName, const AsciiString &name,
 		Player *owningPlayer, Bool isSingleton, Dict *dict, Int id);	// 0x003A3299
 	friend class TeamFactory;			// TeamFactory::clear 0x003A2F4C deletes the prototypes through the protected destructor
+	void friend_setOwningPlayer(Player *owner) { m_owningPlayer = owner; }	// Zero Hour's; Player's destructor clears it inline
 protected:
 	virtual ~TeamPrototype();			// 0x003A33CD
 

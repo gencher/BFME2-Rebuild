@@ -711,7 +711,7 @@ void GameEngine::init(Int argc, char *argv[])
 		initSubsystem(TheStancesStore, "TheStancesStore", new StancesStore, NULL);
 		initSubsystem(TheFormationAssistant, "TheFormationAssistant", new FormationAssistant, NULL);
 		initSubsystem(TheAiOrdersManager, "TheAiOrdersManager", new AiOrdersManager, NULL);
-		initSubsystem(TheLightPointSystem, "TheLightPointSystem", new LightPointSystem, &xferCRC);
+		initSubsystem(TheLightPointSystem, "TheLightPointSystem", new LightPointLevelStore, &xferCRC);
 		initSubsystem(TheExperienceLevelSystem, "TheExperienceLevelSystem", new ExperienceLevelStore, &xferCRC);
 		initSubsystem(TheDelayedExperienceLevelGrantSystem, "TheDelayedExperienceLevelGrantSystem", new DelayedExperienceLevelGrantSystem, NULL);
 		initSubsystem(g_bfmeAptWindowManager, "TheAptPlayer", createAptPlayer(), NULL);

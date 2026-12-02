@@ -75,6 +75,7 @@ typedef char SciencePurchasePointTrackerPoints[(offsetof(SciencePurchasePointTra
 class ScienceQueryInterface
 {
 public:
+	~ScienceQueryInterface() {}	// non-virtual: Player's constructor unwinds through its out-of-line copy (a shared empty body)
 	virtual Bool queryHasScience(ScienceType science) const = 0;			// slot 0
 	virtual Int queryPurchasePoints() const = 0;							// slot 1
 	virtual void queryScienceHidden(ScienceType science, Bool *hidden) const = 0;	// slot 2
