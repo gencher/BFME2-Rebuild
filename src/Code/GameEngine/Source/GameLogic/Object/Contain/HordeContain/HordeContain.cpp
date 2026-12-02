@@ -270,6 +270,12 @@ UnsignedInt HordeContain::rva00468F7E()
 }
 
 // FUNCTION: BFME2 0x00468F9F size=21 name=?bfmeGoBIC@@YGHPAVBfmeSubBIC@@@Z evidence=N:ledger tier=A
+Int __stdcall bfmeGoBIC(BfmeSubBIC *sub)
+{
+	if (sub == NULL)
+		return -1;
+	return sub->bfmeAskBIC();
+}
 
 // FUNCTION: BFME2 0x00468FB4 size=40 name=?rva00468FB4@Rva00468FB4@@QAEXPAVXfer@@@Z evidence=?:placeholder tier=A
 // The record old saves (before version 3) keep per banner carrier.
