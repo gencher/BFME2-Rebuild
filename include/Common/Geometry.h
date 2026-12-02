@@ -66,6 +66,9 @@ class GeometryInfo
 {
 public:
 	Real getMaxHeightAbovePosition() const;				// 0x006BD7C0
+	// The point of this geometry nearest the caller's position (in the object's local space) for a bone label
+	// and preference; Object::getWorldspaceBestContactPoint transforms the result.
+	Bool getBestContactPoint(Coord3D *pointOut, const Coord3D *callerPos, const char *label, Int preference, Int seed, Bool skipCollideTest) const;
 	// 0x006BEB00 (map ?bfmeOneCNG@GeometryInfo@@QAEXPAX@Z; Object::setGeometryInfoZ 0x0028ABFC passes the new height as a float): Zero Hour's name.
 	void setMaxHeightAbovePosition(Real z);
 	// 0x006BE160: whether the default shadow texture is the plural "shadows" (ThingTemplate::validate 0x0033B4CD).

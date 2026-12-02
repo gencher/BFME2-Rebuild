@@ -31,6 +31,7 @@
 #include "GameLogic/Weapon.h"
 #include "Common/Coord2D.h"
 #include "GameLogic/Module/BodyModule.h"
+#include "GameLogic/DockingDesyncLog.h"
 #include "Common/Team.h"
 #include "Common/PlayerList.h"
 
@@ -1594,7 +1595,7 @@ Bool Object::isSelectable() const
 		return false;
 	Bool selectable = m_isSelectable;
 	const CommandButton *command = TheInGameUI->getGUICommand();
-	if (command && (int)command->getCommandType() == 0x18 && getTemplate()->isKindOf(KINDOF_WALK_ON_TOP_OF_WALL))
+	if (command && command->getCommandType() == 0x18 && getTemplate()->isKindOf(KINDOF_WALK_ON_TOP_OF_WALL))
 		selectable = true;
 	return selectable;
 }
@@ -2366,6 +2367,45 @@ void Object::checkDisabledStatus()
 // FUNCTION: BFME2 0x00290496 size=70 name=?rva00290496@Object@@QAEXPAVPlayer@@@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002904DC size=636 name=?getWorldspaceBestContactPoint@Object@@QBE_NPAVCoord3D@@PBU2@PBDHH_N@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+Bool Object::getWorldspaceBestContactPoint(Coord3D *pointOut, const Coord3D *callerPos, const char *label, Int preference, Int seed, Bool skipCollideTest) const
+{
+	if (g_bfmeDockingTraceActive && theLogicRandomLogFile)
+	{
+		const char *skipCollideTestString = skipCollideTest ? "TRUE" : "FALSE";
+		ObjectID id = getID();
+		const ThingTemplate *thingTemplate = getTemplate();
+		theLogicRandomLogFile->addLine("      Object::getWorldspaceBestContactPoint() BEGIN: Object %s(%d), callerPos=%g,%g,%g, pref=%d, seed=%d, skipCollideTest=%s",
+			thingTemplate->getName().str(), id, callerPos->x, callerPos->y, callerPos->z, preference, seed, skipCollideTestString);
+	}
+
+	Vector3 localCaller;
+	localCaller.X = callerPos->x;
+	localCaller.Y = callerPos->y;
+	localCaller.Z = callerPos->z;
+	Matrix3D inverse;
+	getTransformMatrix()->Get_Orthogonal_Inverse(inverse);
+	inverse.mulVector3(localCaller);
+
+	Coord3D localPoint;
+	if (!m_geometryInfo.getBestContactPoint(&localPoint, (const Coord3D *)&localCaller, label, preference, seed, skipCollideTest))
+	{
+		if (g_bfmeDockingTraceActive && theLogicRandomLogFile)
+			theLogicRandomLogFile->addLine("Geometry.getBestContactPoint failed, return FALSE");
+		return false;
+	}
+
+	BodyModuleInterface *body = getBodyModule();
+	if (body && body->getDamageState() == BODY_RUBBLE)
+		localPoint.z = m_geometryInfo.getMaxHeightAbovePosition();
+
+	Vector3 world;
+	getTransformMatrix()->mulVector3(Vector3(localPoint.x, localPoint.y, localPoint.z), world);
+	pointOut->set(world.X, world.Y, world.Z);
+
+	if (g_bfmeDockingTraceActive && theLogicRandomLogFile)
+		theLogicRandomLogFile->addLine("Geometry.getBestContactPoint succeeded, pointOut=%g,%g,%g, return TRUE", pointOut->x, pointOut->y, pointOut->z);
+	return true;
+}
 
 // FUNCTION: BFME2 0x00290758 size=73 name=?rva00290758@Object@@QAEXHH@Z evidence=?:placeholder tier=A
 void Object::rva00290758(Int maxBoxes, Int boxes)
