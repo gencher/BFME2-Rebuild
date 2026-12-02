@@ -132,6 +132,7 @@ protected:
 	virtual void xfer(Xfer *xfer);								// 0x0033FF76
 	virtual Bool computePath();									// slot 17, 0x003441F7
 	Bool getAdjustsDestination() const;					// 0x00344138
+	void setAdjustsDestination(Bool b) { m_adjustDestinations = b; }
 	void forceRepath();									// 0x0034002A: marks the path goal unknown and the timestamp stale
 
 	Coord3D m_goalPosition;									// +0x20

@@ -650,6 +650,7 @@ public:
 	void setModelConditionFlagsForHorde(const int *flags);
 	void replaceModelConditionFlagsForHorde(const int *flags, Bool forceDrawableUpdate);
 	Bool rva0028C264(Int *out, Int value);					// 0x0028C264
+	Bool canCrushVictimNow();
 	Object *rva002931F5(Bool checkProducer);					// 0x002931F5
 	Real rva002615E3(const Coord3D *pos);				// 0x002615E3 (map: placeholder owner Rva000CBA20): squared distance in x and y from the position (+0x38) to pos
 	CanAttackResult getAbleToUseWeaponAgainstTarget(AbleToAttackType t, const Object *victim, const Coord3D *pos, CommandSourceType cmdSource) const;	// 0x0028AF2B

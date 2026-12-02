@@ -998,8 +998,12 @@ public:
 
 protected:
 	virtual Bool computePath();								// slot 17, 0x00345BCF
+	Real getOwnerSpeed() const;								// 0x00340E5E: the owner's current locomotor speed
 	virtual const char *GetSnapshotName() const;			// 0x00340D6A
 	virtual void xfer(Xfer *xfer);							// 0x00340D70: version 3; Int +0x4C, Bool +0x54/+0x55/+0x56, (v2) Int +0x50, the command source +0x58, the sub-machine +0x5C, Real +0x60, Bool +0x64, (v3) Bool +0x57
+
+private:
+	Bool canMoveToNextFormationPathPoint();					// 0x00349E74
 };
 // SIZE 0x68
 
@@ -1464,6 +1468,21 @@ public:
 
 protected:
 	virtual const char *GetSnapshotName() const;			// 0x00340C27
+
+private:
+	StateReturnType updateInternal();
+
+protected:
+	State *m_fireState;										// +0x4C: the fire-weapon state it runs in place (onEnter, update, onExit)
+	StateReturnType m_fireStatus;							// +0x50, the ctor stores STATE_SUCCESS
+	UnsignedInt m_unk0x54;									// +0x54
+	Coord3D m_unk0x58;										// +0x58
+	UnsignedInt m_unk0x64;									// +0x64
+	UnsignedInt m_unk0x68;									// +0x68
+	UnsignedInt m_retryFrame;								// +0x6C: updateInternal retries until this frame
+	Bool m_retryPending;									// +0x70
+	Bool m_unk0x71;											// +0x71: the longer (5 s) retry
+	Int m_unk0x74;											// +0x74: the ctor's Int argument
 };
 
 // Built on AIMoveAndTightenState's named ctor 0x0034286E, like the move-away states.
