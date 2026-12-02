@@ -6594,6 +6594,25 @@
       },
       "before": "0x00723230, 0x007235F0 WRONG_REFERENCE",
       "after": "0x00723230, 0x007235F0 MATCH"
+    },
+    {
+      "id": "scriptengine-keyedbyteflag-construct",
+      "rva": "0x002058E3",
+      "op": "add_name",
+      "name": "??$_Construct@U?$pair@$$CBVAsciiString@@E@_STL@@U12@@_STL@@YAXPAU?$pair@$$CBVAsciiString@@E@0@ABU10@@Z",
+      "change": "add accepted name: the ledger stand-in TreeHintPayload00207343 is unsigned char; this row is _Construct<pair<const AsciiString, unsigned char>>, the node construct of ScriptEngine's keyed byte flag map",
+      "pin": {
+        "size": 45,
+        "role": "comdat",
+        "name": "??$_Construct@U?$pair@$$CBVAsciiString@@UTreeHintPayload00207343@@@_STL@@U12@@_STL@@YAXPAU?$pair@$$CBVAsciiString@@UTreeHintPayload00207343@@@0@ABU10@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the keyed byte map's _M_create_node 0x00206C76 (reached from map::insert 0x00207ECC, insert_unique 0x00207A04 and _M_insert 0x00207343) calls 0x002058E3; xfer 0x0020A859 saves the map as a count, then name and one byte per entry, and rva00209811 0x00209811 stores an unsigned char. Without the name the judge pairs the compiled construct with the unrelated 45-byte placeholder 0x002056DC (_Construct of the map-reveal record) and then finds the walk from 0x00209811 binding it to 0x002058E3.",
+        "verified": "verify_tu mac/se2 <ScriptEngine.h includers> --base f987020fb --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "ScriptEngine.cpp 0x00209811 WRONG_REFERENCE (inconsistent relocation binding for _Construct)",
+      "after": "ScriptEngine.cpp 0x00209811 MATCH"
     }
   ]
 }
