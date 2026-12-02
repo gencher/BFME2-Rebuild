@@ -131,6 +131,20 @@ Real Thing::getHeightAboveTerrainOrWater() const
 }
 
 // FUNCTION: BFME2 0x0030A528 size=746 name=?convertBonePosToWorldPos@Thing@@QBEXPBVCoord3D@@PBVMatrix3D@@PAU2@PAV3@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+void Thing::convertBonePosToWorldPos(const Coord3D *bonePos, const Matrix3D *boneTransform, Coord3D *worldPos, Matrix3D *worldTransform) const
+{
+	if (worldTransform)
+	{
+		worldTransform->mul(m_transform, *boneTransform);
+	}
+	if (worldPos)
+	{
+		Vector3 vector;
+		vector.Set(bonePos->x, bonePos->y, bonePos->z);
+		Matrix3D::Transform_Vector(m_transform, vector, &vector);
+		*worldPos = *(const Coord3D *)&vector;
+	}
+}
 
 // FUNCTION: BFME2 0x0030A812 size=191 name=?transformPoint@Thing@@QAEXPBVCoord3D@@PAU2@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
