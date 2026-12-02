@@ -101,6 +101,10 @@
 #include "GameLogic/SkirmishAI/SkirmishAIManager.h"
 #include "GameNetwork/Network.h"
 #include "GameLogic/TimingLog.h"
+#include "GameLogic/LivingWorldBattle.h"
+#include "GameLogic/LivingWorldRegionManager.h"
+#include "GameClient/LivingWorld.h"
+#include "Draft/LivingWorldManager.h"
 #include "Common/CreateMask.h"
 #include "WWMath/Matrix3D.h"
 #include "GameClient/Display.h"
@@ -300,8 +304,74 @@ void GameLogic::CallPlayerGiveMoney(Int fromPlayerIndex, Int toPlayerIndex, Int 
 
 
 // FUNCTION: BFME2 0x0023D884 size=144 name=?GetLivingWorldTacticalVictor@GameLogic@@QAEPAURva003F468DParticipant@@XZ evidence=N:ledger tier=A
+LivingWorldPlayer *GameLogic::GetLivingWorldTacticalVictor()
+{
+	LivingWorldBattle *battle = TheLivingWorldLogic->m_regionManager->rva0020E6B7();
+	if (!battle)
+		return NULL;
+	for (Int side = 0; side < battle->getNumSides(); ++side)
+	{
+		Int count = battle->rva003F4DAE(side);
+		for (Int i = 0; i < count; ++i)
+		{
+			LivingWorldPlayer *lwPlayer = battle->rva003F468D(side, i);
+			Player *player = ThePlayerList->Rva002A7A6F(lwPlayer->getID());
+			if (player && TheVictoryConditions->hasAchievedVictory(player))
+				return lwPlayer;
+		}
+	}
+	return NULL;
+}
+
 
 // FUNCTION: BFME2 0x0023D914 size=309 name=?LivingWorldTacticalBattleComplete@GameLogic@@QAEXXZ evidence=N:ledger tier=A
+void GameLogic::LivingWorldTacticalBattleComplete()
+{
+	m_armySummarySystem.Save(m_objList);
+	LivingWorldBattle *battle = TheLivingWorldLogic->m_regionManager->rva0020E6B7();
+	Int mask = 0xFFFFF;
+	while (mask)
+	{
+		Player *player = ThePlayerList->getEachPlayerFromMask(mask);
+		if (!player)
+			continue;
+		player->accumulateRTSBattleStatsIntoLivingWorldScoreKeeper();
+		ScoreKeeper *scoreKeeper = player->getScoreKeeper();
+		if (!battle || !scoreKeeper)
+			continue;
+		Int livingWorldPlayerID = player->m_livingWorldPlayerID;
+		LivingWorldPlayer *lwPlayer = TheLivingWorldLogic->findPlayer(livingWorldPlayerID, NULL);
+		if (!lwPlayer)
+			continue;
+		Int side = battle->getSideForPlayer(lwPlayer);
+		if (side == -1)
+			continue;
+		Int index = battle->findPlayerOnSide(side, lwPlayer);
+		if (index == -1)
+			continue;
+		battle->rva003F470E(side, index, scoreKeeper);
+	}
+
+	LivingWorldPlayer *victor = GetLivingWorldTacticalVictor();
+	m_unk0x1B0 = victor ? victor->getID() : -1;
+	if (battle && victor)
+		battle->setWinningSide(battle->getSideForPlayer(victor));
+
+	if (TheLivingWorldManager->rva00210DC9() && !TheLivingWorld->isActive())
+	{
+		GameLogic *logic = TheGameLogic;
+		if (logic->isWarOfTheRingGame())
+			logic->sendEndSessionMsg();
+		else
+			TheLivingWorldManager->rva00211FA8();
+	}
+	else
+	{
+		clearGameData(TRUE, FALSE);
+		TransitionFromLivingWorldTacticalBattle();
+	}
+}
+
 
 // FUNCTION: BFME2 0x0023DA4E size=43 name=?rva0023DA4E@GameLogic@@QAEXXZ evidence=?:placeholder tier=A
 void GameLogic::rva0023DA4E()

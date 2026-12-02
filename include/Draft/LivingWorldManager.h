@@ -33,6 +33,7 @@ public:
 	virtual void xfer(Xfer *xfer);				// Snapshot slot 3
 
 	bool rva00210DC9();
+	void rva00211FA8();	// 0x00211FA8 (GameLogic::LivingWorldTacticalBattleComplete outside a War of the Ring game)
 	void attachLogic(LivingWorldLogic *logic);		// stores the logic and joins its LivingWorldObserver list
 	void removeBeacon(int id);
 	void CreateBeaconObject(Int id, const Coord2D *position, Int type);	// 0x00213171 (LivingWorldLogic::loadCampaignState passes type 2 for a movie beacon)

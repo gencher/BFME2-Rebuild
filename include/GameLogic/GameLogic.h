@@ -54,6 +54,7 @@ class CommandButton;
 class GameInfo;
 class PolygonTrigger;
 class Rva0023E928;
+class LivingWorldPlayer;
 struct CreateMask;
 enum GameDifficulty;
 struct Region3D;
@@ -200,6 +201,8 @@ public:
 	void clearGameData(Bool showScoreScreen, Bool unknown);	// 0x00376E92
 	void CallPlayerGiveMoney(Int fromPlayerIndex, Int toPlayerIndex, Int amount);	// 0x0023D793
 	void LivingWorldTacticalBattleComplete();	// 0x0023D914
+	LivingWorldPlayer *GetLivingWorldTacticalVictor();	// 0x0023D884: the battle's first player whose RTS player has won
+	void sendEndSessionMsg();	// 0x0023D29F (WorldBuilder's name)
 	void setMissionName(const AsciiString &name);	// 0x0023DC8E: kept unless empty or GlobalData +0x9AD is set
 	// 0x0023DCCE (placeholder row): inline in retail (a COMDAT in GameLogic's unit, expanded by its caller 0x002423E3;
 	// defined in GameLogic.cpp until GameLogic.h can include GlobalData.h); LinearCampaign's mission start and LivingWorldLogic 0x002B36F3 call it on TheGameLogic.

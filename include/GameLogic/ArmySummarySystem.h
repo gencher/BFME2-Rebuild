@@ -20,12 +20,14 @@
 #include "Common/Vector.h"
 
 class Xfer;
+class Object;
 
 class ArmySummarySystem : public Snapshot
 {
 public:
 	ArmySummarySystem();				// 0x0040E039
 	virtual ~ArmySummarySystem();			// 0x0040DB52; deleting 0x0040E09B
+	void Save(Object *firstObject);	// 0x0040F19D (GameLogic::LivingWorldTacticalBattleComplete passes the object list)
 
 protected:
 	virtual void loadPostProcess() {}		// slot 1, the shared empty body 0x000B3FD0
