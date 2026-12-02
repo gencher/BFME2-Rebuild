@@ -34,6 +34,7 @@ extern Int g_lobbyRoom6ID;
 extern Int g_lobbyRoom1IDAlt;
 Int GetAdditionalDisconnectsFromUserFile(Int profileID);	// 0x00384A00
 Int sumOnlineMiscPrefs(Int profileID);	// 0x0038470E
+void accumulateOnlineMiscPrefs(PSPlayerStats *stats);
 
 // The GameSpy info singleton (retail VA 0x00E02320).
 GameSpyInfo *TheGameSpyInfo = NULL;
@@ -521,6 +522,39 @@ Int GetAdditionalDisconnectsFromUserFile(Int profileID)
 
 
 // FUNCTION: BFME2 0x00384A62 size=887 name=?accumulateOnlineMiscPrefs@@YAXPAUOnlineMiscProfileStats@@@Z evidence=N:ledger tier=A
+void accumulateOnlineMiscPrefs(PSPlayerStats *stats)
+{
+	if (!stats)
+		return;
+	if (stats->id == 0)
+		return;
+
+	if (TheGameSpyInfo->getAdditionalDisconnects() > 0)
+	{
+		if (sumOnlineMiscPrefs(stats->id) == 0)
+			TheGameSpyInfo->clearAdditionalDisconnects();
+	}
+	if (TheGameSpyInfo->getAdditionalDisconnects() < 1)
+		return;
+
+	UserPreferences prefs;
+	AsciiString path;
+	path.format("%s\\MiscPref%d.ini", "Online Files", stats->id);
+	prefs.load(path);
+
+	if (prefs.find("0") != prefs.end())
+		stats->desyncs += abs(Msvcr71::atoi(prefs.find("0")->second.str()));
+	if (prefs.find("1") != prefs.end())
+		stats->desyncs += abs(Msvcr71::atoi(prefs.find("1")->second.str()));
+	if (prefs.find("2") != prefs.end())
+		stats->desyncs += abs(Msvcr71::atoi(prefs.find("2")->second.str()));
+	if (prefs.find("3") != prefs.end())
+		stats->discons += abs(Msvcr71::atoi(prefs.find("3")->second.str()));
+	if (prefs.find("4") != prefs.end())
+		stats->discons += abs(Msvcr71::atoi(prefs.find("4")->second.str()));
+	if (prefs.find("5") != prefs.end())
+		stats->discons += abs(Msvcr71::atoi(prefs.find("5")->second.str()));
+}
 
 // FUNCTION: BFME2 0x00384E77 size=18 name=?rva00384E77@Rva00384E77IntIntMap@@QAEAAV1@ABV1@@Z evidence=?:placeholder tier=A
 
