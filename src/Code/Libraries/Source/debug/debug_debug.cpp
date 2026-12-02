@@ -801,6 +801,110 @@ void Debug::StartOutput(DebugIOInterface::StringType type, const char *fmt, ...)
 }
 
 // FUNCTION: BFME2 0x00039B70 size=675 name=?AddOutput@Debug@@EAEXPBDI@Z evidence=N:ledger tier=A
+void Debug::AddOutput(const char *str, unsigned remainingLen)
+{
+	// bail out if no valid destination type
+	// (valid, can happen if hitting a disabled log for the first time)
+	if (curType == DebugIOInterface::MAX)
+		return;
+
+	while (remainingLen)
+	{
+		// if we're doing timestamps we have to split at each '\n'
+		unsigned len;
+		if (timeStamp)
+		{
+			// add timestamp now?
+			if (ioBuffer[curType].lastWasCR)
+			{
+				SYSTEMTIME systime;
+				GetLocalTime(&systime);
+
+				char ts[40];
+				wsprintf(ts, "[%02i:%02i.%02i.%03i] ", systime.wHour, systime.wMinute,
+					systime.wSecond, systime.wMilliseconds);
+
+				unsigned tsLen = strlen(ts);
+				memcpy(ioBuffer[curType].buffer + ioBuffer[curType].used, ts, tsLen + 1);
+				ioBuffer[curType].used += tsLen;
+			}
+
+			// search for next '\n'
+			const char *p = str;
+			const char *end = str + remainingLen;
+			if (p != end)
+			{
+				do
+				{
+					if (*p == '\n')
+					{
+						++p;
+						break;
+					}
+					++p;
+				} while (p != end);
+			}
+			len = p - str;
+		}
+		else
+			len = remainingLen;
+
+		// every '\n' gains a CR when stored
+		unsigned newlines = 0;
+		for (unsigned i = 0; i < len; ++i)
+			if (str[i] == '\n')
+				++newlines;
+
+		if (ioBuffer[curType].used + newlines + len + 64 >= ioBuffer[curType].alloc)
+		{
+			// no, must grow buffer
+			ioBuffer[curType].alloc += newlines + len + 1024;
+			ioBuffer[curType].buffer = (char *)
+				DebugReAllocMemory(ioBuffer[curType].buffer, ioBuffer[curType].alloc);
+		}
+
+		if (newlines)
+		{
+			// expand LF to CRLF while storing (with NUL)
+			const char *src = str;
+			char *dst = ioBuffer[curType].buffer + ioBuffer[curType].used;
+			if (len > 0)
+			{
+				unsigned n = len;
+				do
+				{
+					*dst++ = *src++;
+					if (dst[-1] == '\n')
+					{
+						dst[-1] = '\r';
+						*dst++ = '\n';
+					}
+				} while (--n);
+			}
+			*dst = 0;
+			ioBuffer[curType].used += len + newlines;
+		}
+		else
+		{
+			// add to buffer (with NUL)
+			memcpy(ioBuffer[curType].buffer + ioBuffer[curType].used, str, len + 1);
+			ioBuffer[curType].used += len;
+		}
+
+		// last char CR?
+		ioBuffer[curType].lastWasCR = str[len - 1] == '\n';
+		str += len;
+		remainingLen -= len;
+
+		// are we writing a log string?
+		if (curType == DebugIOInterface::Log && ioBuffer[curType].lastWasCR)
+		{
+			// yes, flush out now
+			FlushOutput();
+			curType = DebugIOInterface::Log;
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x00039E20 size=904 name=?ExecCommand@Debug@@AAE_NPBD0@Z evidence=N:ledger tier=A
 bool Debug::ExecCommand(const char *cmdstart, const char *cmdend)

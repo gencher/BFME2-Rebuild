@@ -9,12 +9,34 @@
 #include "GameLogic/SidesInfo.h"
 #include "GameLogic/SidesListNotifier.h"
 #include <list>
+#include <vector>
+#include <map>
+#include "Common/NameKeyGenerator.h"
 
 class DataChunkOutput;
 class BuildListInfo;
 class PolygonalArea;
 
-class SidesList : public SubsystemInterface, public Snapshot
+// One 0x80-byte record of a faction's build list (contents not yet recovered).
+struct FactionBuildEntry
+{
+	unsigned char m_unk00[0x80];
+};
+
+// An eight-byte record the second map's nested vectors hold (contents not yet recovered).
+struct SidesListRecord8
+{
+	unsigned char m_unk00[8];
+};
+
+// A faction's two build lists (retail's 0x1C-byte slot of the sides list at +0xF80).
+struct FactionBuildLists
+{
+	NameKeyType m_faction;								// +0x00
+	_STL::vector<FactionBuildEntry> m_lists[2];			// +0x04, +0x10
+};
+
+class SidesList : public SubsystemInterface, public Snapshot, public SidesListNotifier
 {
 public:
 	SidesList();								// 0x0032EE24
@@ -45,6 +67,7 @@ public:
 	void removeSide(Int index);
 	void removeSideAndTeams(Int index);
 	Int addSide(const Dict *d);					// 0x0032D076
+	void addToFactionBuildListMap(NameKeyType faction, const FactionBuildEntry &entry, Int listType);	// 0x0032CDFE
 	void addTeam(const Dict *d) { m_teamRec.addTeam(d); }	// inline: callers call TeamsInfoRec::addTeam on +0xF44
 	Bool validateSides();						// 0x0032E02B
 	// The castle build lists (CastleBehavior 0x003993F2, 0x00399370 and the CastleToUnpackForFaction
@@ -58,10 +81,9 @@ public:
 private:
 	virtual void loadPostProcess() {}			// Snapshot slot 1: bare ret at 0x000B3FD0.
 
-	SidesListNotifier m_notifier;				// +0x10, constructed by 0x00330757.
-	_STL::list<Int> m_unk0x20;					// Typed list constructor 0x004EC36C.
-	UnsignedByte m_unk0x24[0xC];					// Map constructed by 0x00413727, element type unrecovered.
-	UnsignedByte m_unk0x30[0xC];					// Second map constructed by 0x00413727.
+	_STL::list<AsciiString> m_unk0x20;					// Typed list constructor 0x004EC36C.
+	_STL::map<Int, _STL::vector<FactionBuildEntry> > m_unk0x24;	// Map constructed by 0x00413727, purpose unrecovered.
+	_STL::map<Int, _STL::vector<_STL::vector<SidesListRecord8> > > m_unk0x30;	// Second map constructed by 0x00413727.
 public:
 	Int m_numSides;								// +0x3C, emptied by emptySides.
 	SidesInfo m_sides[20];							// +0x40
@@ -71,7 +93,7 @@ public:
 	TeamsInfoRec m_skirmishTeamsRec;				// +0xF60, also emptied by emptyTeams.
 private:
 	Bool m_unk0xF7C;								// Constructor initializes it to true.
-	UnsignedInt m_unk0xF80[20][7];				// 20 records of 0x1C bytes, ctor 0x0032C19D.
+	FactionBuildLists m_factionBuildLists[20];		// +0xF80, ctor 0x0032C19D.
 };
 
 typedef char SidesListSize[(sizeof(SidesList) == 0x11B0) ? 1 : -1];

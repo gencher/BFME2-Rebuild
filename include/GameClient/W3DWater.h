@@ -5,20 +5,52 @@
 #include "Common/Snapshot.h"
 #include "Common/Vector.h"
 #include "GameLogic/Map/AreaSet.h"
+#include "GameLogic/Map/StandingWaterArea.h"
 #include "WW3D2/RenderObjClass.h"
 #include "WW3D2/ShaderClass.h"
 #include "WW3D2/TextureAsset.h"
+#include "WWLib/RefCountClass.h"
 #include "WWLib/RefCountPtr.h"
+#include "Common/AsciiString.h"
 #include "WWMath/Vector2.h"
 
 class CameraClass;
 class RTS3DScene;
-class RenderableRiverArea;
-class RenderableStandingWaterArea;
 class RiverArea;
 class StandingWaveArea;
 class WaterTracksRenderSystem;
 class WaterWaveArea;
+
+class RiverArea
+{
+public:
+	AsciiString *getTextureName(Int index);						// 0x0030BBA9
+};
+
+// The renderable twin of a standing water area: it loads the area's textures.
+class RenderableStandingWaterArea : public RefCountClass
+{
+public:
+	void createTexture(Int index);								// 0x0007EDBC
+
+private:
+	unsigned char m_unk0x08[0x38];
+	StandingWaterArea *m_area;									// +0x40
+	unsigned char m_unk0x44[0xC];
+	TextureAsset m_textures[4];									// +0x50
+};
+
+// The renderable twin of a river area.
+class RenderableRiverArea : public RefCountClass
+{
+public:
+	void createTexture(Int index);								// 0x0007EEBE
+
+private:
+	unsigned char m_unk0x08[0x38];
+	RiverArea *m_area;											// +0x40
+	TextureAsset m_textures[4];									// +0x44
+};
 
 // The ctor 0x00082329 installs Snapshot at +0, RenderObjClass at +4
 // and the three area observers at +0xC8, +0xCC and +0xD0. The 0x00083A7A
@@ -88,20 +120,22 @@ protected:
 private:
 	SceneClass *m_parentScene;									// +0xD4
 	ShaderClass m_shaderClass;									// +0xD8
-	Vector2 m_textureOffset;									// +0xDC
-	Vector2 m_textureScrollPerMs;								// +0xE4
+	Real m_uOffset;												// +0xDC
+	Real m_vOffset;												// +0xE0
+	Real m_uScrollPerMs;										// +0xE4
+	Real m_vScrollPerMs;										// +0xE8
 	UnsignedInt m_lastUpdateTime;								// +0xEC
 	Bool m_unk0xF0;												// +0xF0
 	WaterType m_waterType;										// +0xF4
 	TextureAsset m_reflectionTexture;							// +0xF8
-	CameraClass *m_reflectionCamera;								// +0xFC
+	RefCountPtr<CameraClass> m_reflectionCamera;								// +0xFC
 	WaterTracksRenderSystem *m_waterTrackSystem;					// +0x100
 	AreaSet<StandingWaveArea> *m_standingWaveAreas;				// +0x104
 	_STL::vector<RefCountPtr<RenderableStandingWaterArea> > m_renderableStandingWater;	// +0x108
 	AreaSet<RiverArea> *m_riverAreas;								// +0x114
 	_STL::vector<RefCountPtr<RenderableRiverArea> > m_renderableRivers;				// +0x118
 	AreaSet<WaterWaveArea> *m_waterWaveAreas;						// +0x124
-	RefCountClass *m_unk0x128;									// +0x128, released by 0x00082140
+	RefCountPtr<RefCountClass> m_unk0x128;									// +0x128, released by 0x00082140
 	Real m_unk0x12C;											// +0x12C
 	Real m_unk0x130;											// +0x130
 	Bool m_unk0x134;												// +0x134

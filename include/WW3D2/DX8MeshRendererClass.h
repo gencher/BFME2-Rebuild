@@ -24,6 +24,9 @@ class DX8FVFCategoryContainer;
 typedef MultiListClass<DX8TextureCategoryClass> TextureCategoryList;
 typedef MultiListClass<DX8FVFCategoryContainer> FVFCategoryList;
 
+// Adds a rigid mesh to the first container of the list that takes it, else to a new container.
+void Add_Rigid_Mesh_To_Container(FVFCategoryList *container_list, unsigned int fvf, MeshModelClass *mmc);
+
 class DX8MeshRendererClass
 {
 public:

@@ -11,6 +11,7 @@
 class CreateAHeroCamera
 {
 public:
+	CreateAHeroCamera();	// 0x002195E6 (header inline; retail keeps the out-of-line copy)
 	float lerp(float startValue, float endValue, float fraction);	// 0x005B01D3 (no source row of its own): fraction below zero becomes m_defaultFraction
 	float lerpParameter0(float fraction);	// 0x005B0569
 	float lerpParameter1(float fraction);	// 0x005B0588 (the zoom)
@@ -21,8 +22,42 @@ public:
 	float m_start[5];						// +0x00
 	unsigned char m_gap0x14[0x4];			// +0x14
 	float m_end[5];							// +0x18
-	unsigned char m_gap0x2C[0x34];			// +0x2C
+	unsigned char m_gap0x2C[0x04];			// +0x2C
+	float m_start2[5];						// +0x30
+	unsigned char m_gap0x44[0x04];			// +0x44
+	float m_start3[5];						// +0x48
+	unsigned char m_gap0x5C[0x04];			// +0x5C
 	float m_defaultFraction;				// +0x60
+	float m_unk0x64;						// +0x64
+	int m_unk0x68;							// +0x68
 };
+typedef char CreateAHeroCameraSize[(sizeof(CreateAHeroCamera) == 0x6C) ? 1 : -1];
+
+inline CreateAHeroCamera::CreateAHeroCamera()
+{
+	m_start[0] = 0.3f;
+	m_start[1] = 0.2f;
+	m_start[2] = 50.0f;
+	m_start[3] = 30.0f;
+	m_start[4] = 0.0f;
+	m_end[0] = 0.4f;
+	m_end[1] = 0.3f;
+	m_end[2] = 70.0f;
+	m_end[3] = 50.0f;
+	m_end[4] = 0.0f;
+	m_start2[0] = 0.3f;
+	m_start2[1] = 0.2f;
+	m_start2[2] = 50.0f;
+	m_start2[3] = 30.0f;
+	m_start2[4] = 0.0f;
+	m_start3[0] = 0.3f;
+	m_start3[1] = 0.2f;
+	m_start3[2] = 50.0f;
+	m_start3[3] = 30.0f;
+	m_start3[4] = 0.0f;
+	m_unk0x68 = 0;
+	m_defaultFraction = 0.5f;
+	m_unk0x64 = 0.0f;
+}
 
 #endif

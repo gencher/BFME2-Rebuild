@@ -38,6 +38,7 @@ template <class AREA>
 class AreaSetObserver
 {
 public:
+	~AreaSetObserver() {}
 	virtual void onDestroyingAreaSet(AreaSet<AREA> *set) {}		// slot 0
 	virtual void onAreaAddedToSet(Int id, AREA *area) {}		// slot 1
 	virtual void onAreaRemovedFromSet(Int id, AREA *area) {}	// slot 2

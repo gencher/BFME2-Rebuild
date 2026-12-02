@@ -9,6 +9,9 @@ class RefCountPtr
 public:
 	RefCountPtr() : Referent(0) {}
 
+	// Takes over the caller's reference (a freshly created object arrives holding one).
+	explicit RefCountPtr(T *referent) : Referent(referent) {}
+
 	RefCountPtr(const RefCountPtr &rhs) : Referent(rhs.Referent)
 	{
 		if (Referent)

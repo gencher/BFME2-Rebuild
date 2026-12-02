@@ -8,6 +8,10 @@
 // Extents and edges are hypotheses; byte verification alone does not establish original TU boundaries.
 // Edges: left=unknown-rows right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:K, hypothesis:init-votes
+#include "Common/AsciiString.h"
+#include "GameLogic/TerrainLogic.h"
+#include "GameLogic/Waypoint.h"
+
 // FUNCTION: BFME2 0x005730FF size=24 name=??0AITargetHeuristicExpansionBase@@QAE@XZ evidence=N:ledger tier=B hypothesis:mm1-neighbour-class+shared-data
 AITargetHeuristicExpansionBase::AITargetHeuristicExpansionBase()
 	: Rva005CB22A(3), m_unk0x08(0)
@@ -20,12 +24,14 @@ AITargetHeuristicExpansionBase::AITargetHeuristicExpansionBase()
 // FUNCTION: BFME2 0x0057322B size=83 name=?getWaypointByName@@YAPAVWaypoint@@VAsciiString@@@Z evidence=N:ledger tier=B hypothesis:K
 Waypoint *getWaypointByName(AsciiString name)
 {
-	for (Waypoint *way = TheTerrainLogic->getFirstWaypoint(); way; way = way->getNext())
+	Waypoint *way = TheTerrainLogic->getFirstWaypoint();
+	while (way)
 	{
 		if (way->m_name == name)
-			return way;
+			break;
+		way = way->m_next;
 	}
-	return 0;
+	return way;
 }
 
 // FUNCTION: BFME2 0x0057327E size=601 name=?findBestTarget@AITargetHeuristicExpansionBase@@UAEXPAVAITarget@@PAVPlayer@@H@Z evidence=N:ledger tier=B hypothesis:K

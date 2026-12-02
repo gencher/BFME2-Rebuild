@@ -314,6 +314,26 @@
       "after": "MATCH"
     },
     {
+      "id": "sideslistnotifier-dtor-fold",
+      "rva": "0x0007FAB3",
+      "op": "add_name",
+      "name": "??1SidesListNotifier@@QAE@XZ",
+      "change": "add fold alias: SidesListNotifier's implicit destructor (its only member is a vector of listener pointers at +0) is the shared vector destructor 0x0007FAB3; SidesList keeps the notifier as its third base at +0x10 and unwinds it through this body",
+      "pin": {
+        "size": 14,
+        "role": "icf_fold",
+        "name": "??1?$vector@HV?$allocator@H@_STL@@@_STL@@QAE@XZ",
+        "fold_group": "F0007FAB3"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x0007FAB3 is 'mov eax,[ecx]; test eax,eax; je; push eax; call 0x00030830; pop ecx; ret', the body of an STLport vector destructor. SidesListNotifier (size 0x10, begin/end pair at +0/+4 as dispatch 0x0032AE25 and dispatchIndexed 0x0032AE92 read it) has no destructor of its own, so its implicit destructor is that vector destructor; the SidesList constructor 0x0032EE24 matches byte for byte with the notifier as the third base (vptr stores of the two bases after the notifier constructor) and the judge's only complaint is the unwind funclet's name",
+        "verified": "verify_tu laptop/t3 SidesList.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "SidesList.cpp 0x0032EE24 SidesList() WRONG_REFERENCE (all bytes equal; the unwind funclet names ??1SidesListNotifier@@QAE@XZ)",
+      "after": "SidesList.cpp 0x0032EE24 MATCH"
+    },
+    {
       "id": "aistructurecreeptactic-vslot04",
       "rva": "0x0008BB81",
       "op": "add_name",
@@ -1132,6 +1152,46 @@
       },
       "before": "InGameUI.cpp 0x002A61A9 WRONG_REFERENCE (inconsistent relocation binding for the burst list base constructor)",
       "after": "InGameUI.cpp 0x002A61A9 MATCH"
+    },
+    {
+      "id": "vectorbase-ctor-renderable-river-area",
+      "rva": "0x00211E58",
+      "op": "add_name",
+      "name": "??0?$_Vector_base@V?$RefCountPtr@VRenderableRiverArea@@@@V?$allocator@V?$RefCountPtr@VRenderableRiverArea@@@@@_STL@@@_STL@@QAE@ABV?$allocator@V?$RefCountPtr@VRenderableRiverArea@@@@@1@@Z",
+      "change": "add accepted name to the pointer-element _Vector_base constructor fold: WaterRenderObjClass's constructor builds its vector of RefCountPtr<RenderableRiverArea> through it (the same 29-byte body serves every one-pointer-element vector)",
+      "pin": {
+        "size": 29,
+        "role": "icf_fold",
+        "name": "??0?$_Vector_base@HV?$allocator@H@_STL@@@_STL@@QAE@ABV?$allocator@H@1@@Z",
+        "fold_group": "F00211E58"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "the water constructor calls 0x00611E58 once for the standing-water vector (+0x108) and once for the river vector (+0x118); both element types are 4-byte reference pointers and the fold already lists the int and BfmeE8 vectors",
+        "verified": "verify_tu --overlay-effect W3DWater.cpp"
+      },
+      "before": "WRONG_REFERENCE (inconsistent relocation binding)",
+      "after": "MATCH"
+    },
+    {
+      "id": "vectorbase-ctor-renderable-standingwater-area",
+      "rva": "0x00211E58",
+      "op": "add_name",
+      "name": "??0?$_Vector_base@V?$RefCountPtr@VRenderableStandingWaterArea@@@@V?$allocator@V?$RefCountPtr@VRenderableStandingWaterArea@@@@@_STL@@@_STL@@QAE@ABV?$allocator@V?$RefCountPtr@VRenderableStandingWaterArea@@@@@1@@Z",
+      "change": "add accepted name to the pointer-element _Vector_base constructor fold: WaterRenderObjClass's constructor builds its vector of RefCountPtr<RenderableStandingWaterArea> through it (the same 29-byte body serves every one-pointer-element vector)",
+      "pin": {
+        "size": 29,
+        "role": "icf_fold",
+        "name": "??0?$_Vector_base@HV?$allocator@H@_STL@@@_STL@@QAE@ABV?$allocator@H@1@@Z",
+        "fold_group": "F00211E58"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "the water constructor calls 0x00611E58 once for the standing-water vector (+0x108) and once for the river vector (+0x118); both element types are 4-byte reference pointers and the fold already lists the int and BfmeE8 vectors",
+        "verified": "verify_tu --overlay-effect W3DWater.cpp"
+      },
+      "before": "WRONG_REFERENCE (inconsistent relocation binding)",
+      "after": "MATCH"
     },
     {
       "id": "fontsubst-sort-push-heap",
@@ -3087,6 +3147,25 @@
       "after": "0x00302B7D MATCH"
     },
     {
+      "id": "riverarea-gettexturename-asciistring",
+      "rva": "0x0030BBA9",
+      "op": "add_name",
+      "name": "?getTextureName@RiverArea@@QAEPAVAsciiString@@H@Z",
+      "change": "add accepted name with the real return type: the 11-byte accessor returns the address of the area's index-th texture name (an AsciiString array at +0x40), which the ledger spells as void *",
+      "pin": {
+        "size": 11,
+        "role": "owned",
+        "name": "?getTextureName@RiverArea@@QAEPAXH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "mov eax,[esp+4]; lea eax,[ecx+eax*4+0x40]; ret 4: the element is 4 bytes wide (AsciiString); RenderableRiverArea::createTexture 0x0007EEBE tests the result with StringBase<char>::isEmpty and reads its text; the standing-water twin 0x0030812E is the same body with offset 0x78",
+        "verified": "verify_tu --overlay-effect W3DWater.cpp"
+      },
+      "before": "WRONG_REFERENCE (callee spelled with void *)",
+      "after": "MATCH"
+    },
+    {
       "id": "controlbar-findnonconstcommandset-fold",
       "rva": "0x0031D5F8",
       "op": "add_name",
@@ -3587,6 +3666,26 @@
       },
       "before": "HordeContain.cpp 0x00474EA8 WRONG_REFERENCE (inconsistent relocation binding for map<ObjectID, int>'s _M_insert) once xfer is written",
       "after": "HordeContain.cpp 0x00474EA8 MATCH, 0x0046E455 MATCH with map<int, HordeBackAwayGoal>'s _M_insert"
+    },
+    {
+      "id": "accumulateonlinemiscprefs-psplayerstats",
+      "rva": "0x00384A62",
+      "op": "set_name",
+      "replace": true,
+      "name": "?accumulateOnlineMiscPrefs@@YAXPAVPSPlayerStats@@@Z",
+      "change": "the parameter is GameSpy's persistent-storage PSPlayerStats record, not an invented OnlineMiscProfileStats struct: the only caller 0x0038725F passes the PSPlayerStats it builds from the profile reply; the function reads the profile id at +0x150 and adds the MiscPref digits to the desync (+0x140) and disconnect (+0x13C) counters, as Zero Hour's updateAdditionalGameSpyDisconnections does on stats->desyncs/stats->discons",
+      "pin": {
+        "size": 887,
+        "role": "owned",
+        "name": "?accumulateOnlineMiscPrefs@@YAXPAUOnlineMiscProfileStats@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the caller at 0x0078736D pushes the address of a local built with the PSPlayerStats-sized stats helpers; body mirrors the donor function: id test, then six MiscPref keys '0'..'5' through abs(atoi) into two counters",
+        "verified": "verify_tu --overlay-effect PeerDefs.cpp"
+      },
+      "before": "MISSING",
+      "after": "MATCH"
     },
     {
       "id": "castlebehavior-maploadpostprocess-dict",
@@ -4644,6 +4743,26 @@
       },
       "before": "CastleSystem.cpp 0x0039981E WRONG_REFERENCE (stand-in rule)",
       "after": "0x0039981E MATCH"
+    },
+    {
+      "id": "fontdesc-dtor-fold",
+      "rva": "0x0048BA39",
+      "op": "add_name",
+      "name": "??1FontDesc@@QAE@XZ",
+      "change": "add accepted name to the 5-byte ICF fold of the AsciiString-only destructors: FontDesc's implicit destructor releases its single AsciiString member, and the GlobalLanguage constructor's unwind funclets call this fold for each FontDesc member",
+      "pin": {
+        "size": 5,
+        "role": "icf_fold",
+        "name": "??1?$pair@VAsciiString@@VCoord3D@@@_STL@@QAE@XZ",
+        "fold_group": "F0048BA39"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "FontDesc (name AsciiString, int, bool) has no user destructor; the fold already carries the same-shaped HelpBoxFontDesc and other AsciiString-holder destructors; the GlobalLanguage constructor's unwind funclets for the 22 FontDesc members jump to it",
+        "verified": "verify_tu --overlay-effect GlobalLanguage.cpp"
+      },
+      "before": "WRONG_REFERENCE (compiled ??1FontDesc@@QAE@XZ not accepted)",
+      "after": "MATCH"
     },
     {
       "id": "particleboneinfo-dtor-fold",

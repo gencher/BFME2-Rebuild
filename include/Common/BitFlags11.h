@@ -11,7 +11,7 @@ template <> class BitFlags<11>
 public:
     enum BogusInitType { kInit = 0 };
 
-    BitFlags();
+    BitFlags() throw();
     // Retail copies a DisabledMaskType with memcpy (getDisabledTypesToProcess 0x004DF396:
     // `memcpy(ret, &DISABLEDMASK_ALL, 4)`), like every BitFlags (BitFlags<218>'s copy is
     // the COMDAT 0x0004543D): a user copy constructor, inline.
@@ -48,6 +48,8 @@ public:
     // Ordinary inlining still loses DynamicAudioEventInfo 0x004331C6 with /Ob2.
     __forceinline bool test(unsigned int bit) const { return (m_words[bit>>5] & (1u<<(bit&31))) != 0; }
     void set(int bit,int value);
+    // The mask words (the create-a-hero sub-class's allowsFaction indexes them directly).
+    const unsigned int *words() const { return m_words; }
     // Retail expands the single-bit clear inline (Object::checkDisabledStatus: an and of the object's word with the complemented bit).
     void clear(int bit) { m_words[(unsigned int)bit >> 5] &= ~(1u << (bit & 31)); }
     bool test(const void *other) const;       // 0x0023C59F (PropagandaTowerBehavior::update 0x00481C0C)
