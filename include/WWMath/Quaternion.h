@@ -23,9 +23,11 @@ public:
 	Quaternion(void) {}
 	Quaternion(float a, float b, float c, float d) { X = a; Y = b; Z = c; W = d; }
 	Quaternion(const Vector3 &axis, float angle);					// 0x007173E0
-	// Memberwise like Vector3's: HTreeClass::Control_Bone 0x00162060 copies a Build_Quaternion result into a capture
-	// record through the returned pointer, four loads and four stores, without forming the destination address first.
-	__forceinline Quaternion &operator=(const Quaternion &q) { X = q.X; Y = q.Y; Z = q.Z; W = q.W; return *this; }
+	// Zero Hour's text (each component through operator[]): HTreeClass::Control_Bone 0x00162060 copies a Build_Quaternion
+	// result into a capture record through the returned pointer, four loads and four stores, without forming the
+	// destination address first; the indexed reads are an inline level that HTreeClass::Blend_Update's register choice
+	// depends on.
+	__forceinline Quaternion &operator=(const Quaternion &q) { X = q[0]; Y = q[1]; Z = q[2]; W = q[3]; return *this; }
 
 	float &operator[](int i) { return (&X)[i]; }
 	const float &operator[](int i) const { return (&X)[i]; }

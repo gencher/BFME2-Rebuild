@@ -18,6 +18,18 @@
 #include "WW3D2/hrawanim.h"
 #include "WWMath/FloatToLong.h"
 
+#define MIN(a, b) (((a) < (b)) ? (a) : (b))
+
+// Zero Hour's Vector3::Lerp and WWMath::Lerp, which Blend_Update expands; they stay local to the unit rather than widen
+// the shared vector header.
+static inline void Lerp(const Vector3 &a, const Vector3 &b, float alpha, Vector3 *set_result)
+{
+	set_result->X = (a.X + (b.X - a.X) * alpha);
+	set_result->Y = (a.Y + (b.Y - a.Y) * alpha);
+	set_result->Z = (a.Z + (b.Z - a.Z) * alpha);
+}
+static inline float Lerp(float a, float b, float lerp) { return (a + (b - a) * lerp); }
+
 // Bone lookup uses the msvcr71 import. The capture vector releases storage through the direct CRT allocator.
 namespace Msvcr71 { extern "C" __declspec(dllimport) __declspec(nothrow) int __cdecl _strcmpi(const char *, const char *); }
 
@@ -379,6 +391,117 @@ void HTreeClass::Anim_Update(const Matrix3D &root, HRawAnimClass *motion, float 
 }
 
 // FUNCTION: BFME2 0x001645B0 size=4715 name=?Blend_Update@HTreeClass@@QAEXABVMatrix3D@@PAVHAnimClass@@M1MM@Z evidence=N:ledger tier=B hypothesis:K
+void HTreeClass::Blend_Update(const Matrix3D &root, HAnimClass *motion0, float frame0, HAnimClass *motion1, float frame1, float percentage)
+{
+	// A compressed first animation with channel records reads its channels through the shared channel cache.
+	if (motion0->Get_Class_ID() == 1) {
+		HCompressedAnimClass *cmotion = static_cast<HCompressedAnimClass *>(motion0);
+		BFME2CompressedMotionChannels *nodes = cmotion->Get_Channels();
+		if (nodes != 0) {
+			Prepare_Channel_Cache(cmotion);
+
+			Pivot[0].Current = root;
+			Pivot[0].IsVisible = true;
+			Pivot[0].Fade = 1.0f;
+
+			unsigned char *cache = ChannelCache;
+			int num_anim_pivots = MIN(motion0->Get_Num_Pivots(), motion1->Get_Num_Pivots());
+			int captured = Get_First_Captured_Bone();
+
+			for (int piv_idx = 1; piv_idx < NumPivots; piv_idx++) {
+				PivotClass *pivot = &Pivot[piv_idx];
+				PivotTransform::Multiply(pivot->Parent->Current, pivot->Base, &pivot->Current);
+
+				if (piv_idx < num_anim_pivots) {
+					BFME2CompressedMotionChannels *node = &nodes[piv_idx];
+					PivotTransform xform;
+
+					// interpolated translation
+					Vector3 trans0;
+					node->Get_Translation(trans0, frame0, &cache);
+					Vector3 trans1;
+					motion1->Get_Translation(trans1, piv_idx, frame1);
+					Lerp(trans0, trans1, percentage, &xform.Translation);
+					xform.Translation *= ScaleFactor;
+
+					// interpolated rotation
+					Quaternion q0;
+					bool has0 = node->Get_Orientation(q0, frame0, &cache);
+					Quaternion q1;
+					bool has1 = motion1->Get_Orientation(q1, piv_idx, frame1);
+
+					if (has0 || has1) {
+						if (!has0) q0.Make_Identity();
+						if (!has1) q1.Make_Identity();
+						BFME2_Nlerp(xform.Rotation, q0, q1, percentage);
+						pivot->Current.PostMul(xform);
+					} else {
+						pivot->Current.Translate(xform.Translation);
+					}
+
+					float fade0;
+					node->Get_Fade(&fade0, frame0, &cache);
+					pivot->Fade = Lerp(fade0, motion1->Get_VisibilityF(piv_idx, frame1), percentage);
+					pivot->IsVisible = motion0->Get_Visibility(piv_idx, frame0) || motion1->Get_Visibility(piv_idx, frame1);
+				}
+
+				if (piv_idx == captured) {
+					captured = Capture_Update(captured);
+				}
+			}
+			return;
+		}
+	}
+
+	CachedMotion = 0;
+
+	Pivot[0].Current = root;
+	Pivot[0].IsVisible = true;
+	Pivot[0].Fade = 1.0f;
+
+	int num_anim_pivots = MIN(motion0->Get_Num_Pivots(), motion1->Get_Num_Pivots());
+	int captured = Get_First_Captured_Bone();
+	PivotTransform xform;
+
+	for (int piv_idx = 1; piv_idx < NumPivots; piv_idx++) {
+		PivotClass *pivot = &Pivot[piv_idx];
+		PivotTransform::Multiply(pivot->Parent->Current, pivot->Base, &pivot->Current);
+
+		if (piv_idx < num_anim_pivots) {
+			// interpolated translation
+			Vector3 trans0;
+			motion0->Get_Translation(trans0, piv_idx, frame0);
+			Vector3 trans1;
+			motion1->Get_Translation(trans1, piv_idx, frame1);
+			Lerp(trans0, trans1, percentage, &xform.Translation);
+			if (ScaleFactor != 1.0f) {
+				xform.Translation *= ScaleFactor;
+			}
+
+			// interpolated rotation
+			Quaternion q0;
+			bool has0 = motion0->Get_Orientation(q0, piv_idx, frame0);
+			Quaternion q1;
+			bool has1 = motion1->Get_Orientation(q1, piv_idx, frame1);
+
+			if (has0 || has1) {
+				if (!has0) q0.Make_Identity();
+				if (!has1) q1.Make_Identity();
+				BFME2_Nlerp(xform.Rotation, q0, q1, percentage);
+				pivot->Current.PostMul(xform);
+			} else {
+				pivot->Current.Translate(xform.Translation);
+			}
+
+			pivot->IsVisible = motion0->Get_Visibility(piv_idx, frame0) || motion1->Get_Visibility(piv_idx, frame1);
+			pivot->Fade = Lerp(motion0->Get_VisibilityF(piv_idx, frame0), motion1->Get_VisibilityF(piv_idx, frame1), percentage);
+		}
+
+		if (piv_idx == captured) {
+			captured = Capture_Update(captured);
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x00165820 size=2277 name=?Combo_Update@HTreeClass@@QAEXABVMatrix3D@@PAVHAnimComboClass@@@Z evidence=N:ledger tier=B hypothesis:K
 
