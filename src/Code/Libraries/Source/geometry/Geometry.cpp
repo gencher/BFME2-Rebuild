@@ -15,6 +15,9 @@
 #include <math.h>
 #include <string.h>
 
+class BfmeObjEB;
+void bfmeApplyEB(BfmeObjEB *geometry);
+
 // FUNCTION: BFME2 0x006BD590 size=61 name=?parseGeometryActive@GeometryInfo@@SAXPAVINI@@PAX1PBX@Z evidence=N:ledger tier=B hypothesis:Z
 /*static*/ void GeometryInfo::parseGeometryActive(INI *ini, void *instance, void *store, const void *userData)
 {
@@ -387,14 +390,26 @@ static inline Bool isShapeNamed(const GeometryShape &shape, const AsciiString &n
 
 // FUNCTION: BFME2 0x006BF3C0 size=143 name=?setFlag@BfmeObjF9@@QAEXABVBfmeStrF9@@D@Z evidence=N:ledger tier=A
 
+// The shape name test the flag setters expand in place: the text compare over the shorter length, then the lengths.
+static inline Int compareShapeName(const AsciiString &shapeName, const AsciiString &name)
+{
+	Int nameLen = name.getLength();
+	const char *nameText = name.str();
+	Int shapeLen = shapeName.getLength();
+	const char *shapeText = shapeName.str();
+	Int result = memcmp(shapeText, nameText, shapeLen < nameLen ? shapeLen : nameLen);
+	if (result != 0)
+		return result;
+	return shapeLen - nameLen;
+}
+
 void GeometryInfo::setFlag(const AsciiString &name, char flag)
 {
 	for (_STL::vector<GeometryShape>::iterator shape = m_shapes.begin(); shape != m_shapes.end(); ++shape)
 	{
-		if (isShapeNamed(*shape, name))
-			shape->m_flag = flag;
+		if (compareShapeName(shape->m_name, name) == 0)
+			shape->m_flag = (Bool &)flag;
 	}
-
 	calcBoundingStuff();
 }
 
@@ -402,17 +417,20 @@ void GeometryInfo::setFlag(const AsciiString &name, char flag)
 
 void GeometryInfo::setShapesActiveExcept(const AsciiString &name, Bool active)
 {
-	Bool found = active;
-	for (_STL::vector<GeometryShape>::iterator shape = m_shapes.begin(); shape != m_shapes.end(); ++shape)
-		found |= (isShapeNamed(*shape, name) && shape->m_flag);
+	Bool anyActive = active;
+	_STL::vector<GeometryShape>::iterator shape;
+	for (shape = m_shapes.begin(); shape != m_shapes.end(); ++shape)
+	{
+		anyActive |= (compareShapeName(shape->m_name, name) == 0 && shape->m_flag);
+	}
 
-	if (!found)
+	if (!anyActive)
 		return;
 
-	for (_STL::vector<GeometryShape>::iterator other = m_shapes.begin(); other != m_shapes.end(); ++other)
+	for (shape = m_shapes.begin(); shape != m_shapes.end(); ++shape)
 	{
-		if (!isShapeNamed(*other, name))
-			other->m_flag = active;
+		if (compareShapeName(shape->m_name, name) != 0)
+			shape->m_flag = active;
 	}
 }
 

@@ -621,6 +621,7 @@ class AIEnterAndAttackState : public AIInternalMoveToState
 public:
 	AIEnterAndAttackState(StateMachine *machine);		// 0x00342EFA
 	virtual StateReturnType onEnter();
+	virtual void onExit(StateExitType status);
 	virtual StateReturnType update();
 
 protected:

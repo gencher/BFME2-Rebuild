@@ -37,6 +37,7 @@ class BfmeRecordOwner900
 {
 public:
 	BfmeRecordOwner900();											// 0x004CB74C
+	BfmeRecordOwner900(const BfmeRecordOwner900 &other);			// 0x004CB7EE
 	~BfmeRecordOwner900();											// 0x004CB6C9
 
 	UpgradeMaskType m_unk0x000;										// +0x000

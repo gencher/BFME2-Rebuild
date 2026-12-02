@@ -12,6 +12,8 @@
 #include <vector>
 #include "Common/GameType.h"
 #include "Common/AsciiString.h"
+#include "Common/BitFlags11.h"
+#include "GameClient/CreateAHeroCamera.h"
 #include "GameLogic/CreateAHeroDataList.h"
 #include "GameLogic/CreateAHeroData.h"
 
@@ -142,10 +144,13 @@ public:
 		std::vector<Int> m_stats;			// +0x3C (GetStatCount)
 		std::map<Int, Int> m_defaultBlingIds;	// +0x48: bling key -> default bling id (GetDefaultBlingId); node count +0x4C
 		std::map<Int, CreateAHeroAttribute> m_attributes;	// +0x54: attribute key -> record (rva0021BD22); node count +0x58 (rva00219D3B)
-		unsigned char m_unk0x60[0x04];		// +0x60..+0x63
+		Bool m_flag60;						// +0x60
+		unsigned char m_unk0x61[0x03];		// +0x61..+0x63
 		Int m_preferedFaction;				// +0x64 (GetPreferedFaction)
-		UnsignedInt m_factionMask;			// +0x68 the factions the sub-class allows, one bit each (allowsFaction 0x002196A9, GetFactionMaskType 0x00219C5D returns its address)
-		unsigned char m_unk0x6C[0xD8 - 0x6C];	// +0x6C..+0xD7
+		BitFlags<11> m_factionMask;			// +0x68 the factions the sub-class allows, one bit each (allowsFaction 0x002196A9, GetFactionMaskType 0x00219C5D returns its address)
+		CreateAHeroCamera m_camera;			// +0x6C the sub-class's camera record (0xD8 - 0x6C bytes)
+
+		CreateAHeroSubClass(const AsciiString &upgradeName, const AsciiString &nameTag, const AsciiString &descTag, const AsciiString &imageName);	// 0x0021E793
 
 		Int GetAwardNameKey(UnsignedInt index) const;	// 0x00219B62
 		Int allowsFaction(UnsignedInt faction);	// 0x002196A9: whether the faction's bit is set in m_factionMask

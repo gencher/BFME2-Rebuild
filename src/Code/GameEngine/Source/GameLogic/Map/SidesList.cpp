@@ -10,6 +10,7 @@
 #include "GameLogic/SidesInfo.h"
 #include "GameLogic/SidesList.h"
 #include "GameLogic/SidesListNotifier.h"
+#include "Common/NameKeyGenerator.h"
 #include "Common/LatchRestore.h"
 #include "Common/Xfer.h"
 #include "Common/XferException.h"
@@ -626,6 +627,29 @@ void SidesInfo::init(const Dict *dict)
 }
 
 // FUNCTION: BFME2 0x0032CDFE size=160 name=?addToFactionBuildListMap@SidesList@@QAEXW4NameKeyType@@ABUBfmePod128@@H@Z evidence=N:ledger tier=A
+void SidesList::addToFactionBuildListMap(NameKeyType faction, const FactionBuildEntry &entry, Int listType)
+{
+	Int i;
+	for (i = 0; i < 20; i++) {
+		if (m_factionBuildLists[i].m_faction == faction) {
+			if (listType == 0)
+				m_factionBuildLists[i].m_lists[0].push_back(entry);
+			else if (listType == 1)
+				m_factionBuildLists[i].m_lists[1].push_back(entry);
+			return;
+		}
+	}
+	for (i = 0; i < 20; i++) {
+		if (m_factionBuildLists[i].m_faction == TheNameKeyGenerator->nameToKey("UNASSIGNED")) {
+			m_factionBuildLists[i].m_faction = faction;
+			if (listType == 0)
+				m_factionBuildLists[i].m_lists[0].push_back(entry);
+			else if (listType == 1)
+				m_factionBuildLists[i].m_lists[1].push_back(entry);
+			return;
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x0032CE9E size=410 name=?parseBuildListDataChunk@SidesList@@QAE_NAAVDataChunkInput@@PAUDataChunkInfo@@PAX@Z evidence=N:ledger tier=A
 
@@ -739,7 +763,7 @@ void SidesList::removeSide(Int index)
 	for (; i < 20; i++)
 		m_sides[i].clear();
 	m_numSides--;
-	m_notifier.post(&SidesListListener::notify08, this, index);
+	post(&SidesListListener::notify08, this, index);
 }
 
 // FUNCTION: BFME2 0x0032D8C7 size=221 name=?removeSideAndTeams@SidesList@@QAEXH@Z evidence=N:ledger tier=A
@@ -851,6 +875,10 @@ const char *SidesList::GetSnapshotName() const
 // FUNCTION: BFME2 0x0032ED61 size=20 name=?rva0032ED61@Rva0032ED61@@QAEXXZ evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x0032EE24 size=254 name=??0SidesList@@QAE@XZ evidence=N:ledger tier=B hypothesis:K
+SidesList::SidesList() : m_numSides(0), m_numSkirmishSides(0), m_unk0xF7C(true)
+{
+	clear();
+}
 
 // FUNCTION: BFME2 0x0032EF3E size=364 name=??0SidesList@@QAE@ABV0@@Z evidence=N:ledger tier=B hypothesis:K
 
