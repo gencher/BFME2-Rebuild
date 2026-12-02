@@ -31,7 +31,7 @@ public:
 
 	bool selectFriends(Drawable *draw, GameMessage *createTeamMsg, bool dragSelecting);
 	void setLeftMouseButton(bool state);						// 0x00452354 (out of line; retail folds it with UpgradeMux::setUpgradeExecuted)
-	void setDragSelecting();									// 0x0042FA01 (clears the drag-selecting flag)
+	void setDragSelecting();									// clears +0x04, +0x05 and +0x06: no button held, no drag (InGameUI::setQuitMenuVisible calls it)
 
 	bool m_leftMouseButtonIsDown;								// +0x04
 	bool m_dragSelecting;										// +0x05

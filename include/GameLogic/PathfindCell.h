@@ -18,9 +18,11 @@
 #define BFME2_PATHFINDCELL_H
 
 #include <stddef.h>
+#include "Common/ICoord2D.h"
 #include "Common/GameType.h"
 #include "Common/ICoord2D.h"
 
+class Object;
 class Xfer;
 class PathfindCell;
 class Object;
@@ -132,7 +134,8 @@ public:
 		CELL_OBSTACLE = 0x04,
 		CELL_BRIDGE_IMPASSABLE = 0x05,
 		CELL_IMPASSABLE = 0x06,
-		CELL_WATER_7 = 0x07			// BFME 2 only: IsWaterCell 0x002E9897 counts it with CELL_WATER (no name yet)
+		CELL_WATER_7 = 0x07,			// BFME 2 only: IsWaterCell 0x002E9897 counts it with CELL_WATER (no name yet)
+		CELL_WALL_EDGE = 0x08
 	};
 
 	~PathfindCell();
@@ -168,6 +171,7 @@ public:
 	void rva0052DED3();										// 0x0052DED3, resets the cell then ReleaseInfo
 	void ReleaseInfo();										// 0x0052DE5B
 	void DoXfer(Xfer *xfer);								// 0x0052D84C
+	void SetParentCell(PathfindCell *parent);				// the parent's info becomes the info's path parent
 
 	PathfindCellInfo *m_info;						// +0x00
 	Waypoint *m_waypoint;							// +0x04 the waypoint on this cell (CheckChangeLayers follows its links)
@@ -192,7 +196,10 @@ public:
 	// with the two layer setters declared just after SetType_Dirty). Removing a declaration between the two
 	// groups breaks that function's match.
 	Bool rva0052E001(Bool set);								// bit 17
+	Bool setFlag18(Bool set);								// bit 18
 	Bool rva0052E0A1(Int value);							// bits 19..20
+	void setFlag21(Bool set);								// bit 21
+	Bool setFlag22(Bool set);								// bit 22
 	Bool setFlag23(Bool set);								// 0x0052E0CE (provisional name): bit 23
 
 	// Readers of the flag bits (inline: the movement test shifts each flag down and tests bit 0, the

@@ -26,17 +26,17 @@
 // FUNCTION: BFME2 0x005FB770 size=103 name=?SetPlayerNameString@Impl@DynamicAutoResolvePlayerPanelMovieClip@StrategicHUD@@QAEXABVUnicodeString@@@Z evidence=N:ledger tier=B hypothesis:K
 void StrategicHUD::DynamicAutoResolvePlayerPanelMovieClip::Impl::SetPlayerNameString(const UnicodeString &name)
 {
-	AsciiString key;
-	key.format("APT:_level%u.%s_PlayerName", m_level, m_name.str());
-	g_bfmeAptWindowManager->bfmeSetText(key, name, true);
+	AsciiString target;
+	target.format("APT:_level%u.%s_PlayerName", m_level, m_name.str());
+	g_bfmeAptWindowManager->bfmeSetText(target, name, true);
 }
 
 // FUNCTION: BFME2 0x005FB7D7 size=103 name=?SetPlayerUnitCountString@Impl@DynamicAutoResolvePlayerPanelMovieClip@StrategicHUD@@QAEXABVUnicodeString@@@Z evidence=N:ledger tier=A
 void StrategicHUD::DynamicAutoResolvePlayerPanelMovieClip::Impl::SetPlayerUnitCountString(const UnicodeString &count)
 {
-	AsciiString key;
-	key.format("APT:_level%u.%s_UnitCount", m_level, m_name.str());
-	g_bfmeAptWindowManager->bfmeSetText(key, count, true);
+	AsciiString target;
+	target.format("APT:_level%u.%s_UnitCount", m_level, m_name.str());
+	g_bfmeAptWindowManager->bfmeSetText(target, count, true);
 }
 
 // FUNCTION: BFME2 0x005FB83E size=8 name=?rva005FB83E@Rva005FB83E@@QAEXPBVImage@@@Z evidence=?:placeholder tier=A

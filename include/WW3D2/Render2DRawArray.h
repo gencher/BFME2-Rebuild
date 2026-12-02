@@ -46,6 +46,7 @@ class Render2DIndexArray
 public:
 	~Render2DIndexArray() { free(Data); }
 	void Reset_Active() { Count = 0; }
+	unsigned short *At(unsigned int index);	// the index at the position, or the first past the active count
 
 private:
 	unsigned short *Data;		// +0x0

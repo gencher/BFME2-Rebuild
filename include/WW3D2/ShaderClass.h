@@ -152,6 +152,16 @@ public:
 	static ShaderClass _PresetATestSpriteShader;		// RVA 0x009B6268
 	static ShaderClass _PresetMultiplicativeSpriteShader;	// RVA 0x009B6280
 
+private:
+	friend class W3dUtilityClass;
+	friend class MeshMatDescClass;
+	friend class MeshModelClass;
+	void Set_Field(unsigned long mask, unsigned int shift, unsigned int value)
+	{
+		ShaderBits &= ~mask;
+		ShaderBits |= value << shift;
+	}
+
 	friend class DXWrapper;	// Set_Shader 0x000662E5 tests ShaderDirty
 protected:
 	unsigned long ShaderBits;		// +0x0

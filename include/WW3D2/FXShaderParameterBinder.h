@@ -10,6 +10,7 @@
 #include "Apt/AptRef.h"
 
 struct ID3DXEffect;
+class FXShaderParameterSourceNamespace;
 
 class FXShaderParameterSourceNamespace_Struct;
 
@@ -33,6 +34,12 @@ public:
 
 	friend class FXShaderParameterSourceNamespace_Struct;
 
+	struct NamespaceEntry
+	{
+		char Name[64];
+		FXShaderParameterSourceNamespace *Source;
+	};
+
 private:
 	struct Binding
 	{
@@ -55,6 +62,7 @@ private:
 	typedef char BindingSize[(sizeof(Binding) == 0x08) ? 1 : -1];
 	typedef char TechniqueBindingsSize[(sizeof(TechniqueBindings) == 0x4C) ? 1 : -1];
 	typedef char ParsingContextSize[(sizeof(ParsingContext) == 0x10) ? 1 : -1];
+	typedef char NamespaceEntrySize[(sizeof(NamespaceEntry) == 0x44) ? 1 : -1];
 
 	ID3DXEffect *Effect;						// +0x00 held COM reference
 	std::vector<TechniqueBindings> Techniques;	// +0x04

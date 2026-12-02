@@ -138,6 +138,8 @@ inline Bool isWallLayer(Int layer) { return layer >= 17 && layer <= 64; }
 // definition's field table to INI::initFromINI.
 extern const FieldParse PathfinderFieldParse[];		// 0x009BD2F8 (0x1DC bytes)
 void parsePathfinderDefinition(INI *ini);
+Bool Rva001E3679(Int layer);
+ICoord2D *Rva002E7875WorldToCell(ICoord2D *cell, Bool centerInCell, const Coord3D *pos);
 
 // A cell's world position (0x002E79A8): the cell's centre (or near corner when
 // centerInCell is false) at the terrain or layer height.
@@ -706,6 +708,13 @@ public:
 	void TightenPath(Object *, const LocomotorSet &, Coord3D *, const Coord3D *);	// 0x002fc95e N:ledger
 	Path * FindPath(Object *, const LocomotorSet &, const Coord3D *, const Coord3D *, Bool *);	// 0x002fd344 N:ledger
 	static void classifyMapCell(Int, Int, PathfindCell *);	// 0x0052e11a N:ledger
+	void setTriggerAreaFlag18(PolygonTrigger *area, Bool set);
+	void classifyFence(Object *fenceObject, Bool insertFence);
+	Bool classifyWallMapCell(Int x, Int y, PathfindCell *cell, PolygonTrigger *polygon, Int layer, Bool insert);
+	void rva0052E914(Int i, Int j, PathfindCell *cell, Bridge *bridge, Bool update, PathfindCell *otherCell, Real otherHeight);
+	void updateBridge(Bridge *bridge, Bool update);
+	void updateLayersAndBridges();
+	PathfindLayerEnum getLayerForPosition(Object *obj, Coord3D pos);
 	void ClassifyWall(Object *, Bool);	// 0x0052f63f N:ledger
 
 protected:

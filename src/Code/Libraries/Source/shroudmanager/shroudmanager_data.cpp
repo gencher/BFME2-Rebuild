@@ -8,6 +8,13 @@
 #include "GameLogic/Object.h"
 #include "GameLogic/PartitionManager.h"
 
+
+#include <math.h>
+#include "GameLogic/PartitionManager.h"
+#include "shroudmanager/PartitionData.h"
+#include "shroudmanager/ShroudManagerImpl.h"
+#include "WWMath/FloatToLong.h"
+
 // FUNCTION: BFME2 0x00739730 size=8 name=?rva00739730@Rva00739730@@QAEXHH@Z evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x00739740 size=8 name=?setRegion@PartitionManager@@QAEXPBURegion3D@@M@Z evidence=N:ledger tier=B hypothesis:K
@@ -24,6 +31,10 @@ void PartitionManager::setRegion(const Region3D *region, Real cellSize)
 // FUNCTION: BFME2 0x00739770 size=8 name=?rva00739770@Rva00739770@@QAEXPAX@Z evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x00739780 size=8 name=?rva00739780@Rva00739780@@QAEXH@Z evidence=?:placeholder tier=B hypothesis:K
+void PartitionManager::rva00739780(Int playerIndex)
+{
+	m_shroudImpl->RevealMapForPlayer(playerIndex);
+}
 
 // FUNCTION: BFME2 0x00739790 size=8 name=?revealMapForPlayerPermanently@PartitionManager@@QAEXH@Z evidence=N:ledger tier=B hypothesis:K
 void PartitionManager::revealMapForPlayerPermanently(Int playerIndex)
@@ -44,6 +55,10 @@ void PartitionManager::undoRevealMapForPlayerPermanently(Int playerIndex)
 // FUNCTION: BFME2 0x007397C0 size=8 name=?rva007397C0@Rva007397C0@@QAEXH@Z evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x007397D0 size=8 name=?rva007397D0@Rva007397D0@@QAEXXZ evidence=?:placeholder tier=B hypothesis:K
+void PartitionManager::rva007397D0()
+{
+	m_shroudImpl->notify();
+}
 
 // FUNCTION: BFME2 0x007397E0 size=8 name=?rva007397E0@Rva007397E0@@QBEHHPBVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=B hypothesis:K
 
@@ -63,8 +78,18 @@ CellShroudStatus PartitionManager::getShroudStatusForPlayer(Int playerIndex, con
 // FUNCTION: BFME2 0x00739830 size=8 name=?rva00739830@Rva00739830@@QBEHPBUBfmePointFD@@HI@Z evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x00739840 size=44 name=?bfmeCellX@Gen_008F7CD0@@QBEHM@Z evidence=N:ledger tier=B hypothesis:K
+Int ShroudManagerImpl::bfmeCellX(Real x) const
+{
+	const Real cell = floor(static_cast<double>((x - m_region.lo.x) * m_inverseCellSize));
+	return Float_To_Long(cell);
+}
 
 // FUNCTION: BFME2 0x00739870 size=44 name=?bfmeCellY@Gen_008F7CD0@@QBEHM@Z evidence=N:ledger tier=B hypothesis:K
+Int ShroudManagerImpl::bfmeCellY(Real y) const
+{
+	const Real cell = floor(static_cast<double>((y - m_region.lo.y) * m_inverseCellSize));
+	return Float_To_Long(cell);
+}
 
 // FUNCTION: BFME2 0x007398A0 size=41 name=?bfmeCellExtent8F74E0@Gen_008F7CD0@@QBEHM@Z evidence=N:ledger tier=B hypothesis:K
 
@@ -147,12 +172,12 @@ CellShroudStatus PartitionManager::getShroudStatusForPlayer(Int playerIndex, con
 // FUNCTION: BFME2 0x0073B250 size=37 name=?friend_updateCellsTouched@PartitionData@@QAEXXZ evidence=N:ledger tier=B hypothesis:K
 void PartitionData::friend_updateCellsTouched()
 {
-	if (m_prevDirty != NULL)
+	if (m_prevDirtyLink != NULL)
 	{
-		*m_prevDirty = m_nextDirty;
+		*m_prevDirtyLink = m_nextDirty;
 		if (m_nextDirty != NULL)
-			m_nextDirty->m_prevDirty = m_prevDirty;
-		m_prevDirty = NULL;
+			m_nextDirty->m_prevDirtyLink = m_prevDirtyLink;
+		m_prevDirtyLink = NULL;
 	}
 	UpdateCellsTouched();
 }
@@ -165,11 +190,10 @@ void PartitionDirtyListOwner::prependDirtyModule(PartitionData *node)
 	PartitionData *oldHead = m_dirtyHead;
 	node->m_nextDirty = oldHead;
 	if (oldHead)
-		oldHead->m_prevDirty = &node->m_nextDirty;
-	node->m_prevDirty = &m_dirtyHead;
+		oldHead->m_prevDirtyLink = &node->m_nextDirty;
+	node->m_prevDirtyLink = &m_dirtyHead;
 	m_dirtyHead = node;
 }
-
 
 // FUNCTION: BFME2 0x0073B2C0 size=136 name=?rva008F8C70@ShroudManagerImpl@@QAEXPAVCDEProvider@@0@Z evidence=?:placeholder tier=B hypothesis:K
 

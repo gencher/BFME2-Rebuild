@@ -69,6 +69,10 @@ public:
 	virtual UpdateSleepTime update();
 	virtual void slot46(Int armyID);	// BehaviorModuleInterface slot 46 (0x00397791): the living-world army ID, also set on every owned object
 
+	// BehaviorModuleInterface slot 46 (the table stored at +0xC): stores the living-world army ID at +0x9C and passes
+	// it to the keep and every owned object.
+	virtual void slot46(Int armyID);
+
 	void registerOwnedObject(Object *object);
 	void teleportStragglersFromWallToGround(Bool filter);
 	Int apply(Int (__cdecl *check)(Object *, Int), Int argument);

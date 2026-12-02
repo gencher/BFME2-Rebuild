@@ -27,6 +27,9 @@ public:
 	static AptOnlineLogin *s_instance;
 
 private:
+	UnicodeString GetNickname();
+	bool SetEmail(const UnicodeString &email);
+
 	GameSpyLoginPreferences m_preferences;
 	GameWindow *m_emailCombo;
 	GameWindow *m_nicknameCombo;

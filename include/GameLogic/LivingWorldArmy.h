@@ -44,6 +44,7 @@ public:
 	void initiateMove(const Coord2D &position, LivingWorldRegion *region, Int flags);
 	void startMoveToTarget();						// starts moving when the target position differs from the position
 	void registerInRegion();						// adds the army to its region's list of present armies
+	Int rva00318FBE();
 
 	unsigned char m_unk0x08[0x18 - 0x08];					// +0x08 begins with the 0x330757 listener member
 	AsciiString m_heroTemplateName;						// +0x18, SpawnArmy's HeroTemplateName

@@ -8,6 +8,7 @@
 // Edges: left=unknown-rows right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:K, hypothesis:Z, hypothesis:padding
 #include <new>
+#include <string.h>
 #include "WW3D2/MaterialInfoClass.h"
 #include "WW3D2/MaterialRemapperClass.h"
 #include "WW3D2/AABTreeClass.h"
@@ -16,6 +17,8 @@
 #include "WW3D2/MeshLoadContextClass.h"
 #include "WWLib/chunkio.h"
 #include "WW3D2/VertexMaterialClass.h"
+#include "WW3D2/TexBufferClass.h"
+#include "WW3D2/MatBufferClass.h"
 
 #include "WW3D2/dxwrapper.h"
 #include "WW3D2/W3dUtilityClass.h"
@@ -64,6 +67,17 @@ W3dTexCoordStruct *MeshLoadContextClass::Get_Texcoord_Array(void)
 }
 
 // FUNCTION: BFME2 0x00188670 size=67 name=?Disable_Backface_Culling@MeshMatDescClass@@IAEXXZ evidence=N:ledger tier=B hypothesis:K
+void MeshMatDescClass::Disable_Backface_Culling(void)
+{
+	for (int pass = 0; pass < PassCount; pass++) {
+		Shader[pass].Set_Field(ShaderClass::MASK_CULLMODE, ShaderClass::SHIFT_CULLMODE, ShaderClass::CULL_MODE_DISABLE);
+		if (ShaderArray[pass]) {
+			for (int tri = 0; tri < ShaderArray[pass]->Get_Count(); tri++) {
+				ShaderArray[pass]->Get_Array()[tri].Set_Field(ShaderClass::MASK_CULLMODE, ShaderClass::SHIFT_CULLMODE, ShaderClass::CULL_MODE_DISABLE);
+			}
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x001886C0 size=22 name=?Peek_Shader@MeshLoadContextClass@@AAE?AVShaderClass@@H@Z evidence=N:ledger tier=B hypothesis:K
 ShaderClass MeshLoadContextClass::Peek_Shader(int index)
@@ -444,7 +458,9 @@ bool MeshModelClass::read_texcoords(ChunkLoadClass &cload, MeshLoadContextClass 
 // FUNCTION: BFME2 0x00189790 size=655 name=?read_per_tri_materials@MeshModelClass@@IAE_NAAVChunkLoadClass@@PAVMeshLoadContextClass@@@Z evidence=N:ledger tier=A
 bool MeshModelClass::read_per_tri_materials(ChunkLoadClass &cload, MeshLoadContextClass *context)
 {
-	if (context->Header.NumMaterials == 1) return true;
+	if (context->Header.NumMaterials == 1) {
+		return true;
+	}
 
 	TriIndex *polys = Poly->Get_Array();
 
@@ -462,13 +478,7 @@ bool MeshModelClass::read_per_tri_materials(ChunkLoadClass &cload, MeshLoadConte
 		Set_Single_Shader(context->Peek_Legacy_Shader(0));
 	}
 
-	/*
-	** Read in each polygon's material id and assign pointer to the
-	** shader, texture, and vertex material as needed.
-	*/
 	for (int i = 0; i < Get_Polygon_Count(); i++) {
-
-		// read in the mat id for this poly
 		unsigned short matid;
 
 		if (cload.Read(&matid, sizeof(unsigned short)) != sizeof(unsigned short)) {
@@ -566,6 +576,79 @@ void MeshModelClass::post_process()
 
 
 // FUNCTION: BFME2 0x00189CD0 size=913 name=?post_process_fog@MeshModelClass@@IAEXXZ evidence=N:ledger tier=A
+void MeshModelClass::post_process_fog(void)
+{
+	if (DefMatDesc->Get_Pass_Count() == 2) {
+		if (!DefMatDesc->ShaderArray[0] && !DefMatDesc->ShaderArray[1]) {
+			ShaderClass &shader0 = DefMatDesc->Shader[0];
+			ShaderClass &shader1 = DefMatDesc->Shader[1];
+
+			bool emissive_map_effect = DefMatDesc->PassCount == 2 &&
+				shader0.Get_Texturing() == ShaderClass::TEXTURING_DISABLE &&
+				shader0.Get_Src_Blend_Func() == ShaderClass::SRCBLEND_ONE &&
+				shader0.Get_Dst_Blend_Func() == ShaderClass::DSTBLEND_ZERO &&
+				shader0.Get_Primary_Gradient() == ShaderClass::GRADIENT_MODULATE &&
+				shader0.Get_Secondary_Gradient() == ShaderClass::SECONDARY_GRADIENT_DISABLE &&
+				shader1.Get_Texturing() == ShaderClass::TEXTURING_ENABLE &&
+				shader1.Get_Src_Blend_Func() == ShaderClass::SRCBLEND_SRC_ALPHA &&
+				shader1.Get_Dst_Blend_Func() == ShaderClass::DSTBLEND_SRC_COLOR;
+
+			if (emissive_map_effect) {
+				shader0.Set_Field(ShaderClass::MASK_TEXTURING, ShaderClass::SHIFT_TEXTURING, ShaderClass::TEXTURING_ENABLE);
+				shader1.Set_Field(ShaderClass::MASK_DSTBLEND, ShaderClass::SHIFT_DSTBLEND, ShaderClass::DSTBLEND_ONE);
+				shader0.Set_Field(ShaderClass::MASK_FOG, ShaderClass::SHIFT_FOG, ShaderClass::FOG_ENABLE);
+				shader1.Set_Field(ShaderClass::MASK_FOG, ShaderClass::SHIFT_FOG, ShaderClass::FOG_SCALE_FRAGMENT);
+
+				DefMatDesc->Texture[0][0] = DefMatDesc->Texture[1][0];
+				if (DefMatDesc->TextureArray[1][0]) {
+					if (!DefMatDesc->TextureArray[0][0]) {
+						DefMatDesc->TextureArray[0][0] = ::new TexBufferClass(PolyCount, "MeshModelClass::DefMatDesc::TextureArray");
+						for (int i = 0; i < PolyCount; i++) {
+							DefMatDesc->TextureArray[0][0]->Set_Element(i, DefMatDesc->TextureArray[1][0]->Get_Element(i));
+						}
+					}
+				}
+
+				int uv_source = 0;
+				if (DefMatDesc->MaterialArray[1]) {
+					uv_source = DefMatDesc->MaterialArray[1]->Peek_Element(0)->Get_UV_Source(0);
+				} else {
+					DefMatDesc->Material[1]->Get_UV_Source(0);
+				}
+				if (DefMatDesc->MaterialArray[0]) {
+					for (int i = 0; i < VertexCount; i++) {
+						DefMatDesc->MaterialArray[0]->Peek_Element(i)->Set_UV_Source(0, uv_source);
+					}
+				} else {
+					DefMatDesc->Material[0]->Set_UV_Source(0, uv_source);
+				}
+
+				return;
+			}
+
+			bool shiny_mask_effect = shader0.Get_Src_Blend_Func() == ShaderClass::SRCBLEND_ONE &&
+				shader0.Get_Dst_Blend_Func() == ShaderClass::DSTBLEND_ZERO &&
+				shader1.Get_Src_Blend_Func() == ShaderClass::SRCBLEND_ONE &&
+				(shader1.Get_Dst_Blend_Func() == ShaderClass::DSTBLEND_SRC_ALPHA ||
+				 shader1.Get_Dst_Blend_Func() == ShaderClass::DSTBLEND_ONE_MINUS_SRC_ALPHA);
+
+			if (shiny_mask_effect) {
+				shader0.Set_Field(ShaderClass::MASK_FOG, ShaderClass::SHIFT_FOG, ShaderClass::FOG_SCALE_FRAGMENT);
+				shader1.Set_Field(ShaderClass::MASK_FOG, ShaderClass::SHIFT_FOG, ShaderClass::FOG_ENABLE);
+				return;
+			}
+		}
+	}
+
+	for (int pass = 0; pass < DefMatDesc->PassCount; pass++) {
+		DefMatDesc->Shader[pass].Enable_Fog(Get_Name());
+		if (DefMatDesc->ShaderArray[pass]) {
+			for (int tri = 0; tri < DefMatDesc->ShaderArray[pass]->Get_Count(); tri++) {
+				DefMatDesc->ShaderArray[pass]->Get_Element(tri).Enable_Fog(Get_Name());
+			}
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x0018A070 size=298 name=?install_materials@MeshModelClass@@IAEXPAVMeshLoadContextClass@@@Z evidence=N:ledger tier=A
 void MeshModelClass::install_materials(MeshLoadContextClass *context)
@@ -575,7 +658,7 @@ void MeshModelClass::install_materials(MeshLoadContextClass *context)
 	install_alternate_material_desc(context);
 
 	bool lighting_enabled = true;
-	if (Get_Flag(PRELIT_VERTEX)) {
+	if (Get_Flag(MeshGeometryClass::PRELIT_VERTEX)) {
 		lighting_enabled = false;
 	}
 	DefMatDesc->Post_Load_Process(lighting_enabled, this);
@@ -619,14 +702,69 @@ int MeshLoadContextClass::Add_Texture(TextureClass *tex)
 }
 
 // FUNCTION: BFME2 0x0018A350 size=29 name=?Add_Texture@MeshLoadContextClass@@QAEHABVBfmeHandleCX@@@Z evidence=N:ledger tier=A
-int MeshLoadContextClass::Add_Texture(const TextureAsset &texture)
+int MeshLoadContextClass::Add_Texture(const TextureAsset &tex)
 {
 	int index = TextureHandles.Count();
-	TextureHandles.Add(texture);
+	TextureHandles.Add(tex);
 	return index;
 }
 
 // FUNCTION: BFME2 0x0018A370 size=896 name=?Add_Legacy_Material@MeshLoadContextClass@@AAEXVShaderClass@@PAVVertexMaterialClass@@ABVBfmeHandleCX@@@Z evidence=N:ledger tier=A
+void MeshLoadContextClass::Add_Legacy_Material(ShaderClass shader, VertexMaterialClass *vmat, const TextureAsset &tex)
+{
+	LegacyMaterialClass *mat = ::new LegacyMaterialClass;
+
+	int si;
+	for (si = 0; si < Shaders.Count(); si++) {
+		if (Shaders[si] == shader) {
+			break;
+		}
+	}
+	if (si == Shaders.Count()) {
+		mat->ShaderIdx = Add_Shader(shader);
+	} else {
+		mat->ShaderIdx = si;
+	}
+
+	if (vmat == NULL) {
+		mat->VertexMaterialIdx = -1;
+	} else {
+		unsigned long crc = vmat->Get_CRC();
+		int vi;
+		for (vi = 0; vi < VertexMaterialCrcs.Count(); vi++) {
+			if (VertexMaterialCrcs[vi] == crc) {
+				break;
+			}
+		}
+		if (vi == VertexMaterials.Count()) {
+			mat->VertexMaterialIdx = Add_Vertex_Material(vmat);
+			VertexMaterialCrcs.Add(crc);
+		} else {
+			mat->VertexMaterialIdx = vi;
+		}
+	}
+
+	if (!tex.Has_Factory()) {
+		mat->TextureIdx = -1;
+	} else {
+		int ti;
+		for (ti = 0; ti < TextureHandles.Count(); ti++) {
+			if (TextureHandles[ti] == tex) {
+				break;
+			}
+			if (_strcmpi(TextureHandles[ti].Get_Texture_Name(), tex.Get_Texture_Name()) == 0) {
+				break;
+			}
+		}
+		if (ti == TextureHandles.Count()) {
+			mat->TextureIdx = Add_Texture(tex);
+		} else {
+			mat->TextureIdx = ti;
+		}
+	}
+
+	LegacyMaterials.Add(mat);
+}
 
 // FUNCTION: BFME2 0x0018A750 size=1336 name=?read_v3_materials@MeshModelClass@@IAE_NAAVChunkLoadClass@@PAVMeshLoadContextClass@@@Z evidence=N:ledger tier=A
 
@@ -666,10 +804,10 @@ bool MeshModelClass::read_vertex_materials(ChunkLoadClass &cload, MeshLoadContex
 // FUNCTION: BFME2 0x0018AE50 size=284 name=?read_textures@MeshModelClass@@IAE_NAAVChunkLoadClass@@PAVMeshLoadContextClass@@@Z evidence=N:ledger tier=A
 bool MeshModelClass::read_textures(ChunkLoadClass &cload, MeshLoadContextClass *context)
 {
-	TextureAsset texture = ::Load_Texture(cload);
-	while (texture.Has_Factory()) {
-		context->Add_Texture(texture);
-		texture = ::Load_Texture(cload);
+	TextureAsset newtex = ::Load_Texture(cload);
+	while (newtex.Has_Factory()) {
+		context->Add_Texture(newtex);
+		newtex = ::Load_Texture(cload);
 	}
 	return true;
 }
@@ -945,7 +1083,7 @@ bool MeshModelClass::Load_W3D(ChunkLoadClass &cload)
 		goto Error;
 	}
 
-	context = new MeshLoadContextClass;
+	context = ::new MeshLoadContextClass;
 
 	if (cload.Read(&(context->Header), sizeof(W3dMeshHeader3Struct)) != sizeof(W3dMeshHeader3Struct)) {
 		goto Error;
@@ -986,7 +1124,13 @@ bool MeshModelClass::Load_W3D(ChunkLoadClass &cload)
 	BoundSphereCenter.Set(context->Header.SphCenter[0], context->Header.SphCenter[1], context->Header.SphCenter[2]);
 	BoundSphereRadius = context->Header.SphRadius;
 
-	if (context->Header.Version >= W3D_MAKE_VERSION(4, 1)) {
+	enum
+	{
+		W3D_VERSION_3_0 = (3 << 16),
+		W3D_VERSION_4_1 = (4 << 16) | 1
+	};
+
+	if (context->Header.Version >= W3D_VERSION_4_1) {
 		int geometry_type = context->Header.Attributes & W3D_MESH_FLAG_GEOMETRY_TYPE_MASK;
 		switch (geometry_type) {
 		case W3D_MESH_FLAG_GEOMETRY_TYPE_NORMAL:
@@ -1018,19 +1162,19 @@ bool MeshModelClass::Load_W3D(ChunkLoadClass &cload)
 
 	if (context->Header.Attributes & W3D_MESH_FLAG_PRELIT_MASK) {
 		switch (WW3D::Get_Prelit_Mode()) {
-		case 2:
+		case WW3D::PRELIT_MODE_LIGHTMAP_MULTI_TEXTURE:
 			if (context->Header.Attributes & W3D_MESH_FLAG_PRELIT_LIGHTMAP_MULTI_TEXTURE) {
 				context->PrelitChunkID = W3D_CHUNK_PRELIT_LIGHTMAP_MULTI_TEXTURE;
 				Set_Flag(PRELIT_LIGHTMAP_MULTI_TEXTURE, true);
 				break;
 			}
-		case 1:
+		case WW3D::PRELIT_MODE_LIGHTMAP_MULTI_PASS:
 			if (context->Header.Attributes & W3D_MESH_FLAG_PRELIT_LIGHTMAP_MULTI_PASS) {
 				context->PrelitChunkID = W3D_CHUNK_PRELIT_LIGHTMAP_MULTI_PASS;
 				Set_Flag(PRELIT_LIGHTMAP_MULTI_PASS, true);
 				break;
 			}
-		case 0:
+		case WW3D::PRELIT_MODE_VERTEX:
 			if (context->Header.Attributes & W3D_MESH_FLAG_PRELIT_VERTEX) {
 				context->PrelitChunkID = W3D_CHUNK_PRELIT_VERTEX;
 				Set_Flag(PRELIT_VERTEX, true);
@@ -1048,7 +1192,7 @@ bool MeshModelClass::Load_W3D(ChunkLoadClass &cload)
 
 	read_chunks(cload, context);
 
-	if ((context->Header.Version < W3D_MAKE_VERSION(3, 0)) && (Get_Flag(SKIN))) {
+	if ((context->Header.Version < W3D_VERSION_3_0) && (Get_Flag(SKIN))) {
 		unsigned short *links = get_bone_links(true);
 		for (int bi = 0; bi < Get_Vertex_Count(); bi++) {
 			links[bi] += 1;
@@ -1070,5 +1214,31 @@ bool MeshModelClass::Load_W3D(ChunkLoadClass &cload)
 
 Error:
 	return false;
+}
+
+MeshLoadContextClass::MeshLoadContextClass(void)
+{
+	memset(&Header, 0, sizeof(Header));
+	memset(&MatInfo, 0, sizeof(MatInfo));
+	PrelitChunkID = 0xffffffff;
+	CurPass = 0;
+	CurTexStage = 0;
+	TexCoords = NULL;
+	LoadedDIG = false;
+}
+
+MeshLoadContextClass::~MeshLoadContextClass(void)
+{
+	int i;
+	if (TexCoords != NULL) {
+		delete TexCoords;
+		TexCoords = NULL;
+	}
+	for (i = 0; i < VertexMaterials.Count(); i++) {
+		VertexMaterials[i]->Release_Ref();
+	}
+	for (i = 0; i < LegacyMaterials.Count(); i++) {
+		delete LegacyMaterials[i];
+	}
 }
 

@@ -42,6 +42,7 @@ struct DataChunkInfo;
 class Bridge;
 class BridgeInfo;
 class Dict;
+class GeometryInfo;
 class PolygonTrigger;
 class Vector3;
 class Waypoint;
@@ -64,15 +65,6 @@ struct TBridgeAttackInfo
 {
 	Coord3D attackPoint1;
 	Coord3D attackPoint2;
-};
-
-struct WaterToUpdate
-{
-	WaterHandle *waterTable;	// +0x00
-	Real changePerFrame;		// +0x04
-	Real targetHeight;			// +0x08
-	Real damageAmount;			// +0x0C
-	Real currentHeight;			// +0x10
 };
 
 class ThingTemplate;
@@ -201,6 +193,8 @@ public:
 	void getBridgeAttackPoints(const Object *bridge, TBridgeAttackInfo *attackInfo);	// 0x0027D483
 	Bool isBridgeBroken(const Object *bridge);	// 0x0027D447
 	void setActiveBoundary(Int boundary);	// 0x0028069E (ScriptActions::doBorderSwitch 0x003BC3A8)
+	void rva0028449F(const Coord3D *pos, const GeometryInfo &geometry, Real angle);
+	void flattenTerrain(Object *obj);
 	// ScriptConditions::evaluateBridgeBroken/Repaired (0x003E3D95, 0x003E3DC6)
 	// test the byte at +0x44 before asking about a bridge.
 	Bool anyBridgesDamageStatesChanged() const { return m_bridgeDamageStatesChanged; }
@@ -224,8 +218,18 @@ public:
 	AreaSet<StandingWaveArea> *m_unk0x5C;		// +0x5C the fourth set (same ctor; the wave set by elimination)
 	Bool m_unk0x60;								// +0x60
 	unsigned char m_unk0x64[0x4];				// +0x64 a _List_base
-	WaterToUpdate m_waterToUpdate[64];			// +0x68
-	Int m_numWaterToUpdate;				// +0x568
+	// Zero Hour's dynamic water list: update walks it backwards, raising or lowering each table toward its
+	// target height and dropping an entry once it arrives.
+	enum { MAX_DYNAMIC_WATER = 64 };
+	struct DynamicWaterEntry
+	{
+		const WaterHandle *waterTable;	///< the water table to dynamically adjust
+		Real changePerFrame;			///< how much to change the water height each frame
+		Real targetHeight;				///< the target height
+		Real damageAmount;				///< max damage that objects take when the water reaches them
+		Real currentHeight;				///< the height kept here, since some tables store integer heights
+	} m_waterToUpdate[MAX_DYNAMIC_WATER];		// +0x68
+	Int m_numWaterToUpdate;						// +0x568
 	_STL::map<UnsignedInt, Waypoint *> m_waypointsByID;	// +0x56C the id cache getWaypointByID fills (hits and misses)
 	_STL::vector<TerrainRecord *> m_records;	// +0x578
 	void *m_unk0x584;							// +0x584 (new 0x00283081(Real, Int))

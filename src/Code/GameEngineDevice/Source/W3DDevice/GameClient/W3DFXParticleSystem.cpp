@@ -6,7 +6,7 @@
 // Edges: left=no-edge-evidence right=no-edge-evidence; proof_first=false
 // Hypothesis rules: hypothesis:cohesion
 #include "GameClient/ParticleSys.h"
-#include "GameClient/W3DSmudge.h"
+#include "GameClient/W3DSmudgeManager.h"
 
 // FUNCTION: BFME2 0x0004CB16 size=8 name=?enable@Rva0004CB16ByteOneSetter@@QAEXXZ evidence=?:placeholder tier=B hypothesis:cohesion
 

@@ -10,19 +10,81 @@
 #include "WWMath/RectClass.h"
 #include "WWMath/Vector2.h"
 
+// Portions derived from Command & Conquer Generals and Command & Conquer Generals Zero Hour, (c) Electronic Arts Inc., GPL-3.0-or-later; see LICENSE and NOTICE.
+
+#include <stdlib.h>
+#include <string.h>
+
+#include "WW3D2/Render2DClass.h"
+#include "WW3D2/ShaderClass.h"
+
+static int s_depthCompare = ShaderClass::PASS_ALWAYS;
+static int s_srcBlend = ShaderClass::SRCBLEND_SRC_ALPHA;
+static int s_dstBlend = ShaderClass::DSTBLEND_ONE_MINUS_SRC_ALPHA;
+static int s_stencilMode = 0;
+static int s_alphaTest = 0;
+static int s_depthWrite = 0;
+
 // FUNCTION: BFME2 0x00118810 size=129 name=?Rva00118810@@YAXXZ evidence=?:placeholder tier=B hypothesis:mm1-neighbour-shared-data
+
 // FUNCTION: BFME2 0x001188A0 size=22 name=?Rva001188A0@@YAXXZ evidence=?:placeholder tier=B hypothesis:mm1-neighbour-shared-data
+
 // FUNCTION: BFME2 0x001188C0 size=202 name=?Set_Coordinate_Range@Render2DClass@@QAEXABVRectClass@@@Z evidence=N:ledger tier=B hypothesis:name:Z
 
 // FUNCTION: BFME2 0x00118990 size=48 name=?Rva00118990@@YAXXZ evidence=?:placeholder tier=B hypothesis:Z
+void Render2DClass::Reset_Mask_State()
+{
+	s_stencilMode = 0;
+	s_alphaTest = 0;
+	s_depthWrite = 0;
+	s_depthCompare = ShaderClass::PASS_ALWAYS;
+	s_srcBlend = ShaderClass::SRCBLEND_SRC_ALPHA;
+	s_dstBlend = ShaderClass::DSTBLEND_ONE_MINUS_SRC_ALPHA;
+}
 
 // FUNCTION: BFME2 0x001189C0 size=45 name=?rva001189C0@@YAXXZ evidence=?:placeholder tier=B hypothesis:Z
+void Render2DClass::Set_Mask_Depth_Write_State()
+{
+	s_stencilMode = 0;
+	s_alphaTest = 0;
+	s_depthWrite = 1;
+	s_depthCompare = ShaderClass::PASS_ALWAYS;
+	s_srcBlend = ShaderClass::SRCBLEND_ZERO;
+	s_dstBlend = ShaderClass::DSTBLEND_ONE;
+}
 
 // FUNCTION: BFME2 0x001189F0 size=48 name=?Rva001189F0@@YAXXZ evidence=?:placeholder tier=B hypothesis:Z
+void Render2DClass::Set_Mask_Depth_Test_State()
+{
+	s_stencilMode = 0;
+	s_alphaTest = 0;
+	s_depthWrite = 0;
+	s_depthCompare = ShaderClass::PASS_LEQUAL;
+	s_srcBlend = ShaderClass::SRCBLEND_SRC_ALPHA;
+	s_dstBlend = ShaderClass::DSTBLEND_ONE_MINUS_SRC_ALPHA;
+}
 
 // FUNCTION: BFME2 0x00118A20 size=48 name=?Rva00118A20@@YAXXZ evidence=?:placeholder tier=B hypothesis:Z
+void Render2DClass::Set_Mask_Stencil_Write_State()
+{
+	s_stencilMode = 2;
+	s_alphaTest = 0;
+	s_depthWrite = 0;
+	s_depthCompare = ShaderClass::PASS_ALWAYS;
+	s_srcBlend = ShaderClass::SRCBLEND_ZERO;
+	s_dstBlend = ShaderClass::DSTBLEND_ONE;
+}
 
 // FUNCTION: BFME2 0x00118A50 size=53 name=?Rva00118A50@@YAXXZ evidence=?:placeholder tier=B hypothesis:Z
+void Render2DClass::Set_Mask_Stencil_Test_State()
+{
+	s_stencilMode = 1;
+	s_alphaTest = 0;
+	s_depthWrite = 0;
+	s_depthCompare = ShaderClass::PASS_ALWAYS;
+	s_srcBlend = ShaderClass::SRCBLEND_SRC_ALPHA;
+	s_dstBlend = ShaderClass::DSTBLEND_ONE_MINUS_SRC_ALPHA;
+}
 
 // FUNCTION: BFME2 0x00118A90 size=36 name=?Rva00118A90@@YAXXZ evidence=?:placeholder tier=B hypothesis:Z
 
@@ -33,6 +95,7 @@
 // FUNCTION: BFME2 0x00118BA0 size=118 name=?Rva00118BA0@@YAXXZ evidence=?:placeholder tier=B hypothesis:Z
 
 // FUNCTION: BFME2 0x00118C20 size=116 name=?Rva00118C20@@YAXXZ evidence=?:placeholder tier=B hypothesis:Z
+
 
 // FUNCTION: BFME2 0x00118CB0 size=8 name=?disable@Rva00118CB0DwordSetter@@QAEXXZ evidence=?:placeholder tier=B hypothesis:Z
 
@@ -54,6 +117,12 @@ Render2DRawArray::Render2DRawArray() : Data(0), Size(0), Count(0), GrowthStep(16
 // FUNCTION: BFME2 0x00118D80 size=90 name=?Add@Render2DRawArray@@QAEPAURender2DCharElement@@H@Z evidence=N:ledger tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x00118DE0 size=22 name=?at@Rva009339F0Box@@QAEPAFH@Z evidence=?:placeholder tier=B hypothesis:K
+unsigned short *Render2DIndexArray::At(unsigned int index)
+{
+	if (index >= Count)
+		return Data;
+	return Data + index;
+}
 
 // FUNCTION: BFME2 0x00118E50 size=209 name=??4BfmeRender2DBatch@@QAEAAV0@ABV0@@Z evidence=N:ledger tier=B hypothesis:K
 BfmeRender2DBatch &BfmeRender2DBatch::operator=(const BfmeRender2DBatch &other)

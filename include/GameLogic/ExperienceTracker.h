@@ -44,8 +44,8 @@ public:
 	Bool isTrainable() const;											// 0x0039ADAF
 	void setExperienceSink(ObjectID sinkID);							// 0x003B23AF (ICF fold with AIUpdateInterface::setLastCommandSource): stores +0x38
 	Bool rva0039AE04() const;										// 0x0039AE04 (map: ?rva0039AE04@Rva0039ADF3@@QBE_NXZ; the object at +0x34 is in the right state and the tracker is trainable: SupplyCenterDockUpdate::action 0x004A0EAD and 8 more callers)
-	void rva0039B315(Real amount, Bool a, Bool b, Bool c, Bool d);
-	void rva0039B3D1(Real amount, Bool flag);	// 0x0039B3D1 (map: ?rva0039B3D1@ExperienceTracker@@QAEXM_N@Z; follows the +0x38 owner chain first)	// 0x0039B315 (map: ?rva0039B315@ExperienceTracker@@QAEXM_N000@Z; grants experience)
+	void rva0039B315(Real amount, Bool a, Bool b, Bool c, Bool d);	// 0x0039B315 (map: ?rva0039B315@ExperienceTracker@@QAEXM_N000@Z; grants experience)
+	void rva0039B3D1(Real amount, Bool flag);	// the map's placeholder name: grants experience, following the +0x38 owner chain first; the horde's experience visitor calls it
 	void rva0039B2C7(Int levels, Bool flag);	// the map's placeholder name: HordeContain gives a new banner carrier the horde's level difference through it
 	void rva0039B28F(Bool flag);
 	void rva0039B246();

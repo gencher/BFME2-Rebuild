@@ -43,6 +43,9 @@ public:
 	virtual void addFactionBibDrawable(Drawable *drawable, Bool highlight, Real extra) = 0;	// slot 12
 	virtual void removeFactionBibDrawable(Drawable *drawable) = 0;	// slot 13 (Zero Hour's order: InGameUI::destroyPlacementIcons passes each placement drawable)
 	virtual void removeAllBibs() = 0;				// slot 14
+	virtual void removeBibHighlighting() = 0;		// slot 15: the render object's bib-highlight reset
+	virtual void rva00091E19(int, float, int) = 0;	// slot 16
+	virtual void rva00091E38() = 0;					// slot 17: per-frame tree and shrub buffer update (TerrainLogic::update calls it after the water list)
 };
 
 extern TerrainVisual *TheTerrainVisual;

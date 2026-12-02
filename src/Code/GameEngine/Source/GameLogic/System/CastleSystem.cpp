@@ -62,6 +62,9 @@
 #include "Common/Team.h"
 #include "Common/ScoreKeeper.h"
 #include "GameLogic/TerrainLogic.h"
+#include "GameLogic/ScriptEngine.h"
+#include "Common/DisabledTypes.h"
+#include "Common/AudioEventRTS.h"
 
 extern KindOfMaskType KINDOFMASK_NONE;
 extern const StaticNameKey TheKey_objectBaseName;
@@ -526,7 +529,7 @@ Real CastleBehavior::getCampDiameter(const Player *player)
 	if (!player)
 		return 0.0f;
 
-	const CastleBehaviorModuleData *data = (const CastleBehaviorModuleData *)getModuleData();
+	const CastleBehaviorModuleData *data = getCastleBehaviorModuleData();
 	int count = data->m_factionDecal.size();
 	for (int i = 0; i < count; ++i)
 	{
@@ -564,7 +567,7 @@ void CastleBehavior::playEvaEventsForCastlePacking()
 	{
 		if (rva003962E7(owner->getPlayerIndex(), TheEva->m_friendlyCampDestroyedDamageTimeout))
 		{
-			EvaEventID event = member ? (EvaEventID)member->getCastleMemberModuleData()->m_campDestroyedOwnerEvaEvent : (EvaEventID)9;
+			EvaEventID event = member ? (EvaEventID)member->getCastleMemberBehaviorModuleData()->m_campDestroyedOwnerEvaEvent : (EvaEventID)9;
 			TheEva->reportEvaEvent(event, keep ? keep->getPosition() : castle->getPosition(), NULL);
 		}
 	}
@@ -575,7 +578,7 @@ void CastleBehavior::playEvaEventsForCastlePacking()
 		{
 			if (rva003962E7(owner->getPlayerIndex(), TheEva->m_friendlyCampDestroyedDamageTimeout))
 			{
-				EvaEventID event = member ? (EvaEventID)member->getCastleMemberModuleData()->m_campDestroyedAllyEvaEvent : (EvaEventID)10;
+				EvaEventID event = member ? (EvaEventID)member->getCastleMemberBehaviorModuleData()->m_campDestroyedAllyEvaEvent : (EvaEventID)10;
 				TheEva->reportEvaEvent(event, keep ? keep->getPosition() : castle->getPosition(), NULL);
 			}
 		}
@@ -586,7 +589,7 @@ void CastleBehavior::playEvaEventsForCastlePacking()
 			if (it != m_lastDamageFrames.end() &&
 				TheEva->m_enemyCampDestroyedDamageTimeout + it->second >= TheGameLogic->getFrame())
 			{
-				EvaEventID event = member ? (EvaEventID)member->getCastleMemberModuleData()->m_campDestroyedAttackerEvaEvent : (EvaEventID)8;
+				EvaEventID event = member ? (EvaEventID)member->getCastleMemberBehaviorModuleData()->m_campDestroyedAttackerEvaEvent : (EvaEventID)8;
 				TheEva->reportEvaEvent(event, keep ? keep->getPosition() : castle->getPosition(), NULL);
 			}
 		}
@@ -893,7 +896,7 @@ void CastleMemberBehavior::onBodyDamageStateChange(const DamageInfo *, BodyDamag
 {
 	if (newState == BODY_RUBBLE)
 	{
-		const CastleMemberBehaviorModuleData *data = static_cast<const CastleMemberBehaviorModuleData *>(getModuleData());
+		const CastleMemberBehaviorModuleData *data = getCastleMemberBehaviorModuleData();
 		if (data->m_countsForEvaCastleBreached && ThePlayerList->getLocalPlayer() == getObject()->getControllingPlayer())
 		{
 			ScopedGameFPModeRelease releaseFPMode;

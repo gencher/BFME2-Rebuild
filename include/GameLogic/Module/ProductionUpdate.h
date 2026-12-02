@@ -220,6 +220,7 @@ public:
 	virtual void rva0049F8A9(const ThingTemplate *typeName, Bool cancelNow);	// (slot 13): records a type name for later, or cancels the type's unfinished units
 	virtual void rva0049DEC8();											// (slot 16)
 	void rva0049E368();													// re-runs slot 13 with cancelNow for every recorded type name, then forgets them
+	void updateDoors();
 	void addToProductionQueue(ProductionEntry *production);				// appends to the queue and sets ACTIVELY_CONSTRUCTING
 	void removeFromProductionQueue(ProductionEntry *production);		// frees its exit door, unlinks it and clears ACTIVELY_CONSTRUCTING once the queue is empty
 

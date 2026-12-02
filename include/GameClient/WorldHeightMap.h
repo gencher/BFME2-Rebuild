@@ -37,6 +37,26 @@ struct TXTextureClass
 };
 typedef char TXTextureClassSize[(sizeof(TXTextureClass) == 0x28) ? 1 : -1];
 
+struct TargaHeader
+{
+	UnsignedByte idLength;
+	UnsignedByte colorMapType;
+	UnsignedByte imageType;
+	UnsignedByte colorMapSpecification[5];
+	UnsignedShort xOrigin;
+	UnsignedShort yOrigin;
+	UnsignedShort width;
+	UnsignedShort height;
+	UnsignedByte pixelDepth;
+	UnsignedByte descriptor;
+};
+
+class InputStream
+{
+public:
+	virtual Int read(UnsignedByte *buffer, Int numBytes) = 0;
+};
+
 class WorldHeightMap : public RefCountClass
 {
 public:
@@ -44,6 +64,7 @@ public:
 	WorldHeightMap(ChunkInputStream *stream, AreaSet<StandingWaterArea> *standingWater, AreaSet<RiverArea> *rivers, AreaSet<StandingWaveArea> *waves);	// 0x000B0C38
 	virtual ~WorldHeightMap();
 	virtual bool parseBlendTileData(DataChunkInput &file, DataChunkInfo *info);
+	static Int countTiles(InputStream *stream, Bool *halfTile = 0);
 
 	UnsignedShort getHeight(Int xIndex, Int yIndex) const;
 	void setHeight(Int xIndex, Int yIndex, UnsignedShort height);

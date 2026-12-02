@@ -24,6 +24,12 @@
 #include "GameLogic/Object.h"
 #include "GameLogic/Module/AIUpdate.h"
 #include "GameLogic/Object/Locomotor.h"
+#include <math.h>
+#include <string.h>
+#include "WW3D2/RenderObjClass.h"
+#include "WW3D2/MaterialInfoClass.h"
+#include "WW3D2/VertexMaterialClass.h"
+#include "WW3D2/mapper.h"
 
 // The table retail passes to MultiIniFieldParse::add (VA 0x00BCCAD0), read back
 // entry by entry from the image.
@@ -55,6 +61,7 @@ void W3DTankDraw::updateTreadPositions(Real uvDelta)
 			offset_u = pTread->m_materialSettings.customUVOffset.X + uvDelta;
 		else if (pTread->m_type == TREAD_RIGHT)
 			offset_u = pTread->m_materialSettings.customUVOffset.X - uvDelta;
+		// keep the offset in [0, 1)
 		offset_u = offset_u - floor(offset_u);
 		pTread->m_materialSettings.customUVOffset.Set(offset_u, 0);
 		pTread++;
@@ -97,19 +104,22 @@ void W3DTankDraw::updateTreadObjects()
 		if (m_treads[i].m_robj)
 		{
 			m_treads[i].m_robj->Release_Ref();
-			m_treads[i].m_robj = 0;
+			m_treads[i].m_robj = NULL;
 		}
 	}
 	m_treadCount = 0;
 
-	if (getW3DTankDrawModuleData() && getW3DTankDrawModuleData()->m_treadAnimationRate && robj)
+	const ModuleData *moduleData = getModuleData();
+	const W3DTankDrawModuleData *data = static_cast<const W3DTankDrawModuleData *>(moduleData);
+	if (data && data->m_treadAnimationRate && robj)
 	{
 		for (Int i = 0; i < robj->Get_Num_Sub_Objects() && m_treadCount < MAX_TREADS_PER_TANK; i++)
 		{
 			RenderObjClass *subObj = robj->Get_Sub_Object(i);
 			const char *meshName;
-			if (subObj && subObj->Class_ID() == RenderObjClass::CLASSID_MESH && subObj->Get_Name()
-				&& ((meshName = strchr(subObj->Get_Name(), '.')) != 0 && *(meshName++))
+			// a mesh (class id 0, Zero Hour's CLASSID_MESH) whose name after the container's dot starts with TREADS
+			if (subObj && subObj->Class_ID() == 0 && subObj->Get_Name()
+				&& ((meshName = strchr(subObj->Get_Name(), '.')) != NULL && *(meshName++))
 				&& _strnicmp(meshName, "TREADS", 6) == 0)
 			{
 				MaterialInfoClass *mat = subObj->Get_Material_Info();
@@ -122,6 +132,7 @@ void W3DTankDraw::updateTreadObjects()
 						if (peeked && peeked->Mapper_ID() == TextureMapperClass::MAPPER_ID_LINEAR_OFFSET)
 						{
 							LinearOffsetTextureMapperClass *mapper = static_cast<LinearOffsetTextureMapperClass *>(peeked);
+							// the draw scrolls the offset itself
 							mapper->Set_UV_Offset_Delta(Vector2(0, 0));
 							subObj->Add_Ref();
 							m_treads[m_treadCount].m_robj = subObj;

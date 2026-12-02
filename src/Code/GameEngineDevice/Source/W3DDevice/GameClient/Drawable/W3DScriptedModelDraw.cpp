@@ -25,6 +25,7 @@ void rva000C48DB(void*,void*,void*,void*);
 #include "WW3D2/VertexMaterialClass.h"
 #include "WW3D2/HLodClass.h"
 #include "WW3D2/Shadow.h"
+#include "WWMath/Matrix3D.h"
 #include "GameLogic/Object.h"
 #include "Common/BfmeFixedObject60.h"
 #include "Common/BfmeThingVKE.h"
@@ -65,6 +66,8 @@ void rva000C48DB(void*,void*,void*,void*);
 // The HLod animation modes by value, as the AnimationMode field reads them.
 const char *animationModeNames[] = { "MANUAL", "LOOP", "ONCE", "LOOP_PINGPONG", "PLAY_TO_FRAME", "LOOP_BACKWARDS", "ONCE_BACKWARDS", 0 };
 enum { ANIM_MODE_LOOP_PINGPONG = 3, ANIM_MODE_PLAY_TO_FRAME = 4, ANIM_MODE_LOOP_BACKWARDS = 5, ANIM_MODE_ONCE_BACKWARDS = 6 };
+#include "Common/RandomValue.h"
+
 #define PI 3.14159265359f
 #define TWO_PI 6.28318530718f
 static const char *ParticleBoneTriggerNames[] = { "NONE", "CATAPULT_ROCK", "TREBUCHET_ROCK", 0 };
@@ -656,6 +659,10 @@ Real Object::GetRelativeAngle(const Coord3D *pos) const
 // FUNCTION: BFME2 0x000B4682 size=129 name=?bfmeAssign@Gen_0075EF90@@QAEAAV1@ABV1@@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x000B4703 size=547 name=?preMul@Matrix3D@@QAEXABV1@@Z evidence=N:ledger tier=A
+void Matrix3D::preMul(const Matrix3D &that)
+{
+	mul(that, *this);
+}
 
 // FUNCTION: BFME2 0x000B4926 size=21 name=?rva000B4926@Rva000B4926@@QBEABVAsciiString@@XZ evidence=?:placeholder tier=A
 

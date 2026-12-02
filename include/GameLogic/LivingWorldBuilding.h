@@ -26,6 +26,9 @@ public:
     void createGhostObject();
     UnsignedByte get() const;
     LivingWorldRegion *getRegion() const { return m_region; }
+    void rva004E0845();
+    Int getID() const { return m_unk0x18; }
+    const LivingWorldBuildingTemplate *getBuildingTemplate() const { return m_buildingTemplate; }
     virtual const char *GetSnapshotName() const;
 
 protected:

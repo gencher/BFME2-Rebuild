@@ -11,6 +11,7 @@
 #include <new>
 #include <stdio.h>
 #include <string.h>
+#include <stdio.h>
 #include <d3d9.h>
 #include "WW3D2/VertexMaterialClass.h"
 #include "WW3D2/dxwrapper.h"
@@ -20,8 +21,11 @@
 #include "WW3D2/EnvironmentMappers.h"
 #include "WWLib/ini.h"
 #include "WWLib/straw.h"
+#include "WW3D2/EnvironmentMappers.h"
 #include "WW3D2/w3d_file.h"
 #include "WWLib/chunkio.h"
+#include "WWLib/ini.h"
+#include "WWLib/straw.h"
 
 // A file colour's bytes as 0..1 floats.
 static inline void Convert_Color(const W3dRGBStruct &rgb, Vector3 *set)
@@ -32,6 +36,53 @@ static inline void Convert_Color(const W3dRGBStruct &rgb, Vector3 *set)
 }
 
 static unsigned int unique=1;
+
+// Zero Hour's per-stage mapper selectors in the file's attribute bits.
+enum
+{
+	W3DVERTMAT_STAGE0_MAPPING_MASK = 0x00FF0000,
+	W3DVERTMAT_STAGE0_MAPPING_UV = 0 << 16,
+	W3DVERTMAT_STAGE0_MAPPING_ENVIRONMENT = 1 << 16,
+	W3DVERTMAT_STAGE0_MAPPING_CHEAP_ENVIRONMENT = 2 << 16,
+	W3DVERTMAT_STAGE0_MAPPING_SCREEN = 3 << 16,
+	W3DVERTMAT_STAGE0_MAPPING_LINEAR_OFFSET = 4 << 16,
+	W3DVERTMAT_STAGE0_MAPPING_SCALE = 6 << 16,
+	W3DVERTMAT_STAGE0_MAPPING_GRID = 7 << 16,
+	W3DVERTMAT_STAGE0_MAPPING_ROTATE = 8 << 16,
+	W3DVERTMAT_STAGE0_MAPPING_SINE_LINEAR_OFFSET = 9 << 16,
+	W3DVERTMAT_STAGE0_MAPPING_STEP_LINEAR_OFFSET = 10 << 16,
+	W3DVERTMAT_STAGE0_MAPPING_ZIGZAG_LINEAR_OFFSET = 11 << 16,
+	W3DVERTMAT_STAGE0_MAPPING_WS_CLASSIC_ENV = 12 << 16,
+	W3DVERTMAT_STAGE0_MAPPING_WS_ENVIRONMENT = 13 << 16,
+	W3DVERTMAT_STAGE0_MAPPING_GRID_CLASSIC_ENV = 14 << 16,
+	W3DVERTMAT_STAGE0_MAPPING_GRID_ENVIRONMENT = 15 << 16,
+	W3DVERTMAT_STAGE0_MAPPING_RANDOM = 16 << 16,
+	W3DVERTMAT_STAGE0_MAPPING_EDGE = 17 << 16,
+	W3DVERTMAT_STAGE0_MAPPING_BUMPENV = 18 << 16,
+	W3DVERTMAT_STAGE0_MAPPING_GRID_WS_CLASSIC_ENV = 19 << 16,
+	W3DVERTMAT_STAGE0_MAPPING_GRID_WS_ENVIRONMENT = 20 << 16,
+	W3DVERTMAT_STAGE1_MAPPING_MASK = 0x0000FF00,
+	W3DVERTMAT_STAGE1_MAPPING_UV = 0 << 8,
+	W3DVERTMAT_STAGE1_MAPPING_ENVIRONMENT = 1 << 8,
+	W3DVERTMAT_STAGE1_MAPPING_CHEAP_ENVIRONMENT = 2 << 8,
+	W3DVERTMAT_STAGE1_MAPPING_SCREEN = 3 << 8,
+	W3DVERTMAT_STAGE1_MAPPING_LINEAR_OFFSET = 4 << 8,
+	W3DVERTMAT_STAGE1_MAPPING_SCALE = 6 << 8,
+	W3DVERTMAT_STAGE1_MAPPING_GRID = 7 << 8,
+	W3DVERTMAT_STAGE1_MAPPING_ROTATE = 8 << 8,
+	W3DVERTMAT_STAGE1_MAPPING_SINE_LINEAR_OFFSET = 9 << 8,
+	W3DVERTMAT_STAGE1_MAPPING_STEP_LINEAR_OFFSET = 10 << 8,
+	W3DVERTMAT_STAGE1_MAPPING_ZIGZAG_LINEAR_OFFSET = 11 << 8,
+	W3DVERTMAT_STAGE1_MAPPING_WS_CLASSIC_ENV = 12 << 8,
+	W3DVERTMAT_STAGE1_MAPPING_WS_ENVIRONMENT = 13 << 8,
+	W3DVERTMAT_STAGE1_MAPPING_GRID_CLASSIC_ENV = 14 << 8,
+	W3DVERTMAT_STAGE1_MAPPING_GRID_ENVIRONMENT = 15 << 8,
+	W3DVERTMAT_STAGE1_MAPPING_RANDOM = 16 << 8,
+	W3DVERTMAT_STAGE1_MAPPING_EDGE = 17 << 8,
+	W3DVERTMAT_STAGE1_MAPPING_BUMPENV = 18 << 8,
+	W3DVERTMAT_STAGE1_MAPPING_GRID_WS_CLASSIC_ENV = 19 << 8,
+	W3DVERTMAT_STAGE1_MAPPING_GRID_WS_ENVIRONMENT = 20 << 8
+};
 
 unsigned long CRC_Memory(const unsigned char *data, unsigned long length, unsigned long crc);	// 0x006157D0
 
@@ -481,7 +532,7 @@ void VertexMaterialClass::Apply(void) const
 
 	// set to default values if no mappers
 	for (i = 0; i < MAX_STAGES; i++) {
-		if (Mapper[i]) {
+		if (Mapper[i] != NULL) {
 			Mapper[i]->Apply(UVSource[i]);
 		} else {
 			DXWrapper::Set_DX8_Texture_Stage_State(i, D3DTSS_TEXCOORDINDEX, D3DTSS_TCI_PASSTHRU | UVSource[i]);
@@ -489,13 +540,12 @@ void VertexMaterialClass::Apply(void) const
 		}
 	}
 
-	// Some ATI Radeon drivers keep using the texture transform of a stage that has
-	// no mapper when only one of the first two stages has one, so give that stage
-	// an identity transform.
+	// Radeon 7000 and 7500 class parts: when exactly one of the first two
+	// stages has a mapper, give the other one an identity texture transform.
 	const DX8Caps *caps = DXWrapper::Get_Current_Caps();
 	if (caps != NULL && caps->Get_Vendor() == DX8Caps::VENDOR_ATI) {
-		unsigned device_id = caps->Get_Raw_Device_ID();
-		if (device_id == 0x5144 || (device_id >= 0x5157 && device_id <= 0x515A)) {
+		unsigned int device = caps->Get_Raw_Device_ID();
+		if (device == 0x5144 || (device >= 0x5157 && device <= 0x515A)) {
 			if ((Mapper[0] == NULL) != (Mapper[1] == NULL)) {
 				int stage = (Mapper[0] != NULL) ? 1 : 0;
 				Matrix4x4 identity;
@@ -572,28 +622,34 @@ VertexMaterialClass &VertexMaterialClass::operator=(const VertexMaterialClass &o
 // FUNCTION: BFME2 0x0013DD10 size=2973 name=?Parse_Mapping_Args@VertexMaterialClass@@QAEXABUW3dVertexMaterialStruct@@PAD1@Z evidence=N:ledger tier=A
 void VertexMaterialClass::Parse_Mapping_Args(const W3dVertexMaterialStruct &vmat, char *mapping0_arg_buffer, char *mapping1_arg_buffer)
 {
-	// Each argument buffer is an INI section body; give it a header and parse it.
+	// The mapping argument strings are read as the [Args] section of an INI
+	// file, which initialises the mappers that take arguments.
 	INIClass mapping0_arg_ini;
 	if (mapping0_arg_buffer != NULL) {
-		int len = strlen(mapping0_arg_buffer);
-		char *extended_arg_buffer = new char[len + 10];
+		int mapping_arg_len = strlen(mapping0_arg_buffer);
+		char *extended_arg_buffer = new char[mapping_arg_len + 10];
 		sprintf(extended_arg_buffer, "[Args]\n%s", mapping0_arg_buffer);
-		len = strlen(extended_arg_buffer) + 1;
-		BufferStraw map_arg_buf_straw(extended_arg_buffer, len);
+		mapping_arg_len = strlen(extended_arg_buffer) + 1;
+
+		BufferStraw map_arg_buf_straw(extended_arg_buffer, mapping_arg_len);
 		mapping0_arg_ini.Load(map_arg_buf_straw);
+
 		delete[] extended_arg_buffer;
 	}
 	INIClass mapping1_arg_ini;
 	if (mapping1_arg_buffer != NULL) {
-		int len = strlen(mapping1_arg_buffer);
-		char *extended_arg_buffer = new char[len + 20];
+		int mapping_arg_len = strlen(mapping1_arg_buffer);
+		char *extended_arg_buffer = new char[mapping_arg_len + 20];
 		sprintf(extended_arg_buffer, "[Args]\n%s", mapping1_arg_buffer);
-		len = strlen(extended_arg_buffer) + 1;
-		BufferStraw map_arg_buf_straw(extended_arg_buffer, len);
+		mapping_arg_len = strlen(extended_arg_buffer) + 1;
+
+		BufferStraw map_arg_buf_straw(extended_arg_buffer, mapping_arg_len);
 		mapping1_arg_ini.Load(map_arg_buf_straw);
+
 		delete[] extended_arg_buffer;
 	}
 
+	// Stage 0's mapper.
 	int mapping = vmat.Attributes & W3DVERTMAT_STAGE0_MAPPING_MASK;
 	switch (mapping) {
 	case W3DVERTMAT_STAGE0_MAPPING_UV:
@@ -736,6 +792,7 @@ void VertexMaterialClass::Parse_Mapping_Args(const W3dVertexMaterialStruct &vmat
 		break;
 	}
 
+	// Stage 1's mapper.
 	mapping = vmat.Attributes & W3DVERTMAT_STAGE1_MAPPING_MASK;
 	switch (mapping) {
 	case W3DVERTMAT_STAGE1_MAPPING_UV:

@@ -199,6 +199,7 @@ public:
 	virtual Bool isPassengerAllowedToFire() const;	// override: ContainModuleInterface slot 45 at +0x20 (0x00469602)
 	virtual Bool attemptBestFirePointPosition(Object *source, Weapon *weapon, Object *victim);	// override: ContainModuleInterface slot 78 at +0x20 (0x00468D47)
 	virtual void iterateContained(ContainIterateFunc func, void *userData, UnsignedInt flags);	// override: iterateContained slot 68 at +0x20 (0x0046DD67)
+	virtual void onCollide(Object *other, const Coord3D *loc, const Coord3D *normal);	// override: CollideModuleInterface slot 0 at +0x24
 
 	// HordeContainInterface at +0x11C (constructor 0x0046F543 stores its pure table 0x00C448B8, then
 	// HordeContain's 0x00C44C58): HordeContain fills all 76 slots.

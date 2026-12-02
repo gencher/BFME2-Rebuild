@@ -32,6 +32,8 @@ extern KindOfMaskType KINDOFMASK_NONE;
 static const UnsignedInt theOpeningFlags[4] = { 0x15, 0x19, 0x1D, 0x21 };
 static const UnsignedInt theClosingFlags[4] = { 0x16, 0x1A, 0x1E, 0x22 };
 static const UnsignedInt theWaitingOpenFlags[4] = { 0x17, 0x1B, 0x1F, 0x23 };
+static const UnsignedInt activelyConstructing = 73;
+
 // FUNCTION: BFME2 0x0049CB82 size=4 name=?get@Rva0049CB82LeaField@@QBEPAXXZ evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x0049CB86 size=4 name=?get@Rva0049CB86LeaField@@QBEPAXXZ evidence=?:placeholder tier=B hypothesis:K
@@ -346,6 +348,50 @@ Real ProductionUpdate::rva0049D33D(UnsignedByte revive)
 }
 
 // FUNCTION: BFME2 0x0049D3BC size=362 name=?rva0049D3BC@ProductionUpdate@@QAEXXZ evidence=?:placeholder tier=A
+void ProductionUpdate::updateDoors()
+{
+	const ModuleData *moduleData = getModuleData();
+	const ProductionUpdateModuleData *data = static_cast<const ProductionUpdateModuleData *>(moduleData);
+	UnsignedInt now = TheGameLogic->m_frame;
+	for (Int i = 0; i < 4; ++i)
+	{
+		DoorInfo &door = m_doors[i];
+		if (door.m_doorOpenedFrame)
+		{
+			if (now - door.m_doorOpenedFrame > data->m_doorOpeningTime)
+			{
+				door.m_doorOpenedFrame = 0;
+				door.m_doorWaitOpenFrame = now;
+				m_clearFlags.m_bits[theOpeningFlags[i] >> 5] |= (1u << (theOpeningFlags[i] & 31));
+				m_setFlags.m_bits[theOpeningFlags[i] >> 5] &= ~(1u << (theOpeningFlags[i] & 31));
+				m_setFlags.m_bits[theWaitingOpenFlags[i] >> 5] |= (1u << (theWaitingOpenFlags[i] & 31));
+				m_flagsDirty = true;
+			}
+		}
+		else if (door.m_doorWaitOpenFrame)
+		{
+			if (now - door.m_doorWaitOpenFrame > data->m_doorWaitOpenTime && !door.m_holdOpen)
+			{
+				door.m_doorWaitOpenFrame = 0;
+				door.m_doorClosedFrame = now;
+				m_clearFlags.m_bits[theWaitingOpenFlags[i] >> 5] |= (1u << (theWaitingOpenFlags[i] & 31));
+				m_setFlags.m_bits[theWaitingOpenFlags[i] >> 5] &= ~(1u << (theWaitingOpenFlags[i] & 31));
+				m_setFlags.m_bits[theClosingFlags[i] >> 5] |= (1u << (theClosingFlags[i] & 31));
+				m_flagsDirty = true;
+			}
+		}
+		else if (door.m_doorClosedFrame && !door.m_holdOpen)
+		{
+			if (now - door.m_doorClosedFrame > data->m_doorCloseTime)
+			{
+				door.m_doorClosedFrame = 0;
+				m_clearFlags.m_bits[theClosingFlags[i] >> 5] |= (1u << (theClosingFlags[i] & 31));
+				m_setFlags.m_bits[theClosingFlags[i] >> 5] &= ~(1u << (theClosingFlags[i] & 31));
+				m_flagsDirty = true;
+			}
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x0049D526 size=89 name=?rva0049D526@Rva0049D526@@QAEXPAX@Z evidence=?:placeholder tier=A
 void ProductionUpdate::addToProductionQueue(ProductionEntry *production)

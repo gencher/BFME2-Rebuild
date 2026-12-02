@@ -23,6 +23,7 @@
 #include "Common/Snapshot.h"
 class PartitionFilter;
 class PartitionManagerImpl;
+class ShroudManagerImpl;
 class Xfer;
 class Object;
 class Coord3D;
@@ -55,12 +56,6 @@ class ShroudManager
 public:
 	void setRegion(const Region3D *region, Real cellSize);		// 0x0073DF50
 	void undoRevealMapForPlayerPermanently(Int playerIndex);	// 0x0073D810
-};
-class ShroudManagerImpl
-{
-public:
-	void RevealMapForPlayerPermanently(Int playerIndex);		// 0x0073B410
-	CellShroudStatus GetShroudStatusForPlayer(Int playerIndex, const Coord3D *pos) const;	// 0x0073B940
 };
 
 // Zero Hour's PartitionManager::FindPositionOptions. Retail's findPositionAround

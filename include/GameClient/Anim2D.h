@@ -27,6 +27,7 @@ class Anim2D : public Snapshot
 {
 	friend class Anim2DCollection;
 	friend class InGameUI;			// its clean-up deletes the world and cursor animations with ::delete; the destructor stays protected (??1Anim2D@@MAE@XZ)
+	friend class W3DRadar;
 public:
 	Anim2D(Anim2DTemplate *tmpl, Anim2DCollection *collection);
 

@@ -52,6 +52,13 @@ public:
 	static float ZValue;								// the depth every 2D vertex gets
 	static unsigned long (*ColorConverter)(unsigned long color);	// converts a vertex colour for the device (the identity by default)
 
+	// The mask states the stencil helpers select (render2d.cpp keeps them in file statics).
+	static void Reset_Mask_State();
+	static void Set_Mask_Depth_Write_State();
+	static void Set_Mask_Depth_Test_State();
+	static void Set_Mask_Stencil_Write_State();
+	static void Set_Mask_Stencil_Test_State();
+
 private:
 	BfmeRenderVertex *allocateGeometry(unsigned int vertexCount, unsigned int indexCount, Render2DIndexPair **indices, unsigned long *baseVertexPair);	// 0x0011BD80
 

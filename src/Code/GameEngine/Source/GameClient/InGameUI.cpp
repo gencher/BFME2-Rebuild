@@ -86,6 +86,8 @@ static const UnsignedInt FRAMES_BEFORE_EXPIRE_TO_FADE = BfmeLogicFramesPerSecond
 
 // The see-through opacity of a structure attached to the cursor for placement (Zero Hour's; in .rdata).
 static const Real placementOpacity = 0.45f;
+#include "GameClient/SelectionXlat.h"
+#include "GameLogic/Module/AIUpdate.h"
 
 // The in-game UI singleton (retail VA 0x00DFEDF0).
 InGameUI *TheInGameUI = NULL;

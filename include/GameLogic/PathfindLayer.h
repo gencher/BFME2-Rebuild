@@ -53,6 +53,10 @@ public:
 	void ClassifyWallCells();										// the map's name
 	void AddArea(void *area);										// 0x003665BB (the map types the trigger as void *)
 	Bool DoBoundsOverlap(const IRegion2D *region);					// 0x003665CB
+	Bool rva0036666B();
+	void AddWallConnectCell(const ICoord2D *cell);
+	void ClassifyWallCells();
+	void ClassifyBridgeCells();
 
 	PathfindCell *m_blockOfMapCells;			// +0x00
 	PathfindCell **m_layerCells;				// +0x04, columns

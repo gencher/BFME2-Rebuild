@@ -1122,7 +1122,7 @@ void AIPlayer::doUpgradesAndSkills()
 				{
 					AsciiString msg = TheNameKeyGenerator->keyToName(m_player->getPlayerNameKey());
 					msg.concat(" purchases from SkillSet");
-					msg.concat((char)('1' + m_skillsetSelector));
+					msg.concat('1' + m_skillsetSelector);
 					msg.concat(' ');
 					msg.concat(TheScienceStore->getInternalNameForScience(science));
 					msg.concat(".");

@@ -14,6 +14,7 @@
 #include "GameLogic/Module/BehaviorModule.h"
 #include "Common/GameAudio.h"
 #include "GameLogic/Module/DamageModule.h"
+#include "GameLogic/Module/CastleMemberBehaviorModuleData.h"
 
 class Thing;
 class ModuleData;
@@ -35,16 +36,15 @@ public:
 
 
 	virtual NameKeyType getModuleNameKey() const;
+	const char *name() const;
+	// True when the member's keep is gone or dead or shows one of four model conditions.
 	Bool checkValid();
-	// 0x00395C80, a CastleBehavior::apply callback: 0 when the object's CastleMemberBehavior has reached
-	// rubble and counts for the castle-breached EVA event, else 1.
+	// A CastleBehavior::apply callback: 0 when the object's CastleMemberBehavior has reached rubble and counts for
+	// the castle-breached EVA event, else 1.
 	static Int notBreached(Object *object, Int);
-	// 0x00395BCB: starts the BeingBuiltSound when BASE_BUILD is set and stops it when it is cleared
-	// (CastleBehavior::clearAndSetModelConditionFlags 0x003979FB calls it).
+	// Starts the BeingBuiltSound when BASE_BUILD is set and stops it when BASE_BUILD is cleared.
 	void onModelConditionsChanged(const ModelConditionFlags &clearFlags, const ModelConditionFlags &setFlags);
-	// The member's module data: CastleBehavior::playEvaEventsForCastlePacking reads the three
-	// CampDestroyed EVA events of the keep's member through [member+4].
-	const CastleMemberBehaviorModuleData *getCastleMemberModuleData() const { return (const CastleMemberBehaviorModuleData *)getModuleData(); }
+	const CastleMemberBehaviorModuleData *getCastleMemberBehaviorModuleData() const { return static_cast<const CastleMemberBehaviorModuleData *>(getModuleData()); }
 
 protected:
 	virtual const char *GetSnapshotName() const;

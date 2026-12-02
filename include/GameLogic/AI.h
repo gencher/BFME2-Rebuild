@@ -45,20 +45,24 @@ struct TSkillSet
     ScienceType m_skills[MAX_AI_UPGRADES];
 };
 
-// One side's AI data (the SideInfo block of the AIData INI): the five skill sets a skirmish
-// AI picks its science purchases from, chained through m_next.
+// Zero Hour's AISideInfo: one side's block of the AIData INI (SideInfo), chained from
+// TAiData::m_sideInfo. Zero Hour's member order fits every offset AIPlayer::doUpgradesAndSkills
+// reads (the side name, the five skill sets, the link); the gatherer counts and the base defense
+// structure are not read by any written function yet.
 class AISideInfo
 {
 public:
-	virtual ~AISideInfo();				// +0x00 vtable; ~TAiData deletes the chain through slot 0
-	AsciiString m_side;					// +0x04 the side's name (doUpgradesAndSkills compares it with the player's side)
-	UnsignedByte m_unk0x08[0xC];
+	virtual ~AISideInfo();				// slot 0: TAiData's destructor deletes the chain through it
+	AsciiString m_side;					// +0x04
+	Int m_easy;							// +0x08
+	Int m_normal;						// +0x0C
+	Int m_hard;							// +0x10
 	TSkillSet m_skillSet1;				// +0x14
 	TSkillSet m_skillSet2;				// +0x68
 	TSkillSet m_skillSet3;				// +0xBC
 	TSkillSet m_skillSet4;				// +0x110
 	TSkillSet m_skillSet5;				// +0x164
-	UnsignedByte m_unk0x1B8[4];
+	AsciiString m_baseDefenseStructure1;	// +0x1B8
 	AISideInfo *m_next;					// +0x1BC
 };
 

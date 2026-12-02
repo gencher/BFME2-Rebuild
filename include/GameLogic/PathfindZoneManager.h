@@ -11,7 +11,8 @@
 //   16x16 cells (IsPassable 0x00531512 and MarkDirty 0x00531431 divide by 16).
 //   Block +0x34 is the passable byte IsPassable returns; +0x35 the block's dirty byte.
 // - +0x1BA30: set by both MarkDirty forms and 0x00531481 (the manager is dirty).
-// The members before +0x1BA30 are not recovered yet.
+// - +0x0C: one packed CellType per zone (CouldBeInEquivSet and InEquivSet index it by zone).
+// The other members before +0x1BA30 are not recovered yet.
 #pragma once
 #ifndef BFME2_PATHFINDZONEMANAGER_H
 #define BFME2_PATHFINDZONEMANAGER_H

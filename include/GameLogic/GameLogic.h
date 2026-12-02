@@ -41,6 +41,7 @@ class Drawable;
 class CommandButton;
 class Xfer;
 class GameMessage;
+class MemoryReadFile;
 class InvisibilityManager;
 class LoadScreen;
 class WindowLayout;
@@ -173,6 +174,7 @@ public:
 	void deselectObject(Object *obj, UnsignedInt playerMask, Bool affectClient);	// 0x0023C9F8
 	void processCommandList();		// 0x0023CAA3
 	UnsignedInt getCRC(Int mode);		// 0x0023CB2C
+	void ProcessCRC(UnsignedInt crc, Int playerIndex, UnsignedInt frame, GameMessage *msg, Bool forced, MemoryReadFile *stream);
 	UnsignedByte isGamePaused();		// 0x0023CD97, returns m_gamePaused
 	Bool isInMultiplayerGame();		// 0x00042235
 	void lastHeardFrom(Int playerId);	// 0x0023CF1C
@@ -244,7 +246,6 @@ public:
 	void rva0023D007(ArmySummary *summary);		// 0x0023D007, +0x184 forwarder
 	void rva0023CFE4(Xfer *xfer);			// 0x0023CFE4: version 1, then the +0x184 object's xfer (LivingWorldLogic::xfer calls it)
 	const AsciiString &rva0023FB58(Int slot);	// 0x0023FB58: the slot's name, "Invalid Slot" out of range
-	void rva00240E18(Bool keepMode);	// 0x00240E18: restarts the frame count and empties the object list and every update queue
 	void rva0023FABE(Object *obj);	// 0x0023FABE: gives the object a new drawable and raises its Lua event
 	PlayerLeaveStatus *getPlayerLeaveStatus(Int slot);	// 0x0023D1E3: NULL outside 0..7
 	void rva0023F8DA();	// 0x0023F8DA: appends the game-over details of every slot to the last slot-name string, once
@@ -255,6 +256,7 @@ public:
 	void onPolygonTriggerDeleted(PolygonTrigger *trigger);
 	void rva0023E7D9();			// 0x0023E7D9: frees the +0x48 chain and the files listed at +0x50 (the destructor and reset call it)
 	void rva00376D49();			// 0x00376D49: the window cleanup (the destructor and reset call it)
+	void setDefaults(Bool loadingSaveGame);	// Zero Hour's: frame 0, the default world size, no objects, empty update queues (reset calls it)
 
 	UnsignedInt getFrame() const { return m_frame; }
 	UnsignedInt getTimestamp() const { return m_unk0x38; }	// the network command timestamp (W3DDisplay's network stats show it)

@@ -1,32 +1,118 @@
+// InvisibilityManager.h: GameLogic+0x178's manager, named by its retail snapshot
+// string. SIZE 0x18.
+// Target facts: GameLogic::init news 0x18 bytes for it. Its vtable follows
+// Snapshot's order: deleting destructor, loadPostProcess (empty), GetSnapshotName
+// ("InvisibilityManager"), xfer. It keeps one record per object, keyed by the
+// object's ID; the map's key is spelled int in the ledger.
 #pragma once
-class Object;
-class Xfer;
+#ifndef BFME2_INVISIBILITYMANAGER_H
+#define BFME2_INVISIBILITYMANAGER_H
+
 #include "Common/GameType.h"
 #include "Common/Snapshot.h"
-// GameLogic+0x178's manager, named by its retail snapshot string ("InvisibilityManager", VA 0x00BEE034).
-// Target facts:
-//  - SIZE 0x18: GameLogic::init 0x00243EE7 allocates 0x18 and calls the constructor 0x00243177, which
-//    stores the Snapshot table 0x00BEE024 and constructs a map at +4; 0x0043821C (also called by init)
-//    sets +0x10 (Real) and clears +0x14.
-//  - Snapshot table 0x00BEE024: deleting dtor 0x002431AF, the shared empty loadPostProcess 0x000B3FD0,
-//    GetSnapshotName 0x002431A9, xfer 0x0043A047. The destructor 0x004398D8 clears and destroys the map.
-//  - GameLogic's destructor 0x00243BA0 deletes it through slot 0.
+#include "Common/BitFlags.h"
+#include "Common/UpgradeMaskType.h"
+#include "GameLogic/Weapon.h"
+#include <list>
+#include <map>
+
+class Object;
+class Coord3D;
+class Xfer;
+struct Rva004393D6Entry;
+
+// The filter a reveal carries. SIZE 0xB8.
+class Rva002542F3Member
+{
+public:
+	Rva002542F3Member();
+
+	Int m_00;								// +0x00
+	ObjectStatusMaskType m_statusA;			// +0x04
+	Real m_14;								// +0x14
+	Int m_18;								// +0x18 the constructor sets 2
+	UpgradeMaskType m_upgrades;				// +0x1C
+	Int m_9C;								// +0x9C
+	Int m_A0;								// +0xA0
+	Int m_A4;								// +0xA4
+	ObjectStatusMaskType m_statusB;			// +0xA8
+};
+
+// One reveal on a record. SIZE 0xC4.
+class Rva004382FC
+{
+public:
+	void rva00438758(Xfer *xfer);
+
+	Rva002542F3Member m_filter;				// +0x00
+	UnsignedInt m_startFrame;				// +0xB8
+	UnsignedInt m_duration;					// +0xBC
+	Bool m_permanent;						// +0xC0 a permanent reveal never expires
+};
+
+// The record kept per object. SIZE 0x10.
+struct Rva004393D6
+{
+	std::list<Rva004382FC> m_reveals;		// +0x00
+	UnsignedInt m_revealedUntil;			// +0x04
+	UnsignedInt m_08;						// +0x08
+	UnsignedInt m_0C;						// +0x0C
+};
+
+// Scratch state one update pass fills. SIZE 0x24.
+struct Rva004389DBInfo
+{
+	Rva004389DBInfo();
+
+	Int m_00;								// +0x00
+	Bool m_04;								// +0x04
+	Int m_08;								// +0x08
+	Int m_0C;								// +0x0C
+	ObjectStatusMaskType m_status;			// +0x10
+	Bool m_20;								// +0x20
+};
+
+// A weapon slot and the flag bit that asks whether it fired last frame.
+struct InvisibilityWeaponSlotFlag
+{
+	UnsignedInt flag;
+	WeaponSlotType slot;
+};
+
 class InvisibilityManager : public Snapshot
 {
 public:
- virtual ~InvisibilityManager(); // 0x004398D8
- void reset(); // 0x00439920 (map placeholder ?rva00439920@Rva00439920): GameLogic::reset 0x002442A4 calls it; clears the map, restores +0x10 and clears +0x14
- bool detected(Object *,Object *,int,int); // 0x00439E0C
- void rva00439CF7(Object *object,int duration,const void *nugget); // 0x00439CF7 (the map spells the class Rva00439CF7; InvisibilitySpecialPower::doSpecialPowerAtObject 0x004C2419 calls it on TheGameLogic+0x178)
+	virtual ~InvisibilityManager() {}
+
+	void rva0043822E(Rva004393D6 *record, UnsignedInt delay);
+	Int rva004383EB(Object *object);
+	void rva0043846D(Object *object);
+	void rva004384F2(Object *object, Int value);
+	Bool rva004387B1(Object *object, UnsignedInt frames);
+	void rva0043888E(Rva004393D6 *record);
+	void rva004389DB(Object *object, Rva004389DBInfo *info, Int mode);
+	void rva00438D58(Object *object);
+	Bool rva00438E5B(Object *object, Int kind, Rva004393D6 *record, Rva004389DBInfo *info, UnsignedInt delay);
+	void rva00438FF4(Xfer *xfer);
+	Bool rva00439428(Object *object, const Coord3D *pos, Rva004393D6Entry *entry, Int a, Int b, ObjectID *id);
+	Bool rva004395D3(Object *object, const Coord3D *pos, Rva004393D6Entry *entry);
+	Int rva0043966A(Object *object, const Coord3D *pos, Rva004393D6 *record, Rva004389DBInfo *info);
+	Bool rva0043979D(Object *object, Rva004393D6 *record);
+	void rva00439965();
+	void reset();	// (map placeholder ?rva00439920@Rva00439920): GameLogic::reset calls it
+	void rva00439CF7(Object *object,int duration,const void *nugget); // InvisibilitySpecialPower::doSpecialPowerAtObject calls it on TheGameLogic+0x178
+	Bool detected(Object *object, Object *source, Int a, Int b);
+	void rva00439F3F(Xfer *xfer);
 
 protected:
- virtual void loadPostProcess() {}	// slot 1, the shared empty body 0x000B3FD0
- virtual const char *GetSnapshotName() const { return "InvisibilityManager"; }	// slot 2, 0x002431A9
- virtual void xfer(Xfer *xfer);	// slot 3, 0x0043A047
+	virtual void loadPostProcess() {}
+	virtual const char *GetSnapshotName() const { return "InvisibilityManager"; }
+	virtual void xfer(Xfer *xfer);
 
 private:
- UnsignedByte m_unk0x04[0xC];	// +0x04 a map keyed by Int (operator[] 0x00439C73); its value type is not recovered
- Real m_unk0x10;	// +0x10 (0x0043821C)
- Int m_unk0x14;	// +0x14 (0x0043821C)
+	std::map<Int, Rva004393D6> m_records;	// +0x04
+	Real m_10;								// +0x10 reset sets 1.0
+	UnsignedInt m_nextCleanupFrame;			// +0x14
 };
-// SIZE 0x18
+
+#endif

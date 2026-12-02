@@ -230,6 +230,7 @@ class AIUpdateInterface : public UpdateModule, public AICommandInterface, public
 {
 	friend class Object;	// Object::rva0028AE6D 0x0028AE6D tail-calls the protected wakeUpNow 0x00262871 (Zero Hour's AIUpdateInterface names Object a friend)
 	friend class ScriptTracker;	// ScriptTracker::update 0x0026249D reads the owner object (Team) of the tracker's AIUpdateInterface
+	friend class AIHuntState;	// AIHuntState::update plays the protected attack voice response for a new victim
 	friend class AIGroup;	// AIGroup::groupIdle 0x0036FC23 sets +0x3CC on a player's idle order
 	friend class HordeContain;	// HordeContain::_updatePosition wakes a member after turning it
 	friend class AIHuntState;	// AIHuntState::update 0x003464D1 plays the attack voice for a new victim

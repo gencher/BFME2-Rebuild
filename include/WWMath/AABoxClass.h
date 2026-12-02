@@ -77,6 +77,7 @@ public:
 		Vector3 oldmax = MaxCorner;
 		tm.Transform_Min_Max_AABox(oldmin, oldmax, &MinCorner, &MaxCorner);
 	}
+	void Add_Point(const Vector3 &point);
 
 	Vector3 MinCorner;		// +0x00
 	Vector3 MaxCorner;		// +0x0C

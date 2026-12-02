@@ -34,6 +34,7 @@
 #include "Common/RandomValue.h"
 #include "Common/GlobalData.h"
 #include "GameLogic/AttackPriorityInfo.h"
+#include "Common/Region3D.h"
 #include "GameLogic/AIStates.h"
 #include "GameLogic/AIDock.h"
 #include "GameLogic/Object.h"
@@ -43,6 +44,8 @@
 #include "GameLogic/WeaponSet.h"
 #include "GameLogic/Weapon.h"
 #include "GameLogic/WeaponTemplate.h"
+#include "GameLogic/AttackPriorityInfo.h"
+#include "Common/Player.h"
 #include "GameLogic/Module/ContainModule.h"
 #include "GameLogic/DockingDesyncLog.h"
 #include "GameLogic/Module/ExitInterface.h"
@@ -2806,7 +2809,7 @@ StateReturnType AIHuntState::update()
 
 	UnsignedInt now = TheGameLogic->getFrame();
 	Object *owner = getMachineOwner();
-	Bool holdTarget = owner->testStatus((ObjectStatusTypes)0x1C);
+	Bool keepTarget = owner->testStatus(OBJECT_STATUS_IS_MELEE_ATTACKING);
 	Object *huntGoal = m_huntMachine->getGoalObject();
 	if (owner->getTemplate()->isKindOf0x115())
 	{
@@ -2815,11 +2818,11 @@ StateReturnType AIHuntState::update()
 		{
 			HordeContainInterface *horde = contain->getHordeContainInterface();
 			if (horde && huntGoal && !huntGoal->getTemplate()->isKindOf(KINDOF_STRUCTURE) && horde->hordeSlot88(huntGoal))
-				holdTarget = true;
+				keepTarget = true;
 		}
 	}
 
-	if (!holdTarget && now >= m_nextEnemyScanTime)
+	if (!keepTarget && now >= m_nextEnemyScanTime)
 	{
 		if (owner->isOutOfAmmo() && !owner->getTemplate()->isKindOf(KINDOF_PROJECTILE))
 			return STATE_FAILURE;
@@ -2834,7 +2837,7 @@ StateReturnType AIHuntState::update()
 		}
 
 		Bool scan = true;
-		if (ai->vslot090() && !m_huntMachine->getCurrentStateFlag() && !m_huntMachine->isInIdleState())
+		if (ai->vslot090() && !m_huntMachine->getCurrentStateUnk0x1C() && !m_huntMachine->isInIdleState())
 			scan = false;
 
 		m_nextEnemyScanTime = BfmeLogicFramesPerSecond * 3 + now;

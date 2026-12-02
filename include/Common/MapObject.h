@@ -1,18 +1,25 @@
-// MapObject.h: the objects a loaded map places in the world, kept in one singly linked list.
-// Target facts: TerrainLogic::loadMap walks the list from the head and follows the link at
-// +0x04; an entry is a waypoint when bit 2 of the flags at +0x44 is set.
+// MapObject.h: one object placed in a map file (Zero Hour Common/MapObject.h).
+// Retail allocates it with the plain allocator in duplicate and frees it the
+// same way in the deleting destructor, so there is no memory-pool glue. The
+// virtual table holds only that deleting destructor.
+// Retail moves the list link to the first field after the table pointer
+// (Zero Hour keeps it after m_angle): fastAssignAllUniqueIDs walks the list
+// through it. Each field names the access that places it.
 #pragma once
-#ifndef BFME2_COMMON_MAPOBJECT_H
-#define BFME2_COMMON_MAPOBJECT_H
+#ifndef BFME2_MAPOBJECT_H
+#define BFME2_MAPOBJECT_H
 
 #include "Common/GameType.h"
-#include "Common/Dict.h"
 #include "Common/AsciiString.h"
 #include "Common/Coord3D.h"
+#include "Common/Dict.h"
 
+class RenderObjClass;
 class ThingTemplate;
+class Shadow;
 class DataChunkOutput;
 class MapObject;
+enum BridgeTowerType;
 
 // The writer's filter: decides per map object whether it is saved.
 class MapObjectWriterFilter
@@ -22,6 +29,8 @@ public:
 	virtual Bool shouldWrite(MapObject *object) = 0;	// slot 1
 };
 
+// The objects a loaded map places in the world are kept in one singly linked list: TerrainLogic::loadMap walks it
+// from the head; an entry is a waypoint when bit 2 of the runtime flags is set.
 class MapObject
 {
 public:
@@ -32,15 +41,30 @@ public:
 		FLAG_BRIDGE_POINT2 = 0x00000020
 	};
 
+	virtual ~MapObject();
+
 	MapObject *getNext() { return m_nextMapObject; }
-	Bool getFlag(Int flag) const { return (m_objectFlags & flag) != 0; }
 	const Coord3D *getLocation();
 	const AsciiString &getName() const { return m_objectName; }
 	Dict *getProperties() { return &m_properties; }
-	Bool isWaypoint() { return (m_flags & FLAG_IS_WAYPOINT) != 0; }
+	Bool isWaypoint() { return (m_runtimeFlags & FLAG_IS_WAYPOINT) != 0; }
 	static MapObject *getFirstMapObject() { return *TheMapObjectListPtr; }
 	void setLocation(const Coord3D *location);		// stores the position, then runs the follow-up below
 	void bfmeAfterEOC();							// (the map has no better name)
+
+	Bool getFlag(Int flag) const { return (m_flags & flag) ? true : false; }
+
+	const ThingTemplate *getThingTemplate(void) const;
+	void setRenderObj(RenderObjClass *pObj);
+	RenderObjClass *getBridgeRenderObject(BridgeTowerType type);
+	void setBridgeRenderObject(BridgeTowerType type, RenderObjClass *renderObj);
+
+	// validate calls verifyValidTeam, then verifyValidUniqueID.
+	void validate(void);
+	void verifyValidTeam(void);
+	void verifyValidUniqueID(void);
+	static void fastAssignAllUniqueIDs(void);
+	static Int countMapObjectsWithOwner(const AsciiString &n);
 
 	friend void bfmeWriteObjectsDataChunk(MapObject *objects, DataChunkOutput *output, MapObjectWriterFilter *filter);
 
@@ -48,18 +72,20 @@ public:
 	static MapObject **TheMapObjectListPtr;	// the singleton that owns the head of the list
 
 private:
-	unsigned char m_unk0x00[0x04];			// +0x00 (the class's table)
-	MapObject *m_nextMapObject;				// +0x04
-	Coord3D m_location;						// +0x08
-	AsciiString m_objectName;				// +0x14
-	ThingTemplate *m_thingTemplate;			// +0x18
-	Real m_angle;							// +0x1C
-	Int m_objectFlags;						// +0x20 (the flags the map file stores)
-	Dict m_properties;						// +0x24
-	unsigned char m_unk0x28[0x1C];			// +0x28
-	UnsignedInt m_flags;					// +0x44
+	MapObject *m_nextMapObject;				// fastAssignAllUniqueIDs follows it
+	Coord3D m_location;						// duplicate copies it as the constructor's first argument
+	AsciiString m_objectName;				// duplicate passes its address as the name
+	const ThingTemplate *m_thingTemplate;	// duplicate passes it as the last constructor argument
+	Real m_angle;							// duplicate loads it as the angle
+	Int m_flags;							// getFlag
+	Dict m_properties;						// verifyValidTeam and duplicate take its address
+	Int m_color;							// duplicate copies it after construction
+	RenderObjClass *m_renderObj;			// setRenderObj
+	Shadow *m_shadowObj;					// Zero Hour's order; no retail access checked yet
+	RenderObjClass *m_bridgeTowers[4];		// BRIDGE_MAX_TOWERS; set/getBridgeRenderObject
+	Int m_runtimeFlags;						// duplicate copies it after construction
+	UnsignedByte m_unknownTail[20];			// unresolved; completes the size duplicate allocates
 };
-
 
 void bfmeWriteObjectsDataChunk(MapObject *objects, DataChunkOutput *output, MapObjectWriterFilter *filter);
 

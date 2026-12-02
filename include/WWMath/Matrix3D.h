@@ -180,6 +180,7 @@ public:
 	void Translate(float x, float y, float z);
 	WWINLINE void Translate_Z(float z);
 	void mul(const Matrix3D &a, const Matrix3D &b);
+	// does "this = that * this"
 	void preMul(const Matrix3D &that);
 	void postMul(const Matrix3D &that);
 	void Rotate_X(float theta);

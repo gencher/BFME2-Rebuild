@@ -78,6 +78,7 @@ public:
 
 	Bridge *getNext() const { return m_next; }
 	void setNext(Bridge *next) { m_next = next; }
+	const Region2D &getBounds() const { return m_bounds; }
 	const BridgeInfo *peekBridgeInfo() const { return &m_bridgeInfo; }
 	PathfindLayerEnum getLayer() const { return m_layer; }
 	void setLayer(PathfindLayerEnum layer) { m_layer = layer; }
@@ -88,7 +89,7 @@ public:
 	Bridge *m_next;								// +0x04
 	AsciiString m_templateName;					// +0x08 the bridge template's name (getBridgeTemplateName 0x000AF1DD returns it)
 	BridgeInfo m_bridgeInfo;					// +0x0C
-	Region2D m_bounds;							// +0xB4 the 2D bounds isPointOnBridge tests first
+	Region2D m_bounds;							// +0xB4 the 2D bounds isPointOnBridge tests first (lo x, lo y, hi x, hi y)
 	PathfindLayerEnum m_layer;					// +0xC4
 	PolygonTrigger *m_polygonTrigger;			// +0xC8 isPointOnBridge 0x0027EEAD asks it first when it is set (a bridge placed by a polygon trigger)
 };

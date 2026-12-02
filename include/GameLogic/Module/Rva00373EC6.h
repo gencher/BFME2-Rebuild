@@ -8,6 +8,7 @@ public:
  void markAsDetected(unsigned,int,Object *,bool);
  char m_unk0x00[0x31];
  bool m_31; // 0x31
- char m_unk0x32[0x3C - 0x32];
- const ThingTemplate *m_disguiseTemplate; // StealthUpdate's disguise (markAsDetected callers test it)
+ unsigned char m_pad32[6];
+ int m_disguisedPlayerIndex;
+ const ThingTemplate *m_disguiseTemplate;
 };

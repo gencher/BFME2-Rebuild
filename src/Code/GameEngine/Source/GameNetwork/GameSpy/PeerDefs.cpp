@@ -34,7 +34,7 @@ extern Int g_lobbyRoom6ID;
 extern Int g_lobbyRoom1IDAlt;
 Int GetAdditionalDisconnectsFromUserFile(Int profileID);	// 0x00384A00
 Int sumOnlineMiscPrefs(Int profileID);	// 0x0038470E
-void accumulateOnlineMiscPrefs(PSPlayerStats *stats);
+void accumulateOnlineMiscPrefs(OnlineMiscProfileStats *stats);
 
 // The GameSpy info singleton (retail VA 0x00E02320).
 GameSpyInfo *TheGameSpyInfo = NULL;
@@ -522,7 +522,7 @@ Int GetAdditionalDisconnectsFromUserFile(Int profileID)
 
 
 // FUNCTION: BFME2 0x00384A62 size=887 name=?accumulateOnlineMiscPrefs@@YAXPAUOnlineMiscProfileStats@@@Z evidence=N:ledger tier=A
-void accumulateOnlineMiscPrefs(PSPlayerStats *stats)
+void accumulateOnlineMiscPrefs(OnlineMiscProfileStats *stats)
 {
 	if (!stats)
 		return;

@@ -14,6 +14,7 @@ class LivingWorldBattle;
 class LivingWorldPlayer;
 class AsciiString;
 class Coord2D;
+class UnicodeString;
 
 // The visitor that EnumeratePendingBattles (0x0020E7BD) calls for each pending battle until one returns false.
 // Only slot 0 is recovered: the call site 0x0020E7CF calls [vtable+0] with the battle as its argument.
@@ -72,6 +73,10 @@ public:
 	void SetRegionReinforcements(int regionID, int reinforcements, int arg3, int arg4, int arg5, int arg6, int arg7);
 	LivingWorldRegion *rva0020FAEA(float *pos, LivingWorldRegion *hint); // (LivingWorldArmy::getRegion 0x00318C32: the region at a position, given the last one)
 	LivingWorldRegion *rva0020EEF4(int id); // (LivingWorldLogic::getRegionByID 0x002B2579 forwards a non-zero id)
+	Bool GetRegionCenterPoint(LivingWorldRegion *region, Coord2D *out);
+	Bool GetDefaultArmyPlacementPos(Int index, Coord2D *out);
+	LivingWorldRegion *rva00210390(const AsciiString *name);
+	UnicodeString rva0020EDD5(Int index);
 	void EnumeratePendingBattles(PendingBattleVisitor &visitor) const;
 	void EnumerateCompletedBattles(PendingBattleVisitor *visitor); // 0x0020E7E8: the completed battle list, stopping when the visitor returns false
 	Bool GetDefaultArmyPlacementPos(Int index, Pair8 *pos);	// 0x0020EE8F

@@ -3,8 +3,9 @@
 // base's two secondary tables. Against the base's table 0x007CA090 it overrides slots 0-4,
 // 11 (doDrawModule 0x000CE3E3), 16 (setHidden 0x000CE129), 35 (setFullyObscuredByShroud 0x000CE147)
 // and 63 (onRenderObjRecreated, the jump 0x000CE3DE). The members start at 0x2E8, where the base's 0x2E8 bytes end:
-// the constructor 0x000CEA6C zeroes the two handles, the previous render object and the tread table, and
-// stores (1, 0, 0) at 0x358.
+// the constructor 0x000CEA6C builds the two particle system handles (0x2E8, 0x2F4), clears the previous render
+// object (0x300) and every tread's render object (0x304, 0x14 apart), zeroes the tread count (0x354) and stores
+// (1, 0, 0) at 0x358; the destructor 0x000CE960 releases the treads and the handles; operator new takes 0x364.
 #pragma once
 #ifndef BFME2_W3DTANKDRAW_H
 #define BFME2_W3DTANKDRAW_H

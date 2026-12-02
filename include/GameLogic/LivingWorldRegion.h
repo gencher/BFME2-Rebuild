@@ -8,21 +8,31 @@
 #define BFME2_LIVINGWORLDREGION_H
 
 #include "Common/AsciiString.h"
+#include "Common/Coord2D.h"
 #include "Common/Snapshot.h"
 #include "Common/Science.h"
 #include "Common/Vector.h"
-#include "Draft/LivingWorldBuildPlot.h"
+#include "GameLogic/LivingWorldBuildPlot.h"
+#include "GameLogic/LivingWorldRegionConnection.h"
 
 class Xfer;
 class LivingWorldBuilding;
+class GameSlot;
 class Image;
+class INI;
+class LivingWorldArmy;
+class LivingWorldBuilding;
+class LivingWorldBuildingTemplate;
+class LivingWorldPlayer;
+class LivingWorldRegionManager;
+class SpawnArmy;
 class UnicodeString;
 struct OpaqueRefElement4;
 
 // A 12-byte placement list (begin, end, end of storage). Its element is not recovered.
 struct PlacementRange
 {
-	unsigned char m_unk0x00[0xC];
+	_STL::vector<_STL::vector<LivingWorldArmy *> > m_slots;
 };
 
 // The argument of 0x003F0FA3: a record whose AsciiString at +0x18 selects the list.
@@ -35,6 +45,32 @@ struct PlacementRequest
 class LivingWorldRegion : public Snapshot
 {
 public:
+	struct ModuleData
+	{
+		AsciiString m_name;					// +0x00 (region +0x14) the definition's first field (Object::initObject copies it)
+		unsigned char m_unk0x04[0x28 - 0x04];
+		AsciiString m_displayName;
+		unsigned char m_unk0x2C[0x48 - 0x2C];
+		Int m_unk0x48;
+		_STL::vector<LivingWorldRegionConnection> m_connections;
+		unsigned char m_unk0x58[0x5C - 0x58];
+		AsciiString m_portrait;
+		_STL::vector<Coord2D> m_armyPlacementPositions;
+		unsigned char m_unk0x6C[0xCC - 0x6C];
+		AsciiString m_startingOwner;
+		unsigned char m_unk0xD0[0xDC - 0xD0];
+		_STL::vector<Coord2D> m_garrisonPlacementPositions;
+		_STL::vector<Coord2D> m_plotPositions;	// +0xE8 (region +0xFC): CreateBuildPlots makes one plot per position
+		Int m_friendlyCPLimit;
+		Int m_enemyCPLimit;
+		unsigned char m_unk0xFC[0x108 - 0xFC];
+		Bool m_isFortress;
+		unsigned char m_unk0x109[0x10C - 0x109];
+		AsciiString m_fortressPortrait;
+		AsciiString m_fortressDisplayName;
+		AsciiString m_fortressDisplayDescription;
+	};
+
 	virtual ~LivingWorldRegion();				// (deleting 0x003F36EC)
 	virtual void loadPostProcess();
 	virtual char const *GetSnapshotName() const;
@@ -46,43 +82,75 @@ public:
 	const AsciiString &getMissionOpening() const;
 	const OpaqueRefElement4 &getMissionOpeningSound() const;
 	const OpaqueRefElement4 &getMissionOpeningVoice() const;
+	Bool rva003F0201(SpawnArmy *unit) const;
+	Bool CanSpawnUnitWithinCPLimit(SpawnArmy *unit) const;
+	Bool rva003F02E4();
+	Bool rva003F0336(const LivingWorldPlayer *other);
+	Int rva003F036E();
+	const Image *findPortraitImage();
+	const Image *getPortraitImage();
+	UnicodeString rva003F03C9();
+	UnicodeString getDisplayName();
 	const Image *GetFortressPortrait();
 	UnicodeString GetFortressDisplayName();
 	UnicodeString GetFortressDisplayDescription();
 
-	LivingWorldBuilding *GetBuildingByIndex(int index) const;
 	LivingWorldBuildPlot *GetBuildPlotByIndex(int index) const { return m_plots[index]; }
-	bool rva003F02E4();
-	int rva003F036E();
-	int rva003F05CE();					// Plots with a visible building
 	void rva003F20B0();
 	void rva003F2106();					// Destroys every plot
 	void CreateBuildPlots();
 	bool CanBuildBuilding(LivingWorldBuildPlot *plot, int *reason);
 	bool CanDestroyBuilding(LivingWorldBuildPlot *plot, int *reason);
 	void rva003F2739(ScienceType science);		// Appends to +0x164
-	int rva003F1053();					// Plots without a building
-	void rva003F0F48(PlacementRange *list, void *request);	// (body not written)
+	void rva003EFDDB(Int playerID, GameSlot *slot);
+	void rva003EFE63();
+	void rva003EFE72(LivingWorldBuildPlot *plot, const LivingWorldBuildingTemplate *buildingTemplate);
+	void rva003F012F();
+	void rva003F02D1(const LivingWorldPlayer *player, GameSlot *slot);
+	void rva003EFDF5(Bool flag);
+	void rva003F055A();
+	LivingWorldBuildPlot *rva003F0588();
+	Int rva003F05CE();
+	Int rva003F0614(Int buildingType) const;
+	Int rva003F066B(Int buildingType) const;
+	Int rva003F06C2(Int buildingType) const;
+	LivingWorldBuilding *GetBuildingByIndex(Int index) const;
+	void rva003F076D();
+	Bool rva003F07CE();
+	LivingWorldBuildPlot *findBuildPlotByBuildingID(Int buildingID);
+	LivingWorldBuildPlot *rva003F088C(Int id) const;
+	LivingWorldBuilding *findBuildingByID(Int buildingID);
+	Bool getArmyPlacementSpot(Int index, Coord2D *out);
+	void GetGarrisonArmyPlacementSpot(Coord2D *out);
+	void rva003F1044(Int turn, Int phase);
+	int rva003F1053();					// Plots whose +0x20 is zero
+	void rva003F0F48(PlacementRange *list, void *request);
 	void rva003F1AB9(Int a, Int b, Int c, Int d, Int e, Int f);	// 0x003F1AB9: the six reinforcement values SetRegionReinforcements forwards
+	void rva003F1CA2(LivingWorldBuildPlot *plot, Bool flag);
+	void rva003F1CFE(Int buildingID, Bool flag);
 	void rva003F0FA3(void *request);			// Picks the list by the request's name
+	void rva003F209C();
+	void rva003F20E5(Int turn, Int phase);
+	void rva003F2A8C(Int newOwner);
+	void rva003F2F24();
+	void SetupRegionOwnership();
+	void rva003F3708(Int destRegionID);
+	void rva003F3B4F();
+	void rva003F3F03(INI *ini);
 
 private:
-	unsigned char m_unk0x04[0x14 - 0x04];			// +0x04 base listener, not recovered
-	AsciiString m_name;					// +0x14 the definition's first field (Object::initObject copies it)
-	unsigned char m_unk0x18[0xFC - 0x18];			// +0x18 the rest of the definition, not recovered
-	_STL::vector<Coord2D> m_plotPositions;			// +0xFC: CreateBuildPlots makes one plot per position
-	unsigned char m_unk0x108[0x11C - 0x108];		// +0x108 not recovered
-	bool m_unk0x11C;					// +0x11C: a set flag makes rva003F02E4 true
-	unsigned char m_unk0x11D[0x120 - 0x11D];
-	AsciiString m_fortressPortrait;				// +0x120: the image name GetFortressPortrait looks up
-	AsciiString m_fortressDisplayName;			// +0x124: the text key of the fortress name
-	AsciiString m_fortressDisplayDescription;		// +0x128: the text key of the fortress description
+	Int getCommandPointLimit(LivingWorldPlayer *owner) const;
+	Int getUsedCommandPoints(LivingWorldPlayer *owner) const;
+
+	unsigned char m_unk0x04[0x14 - 0x04];
+	ModuleData m_data;
 public:
 	int getOwnerPlayerID() const { return m_ownerPlayerID; }
-	const AsciiString &getName() const { return m_name; }
+	const AsciiString &getName() const { return m_data.m_name; }
 
 	int m_regionID;					// +0x12C (LivingWorldRegionManager::findPendingBattleByRegionID 0x0020E53D compares it)
-	unsigned char m_unk0x130[0x13C - 0x130];		// +0x130 not recovered
+	LivingWorldRegionManager *m_regionManager;
+	unsigned char m_unk0x134[0x13C - 0x134];
 	int m_ownerPlayerID;					// +0x13C (GetNumRegionsOwned 0x002E1001 compares it to the player ID)
 private:
 	unsigned char m_unk0x140[0x14C - 0x140];		// +0x140 not recovered
@@ -92,15 +160,20 @@ private:
 	_STL::vector<ScienceType> m_unk0x158;			// +0x158: xfer transfers it after +0x164
 	_STL::vector<ScienceType> m_unk0x164;			// +0x164
 	_STL::vector<LivingWorldBuildPlot *> m_plots;		// +0x170
-	LivingWorldBuildPlot *m_unk0x17C;			// +0x17C: the plot BuildBuilding last built on; cleared with the plots
+	LivingWorldBuildPlot *m_activePlot;			// +0x17C: the plot BuildBuilding last built on; cleared with the plots
 	PlacementRange m_placementsA;				// +0x180
 	PlacementRange m_placementsB;				// +0x18C
-	unsigned char m_unk0x198[0x1A0 - 0x198];		// +0x198 not recovered
+	unsigned char m_unk0x198[0x19C - 0x198];
+	const Image *m_cachedPortrait;
 	bool m_unk0x1A0;					// +0x1A0: rva003F20B0 clears it, xfer transfers it
 	bool m_unk0x1A1;					// +0x1A1
-	unsigned char m_unk0x1A2;				// +0x1A2 not recovered
-	bool m_unk0x1A3;					// +0x1A3: set while a building is under way; CanBuildBuilding refuses then
-	unsigned char m_unk0x1A4[0x1B4 - 0x1A4];		// +0x1A4 not recovered
+	Bool m_flag1A2;
+	Bool m_builtThisTurn;					// +0x1A3: set while a building is under way; CanBuildBuilding refuses then
+	unsigned char m_unk0x1A4[0x1A8 - 0x1A4];
+	_STL::vector<LivingWorldRegionConnection> m_activeConnections;
 };
+
+typedef char LivingWorldRegionModuleDataSize[(sizeof(LivingWorldRegion::ModuleData) == 0x118) ? 1 : -1];
+typedef char LivingWorldRegionSize[(sizeof(LivingWorldRegion) == 0x1B4) ? 1 : -1];
 
 #endif

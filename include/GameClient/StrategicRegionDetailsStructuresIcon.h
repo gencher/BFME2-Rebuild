@@ -7,7 +7,7 @@
 #define BFME2_STRATEGICREGIONDETAILSSTRUCTURESICON_H
 
 #include "Common/GameType.h"
-#include "Draft/LivingWorldBuildPlot.h"
+#include "GameLogic/LivingWorldBuildPlot.h"
 
 class LivingWorldRegion;
 
