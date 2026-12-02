@@ -37,6 +37,7 @@
 #include "Common/Region3D.h"
 #include "profile/Profile.h"
 #include "GameLogic/Waypoint.h"
+#include "Draft/FireLogicSystem.h"
 #include <windows.h>
 
 extern Bool ClipLine2D(ICoord2D *p1, ICoord2D *p2, ICoord2D *c1, ICoord2D *c2, IRegion2D *clipRegion);
@@ -2889,6 +2890,36 @@ Int Pathfinder::cleanOpenAndClosedLists()
 // FUNCTION: BFME2 0x002F4391 size=256 name=?iterateCellsAlongLine@Pathfinder@@AAEHPBUICoord2D@@0W4PathfindLayerEnum@@PAURva002F3F7DInfo@@@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x002F4491 size=411 name=?cellCallback@Rva002F4491Info@@QAEHPAVPathfindCell@@0HH@Z evidence=?:placeholder tier=A
+// (Zero Hour's groundCellsCallback) BFME 2 also refuses a burning cell, and a step onto a bit-21 cell costs 2
+// instead of 5.
+Int GroundCellsStruct::cellCallback(PathfindCell *from, PathfindCell *to, Int toX, Int toY)
+{
+	if (from == NULL)
+		return 0;
+	if (to->getOpen() || to->getClosed())
+		return 1;	// already on one of the lists
+	Coord3D pos;
+	pos.x = (Real)(toX * 10);
+	pos.y = (Real)(toY * 10);
+	if (TheTriggerManager->isBurning(&pos, 0))
+		return 1;
+	// See how wide the cell is.
+	if (m_pathfinder->clearCellForDiameter(0, toX, toY, (PathfindLayerEnum)to->getLayer(), m_pathDiameter, true) != m_pathDiameter)
+		return 1;
+	ICoord2D newCellCoord;
+	newCellCoord.x = toX;
+	newCellCoord.y = toY;
+	to->allocateInfo(newCellCoord);
+	to->m_info->m_flag0 = 0;
+	UnsignedInt newCostSoFar = from->getCostSoFar() + (to->getUnkBit21() ? 2 : 5);
+	Int costRemaining = m_pathfinder->rva002F0A72(to, m_goalCell);
+	to->setCostSoFar(newCostSoFar);
+	// keep track of path we're building - point back to cell we moved here from
+	to->SetParentCell(from);
+	to->setTotalCost(to->getCostSoFar() + costRemaining);
+	m_pathfinder->AddToOpenList(to);
+	return 0;
+}
 
 // FUNCTION: BFME2 0x002F462C size=338 name=?rva002F462C@Pathfinder@@QAEXXZ evidence=?:placeholder tier=A
 void Pathfinder::reset()

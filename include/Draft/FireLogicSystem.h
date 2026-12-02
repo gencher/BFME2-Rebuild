@@ -5,8 +5,10 @@
 #include "Common/GameType.h"
 #include "Common/SubsystemInterface.h"
 #include "Common/Snapshot.h"
+#include "Common/Coord3D.h"
+#include "WWMath/FloatToLong.h"
+#include <math.h>
 class Xfer;
-class Coord3D;
 class ThingTemplate;
 #pragma pack(push,1) // DRAFT layout policy; all known offsets asserted below
 class FireLogicSystem : public SubsystemInterface, public Snapshot {
@@ -31,7 +33,7 @@ public:
   struct Cell {
     Int m_unk00;                    // +0x00
     UnsignedShort m_fuel;           // +0x04
-    UnsignedShort m_unk06;          // +0x06
+    UnsignedShort m_burnRate;       // +0x06 the value ChangeBurnRate and ChangeBurnRateInArea raise, lower and clear
     UnsignedInt m_flammability : 10; // +0x08 bits 0..9
     UnsignedInt m_unkBits10 : 8;    // +0x08 bits 10..17
     UnsignedInt m_unkBits18 : 12;   // +0x08 bits 18..29
@@ -57,14 +59,31 @@ public:
   void ChangeBurnRateInArea(const Coord3D *pos, Real radius, Int delta, Bool onlyBurning); // 0x002871A4
   void ChangeBurnRateInArea(const Coord3D *pos, Real radius, const Coord3D *dir, Real threshold, Int delta, Bool onlyBurning); // 0x002873DF
 
+  // Whether the cell at a world position burns (its burn rate is above zero); the cells are 10 units square.
+  // Retail expands it at all six callers and keeps an uncalled copy; the pathfinder's small inlines in the same
+  // functions (getOpen, getClosed) stay calls. A plain inline stays a call in the pathfinder unit under /O1.
+  // evidence: uncalled copy 0x002E6EFF; expanded at 0x002ECE6A 0x002F4491 0x002F5925 0x002F83F5 0x002F95F6 (pathfinder) and 0x00573B5E (AIBuildableStructure); no call reaches the copy
+  __forceinline Bool isBurning(const Coord3D *pos, UnsignedInt)
+  {
+    Int x = Float_To_Long(floor((pos->x + 0.5f) * 0.1f));
+    Int y = Float_To_Long(floor((pos->y + 0.5f) * 0.1f));
+    if (x < 0 || x >= m_width || y < 0 || y >= m_height)
+      return false;
+    return m_cells[x][y].m_burnRate > 0;
+  }
+
   Material m_materials[4];          // +0x10 indexed by the terrain's fire material type (0 = not flammable)
   Cell **m_cells;                   // +0x70 m_cells[x][y]
+  Cell *m_cellBlock;                // +0x74 NewMap's single block of m_width * m_height cells the columns point into
+  Int m_width;                      // +0x78 cells along x (NewMap: floor(extent.hi.x / 10) + 1)
+  Int m_height;                     // +0x7C cells along y
 };
 #pragma pack(pop)
 typedef char FireLogicSystemCellSize[(sizeof(FireLogicSystem::Cell) == 0x14) ? 1 : -1];
 typedef char FireLogicSystemMaterialSize[(sizeof(FireLogicSystem::Material) == 0x18) ? 1 : -1];
 typedef char FireLogicSystemMaterialsOffset[(offsetof(FireLogicSystem, m_materials) == 0x10) ? 1 : -1];
 typedef char FireLogicSystemCellsOffset[(offsetof(FireLogicSystem, m_cells) == 0x70) ? 1 : -1];
+typedef char FireLogicSystemHeightOffset[(offsetof(FireLogicSystem, m_height) == 0x7C) ? 1 : -1];
 // DRAFT STILL NEEDS:
 // - binary allocation size unknown
 // - multiple distinct vtables; primary/secondary relationship unresolved

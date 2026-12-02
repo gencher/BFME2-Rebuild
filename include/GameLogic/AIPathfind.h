@@ -370,9 +370,16 @@ struct MADStruct				// cellCallback 0x002F3F7D; MoveAlliesAwayFromDestination 0x
 	ObjectID m_ignoreID;				// +0x04 (Zero Hour's MADStruct::ignoreID: the object's AI ignored obstacle)
 	Coord3D m_dest;					// +0x08
 };
+// FindGroundPath's walk block (Zero Hour's GroundCellsStruct, with the goal cell moved before the diameter and no
+// crusher flag; FindGroundPath fills it field by field): each cell along the line that is not yet searched, not
+// burning and clear for the path's diameter goes on the open list.
 struct GroundCellsStruct			// cellCallback 0x002F4491; FindGroundPath 0x002F95F6
 {
 	Int cellCallback(PathfindCell *from, PathfindCell *to, Int toX, Int toY);
+	Pathfinder *m_pathfinder;			// +0x00 (Zero Hour's thePathfinder)
+	Bool m_centerInCell;				// +0x04 (Zero Hour's centerInCell; FindGroundPath stores false)
+	PathfindCell *m_goalCell;			// +0x08 (Zero Hour's goalCell)
+	Int m_pathDiameter;				// +0x0C (Zero Hour's pathDiameter)
 };
 struct ExamineCellsStruct			// cellCallback 0x002F5925; the neighbour examination 0x002F83F5
 {

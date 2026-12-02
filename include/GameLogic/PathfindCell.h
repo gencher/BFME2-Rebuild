@@ -201,6 +201,7 @@ public:
 	Bool getUnkBit17() const { return m_unkBit17; }
 	Bool getUnkBit18() const { return m_unkBit18; }
 	UnsignedInt getUnkBits19() const { return m_unkBits19; }
+	Bool getUnkBit21() const { return m_unkBit21; }
 	Bool getUnkBit22() const { return m_unkBit22; }
 	Bool getFlag23() const { return m_flag23; }
 

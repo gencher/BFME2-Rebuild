@@ -2689,6 +2689,25 @@
       "after": "MATCH"
     },
     {
+      "id": "firelogicsystem-isburning-copy",
+      "rva": "0x002E6EFF",
+      "op": "add_name",
+      "name": "?isBurning@FireLogicSystem@@QAE_NPBVCoord3D@@I@Z",
+      "change": "add accepted name: the 140-byte row is the uncalled copy of the FireLogicSystem header inline that tests whether the cell at a world position burns, a thiscall member taking the position and one unused unsigned argument and returning a bool; the ledger spells the position as the placeholder Rva002E6EFFPosition",
+      "pin": {
+        "size": 140,
+        "role": "owned",
+        "name": "?rva002E6EFF@FireLogicSystem@@QAE_NPBURva002E6EFFPosition@@I@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "mov edi,ecx ... ret 8: thiscall with two stack arguments; reads [arg+0] and [arg+4] as floats, (v + 0.5f) * 0.1f through floor and fld/fistp into x and y, bounds x against [this+0x78] and y against [this+0x7C], then compares the word at +6 of the 0x14-byte cell m_cells[x][y] (this+0x70) with zero (the burn rate ChangeBurnRate writes). The same body is expanded at six retail sites, five in the pathfinder unit and one in AIBuildableStructure, all reading TheFireLogicSystem; no call or data reference reaches the copy, so no caller binds the placeholder. The name is not listed at any other RVA",
+        "verified": "verify_tu mac/cr6f pathfinder.cpp --base c676d0b5e --overlay=<branch overlay> --overlay-effect --psdk"
+      },
+      "before": "MISSING",
+      "after": "MATCH"
+    },
+    {
       "id": "pathfinder-iscliffcell-coord3d",
       "rva": "0x002E98C6",
       "op": "set_name",
