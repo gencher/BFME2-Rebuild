@@ -13,6 +13,8 @@
 #include "WWMath/Matrix3D.h"
 #include "WW3D2/w3d_file.h"
 #include "WWLib/chunkio.h"
+#include "WW3D2/hcanim.h"
+#include "WW3D2/motchan.h"
 
 // Bone lookup uses the msvcr71 import. The capture vector releases storage through the direct CRT allocator.
 namespace Msvcr71 { extern "C" __declspec(dllimport) __declspec(nothrow) int __cdecl _strcmpi(const char *, const char *); }
@@ -81,6 +83,30 @@ void HTreeClass::Scale(float factor)
 // FUNCTION: BFME2 0x00160CB0 size=770 name=?Slave_Update@HTreeClass@@QAEXPBV1@ABVMatrix3D@@@Z evidence=N:ledger tier=B hypothesis:Z
 
 // FUNCTION: BFME2 0x00160FC0 size=142 name=?rva00160FC0@HTreeClass@@QAEXPAVRva00160FC0Input@@@Z evidence=?:placeholder tier=B hypothesis:Z
+void HTreeClass::Prepare_Channel_Cache(HCompressedAnimClass *motion)
+{
+	if (motion == CachedMotion) {
+		return;
+	}
+	CachedMotion = motion;
+
+	// Every channel of every animated pivot asks for its share of the cursor state.
+	unsigned int size = 0;
+	BFME2CompressedMotionChannels *channels = motion->Get_Channels() + 1;
+	for (int count = motion->Get_Num_Pivots() - 1; count > 0; count--, channels++) {
+		for (int i = 0; i < 5; i++) {
+			if (channels->Motion[i] != 0) {
+				size += channels->Motion[i]->Get_Cache_Size();
+			}
+		}
+	}
+	if (size > ChannelCacheSize) {
+		delete [] ChannelCache;
+		ChannelCacheSize = size;
+		ChannelCache = new unsigned char[size];
+	}
+	memset(ChannelCache, 0xFF, size);
+}
 
 // FUNCTION: BFME2 0x00161150 size=45 name=?rva00161150CopyWalk@@YAPAUElem36@@PAU1@00@Z evidence=?:placeholder tier=B hypothesis:K
 
@@ -208,6 +234,81 @@ void HTreeClass::Base_Update(const Matrix3D &root)
 	}
 }
 // FUNCTION: BFME2 0x00162BB0 size=3785 name=?Anim_Update@HTreeClass@@QAEXABVMatrix3D@@PAVHAnimClass@@M@Z evidence=N:ledger tier=B hypothesis:K
+void HTreeClass::Anim_Update(const Matrix3D &root, HAnimClass *motion, float frame)
+{
+	// A compressed animation with channel records takes the fast path through the shared channel cache.
+	if (motion->Get_Class_ID() == 1) {
+		HCompressedAnimClass *cmotion = static_cast<HCompressedAnimClass *>(motion);
+		BFME2CompressedMotionChannels *nodes = cmotion->Get_Channels();
+		if (nodes != 0) {
+			Prepare_Channel_Cache(cmotion);
+
+			Pivot[0].Current = root;
+			Pivot[0].IsVisible = true;
+			Pivot[0].Fade = 1.0f;
+
+			unsigned char *cache = ChannelCache;
+			int num_anim_pivots = motion->Get_Num_Pivots();
+			int captured = Get_First_Captured_Bone();
+
+			for (int piv_idx = 1; piv_idx < NumPivots; piv_idx++) {
+				PivotClass *pivot = &Pivot[piv_idx];
+				PivotTransform::Multiply(pivot->Parent->Current, pivot->Base, &pivot->Current);
+
+				if (piv_idx < num_anim_pivots) {
+					BFME2CompressedMotionChannels *node = &nodes[piv_idx];
+					node->Apply(pivot->Current, ScaleFactor, &pivot->Fade, frame, &cache);
+					if (node->Visibility) {
+						pivot->IsVisible = node->Visibility->Get_Bit((int)frame) != 0;
+					} else {
+						pivot->IsVisible = true;
+					}
+				}
+
+				if (piv_idx == captured) {
+					captured = Capture_Update(captured);
+				}
+			}
+			return;
+		}
+	}
+
+	CachedMotion = 0;
+
+	PivotTransform xform;
+
+	Pivot[0].Current = root;
+	Pivot[0].IsVisible = true;
+	Pivot[0].Fade = 1.0f;
+
+	int num_anim_pivots = motion->Get_Num_Pivots();
+	int captured = Get_First_Captured_Bone();
+
+	for (int piv_idx = 1; piv_idx < NumPivots; piv_idx++) {
+		PivotClass *pivot = &Pivot[piv_idx];
+		PivotTransform::Multiply(pivot->Parent->Current, pivot->Base, &pivot->Current);
+
+		if (piv_idx < num_anim_pivots) {
+			motion->Get_Translation(xform.Translation, piv_idx, frame);
+			if (ScaleFactor != 1.0f) {
+				xform.Translation *= ScaleFactor;
+			}
+
+			if (motion->Get_Orientation(xform.Rotation, piv_idx, frame)) {
+				pivot->Current.PostMul(xform);
+			} else {
+				pivot->Current.Translate(xform.Translation);
+			}
+
+			pivot->IsVisible = motion->Get_Visibility(piv_idx, frame);
+			pivot->Fade = motion->Get_VisibilityF(piv_idx, frame);
+		}
+
+		if (piv_idx == captured) {
+			captured = Capture_Update(captured);
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x00163A80 size=2850 name=?Anim_Update@HTreeClass@@QAEXABVMatrix3D@@PAVHRawAnimClass@@M@Z evidence=N:ledger tier=B hypothesis:K
 
@@ -233,9 +334,9 @@ HTreeClass::HTreeClass() :
 	Pivot(0),
 	ScaleFactor(1.0f)
 {
-	Unrecovered28 = 0;
-	Unrecovered2C = 0;
-	Unrecovered30 = 0;
+	CachedMotion = 0;
+	ChannelCache = 0;
+	ChannelCacheSize = 0;
 	Name[0] = 0;
 }
 
@@ -245,9 +346,9 @@ HTreeClass::HTreeClass(const HTreeClass &src) :
 	Pivot(0),
 	ScaleFactor(src.ScaleFactor),
 	CaptureList(src.CaptureList),
-	Unrecovered28(0),
-	Unrecovered2C(0),
-	Unrecovered30(0)
+	CachedMotion(0),
+	ChannelCache(0),
+	ChannelCacheSize(0)
 {
 	memcpy(Name, src.Name, sizeof(Name));
 
@@ -278,10 +379,10 @@ void HTreeClass::Free(void)
 	NumPivots = 0;
 	ScaleFactor = 1.0f;
 	CaptureList.clear();
-	Unrecovered28 = 0;
-	delete [] Unrecovered2C;
-	Unrecovered2C = 0;
-	Unrecovered30 = 0;
+	CachedMotion = 0;
+	delete [] ChannelCache;
+	ChannelCache = 0;
+	ChannelCacheSize = 0;
 }
 
 // FUNCTION: BFME2 0x001666D0 size=267 name=?Init_Default@HTreeClass@@QAEXXZ evidence=N:ledger tier=B hypothesis:K

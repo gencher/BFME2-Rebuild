@@ -15,6 +15,8 @@
 #define BFME2_HCANIM_H
 
 #include "WW3D2/hanim.h"
+#include "WW3D2/BFME2MotionChannel.h"
+#include "WW3D2/pivot.h"
 
 class BFME2MotionChannel;
 
@@ -64,6 +66,40 @@ struct BFME2CompressedMotionChannels
 
 	int Get_Channel_Memory_Usage();
 
+	// The compressed fast path of HTreeClass's pose updates: each present channel evaluates through the shared cursor,
+	// a missing translation channel reads zero, a missing fade channel full opacity.
+	// evidence: both callers (HTreeClass::Anim_Update and Blend_Update over an HAnimClass) expand it, and retail keeps the
+	// uncalled copy; a plain inline stays a call there.
+	WWINLINE void Get_Translation(Vector3 &trans, float frame, unsigned char **cursor)
+	{
+		if (Motion[0]) Motion[0]->Evaluate(frame, &trans.X, cursor); else trans.X = 0.0f;
+		if (Motion[1]) Motion[1]->Evaluate(frame, &trans.Y, cursor); else trans.Y = 0.0f;
+		if (Motion[2]) Motion[2]->Evaluate(frame, &trans.Z, cursor); else trans.Z = 0.0f;
+	}
+	bool Get_Orientation(Quaternion &q, float frame, unsigned char **cursor)
+	{
+		if (Motion[3] == 0) return false;
+		Motion[3]->Evaluate(frame, &q, cursor);
+		return true;
+	}
+	void Get_Fade(float *fade, float frame, unsigned char **cursor)
+	{
+		if (Motion[4] == 0) *fade = 1.0f;
+		else Motion[4]->Evaluate(frame, fade, cursor);
+	}
+	// Moves a pivot's transform by this node's motion at the frame.
+	// evidence: its one caller (HTreeClass::Anim_Update over an HAnimClass) expands it, and retail keeps the uncalled copy;
+	// a plain inline stays a call.
+	WWINLINE void Apply(PivotTransform &xf, float scale, float *fade, float frame, unsigned char **cursor)
+	{
+		PivotTransform delta;
+		Get_Translation(delta.Translation, frame, cursor);
+		delta.Translation *= scale;
+		if (Get_Orientation(delta.Rotation, frame, cursor)) xf.PostMul(delta);
+		else xf.Translate(delta.Translation);
+		Get_Fade(fade, frame, cursor);
+	}
+
 	// X, Y, Z, rotation and fade: Is_Node_Motion_Present walks the first five as an array.
 	BFME2MotionChannel *Motion[5];				// +0x00
 	TimeCodedBitChannelClass *Visibility;		// +0x14
@@ -101,6 +137,8 @@ public:
 	virtual void Get_Translation(Vector3 &translation, int pivot, float frame) const;	// (slot 8)
 	virtual bool Get_Orientation(Quaternion &orientation, int pivot, float frame) const;	// (slot 9)
 	virtual void Get_Transform(Matrix3D &transform, int pivot, float frame) const;	// (slot 10)
+
+	BFME2CompressedMotionChannels *Get_Channels(void) const { return Channels; }
 
 private:
 	void add_channel(TimeCodedMotionChannelClass *newchan);

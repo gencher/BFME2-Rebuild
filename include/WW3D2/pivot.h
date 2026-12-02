@@ -21,7 +21,9 @@ struct PivotTransform
 
 	// Zero Hour's Matrix3D-based pivot transform, kept as a rotation and a translation in BFME 2 (HTreeClass::Base_Update 0x001628A0 expands all
 	// of the following in place; the product of two transforms is the parent's rotation applied to the child's translation plus the parent's).
-	PivotTransform &operator=(const Matrix3D &m)
+	// evidence: every pose update of HTreeClass expands it; in the long ones (Anim_Update's compressed path) a plain inline
+	// stays a call.
+	WWINLINE PivotTransform &operator=(const Matrix3D &m)
 	{
 		Rotation = Build_Quaternion(m);
 		m.Get_Translation(&Translation);
@@ -42,6 +44,14 @@ struct PivotTransform
 		Rotation.Rotate_Vector(t.Translation, &tmp);
 		Translation += tmp;
 		Rotation.PostMultiply(t.Rotation);
+	}
+
+	// Moves the transform along its own axes (the translation rotated into the parent's frame).
+	void Translate(const Vector3 &v)
+	{
+		Vector3 tmp;
+		Rotation.Rotate_Vector(v, &tmp);
+		Translation += tmp;
 	}
 
 	// The transform as a matrix: the rotation's matrix and the translation. HLodClass::Update_Obj_Space_Bounding_Volumes
