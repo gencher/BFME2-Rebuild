@@ -16,6 +16,9 @@
 #include "GameLogic/MineshaftPortalNetworkManager.h"
 #include "Common/Player.h"
 #include "Common/NameKeyGenerator.h"
+#include "Common/Xfer.h"
+#include "GameLogic/Waypoint.h"
+#include "GameLogic/TerrainLogic.h"
 
 // The table retail passes to MultiIniFieldParse::add (VA 0x00C42B10), read back
 // entry by entry from the image.
@@ -62,7 +65,7 @@ void MineshaftPortalBehaviourModuleData::buildFieldParse(MultiIniFieldParse &par
 MineshaftPortalBehaviour::MineshaftPortalBehaviour(Thing *thing, const ModuleData *moduleData)
 	: UpdateModule(thing, moduleData)
 {
-	m_unk0x34 = 0;
+	m_waypoint = 0;
 	m_unk0x38 = false;
 	m_unk0x39 = true;
 }
@@ -140,6 +143,53 @@ void AICommandInterface::rva0037379B(Object *target, CommandSourceType cmdSource
 // FUNCTION: BFME2 0x003738F6 size=281 name=?createWaypoint@MineshaftPortalBehaviour@@QAEXXZ evidence=N:ledger tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x00373A0F size=325 name=?DoXfer@MineshaftPortalBehaviour@@UAEXPAVXfer@@@Z evidence=N:ledger tier=B hypothesis:cohesion
+void MineshaftPortalBehaviour::xfer(Xfer *xfer)
+{
+	UpdateModule::xfer(xfer);
+	if (xfer->IsLightCRC())
+		return;
+
+	Xfer::Version version(1, 1);
+	*xfer == version;
+
+	if (xfer->IsLoading())
+	{
+		Int id;
+		XferWaypointID(xfer, &id);
+		m_waypoint = (id == 0x7FFFFFFF) ? NULL : TheTerrainLogic->getWaypointByID(id);
+		if (m_waypoint != NULL)
+			TheMineshaftPortalNetworkManager->addWaypoint(m_waypoint, m_object->getControllingPlayer());
+	}
+	else
+	{
+		Int id = (m_waypoint != NULL) ? m_waypoint->getID() : 0x7FFFFFFF;
+		XferWaypointID(xfer, &id);
+	}
+
+	*xfer == m_unk0x38;
+	*xfer == m_unk0x39;
+
+	UnsignedInt count = m_pending.size();
+	*xfer == count;
+	if (xfer->IsStoring())
+	{
+		_STL::vector<ObjectID>::const_iterator end = m_pending.end();
+		for (_STL::vector<ObjectID>::const_iterator it = m_pending.begin(); it != end; ++it)
+		{
+			ObjectID id = *it;
+			XferObjectID(xfer, &id);
+		}
+	}
+	else if (xfer->IsLoading())
+	{
+		for (UnsignedInt i = 0; i < count; ++i)
+		{
+			ObjectID id = INVALID_ID;
+			XferObjectID(xfer, &id);
+			m_pending.push_back(id);
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x00373B70 size=273 name=?update@Rva0037343B@@UAE?AW4UpdateSleepTime@@XZ evidence=?:placeholder tier=B hypothesis:K
 

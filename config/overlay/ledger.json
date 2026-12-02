@@ -5603,6 +5603,26 @@
       },
       "before": "version.cpp 0x002385E6 MISNAMED",
       "after": "version.cpp 0x002385E6 MATCH"
+    },
+    {
+      "id": "mineshaftportalbehaviour-xfer-slot3",
+      "rva": "0x00373A0F",
+      "op": "set_name",
+      "replace": true,
+      "name": "?xfer@MineshaftPortalBehaviour@@UAEXPAVXfer@@@Z",
+      "change": "set name: the row is Snapshot::xfer (slot 3 of the behaviour's Snapshot table) overridden by MineshaftPortalBehaviour; the ledger spells it DoXfer, a name no Snapshot subclass can override slot 3 with",
+      "pin": {
+        "size": 325,
+        "role": "owned",
+        "name": "?DoXfer@MineshaftPortalBehaviour@@UAEXPAVXfer@@@Z"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "the table at VA 0x00C17DD0 holds 0x00373800, 0x00497805, 0x003730F6 (GetSnapshotName, '\"MineshaftPortalBehaviour\"') and 0x00373A0F at slot 3; the body calls UpdateModule::xfer (0x0044DF9F), tests IsLightCRC, transfers a Version(1,1), a waypoint id, two Bools and the pending ObjectID list (the Snapshot::xfer shape)",
+        "verified": "verify_tu laptop/t5 MineshaftPortalBehaviour.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "MineshaftPortalBehaviour.cpp 0x00373A0F MISNAMED (bytes identical)",
+      "after": "MineshaftPortalBehaviour.cpp 0x00373A0F MATCH"
     }
   ]
 }
