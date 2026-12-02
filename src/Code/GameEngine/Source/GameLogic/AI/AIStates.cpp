@@ -2968,6 +2968,11 @@ void AIInternalMoveToState::onExit(StateExitType status)
 	m_unk0x4B = false;
 }
 
+// An AI in the slow-repath state (status 0x47) repaths this many times less often, and only once it is farther than
+// this from its goal.
+static Real s_slowRepathDistance = 200.0f;
+static Int s_slowRepathFrameScale = 10;
+
 // FUNCTION: BFME2 0x00347460 size=1273 name=?update@AIInternalMoveToState@@UAE?AW4StateReturnType@@XZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x00347959 size=248 name=?computePath@AIMoveToStateSA@@MAE_NXZ evidence=N:ledger tier=A
@@ -3499,6 +3504,153 @@ void AIAttackMeleeSquishState::onExit(StateExitType status)
 }
 
 // FUNCTION: BFME2 0x003497E6 size=1308 name=?updateInternal@AIAttackMeleeEngageState@@AAE?AW4StateReturnType@@XZ evidence=N:ledger tier=A
+StateReturnType AIAttackMeleeEngageState::updateInternal()
+{
+	Object *source = getMachineOwner();
+	AIUpdateInterface *ai = source->getAI();
+	Object *victim = getMachineGoalObject();
+	if (victim == NULL)
+		return STATE_FAILURE;
+	if (victim->testStatus(OBJECT_STATUS_NOT_IN_WORLD))
+		return STATE_FAILURE;
+	if (victim->rva002943B2(source->getControllingPlayer()))
+		return STATE_FAILURE;
+	if (victim->isEffectivelyDead())
+		return STATE_FAILURE;
+
+	ai->setCurrentVictim(victim);
+	if (source->rva0029493F(victim, 2) && source->getTemplate()->m_useCrushAttack && source->canCrushVictimNow())
+		return STATE_SUCCESS;
+
+	if (m_retryPending)
+	{
+		if (m_retryFrame >= TheGameLogic->getFrame())
+			return STATE_CONTINUE;
+		m_retryPending = false;
+		return STATE_FAILURE;
+	}
+
+	Bool inRange = false;
+	if (isVictimMovingAway(source, victim))
+	{
+		inRange = true;
+		Real dist = sqrt(source->rva002615E3(victim->getPosition()));
+		Real sourceRadius = source->getGeometryInfo()->getGeometryShape(0)->m_majorRadius;
+		GeometryShape *victimShape = victim->getGeometryInfo()->getGeometryShape(0);
+		Real surfaceGap = dist - (victimShape->m_majorRadius + (sourceRadius + 10.0f));
+		Real gap = surfaceGap + victim->getLocomotorSpeed();
+		if (gap < 0.0f)
+			gap = 0.0f;
+		Real maxSpeed = 999999.0f;
+		if (source->getCurLocomotor())
+			maxSpeed = source->getCurLocomotor()->getMaxSpeed(source);
+		ai->setDesiredSpeed(gap);
+		Bool closing = gap < maxSpeed;
+		source->setStatus(OBJECT_STATUS_RUNNING_DOWN_FROM_BEHIND, closing);
+		source->rva00346C53(OBJECT_STATUS_RUNNING_DOWN_FROM_BEHIND, closing);
+		if (closing && m_fireStatus != STATE_CONTINUE)
+			m_fireStatus = m_fireState->onEnter();
+
+		Object *leader = victim->rva002931F5(false);
+		if (m_fireStatus == STATE_CONTINUE)
+		{
+			m_fireStatus = m_fireState->update();
+			if (m_fireStatus != STATE_CONTINUE)
+				m_fireState->onExit(EXIT_NORMAL);
+			if (victim->isEffectivelyDead() && leader && leader->getContain())
+			{
+				HordeContainInterface *horde = leader->getContain()->getHordeContainInterface();
+				if (horde)
+				{
+					victim = horde->rva0046C7A4(false, source->getPosition(), 0.0f, NULL, 0);
+					if (victim == NULL)
+						return STATE_CONTINUE;
+					ai->friend_setGoalObject(victim);
+					getMachine()->setGoalObject(victim);
+				}
+			}
+		}
+	}
+	else
+	{
+		ai->setDesiredSpeed(999999.0f);
+		if (m_fireStatus == STATE_CONTINUE)
+		{
+			m_fireState->onExit(EXIT_NORMAL);
+			m_fireStatus = STATE_SUCCESS;
+		}
+		if (source->testStatus(OBJECT_STATUS_RUNNING_DOWN_FROM_BEHIND))
+		{
+			source->rva00346C53(OBJECT_STATUS_RUNNING_DOWN_FROM_BEHIND, false);
+			source->setStatus(OBJECT_STATUS_RUNNING_DOWN_FROM_BEHIND, false);
+		}
+	}
+
+	if (source->testStatus(OBJECT_STATUS_IS_MELEE_ATTACKING) && !inRange)
+		ai->destroyPath();
+
+	const Weapon *weapon = source->getCurrentWeapon();
+	if ((TheGameLogic->m_unk0x1B4 > 0 && source->testStatus(OBJECT_STATUS_CONTESTING_BUILDING) && victim->testStatus(OBJECT_STATUS_CONTESTING_BUILDING))
+		|| (ai->getPath() == NULL && weapon))
+	{
+		Rva002CEC0A *log = theLogicRandomLogFile;
+		if (log)
+			log->addLine("masiwar called by AIAttackMeleeEngageState::updateInternal [1]");
+	}
+	if ((source->testStatus(OBJECT_STATUS_CONTESTING_BUILDING) && victim->testStatus(OBJECT_STATUS_CONTESTING_BUILDING))
+		|| (ai->getPath() == NULL && weapon && weapon->isWithinAttackRange(source, victim, 0.0f, 1) && TheAI->pathfinder()->rva002ED313(source)))
+	{
+		Coord3D pos = *source->getPosition();
+		source->rva0028ACEE((Int)&pos, source->rva0028B511());
+		if (source->GetGoalPosition(&pos))
+		{
+			ai->m_unk0x180 = pos;
+			ai->m_unk0x3B0 = false;
+		}
+		source->setStatus(OBJECT_STATUS_IS_MELEE_ATTACKING, true);
+		return STATE_SUCCESS;
+	}
+
+	CRITTER_DESYNC_LOG("CritterDesync: ComputePath28");
+	if (!computePath())
+		return STATE_FAILURE;
+	if (m_retryPending)
+		return STATE_CONTINUE;
+
+	StateReturnType code = AIInternalMoveToState::update();
+	if (inRange)
+	{
+		if (code == STATE_CONTINUE)
+			return STATE_CONTINUE;
+	}
+	else if (code == STATE_CONTINUE)
+	{
+		if (ai->getPath() || m_waitingForPath)
+			return STATE_CONTINUE;
+	}
+
+	Bool canStop = TheAI->pathfinder()->rva002ED313(source);
+	if (ai->getPath() == NULL)
+		canStop = true;
+	if (weapon && weapon->isWithinAttackRange(source, victim, 0.0f, 1) && canStop)
+	{
+		Coord3D pos = *source->getPosition();
+		source->rva0028ACEE((Int)&pos, source->rva0028B511());
+		if (source->GetGoalPosition(&pos))
+		{
+			ai->m_unk0x180 = pos;
+			ai->m_unk0x3B0 = false;
+		}
+		return STATE_SUCCESS;
+	}
+
+	m_retryPending = true;
+	if (m_unk0x71)
+		m_retryFrame = TheGameLogic->getFrame() + BfmeLogicFramesPerSecond * 5;
+	else
+		m_retryFrame = TheGameLogic->getFrame() + BfmeLogicFramesPerSecond * 2;
+	return STATE_CONTINUE;
+}
 
 // FUNCTION: BFME2 0x00349D02 size=36 name=?update@Rva00349D02@@QAEHXZ evidence=?:placeholder tier=A
 
@@ -4558,6 +4710,181 @@ AIFollowPathAsTeamState::AIFollowPathAsTeamState(StateMachine *machine, Bool att
 // FUNCTION: BFME2 0x0034E3A5 size=528 name=?onEnter@AIFollowPathAsTeamState@@UAE?AW4StateReturnType@@XZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x0034E5B5 size=1481 name=?update@AIFollowPathAsTeamState@@UAE?AW4StateReturnType@@XZ evidence=N:ledger tier=A
+StateReturnType AIFollowPathAsTeamState::update()
+{
+	Object *obj = getMachineOwner();
+	AIUpdateInterface *ai = obj->getAI();
+	Bool resumed = false;
+	if (m_subMachine)
+	{
+		Bool wasBusy = false;
+		if (!m_subMachine->isInIdleState())
+		{
+			Object *goal = getMachineGoalObject();
+			if (goal && goal != m_subMachine->getGoalObject())
+				m_subMachine->setGoalObject(goal);
+			m_subMachine->updateStateMachine();
+			if (m_subMachine == NULL || !m_subMachine->isInIdleState())
+				return STATE_CONTINUE;
+			wasBusy = true;
+			resumed = true;
+			ai->m_lastCommandSource = (CommandSourceType)m_commandSource;
+		}
+		if (m_subMachine->isInIdleState())
+		{
+			Object *crate = ai->checkForCrateToPickup();
+			if (crate)
+			{
+				m_subMachine->setGoalObject(crate);
+				m_subMachine->setState(39);
+				return STATE_CONTINUE;
+			}
+			Object *target = ai->getNextMoodTarget(!wasBusy, false);
+			if (target)
+			{
+				ai->friend_endingMove();
+				m_subMachine->setGoalObject(target);
+				m_subMachine->setState(10);
+				ai->m_lastCommandSource = CMD_FROM_AI;
+				ai->m_unk0x3C7 = true;
+				return STATE_CONTINUE;
+			}
+		}
+	}
+
+	getMachine()->setGoalPosition(&m_goalPosition);
+	StateReturnType status = STATE_SUCCESS;
+	if (m_unk0x64)
+	{
+		Real angle = obj->getOrientation();
+		Real goalAngle = m_unk0x60;
+		if (normalizeAngle(goalAngle - angle) < 0.31415927f)
+		{
+			obj->setOrientation(m_unk0x60);
+			return STATE_SUCCESS;
+		}
+		ai->setLocomotorGoalOrientation(m_unk0x60);
+		return STATE_CONTINUE;
+	}
+
+	if (m_unk0x56)
+	{
+		obj->clearModelConditionState(MODELCONDITION_MOVING);
+	}
+	else
+	{
+		status = AIInternalMoveToState::update();
+		if (status == STATE_FAILURE)
+		{
+			if (m_unk0x50 > 0)
+				m_unk0x50--;
+			else
+				status = STATE_SUCCESS;
+		}
+		if (status != STATE_SUCCESS && status != STATE_FAILURE && !resumed)
+			return status;
+	}
+
+	if (!m_unk0x56 && status == STATE_SUCCESS)
+	{
+		if (m_unk0x57 && m_unk0x4C > 0)
+			m_unk0x4C--;
+		const Coord3D *pos = ai->getStateMachine()->getGoalPathPosition(m_unk0x4C + 1);
+		if (pos)
+		{
+			Real speed = getOwnerSpeed();
+			if (ai->isDoingGroundMovement())
+				ai->setDesiredSpeed(speed);
+			Real relative = obj->GetRelativeAngle(pos);
+			Real turn = normalizeAngle(obj->getOrientation() + relative);
+			ai->setLocomotorGoalOrientation(turn);
+		}
+		m_unk0x4C++;
+		ai->m_unk0x194 = m_unk0x4C;
+		m_unk0x56 = pos != NULL;
+	}
+	if (m_unk0x56 && !canMoveToNextFormationPathPoint())
+		return STATE_CONTINUE;
+
+	m_unk0x56 = false;
+	m_unk0x57 = false;
+	{
+		Object *obj = getMachineOwner();
+		AIUpdateInterface *ai = obj->getAI();
+		Real ownerX = obj->getPosition()->x;
+		Real ownerY = obj->getPosition()->y;
+		const Coord3D *pos = ai->getStateMachine()->getGoalPathPosition(m_unk0x4C);
+		Bool tooClose = true;
+		while (pos && tooClose)
+		{
+			Real dx = pos->x - ownerX;
+			Real dy = pos->y - ownerY;
+			tooClose = false;
+			if (dx * dx + dy * dy < 100.0f)
+				tooClose = true;
+			Real behindX = pos->x - ownerX;
+			const Coord3D *nextPos = ai->getStateMachine()->getGoalPathPosition(m_unk0x4C + 1);
+			if (nextPos && (nextPos->y - pos->y) * (pos->y - ownerY) + (nextPos->x - pos->x) * behindX < 0.0f)
+				tooClose = true;
+			if (tooClose)
+			{
+				m_unk0x4C++;
+				pos = ai->getStateMachine()->getGoalPathPosition(m_unk0x4C);
+			}
+		}
+
+		ai->ignoreObstacleID(INVALID_ID);
+		if (pos == NULL)
+		{
+			m_unk0x64 = true;
+			ai->setLocomotorGoalOrientation(m_unk0x60);
+			return STATE_CONTINUE;
+		}
+
+		ai->rva00262ACE();
+		m_goalPosition = *pos;
+		const Coord3D *nextPos = ai->getStateMachine()->getGoalPathPosition(m_unk0x4C + 1);
+		if (nextPos)
+		{
+			Coord2D delta;
+			delta.x = nextPos->x - pos->x;
+			delta.y = nextPos->y - pos->y;
+			Real extra = delta.length();
+			if (ai->getStateMachine()->getGoalPathPosition(m_unk0x4C + 2))
+				extra += 40.0f;
+			ai->setPathExtraDistance(extra);
+			CRITTER_DESYNC_LOG("CritterDesync: setAdjustDestination(FALSE) 47");
+			m_adjustDestinations = false;
+		}
+		else
+		{
+			ai->setPathExtraDistance(0);
+			if (g_bfmeCritterDesyncLog && theLogicRandomLogFile)
+				theLogicRandomLogFile->addLine("CritterDesync: setAdjustDestination(m_adjustFinal=%s && (m_adjustFinalOverride=%s || ai->isDoingGroundMovement()=%s) 48",
+					m_unk0x54 ? "TRUE" : "FALSE", m_unk0x55 ? "TRUE" : "FALSE", ai->isDoingGroundMovement() ? "TRUE" : "FALSE");
+			setAdjustsDestination(m_unk0x54 && (m_unk0x55 || ai->isDoingGroundMovement()));
+			if (getAdjustsDestination())
+			{
+				if (!TheAI->pathfinder()->AdjustDestination(getMachineOwner(), ai->m_locomotorSet, &m_goalPosition))
+				{
+					if (--m_unk0x50 > 0)
+					{
+						const Coord3D *objPos = obj->getPosition();
+						m_goalPosition.add(objPos);
+						m_goalPosition.scale(0.5f);
+						m_unk0x57 = true;
+					}
+					else
+						return STATE_FAILURE;
+				}
+				getMachineOwner()->rva0028ACDC((Int)&m_goalPosition);
+			}
+		}
+		CRITTER_DESYNC_LOG("CritterDesync: ComputePath35");
+		computePath();
+	}
+	return STATE_CONTINUE;
+}
 
 // FUNCTION: BFME2 0x0034EB7E size=106 name=?onEnter@AIMoveAndEvacuateState@@UAE?AW4StateReturnType@@XZ evidence=N:ledger tier=A
 StateReturnType AIMoveAndEvacuateState::onEnter()
