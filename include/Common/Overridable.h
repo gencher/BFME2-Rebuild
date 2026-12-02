@@ -20,6 +20,9 @@ class Overridable
 {
 public:
 	Overridable() : m_nextOverride(0), m_isOverride(false), m_reloadState(-1) {}
+	// A copy starts a fresh override chain: nothing is carried over from the source.
+	Overridable(const Overridable &that);
+	Overridable &operator=(const Overridable &that);
 	virtual ~Overridable();											// 0x001E3624
 
 	// Zero Hour's inline recursion; retail inlines the +4 test at call sites and calls
