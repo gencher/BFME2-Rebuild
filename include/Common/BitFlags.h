@@ -144,6 +144,7 @@ Bool BitFlags<NUMBITS>::any() const
 }
 
 typedef BitFlags<218> KindOfMaskType;			// SAGE spelling; retail symbols show only BitFlags<218>
+extern KindOfMaskType KINDOFMASK_NONE;			// Zero Hour's KindOf.h declaration
 typedef BitFlags<101> ObjectStatusMaskType;		// SAGE spelling; retail symbols show only BitFlags<101>
 typedef BitFlags<104> WeaponSetFlags;			// SAGE spelling; retail symbols show only BitFlags<104>
 

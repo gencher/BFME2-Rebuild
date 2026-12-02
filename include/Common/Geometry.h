@@ -33,6 +33,15 @@ enum GeometryType
 class GeometryShape
 {
 public:
+	// The defaults: Geometry.cpp's static s_noShape is initialized with them at compile time (sphere, height and
+	// both radii 1, no offset, no name, enabled and used for the health box), and FormationAssistant's
+	// getFormationFootprint builds a local shape with the same stores in place.
+	GeometryShape()
+		: m_type(GEOMETRY_SPHERE), m_height(1.0f), m_majorRadius(1.0f), m_minorRadius(1.0f),
+		  m_offsetX(0.0f), m_offsetY(0.0f), m_offsetZ(0.0f), m_flag(1), m_usedForHealthBox(true)
+	{
+	}
+
 	GeometryType m_type;									// 0x00
 	Real m_height;											// 0x04
 	Real m_majorRadius;										// 0x08
@@ -102,6 +111,9 @@ public:
 	static void parseGeometryMinorRadius(INI *ini, void *instance, void *store, const void *userData);	// 0x006BEAB0
 	// 0x006BD980: the shape record at an index (the map still spells the class BfmeObjE15).
 	GeometryShape *getGeometryShape(Int index);
+	// The ledger's name: fills shape with one shape covering all of them (FormationAssistant's getFormationFootprint
+	// reads its major and minor radius for KINDOF_LARGE_RECTANGLE_PATHFIND objects).
+	void rva006BD9C0(GeometryShape &shape) const;
 	// 0x006BF450: sets every shape whose name differs from `name` to `active` (map ?rva0087FA50@BfmeObjF9@@..., ?:placeholder).
 	void setShapesActiveExcept(const AsciiString &name, Bool active);
 	// 0x006BF3C0: sets the named shape on or off (GateOpenAndCloseBehavior 0x0049924B, 0x004992D5; the map still spells the class BfmeObjF9).
