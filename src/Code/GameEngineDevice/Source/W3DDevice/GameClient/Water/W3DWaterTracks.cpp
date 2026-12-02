@@ -234,7 +234,7 @@ void WaterTracksRenderSystem::shutdown(void)
 	{
 		nextMod = mod->m_nextSystem;
 		if (!mod->m_bound)
-			releaseTrack(mod);
+			unbindTrack(mod);
 		mod = nextMod;
 	}
 

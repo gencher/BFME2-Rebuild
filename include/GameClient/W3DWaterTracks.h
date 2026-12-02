@@ -90,7 +90,6 @@ public:
 	void unbindTrack(WaterTracksObj *mod);
 	WaterTracksObj *findTrack(Vector2 &start, Vector2 &end, waveType type);
 	void shutdown(void);
-	void releaseTrack(WaterTracksObj *track);
 	void ReAcquireResources(void);
 
 protected:
