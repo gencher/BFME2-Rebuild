@@ -5623,6 +5623,46 @@
       },
       "before": "MineshaftPortalBehaviour.cpp 0x00373A0F MISNAMED (bytes identical)",
       "after": "MineshaftPortalBehaviour.cpp 0x00373A0F MATCH"
+    },
+    {
+      "id": "armysummarycategory-ctor",
+      "rva": "0x0022078E",
+      "op": "set_name",
+      "replace": true,
+      "name": "??0ArmySummaryCategory@@QAE@XZ",
+      "change": "set name: the constructor of the 0xC-byte army-summary category record (Name, PluralName, Filter); the ledger spells it as LocomotorStore, a different class that has its own constructor",
+      "pin": {
+        "size": 54,
+        "role": "owned",
+        "name": "??0LocomotorStore@@QAE@XZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the field table at VA 0x00BE6AD0 read by the record's INI parser (0x00220FC4, the only caller of 0x0022078E) lists Name (+0), PluralName (+4) and Filter (+8, parsed by the ObjectFilter parser 0x00361CA5); the constructor zeroes the two AsciiStrings and runs ObjectFilter's constructor (0x003623E5) at +8; its container is the vector the army-summary description code builds, 0xC-byte stride (0x00220AEB)",
+        "verified": "verify_tu laptop/t5 ArmySummaryDescription.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "ArmySummaryDescription.cpp 0x0022078E MISNAMED (bytes identical)",
+      "after": "ArmySummaryDescription.cpp 0x0022078E MATCH"
+    },
+    {
+      "id": "armysummarycategory-dtor",
+      "rva": "0x002207C4",
+      "op": "set_name",
+      "replace": true,
+      "name": "??1ArmySummaryCategory@@QAE@XZ",
+      "change": "set name: the destructor of the army-summary category record; the ledger spells it as LocomotorStore's destructor",
+      "pin": {
+        "size": 68,
+        "role": "owned",
+        "name": "??1LocomotorStore@@QAE@XZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x002207C4 runs ObjectFilter's destructor (0x00360D26) on +8 and releases the AsciiStrings at +4 and +0 (0x00036410); its callers are the range destroyer 0x00220AEB (0xC stride), the record parser 0x00220FC4 and a deleting thunk at 0x00220906",
+        "verified": "verify_tu laptop/t5 ArmySummaryDescription.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "ArmySummaryDescription.cpp 0x002207C4 MISNAMED (bytes identical)",
+      "after": "ArmySummaryDescription.cpp 0x002207C4 MATCH"
     }
   ]
 }

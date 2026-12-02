@@ -8,6 +8,10 @@
 #include "GameLogic/ArmySummaryEntry.h"
 
 class ArmySummaryListener;
+class UnicodeString;
+class ArmySummary;
+
+UnicodeString GetArmySummaryName(ArmySummary *summary);
 
 // The listener vector with the index of the callback being run (-1 when idle).
 class ArmySummaryListenerList
@@ -43,6 +47,8 @@ public:
 	void rva0040CA09();						// 0x0040CA09: engaged -> finished once the end frame is reached
 	Int rva0040CA24();						// 0x0040CA24: the night variant of +0x24 when it is night
 	void rva0040CA3A(Int seconds);			// 0x0040CA3A: sets the reinforcement delay in logic frames and resets the state
+
+	friend UnicodeString GetArmySummaryName(ArmySummary *summary);
 
 protected:
 	virtual void loadPostProcess() {}	// slot 1, empty 0x000B3FD0
