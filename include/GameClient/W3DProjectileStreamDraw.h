@@ -21,7 +21,8 @@
 #include "Common/AsciiString.h"
 #include "GameClient/DrawModule.h"
 #include "GameLogic/Module/W3DProjectileStreamDrawModuleData.h"
-#include "WW3D2/TextureBaseClass.h"
+#include "WW3D2/TextureAsset.h"
+#include "WW3D2/SegmentedLineClass.h"
 
 class Matrix3D;
 class RenderObjClass;
@@ -54,8 +55,8 @@ protected:
 	void makeOrUpdateLine(Vector3 *points, UnsignedInt pointCount, Int lineIndex);	// 0x000D126D
 
 public:
-	TextureClass m_texture;														// 0x0C a texture handle (the constructor loads it from the data's Texture; makeOrUpdateLine hands its address to Set_Texture)
-	SegmentedLineClass *m_lines[20];											// 0x10
+	TextureAsset m_texture;													// 0x0C a texture handle (the constructor loads it from the data's Texture)
+	SegmentedLineClass *m_lines[20];												// 0x10
 	Int m_lineCount;															// 0x60
 };
 // SIZE 0x64

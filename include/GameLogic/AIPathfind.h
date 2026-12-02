@@ -711,7 +711,6 @@ public:
 	void setTriggerAreaFlag18(PolygonTrigger *area, Bool set);
 	void classifyFence(Object *fenceObject, Bool insertFence);
 	Bool classifyWallMapCell(Int x, Int y, PathfindCell *cell, PolygonTrigger *polygon, Int layer, Bool insert);
-	void rva0052E914(Int i, Int j, PathfindCell *cell, Bridge *bridge, Bool update, PathfindCell *otherCell, Real otherHeight);
 	void updateBridge(Bridge *bridge, Bool update);
 	void updateLayersAndBridges();
 	PathfindLayerEnum getLayerForPosition(Object *obj, Coord3D pos);

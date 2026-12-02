@@ -143,7 +143,7 @@ Int ThingTemplate::calcCostToBuild(const Player *player, Int producer, Int cost)
 	{
 		ProductionUpdateInterface *pu = ((Object *)producer)->getProductionUpdateInterface();
 		if (pu)
-			producerModifier = pu->pslot26(this);
+			producerModifier = pu->rva0049D1CA(this);
 	}
 
 	Player *p = const_cast<Player *>(player);

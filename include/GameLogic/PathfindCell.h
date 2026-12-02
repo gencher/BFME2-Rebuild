@@ -171,7 +171,6 @@ public:
 	void rva0052DED3();										// 0x0052DED3, resets the cell then ReleaseInfo
 	void ReleaseInfo();										// 0x0052DE5B
 	void DoXfer(Xfer *xfer);								// 0x0052D84C
-	void SetParentCell(PathfindCell *parent);				// the parent's info becomes the info's path parent
 
 	PathfindCellInfo *m_info;						// +0x00
 	Waypoint *m_waypoint;							// +0x04 the waypoint on this cell (CheckChangeLayers follows its links)

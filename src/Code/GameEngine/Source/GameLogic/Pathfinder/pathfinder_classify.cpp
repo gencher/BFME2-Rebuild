@@ -673,7 +673,7 @@ void Pathfinder::Rva0052F2EC()
 			for (i = m_extent.lo.x; i <= m_extent.hi.x; i++)
 			{
 				Int type = m_map[i][j].getType();
-				if (m_map[i][j].getFlag22()
+				if (m_map[i][j].getUnkBit22()
 					&& (type == PathfindCell::CELL_WATER_7 || type == PathfindCell::CELL_WATER))
 				{
 					m_map[i][j].setFlag22(false);

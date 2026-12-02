@@ -90,7 +90,7 @@ void W3DProjectileStreamDraw::makeOrUpdateLine(Vector3 *points, UnsignedInt poin
 {
 	Bool newLine = false;
 
-	if (m_lines[lineIndex] == NULL)
+	if (m_lines[lineIndex] == 0)
 	{
 		m_lines[lineIndex] = new SegmentedLineClass;
 		m_lineCount++;
@@ -103,9 +103,8 @@ void W3DProjectileStreamDraw::makeOrUpdateLine(Vector3 *points, UnsignedInt poin
 
 	if (newLine)
 	{
-		const ModuleData *moduleData = getModuleData();
-		const W3DProjectileStreamDrawModuleData *data = static_cast<const W3DProjectileStreamDrawModuleData *>(moduleData);
-		line->Set_Texture(&m_texture);
+		const W3DProjectileStreamDrawModuleData *data = (const W3DProjectileStreamDrawModuleData *)getModuleData();
+		line->Set_Texture((TextureClass *)&m_texture);
 		line->Set_Shader(ShaderClass::_PresetAdditiveSpriteShader);
 		line->Set_Width(data->m_width);
 		line->Set_Texture_Mapping_Mode(SegLineRendererClass::TILED_TEXTURE_MAP);

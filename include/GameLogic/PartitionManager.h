@@ -21,6 +21,7 @@
 #include "Common/GameType.h"
 #include "Common/SubsystemInterface.h"
 #include "Common/Snapshot.h"
+#include "shroudmanager/PartitionData.h"
 class PartitionFilter;
 class PartitionManagerImpl;
 class ShroudManagerImpl;
@@ -38,16 +39,6 @@ enum CellShroudStatus
 	CELLSHROUD_SHROUDED
 };
 
-// The shroud status of a whole object or prop (Zero Hour's GameCommon.h list).
-enum ObjectShroudStatus
-{
-	OBJECTSHROUD_INVALID,
-	OBJECTSHROUD_CLEAR,
-	OBJECTSHROUD_PARTIAL_CLEAR,
-	OBJECTSHROUD_FOGGED,
-	OBJECTSHROUD_SHROUDED,
-	OBJECTSHROUD_INVALID_BUT_PREVIOUS_VALID
-};
 
 // The shroud manager's implementation objects (the PartitionManager forwarders for the shroud manager
 // tail-jump into them with the +0x10 pointer).

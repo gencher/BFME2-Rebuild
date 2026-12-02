@@ -307,7 +307,6 @@ public:
 	void applyBattlePlanBonusesForPlayerObjects(const BattlePlanBonuses *bonuses);
 	void applyBattlePlanBonusesForObject(Object *) const;	// 0x002AC917
 	void removeBattlePlanBonusesForObject(Object *) const;	// 0x002AC92B
-	void applyBattlePlanBonusesForPlayerObjects(const BattlePlanBonuses *bonus);
 	void processCreateTeamGameMessage(int, GameMessage const *);	// 0x002ACA86
 	void processSelectTeamGameMessage(int, GameMessage *);	// 0x002ACAFB
 	void processAddTeamGameMessage(int, GameMessage *);	// 0x002ACBA8

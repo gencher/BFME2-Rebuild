@@ -1025,10 +1025,6 @@ Bool __stdcall Rva003E537DCheck(Parameter *pUnitParm)
 }
 
 // FUNCTION: BFME2 0x003E53B1 size=23 name=?bfmeGo939D@@YGHD@Z evidence=N:ledger
-Int __stdcall bfmeGo939D(char mode)
-{
-	return TheGameLogic->rva0023C6FD() == mode;
-}
 
 // FUNCTION: BFME2 0x003E53C8 size=114 name=?evaluateNumPlayersInGame@ScriptConditions@@IAE_NPAUCondA003E53C8@@PAUCondB003E53C8@@@Z evidence=N:ledger
 Bool ScriptConditions::evaluateNumPlayersInGame(Parameter *pComparisonParm, Parameter *pValueParm)

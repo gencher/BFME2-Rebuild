@@ -529,7 +529,7 @@ Real CastleBehavior::getCampDiameter(const Player *player)
 	if (!player)
 		return 0.0f;
 
-	const CastleBehaviorModuleData *data = getCastleBehaviorModuleData();
+	const CastleBehaviorModuleData *data = getCastleModuleData();
 	int count = data->m_factionDecal.size();
 	for (int i = 0; i < count; ++i)
 	{

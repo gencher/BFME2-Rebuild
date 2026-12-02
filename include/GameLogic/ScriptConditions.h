@@ -194,16 +194,12 @@ protected:
   Bool evaluatePlayerRankLevelComparison(Parameter *pPlayerParm, Parameter *pComparisonParm, Parameter *pValueParm);	// 0x003E52EB
 protected:
   Bool evaluateNumPlayersInGame(Parameter *pComparisonParm, Parameter *pValueParm);
-	Bool rva003E6BC5(Condition *pCondition, Parameter *parm1);
-	Bool rva003E51D9(Parameter *parm1, Parameter *parm2);
 	Bool rva003E59B0(Parameter *parm1, Parameter *parm2, Parameter *parm3, Bool flag);
 	Bool evaluatePlayerHasNumberObjectsWithModelCondition(Parameter *parm1, Parameter *parm2, Parameter *parm3, Parameter *parm4);
-	Bool rva003E7F3A(Parameter *parm1, Parameter *parm2);
 	Bool rva003E63CD(Condition *pCondition, Parameter *parm1, Parameter *parm2, Parameter *parm3);
 	Bool rva003E8E23(Parameter *parm1, Parameter *parm2, Parameter *parm3, Parameter *parm4);
 	Bool rva003EA12A(Parameter *parm1);
 	Bool rva003EA228(Parameter *parm1, Bool flag);
-	Bool rva003E8D01(Parameter *parm1, Parameter *parm2, Parameter *parm3);
 	Bool rva003E5D95(Parameter *parm1, Parameter *parm2);
 	Bool rva003E86A3(Parameter *parm1, Parameter *parm2, Parameter *parm3);
 	Bool rva003E8785(Parameter *parm1, Parameter *parm2, Parameter *parm3);

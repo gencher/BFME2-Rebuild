@@ -8,15 +8,18 @@ class PartitionDirtyListOwner;
 class ShroudGhostClient;
 class ShroudObjectClient;
 
-// The shroud manager's per-object state, called ShroudManager::Data in WorldBuilder.
+// The shroud status of a whole object or prop (Zero Hour's GameCommon.h list).
 enum ObjectShroudStatus
 {
 	OBJECTSHROUD_INVALID,
 	OBJECTSHROUD_CLEAR,
 	OBJECTSHROUD_PARTIAL_CLEAR,
 	OBJECTSHROUD_FOGGED,
-	OBJECTSHROUD_SHROUDED
+	OBJECTSHROUD_SHROUDED,
+	OBJECTSHROUD_INVALID_BUT_PREVIOUS_VALID
 };
+
+// The shroud manager's per-object state, called ShroudManager::Data in WorldBuilder.
 
 class PartitionData
 {
