@@ -95,6 +95,26 @@ void HTreeClass::Scale(float factor)
 }
 
 // FUNCTION: BFME2 0x00160CB0 size=770 name=?Slave_Update@HTreeClass@@QAEXPBV1@ABVMatrix3D@@@Z evidence=N:ledger tier=B hypothesis:Z
+void HTreeClass::Slave_Update(const HTreeClass *src, const Matrix3D &root)
+{
+	// The slave copies the master's pose, placed under its own root.
+	if (src == NULL) {
+		return;
+	}
+	if (NumPivots != src->NumPivots) {
+		return;
+	}
+
+	PivotTransform rootxf;
+	rootxf = root;
+	for (int i = 0; i < NumPivots; i++) {
+		const PivotClass *srcpivot = &src->Pivot[i];
+		PivotClass *pivot = &Pivot[i];
+		pivot->IsVisible = srcpivot->IsVisible;
+		pivot->Fade = srcpivot->Fade;
+		PivotTransform::Multiply(rootxf, srcpivot->Current, &pivot->Current);
+	}
+}
 
 // FUNCTION: BFME2 0x00160FC0 size=142 name=?rva00160FC0@HTreeClass@@QAEXPAVRva00160FC0Input@@@Z evidence=?:placeholder tier=B hypothesis:Z
 void HTreeClass::Prepare_Channel_Cache(HCompressedAnimClass *motion)
@@ -195,6 +215,18 @@ void HTreeClass::Control_Bone(int boneindex, const Matrix3D &relative_tm, bool w
 }
 
 // FUNCTION: BFME2 0x001620D0 size=442 name=?Get_Bone_Control@HTreeClass@@QBEXHAAVMatrix3D@@@Z evidence=N:ledger tier=B hypothesis:K
+void HTreeClass::Get_Bone_Control(int boneindex, Matrix3D &relative_tm) const
+{
+	_STL::vector<HTreeCapture>::const_iterator capture = CaptureList.begin();
+	while (capture != CaptureList.end() && capture->BoneIndex < boneindex) {
+		capture++;
+	}
+	if (capture != CaptureList.end() && capture->BoneIndex == boneindex) {
+		capture->Transform.Get_Matrix3D(relative_tm);
+		return;
+	}
+	relative_tm.Make_Identity();
+}
 
 // FUNCTION: BFME2 0x00162290 size=18 name=?rva00162290@HTreeClass@@QBEHXZ evidence=?:placeholder tier=B hypothesis:K
 
