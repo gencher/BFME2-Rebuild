@@ -27,10 +27,9 @@ static bool showSoloMaps = true;
 static int s_AIDiff = 1;
 static bool buttonPushed;
 
-// Window messages this menu handles.
+// The button message this menu sends (GWM_CHAR comes from GameClient/GameWindow.h).
 enum
 {
-	GWM_CHAR = 21,
 	GBM_SELECTED = 0x4008
 };
 void doGameStart();
