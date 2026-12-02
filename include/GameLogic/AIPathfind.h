@@ -602,9 +602,12 @@ public:
 	void GetCellType(Int, void *, void *, void *, Int);	// 0x002e99bd N:ledger
 	Bool CircleClipsTallBuilding(const Coord3D *, const Coord3D *, Real, UnsignedInt, Coord3D *);	// 0x002e9be5 N:ledger
 	Bool checkForMovement(Object *, TCheckMovementInfo &);	// 0x002ea34a N:ledger
-	// checkForMovement's test of one cell (the map's placeholder name; retail never calls it: the footprint walks
-	// carry the same code): false when a unit in the cell blocks the move. lastUnitID skips a unit met before.
-	Bool rva002EA0BA(Object *obj, PathfindCell *cell, TCheckMovementInfo &info, ObjectID *lastUnitID);
+	// checkForMovement's test of one cell (the map's placeholder name): false when a unit in the cell blocks the move.
+	// lastUnitID skips a unit met before. Retail never calls it: both footprint walks expand it while the small inline
+	// isWallLayer in the same code stays a call, and a plain inline stays a call in the second walk under /O1.
+	// checkForMovement carries the body written out.
+	// evidence: uncalled copy 0x002EA0BA; expanded at 0x002EA34A and 0x002EA658 (pathfinder); no call reaches the copy
+	__forceinline Bool rva002EA0BA(Object *obj, PathfindCell *cell, TCheckMovementInfo &info, ObjectID *lastUnitID);
 	// (map placeholder name) checkForMovement for a footprint moved from prevCell; the cells both cover get only the
 	// terrain tests.
 	Bool rva002EA658(Object *obj, TCheckMovementInfo &info, const ICoord2D *prevCell);

@@ -383,7 +383,7 @@ inline PathfindMoveCheck::PathfindMoveCheck(const LocomotorSet *locomotorSet, Bo
 
 inline ApproachToTargetStruct::ApproachToTargetStruct(Pathfinder *pathfinder, Object *obj, const LocomotorSet *locomotorSet, Bool isMelee, Bool stopOnBlocked) :
 	m_pathfinder(pathfinder), m_obj(obj), m_locomotorSet(locomotorSet),
-	m_moveCheck(locomotorSet, !obj->getTemplate()->m_canPathThroughGates, obj->getTemplate()->m_slopeLimitIndex - 1, obj->rva0028AFBB())
+	m_moveCheck(locomotorSet, !obj->getTemplate()->canPathThroughGates(), obj->getTemplate()->getSlopeLimitIndex() - 1, obj->rva0028AFBB())
 {
 	m_isMelee = isMelee;
 	m_stopOnBlocked = stopOnBlocked;
@@ -394,7 +394,7 @@ inline ApproachToTargetStruct::ApproachToTargetStruct(Pathfinder *pathfinder, Ob
 
 inline ExamineCellsStruct::ExamineCellsStruct(Pathfinder *pathfinder, const LocomotorSet *locomotorSet, Bool centerInCell, Int radius, Object *obj, Bool isHuman, PathfindCell *goalCell, Int attackDistance) :
 	m_pathfinder(pathfinder),
-	m_moveCheck(locomotorSet, !obj->getTemplate()->m_canPathThroughGates, obj->getTemplate()->m_slopeLimitIndex - 1, obj->rva0028AFBB())
+	m_moveCheck(locomotorSet, !obj->getTemplate()->canPathThroughGates(), obj->getTemplate()->getSlopeLimitIndex() - 1, obj->rva0028AFBB())
 {
 	m_centerInCell = centerInCell;
 	m_isHuman = isHuman;
@@ -1345,12 +1345,8 @@ Bool Pathfinder::rva002EA0BA(Object *obj, PathfindCell *cell, TCheckMovementInfo
 	for (PathfindCellObjectLink *link = cell->m_info ? cell->m_info->m_objectLists[3] : NULL; link; link = link->m_next)
 	{
 		Object *unit = link->m_object;
-		if (unit == obj)
-			continue;	// we got it.
-		if (unit->getID() == info.ignoreID)
-			continue;	// we are ignoring this one.
-		if (unit->getID() == *lastUnitID)
-			continue;
+		if (unit == obj || unit->getID() == info.ignoreID || unit->getID() == *lastUnitID)
+			continue;	// we got it, or we are ignoring this one.
 		*lastUnitID = unit->getID();
 
 		Bool check = false;
@@ -1552,6 +1548,61 @@ Bool Pathfinder::checkForMovement(Object *obj, TCheckMovementInfo &info)
 }
 
 // FUNCTION: BFME2 0x002EA658 size=1001 name=?rva002EA658@Pathfinder@@QAE_NPAVObject@@AAUTCheckMovementInfo@@PBUICoord2D@@@Z evidence=?:placeholder tier=A
+// (the second footprint test) checkForMovement for a footprint moving on from prevCell: the cells the previous
+// footprint covered are only tested for the cell itself, their units having been counted already.
+Bool Pathfinder::rva002EA658(Object *obj, TCheckMovementInfo &info, const ICoord2D *prevCell)
+{
+	info.allyFixedCount = 0;
+	info.allyMoving = false;
+	info.allyGoal = false;
+	info.enemyFixed = false;
+	info.blockedCount = 0;
+
+	Int numCellsAbove = info.radius;
+	if (info.centerInCell)
+		numCellsAbove++;
+	ObjectID lastUnitID = INVALID_ID;
+	for (Int i = info.cellX - info.radius; i < info.cellX + numCellsAbove; i++)
+	{
+		Bool inPrevX = i >= prevCell->x - info.radius && i < prevCell->x + numCellsAbove;
+		for (Int j = info.cellY - info.radius; j < info.cellY + numCellsAbove; j++)
+		{
+			PathfindCell *cell = getCell(info.layer, i, j);
+			if (cell == NULL)
+				return false;	// off the map, so can't place here.
+			if (inPrevX && j >= prevCell->y - info.radius && j < prevCell->y + numCellsAbove)
+			{
+				// The previous cell's footprint covered this cell: its units were counted then, only the cell
+				// itself is tested again.
+				if (cell->getType() == PathfindCell::CELL_BRIDGE_IMPASSABLE)
+					info.blockedCount++;
+				if (cell->getUnkBit18() && obj->rva0028AFBB())
+					info.blockedCount++;
+				if (info.flags & 8)
+				{
+					Int cellLayer = cell->getLayer();
+					if (info.layer != cellLayer)
+					{
+						if ((info.layer == LAYER_GROUND && cellLayer != 16) || (isWallLayer(info.layer) && cellLayer != 16))
+							info.blockedCount++;
+					}
+				}
+				if (info.flags & 4)
+				{
+					if (!validMovementPosition(&info.moveCheck, cell))
+						info.blockedCount++;
+				}
+				continue;
+			}
+			if (!rva002EA0BA(obj, cell, info, &lastUnitID))
+				return false;
+		}
+	}
+	return true;
+}
+
+
+
 
 // FUNCTION: BFME2 0x002EAA41 size=302 name=?rva002EAA41@Rva002EC3CEProbes@@QAE_NHHHHH_N@Z evidence=?:placeholder tier=A
 
@@ -3594,6 +3645,188 @@ Path *Pathfinder::FindClosestHierarchicalPath(Bool isHuman, const LocomotorSet &
 }
 
 // FUNCTION: BFME2 0x002F83F5 size=1803 name=?rva002F83F5@Pathfinder@@QAEHPAVPathfindCell@@0ABVLocomotorSet@@_N2HPAUICoord2D@@PAVObject@@H@Z evidence=?:placeholder tier=A
+// (Zero Hour's examineNeighboringCells) BFME 2 searches hordes and ships as one centred cell, walks the line to the
+// goal (or to the last waypoint) only from every fourth cell, lets a cell change layer through its connect layer, and
+// costs bit-21 cells at half, cells next to impassable zones, foreign obstacles, blocked footprints and fire.
+Int Pathfinder::examineNeighboringCells(PathfindCell *parentCell, PathfindCell *goalCell, const LocomotorSet &locomotorSet, Bool isHumanPlayer, Bool centerInCell, Int radius, ICoord2D *startCellNdx, Object *obj, Int attackDistance)
+{
+	if (obj->isKindOf(KINDOF_HORDE) || obj->isKindOf(KINDOF_SHIP))
+	{
+		radius = 1;
+		centerInCell = true;
+	}
+	Bool canPathThroughUnits = false;
+	if (obj->getAI())
+		canPathThroughUnits = obj->getAI()->m_canPathThroughUnits;
+	if (!m_isTunneling && !locomotorSet.m_downhillOnly && goalCell && (parentCell->getXIndex() & 3) == 0 && (parentCell->getYIndex() & 3) == 0)
+	{
+		const ICoord2D *start = &parentCell->m_info->m_pos;
+		ICoord2D end;
+		if (m_waypointCells.empty())
+			end = goalCell->m_info->m_pos;
+		else
+			end = m_waypointCells.back().m_cell;
+		iterateCellsAlongLine(start, &end, (PathfindLayerEnum)parentCell->getLayer(),
+			&ExamineCellsStruct(this, &locomotorSet, centerInCell, radius, obj, isHumanPlayer, goalCell, m_waypointCells.empty() ? attackDistance : 0));
+	}
+	{
+		Int cellCount = 0;
+		TCheckMovementInfo info;
+		info.layer = (PathfindLayerEnum)parentCell->getLayer();
+		info.centerInCell = centerInCell;
+		info.radius = radius;
+		info.flags = 0xC;
+		if (!obj->isKindOf(KINDOF_HERO))
+			info.flags |= 0x10;
+		info.ignoreID = obj->getAI() ? obj->getAI()->getIgnoredObstacleID() : INVALID_ID;
+		info.considerTransient = true;
+		Int slopeLimit = obj->getTemplate()->m_slopeLimitIndex;
+		Bool canPathThroughGates = obj->getTemplate()->m_canPathThroughGates;
+		info.moveCheck = PathfindMoveCheck(&locomotorSet, !canPathThroughGates, slopeLimit - 1, obj->rva0028AFBB());
+		// expand search to neighboring orthogonal cells
+		static const Int delta_x[] = { 1, 0, -1, 0, 1, -1, -1, 1 };
+		static const Int delta_y[] = { 0, 1, 0, -1, 1, 1, -1, -1 };
+		const Int numNeighbors = 8;
+		const Int firstDiagonal = 4;
+		Bool neighborFlags[numNeighbors];
+		for (Int i = 0; i < numNeighbors; i++)
+		{
+			neighborFlags[i] = false;
+			// determine neighbor cell to try
+			ICoord2D newCellCoord;
+			newCellCoord.x = parentCell->getXIndex() + delta_x[i];
+			newCellCoord.y = parentCell->getYIndex() + delta_y[i];
+			// get the neighboring cell
+			PathfindCell *newCell = getCell((PathfindLayerEnum)parentCell->getLayer(), newCellCoord.x, newCellCoord.y);
+			// check if cell is on the map
+			if (newCell == NULL)
+				continue;
+			// check if this neighbor cell is already on the open (waiting to be tried)
+			// or closed (already tried) lists
+			if (newCell->getClosed() || newCell->getOpen())
+				continue;
+			if (newCell->getLayer() != parentCell->getLayer() && !(info.moveCheck.m_acceptableSurfaces & 0x40) &&
+				newCell->getLayer() != parentCell->getConnectLayer() && newCell->getConnectLayer() != parentCell->getLayer() &&
+				(parentCell->getConnectLayer() != 0x10 || newCell->getConnectLayer() != parentCell->getConnectLayer()))
+				continue;
+			if (isHumanPlayer)
+			{
+				// check if new cell is in logical map.	(computer can move off logical map)
+				if (newCellCoord.x < m_logicalExtent.lo.x) continue;
+				if (newCellCoord.y < m_logicalExtent.lo.y) continue;
+				if (newCellCoord.x > m_logicalExtent.hi.x) continue;
+				if (newCellCoord.y > m_logicalExtent.hi.y) continue;
+			}
+			// make sure one of the adjacent sides is open.
+			if (i >= firstDiagonal && !neighborFlags[i & 3] && !neighborFlags[(i + 1) & 3])
+				continue;
+			// do the gravity check here
+			if (locomotorSet.m_downhillOnly)
+			{
+				Coord3D fromPos;
+				fromPos.x = parentCell->getXIndex() * PATHFIND_CELL_SIZE;
+				fromPos.y = parentCell->getYIndex() * PATHFIND_CELL_SIZE;
+				fromPos.z = TheTerrainLogic->getGroundHeight(fromPos.x, fromPos.y);
+				Coord3D toPos;
+				toPos.x = newCellCoord.x * PATHFIND_CELL_SIZE;
+				toPos.y = newCellCoord.y * PATHFIND_CELL_SIZE;
+				toPos.z = TheTerrainLogic->getGroundHeight(toPos.x, toPos.y);
+				if (fromPos.z < toPos.z)
+					continue;
+			}
+			Bool movementValid = validMovementPosition(&info.moveCheck, newCell);
+			Bool tunnelingValid = false;
+			if (m_isTunneling)
+				tunnelingValid = newCell->getLayer() == parentCell->getLayer();
+			if (!movementValid && !tunnelingValid)
+			{
+				newCell->allocateInfo(newCellCoord);
+				newCell->PutOnClosedList(&m_closedList);
+				continue;
+			}
+			neighborFlags[i] = true;
+			info.cellX = newCellCoord.x;
+			info.cellY = newCellCoord.y;
+			if (!rva002EA658(obj, info, &parentCell->m_info->m_pos))
+			{
+				if (!tunnelingValid)
+				{
+					newCell->allocateInfo(newCellCoord);
+					newCell->PutOnClosedList(&m_closedList);
+					continue;
+				}
+				info.blockedCount++;
+			}
+			else if (movementValid)
+			{
+				//Note to self - only turn off tunneling after check for movement.jba.
+				m_isTunneling = false;
+			}
+			if (newCell->m_info == NULL)
+				cellCount++;
+			newCell->allocateInfo(newCellCoord);
+			UnsignedInt newCostSoFar = 0;
+			Int dx = goalCell ? abs(newCellCoord.x - goalCell->getXIndex()) : 3;
+			Int dy = goalCell ? abs(newCellCoord.y - goalCell->getYIndex()) : 3;
+			if (newCell->getType() == PathfindCell::CELL_CLIFF && !newCell->getPinched())
+			{
+				Coord3D fromPos;
+				fromPos.x = parentCell->getXIndex() * PATHFIND_CELL_SIZE;
+				fromPos.y = parentCell->getYIndex() * PATHFIND_CELL_SIZE;
+				fromPos.z = TheTerrainLogic->getGroundHeight(fromPos.x, fromPos.y);
+				Coord3D toPos;
+				toPos.x = newCellCoord.x * PATHFIND_CELL_SIZE;
+				toPos.y = newCellCoord.y * PATHFIND_CELL_SIZE;
+				toPos.z = TheTerrainLogic->getGroundHeight(toPos.x, toPos.y);
+				if (fabs(fromPos.z - toPos.z) < PATHFIND_CELL_SIZE_F)
+					newCostSoFar = 98;
+			}
+			else if (newCell->getPinched() || newCell->getFlag23())
+			{
+				if (dx + dy > 3)
+					newCostSoFar = 10;
+			}
+			newCell->m_info->m_flag0 = 0;
+			if (info.allyFixedCount)
+			{
+				newCostSoFar += 14;
+				if (!canPathThroughUnits)
+					newCell->m_info->m_flag0 = 1;
+			}
+			Int costRemaining = 0;
+			if (goalCell)
+			{
+				costRemaining = rva002F0A72(newCell, goalCell);
+				if (attackDistance && info.allyGoal)
+					newCostSoFar += 30;
+			}
+			if (isGroundOrBridgeLayer(newCell->getLayer()) && !m_zoneManager.IsPassable(newCellCoord.x, newCellCoord.y) && !newCell->getUnkBit21())
+				newCostSoFar += 1000;
+			if (newCell->getType() == PathfindCell::CELL_OBSTACLE && newCell->getObstacleID() != m_ignoreObstacleID)
+				newCostSoFar += 1000;
+			newCostSoFar += info.blockedCount * 10;
+			if (m_isTunneling && !validMovementPosition(&info.moveCheck, newCell))
+				newCostSoFar += 100;
+			if (newCell->getUnkBit21())
+				newCostSoFar >>= 1;
+			newCostSoFar += newCell->CalcCostSoFar(parentCell);
+			newCostSoFar += CalcExtraCosts(obj, parentCell, &newCellCoord, info.radius, info.radius + (info.centerInCell ? 1 : 0), true);
+			Coord3D pos;
+			pos.x = (Real)(newCellCoord.x * 10);
+			pos.y = (Real)(newCellCoord.y * 10);
+			if (TheTriggerManager->isBurning(&pos, 0))
+				newCostSoFar += 10;
+			newCell->setCostSoFar(newCostSoFar);
+			// keep track of path we're building - point back to cell we moved here from
+			newCell->SetParentCell(parentCell);
+			if (m_isTunneling)
+				costRemaining = 0;	// find the closest valid cell.
+			newCell->setTotalCost(newCell->getCostSoFar() + costRemaining);
+			AddToOpenList(newCell);
+		}
+		return cellCount;
+	}
+}
 
 // FUNCTION: BFME2 0x002F8B00 size=813 name=?ExamineNeighboringCellsForSidewaysAttack@Pathfinder@@QAEHPAVPathfindCell@@PBUICoord2D@@HABVLocomotorSet@@_N3HPAU3@PAVObject@@H@Z evidence=N:ledger tier=A
 

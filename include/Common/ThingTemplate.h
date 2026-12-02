@@ -332,6 +332,12 @@ public:
 	Int m_heroSortOrder;								// 0x638 HeroSortOrder
 	Int m_selectionPriority;								// 0x63C SelectionPriority
 
+	// Readers of SlopeLimitIndex and CanPathThroughGates (inline: retail keeps uncalled 7-byte copies of both, and the
+	// pathfinder's walk-block constructors load both fields before calling the object's test, which only inline
+	// readers reproduce; reading the fields directly loads them after the call).
+	UnsignedInt getSlopeLimitIndex() const { return m_slopeLimitIndex; }
+	Bool canPathThroughGates() const { return m_canPathThroughGates; }
+
 protected:
 	static void parseAddModule(INI *ini, void *instance, void *store, const void *userData);			// 0x0033A50D
 	static void parseInheritableModule(INI *ini, void *instance, void *store, const void *userData);	// 0x0033A561
