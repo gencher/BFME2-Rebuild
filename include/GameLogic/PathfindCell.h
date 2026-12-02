@@ -132,8 +132,7 @@ public:
 		CELL_OBSTACLE = 0x04,
 		CELL_BRIDGE_IMPASSABLE = 0x05,
 		CELL_IMPASSABLE = 0x06,
-		CELL_WATER_7 = 0x07,			// BFME 2 only: IsWaterCell 0x002E9897 counts it with CELL_WATER (no name yet)
-		CELL_WALL_EDGE = 0x08
+		CELL_WATER_7 = 0x07			// BFME 2 only: IsWaterCell 0x002E9897 counts it with CELL_WATER (no name yet)
 	};
 
 	~PathfindCell();
@@ -199,6 +198,9 @@ public:
 	Bool setFlag18(Bool set);
 	void setFlag21(Bool set);
 	Bool setFlag22(Bool set);
+	// The wall classifier's cell type 8 (after CELL_WATER_7). Declared here rather than in CellType: a declaration
+	// added between the two setter groups changes the bridge classifier's call order (see above).
+	enum { CELL_WALL_EDGE = 0x08 };
 
 	// Readers of the flag bits (inline: the movement test shifts each flag down and tests bit 0, the
 	// shape of a Bool returned from a one-bit field). Declared after the setters above, which must stay last
