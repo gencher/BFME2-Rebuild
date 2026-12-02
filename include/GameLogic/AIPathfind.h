@@ -381,10 +381,26 @@ struct GroundCellsStruct			// cellCallback 0x002F4491; FindGroundPath 0x002F95F6
 	PathfindCell *m_goalCell;			// +0x08 (Zero Hour's goalCell)
 	Int m_pathDiameter;				// +0x0C (Zero Hour's pathDiameter)
 };
+// examineNeighboringCells' walk block (Zero Hour's ExamineCellsStruct with the movement test of the locomotor set in
+// place of the locomotor pointer, the AI's ignored obstacle, the previous cell of the walk and the attack distance;
+// the constructor is inline, retail keeps its called COMDAT copy): each cell along the line from the parent to the
+// goal that is not on fire, not yet searched and passes the movement tests goes on the open list.
 struct ExamineCellsStruct			// cellCallback 0x002F5925; the neighbour examination 0x002F83F5
 {
+	ExamineCellsStruct(Pathfinder *pathfinder, const LocomotorSet *locomotorSet, Bool centerInCell, Int radius, Object *obj, Bool isHuman, PathfindCell *goalCell, Int attackDistance);	// inline
 	Int cellCallback(PathfindCell *from, PathfindCell *to, Int toX, Int toY);
+	Pathfinder *m_pathfinder;			// +0x00 (Zero Hour's thePathfinder)
+	PathfindMoveCheck m_moveCheck;			// +0x04 the locomotor set's movement test
+	Bool m_centerInCell;				// +0x14 (Zero Hour's centerInCell)
+	Bool m_isHuman;					// +0x15 (Zero Hour's isHuman)
+	Int m_radius;					// +0x18 (Zero Hour's radius)
+	Object *m_obj;					// +0x1C (Zero Hour's obj)
+	PathfindCell *m_goalCell;			// +0x20 (Zero Hour's goalCell)
+	ObjectID m_ignoreID;				// +0x24 the AI's ignored obstacle
+	ICoord2D m_prevCell;				// +0x28 the previous cell of the walk
+	Int m_attackDistance;				// +0x30 cells closer to the goal than this (in world units) end the walk
 };
+typedef char ExamineCellsStructSize[(sizeof(ExamineCellsStruct) == 0x34) ? 1 : -1];
 
 // The wall layers ClassifyWall hands out (layer 17 + index; the arrays below
 // hold one entry per wall layer and ClassifyWall stops adding at this count).

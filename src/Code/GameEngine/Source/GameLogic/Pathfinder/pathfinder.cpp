@@ -392,6 +392,19 @@ inline ApproachToTargetStruct::ApproachToTargetStruct(Pathfinder *pathfinder, Ob
 	m_blocked = false;
 }
 
+inline ExamineCellsStruct::ExamineCellsStruct(Pathfinder *pathfinder, const LocomotorSet *locomotorSet, Bool centerInCell, Int radius, Object *obj, Bool isHuman, PathfindCell *goalCell, Int attackDistance) :
+	m_pathfinder(pathfinder),
+	m_moveCheck(locomotorSet, !obj->getTemplate()->m_canPathThroughGates, obj->getTemplate()->m_slopeLimitIndex - 1, obj->rva0028AFBB())
+{
+	m_centerInCell = centerInCell;
+	m_isHuman = isHuman;
+	m_radius = radius;
+	m_obj = obj;
+	m_goalCell = goalCell;
+	m_attackDistance = attackDistance;
+	m_ignoreID = obj->getAI() ? obj->getAI()->getIgnoredObstacleID() : INVALID_ID;
+}
+
 // FUNCTION: BFME2 0x002E6DB8 size=12 name=?Rva002E6DB8@@YAIH@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002E6DC4 size=168 name=?rva002E6DC4@Rva002E6DC4@@QAE_NPAX0@Z evidence=?:placeholder tier=A
@@ -472,7 +485,7 @@ inline Int ObstacleRunStruct::cellCallback(PathfindCell *from, PathfindCell *to,
 }
 
 // FUNCTION: BFME2 0x002E6FDF size=59 name=?rva002E6FDF@Rva002E6FDF@@QAEPAV1@XZ evidence=?:placeholder tier=A
-TCheckMovementInfo::TCheckMovementInfo() :
+inline TCheckMovementInfo::TCheckMovementInfo() :
 	cellX(0), cellY(0), layer(LAYER_INVALID), radius(0), centerInCell(false), considerTransient(false), flags(0), ignoreID(INVALID_ID), moveCheck(0)
 {
 	allyFixedCount = 0;
@@ -3278,6 +3291,84 @@ Bool Pathfinder::rva002F57E6(Object *obj, const LocomotorSet &locomotorSet, Bool
 }
 
 // FUNCTION: BFME2 0x002F5925 size=853 name=?cellCallback@Rva002F5925Info@@QAEHPAVPathfindCell@@0HH@Z evidence=?:placeholder tier=A
+// (Zero Hour's examineCellsCallback) BFME 2 also stops at a cell count limit, at cells within the attack distance
+// of the goal and at burning cells, and costs the step like the neighbour search.
+Int ExamineCellsStruct::cellCallback(PathfindCell *from, PathfindCell *to, Int toX, Int toY)
+{
+	if (PathfinderSearchCellsVisited > TheWritableGlobalData->m_maxCellsToExamineTowardsGoal)
+		return 1;
+	PathfinderSearchCellsVisited++;
+	if (m_attackDistance > 0)
+	{
+		Int dx = toX - m_goalCell->getXIndex();
+		Int dy = toY - m_goalCell->getYIndex();
+		if ((dx * dx + dy * dy) * 100 < m_attackDistance * m_attackDistance)
+			return 1;
+	}
+	Coord3D pos;
+	pos.x = (Real)(toX * 10);
+	pos.y = (Real)(toY * 10);
+	if (TheTriggerManager->isBurning(&pos, 0))
+		return 1;
+	Pathfinder *pathfinder = m_pathfinder;
+	if (pathfinder->m_isTunneling)
+		return 1;	// abort.
+	if (from)
+	{
+		if (to->getOpen() || to->getClosed())
+			return 1;	// already on one of the lists
+		if (!pathfinder->validMovementPosition(&m_moveCheck, to))
+			return 1;
+		if (isGroundOrBridgeLayer(to->getLayer()) && !pathfinder->m_zoneManager.IsPassable(toX, toY))
+			return 1;
+		if (from->getLayer() != to->getLayer())
+			return 1;
+		if (to->getPinched())
+			return 1;	// abort.
+		if (to->getFlag23())
+		{
+			if (m_goalCell->getType() != PathfindCell::CELL_CLEAR || m_obj->getContain() == NULL || !m_obj->isKindOf(KINDOF_SHIP))
+				return 1;
+		}
+		if (to->getType() == PathfindCell::CELL_CLIFF)
+			return 1;
+		if (m_isHuman)
+		{
+			// check if new cell is in logical map.	(computer can move off logical map)
+			if (toX < m_pathfinder->m_logicalExtent.lo.x || toY < m_pathfinder->m_logicalExtent.lo.y ||
+				toX > m_pathfinder->m_logicalExtent.hi.x || toY > m_pathfinder->m_logicalExtent.hi.y)
+				return 1;	// abort
+		}
+		TCheckMovementInfo info;
+		info.cellY = toY;
+		info.layer = (PathfindLayerEnum)from->getLayer();
+		info.centerInCell = m_centerInCell;
+		info.radius = m_radius;
+		info.flags = (m_obj->isKindOf(KINDOF_HERO) ? 1 : 0x10) | 2;
+		info.ignoreID = m_ignoreID;
+		info.cellX = toX;
+		info.considerTransient = false;
+		if (!m_pathfinder->rva002EA658(m_obj, info, &m_prevCell) || info.blockedCount)
+			return 1;	//abort.
+		ICoord2D newCellCoord;
+		newCellCoord.x = toX;
+		newCellCoord.y = toY;
+		UnsignedInt newCostSoFar = from->getCostSoFar() + (to->getUnkBit21() ? 2.5f : 5.0f);
+		newCostSoFar += m_pathfinder->CalcExtraCosts(m_obj, from, &newCellCoord, info.radius, info.radius + (info.centerInCell ? 1 : 0), true);
+		to->allocateInfo(newCellCoord);
+		to->m_info->m_flag0 = 0;
+		Int costRemaining = m_pathfinder->rva002F0A72(to, m_goalCell);
+		to->setCostSoFar(newCostSoFar);
+		// keep track of path we're building - point back to cell we moved here from
+		to->SetParentCell(from);
+		to->setTotalCost(to->getCostSoFar() + costRemaining);
+		m_pathfinder->AddToOpenList(to);
+	}
+	m_prevCell.x = toX;
+	m_prevCell.y = toY;
+	return 0;
+}
+
 
 // FUNCTION: BFME2 0x002F5C7A size=914 name=?CheckPathCost@Pathfinder@@QAEHPAVObject@@ABVLocomotorSet@@PBVCoord3D@@2@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 // The cost of the cheapest path from from to rawTo for obj, or MAX_COST when there is none within 500 cells.

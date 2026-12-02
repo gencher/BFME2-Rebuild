@@ -219,7 +219,7 @@ public:
 	// Zero Hour's info accessors (inline).
 	Int getXIndex() const { return m_info->m_pos.x; }
 	Int getYIndex() const { return m_info->m_pos.y; }
-	UnsignedShort getCostSoFar() const { return m_info->m_costSoFar; }
+	UnsignedInt getCostSoFar() const { return m_info->m_costSoFar; }
 	void setCostSoFar(UnsignedShort cost) { m_info->m_costSoFar = cost; }
 	Int getTotalCost() const { return m_info->m_totalCost; }	// an Int: CheckPathCost returns it widened at once
 	void setTotalCost(UnsignedShort cost) { m_info->m_totalCost = cost; }
