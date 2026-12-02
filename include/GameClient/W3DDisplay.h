@@ -108,8 +108,8 @@ public:
 	virtual void slot85();
 	virtual void enableLetterBox(Int enable);
 	virtual float getAverageFPS();
-	virtual void slot93();
-	virtual void slot94();
+	virtual Int getLastFrameDrawCalls();	// slot 93, 0x00043F94
+	virtual void getLastFrameVertexCounts(Int *counts);	// slot 94, 0x00043F99
 	virtual Render2DClass *slot95();
 	virtual void slot96(const Region3D *extent);
 	virtual void slot99(int);

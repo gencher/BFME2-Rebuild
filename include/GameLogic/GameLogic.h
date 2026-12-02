@@ -10,8 +10,9 @@
 //    byte gaps of the measured size.
 //  - Slots 14..16 of the primary table are __purecall here; W3DGameLogic
 //    fills them with factories that allocate W3DTerrainLogic (0x00041FCF),
-//    W3DGhostObjectManager (0x00042004) and a 0x10-byte object (0x00042036).
-//    Slot 16's name is unknown, so it is not declared yet.
+//    W3DGhostObjectManager (0x00042004) and a 0x10-byte object (0x00042036):
+//    init stores slot 16's result in TheBuffLogic and runs init/setName on its
+//    SubsystemInterface at +4, BuffLogic's layout (SIZE 0x10).
 //  - Primary slots 1 (init 0x00243EE7), 9 (reset 0x002442A4), 10 (update, the
 //    shared empty body 0x000B3FD0) and 13 (updatePhase 0x0024555A; the map spells
 //    it update(int), but the slot is SubsystemInterface::updatePhase) override it.
@@ -31,6 +32,8 @@
 #include "Common/AsciiString.h"
 #include "Common/OpaqueRefElement4.h"
 #include "Common/SubsystemInterface.h"
+#include "GameLogic/ArmySummarySystem.h"
+#include <map>
 
 class ArmySummary;
 class Object;
@@ -44,12 +47,17 @@ class WindowLayout;
 class UpdateModule;
 class TerrainLogic;
 class GhostObjectManager;
+class BuffLogic;
 class ThingTemplate;
 class Team;
 class CommandButton;
 class GameInfo;
+class PolygonTrigger;
 class Rva0023E928;
+class MemoryReadFile;
+class LivingWorldPlayer;
 struct CreateMask;
+enum GameDifficulty;
 struct Region3D;
 
 // The object table: retail's instantiation is
@@ -59,6 +67,12 @@ typedef _STL::hash_map<ObjectID, Object *, rts::hash<ObjectID>, _STL::equal_to<O
 // The buildable overrides keyed by template name: retail's operator[] COMDAT 0x002460C3 is
 // hash_map<AsciiString, BuildableStatus, rts::hash<AsciiString>, equal_to<AsciiString> >.
 typedef _STL::hash_map<AsciiString, BuildableStatus, rts::hash<AsciiString>, _STL::equal_to<AsciiString> > BuildableOverrideMap;
+// The control bar overrides keyed by (slot, command set name): setControlBarOverride 0x0024792F and
+// getCommandButtonOverride 0x00246F8E build the key with make_pair<int, AsciiString> 0x0023FC23, and the
+// tree's key compare 0x00240CE0 tests the Int first and then AsciiString's operator<; the mapped value
+// (node +0x18) is the CommandButton pointer.
+typedef _STL::map<_STL::pair<Int, AsciiString>, const CommandButton *> ControlBarOverrideMap;
+typedef char ControlBarOverrideMapSize[(sizeof(ControlBarOverrideMap) == 0xC) ? 1 : -1];
 // Pooled, like ObjectIDList: its push_back 0x001EC03C -> insert 0x001EBD16 -> node creator 0x001EB9AC pops the
 // freelist (FreelistPool::pop 0x002393E2); destroyObject 0x00242C09 and prepareLogicForObjectLoad 0x00242C86 call it.
 typedef _STL::list<Object *, FreelistAllocator<Object *> > ObjectPointerList;
@@ -86,6 +100,7 @@ public:
 	virtual ~DOTManager();
 	virtual void loadPostProcess();
 	UnsignedInt rva0043B72D(Int objectID);	// 0x0043B72D
+	void rva0043B725();			// 0x0043B725: GameLogic::reset calls it (clears the +4 container)
 
 protected:
 	virtual const char *GetSnapshotName() const;
@@ -115,6 +130,7 @@ public:
 	virtual void loadPostProcess();
 	void enumerateRegisteredClaimants(Int playerMask, TerrainClaimantCallback *callback);	// 0x00359D42
 	void newMap(Region3D *extent, Real cellSize);	// sizes the claim grid to the map extent
+	void rva0035A1D8();			// 0x0035A1D8: GameLogic::reset calls it (clears the claims and the grid)
 
 protected:
 	virtual const char *GetSnapshotName() const;
@@ -123,6 +139,18 @@ protected:
 private:
 	unsigned char m_unk0x04[0x10];			// +0x04 not recovered
 	_STL::list<TerrainClaimant> m_claimants;	// +0x14
+};
+
+// One logic CRC frame: GameLogic::ProcessCRC 0x00241529 allocates 0x18 bytes per frame, counts the players that
+// sent a CRC for it and unlinks it once all of them did; rva0023E7D9 deletes the chain.
+struct CRCRecord
+{
+	UnsignedInt m_frame;		// +0x00 the list is sorted by it
+	UnsignedInt m_crc;			// +0x04 the first CRC reported for the frame
+	Int m_numPlayers;			// +0x08 players counted so far
+	UnsignedInt m_playerMask;	// +0x0C 1 << player index of each counted player
+	MemoryReadFile *m_crcLog;	// +0x10 the local deep-CRC log of the frame (also in m_crcLogs)
+	CRCRecord *m_next;			// +0x14
 };
 
 // One object table-of-contents record: a template name and the short ID a save file uses
@@ -149,6 +177,7 @@ public:
 protected:
 	virtual TerrainLogic *createTerrainLogic() = 0;			// slot 14
 	virtual GhostObjectManager *createGhostObjectManager() = 0;	// slot 15
+	virtual BuffLogic *createBuffLogic() = 0;			// slot 16
 
 	// Snapshot, secondary table 0x00BEE120
 	virtual void loadPostProcess();			// slot 1, 0x00242D1D
@@ -185,6 +214,8 @@ public:
 	void clearGameData(Bool showScoreScreen, Bool unknown);	// 0x00376E92
 	void CallPlayerGiveMoney(Int fromPlayerIndex, Int toPlayerIndex, Int amount);	// 0x0023D793
 	void LivingWorldTacticalBattleComplete();	// 0x0023D914
+	LivingWorldPlayer *GetLivingWorldTacticalVictor();	// 0x0023D884: the battle's first player whose RTS player has won
+	void sendEndSessionMsg();	// 0x0023D29F (WorldBuilder's name)
 	void setMissionName(const AsciiString &name);	// 0x0023DC8E: kept unless empty or GlobalData +0x9AD is set
 	// 0x0023DCCE (placeholder row): inline in retail (a COMDAT in GameLogic's unit, expanded by its caller 0x002423E3;
 	// defined in GameLogic.cpp until GameLogic.h can include GlobalData.h); LinearCampaign's mission start and LivingWorldLogic 0x002B36F3 call it on TheGameLogic.
@@ -194,10 +225,13 @@ public:
 	void startNewGame(Bool fromSave);	// 0x00248558
 	void loadMapINI(AsciiString mapName);	// 0x0023E3CE
 	void logicMessageDispatcher(GameMessage *msg, void *userData);	// 0x00377613
+	void prepareNewGame(Int gameMode, GameDifficulty diff, Int rankPoints);	// 0x00377064 (Zero Hour's; map placeholder rva00377064)
+	void clear();				// 0x0023D2D8: clears +0x38
 	void processDestroyList();		// 0x002413DF
 	void prepareLogicForObjectLoad();	// 0x00242C86
 	void registerObject(Object *obj);	// 0x00242AE9
 	ObjectTOCEntry *findTOCEntryByName(AsciiString name);	// 0x00240167
+	ObjectTOCEntry *findTOCEntryById(UnsignedShort id);	// 0x0023E7B4 (Zero Hour's; map placeholder rva0023E7B4)
 	void addTOCEntry(AsciiString name, UnsignedShort id);	// 0x00245F14
 	void xferObjectTOC(Xfer *xfer);	// 0x00245F79
 	void QueueForNotifyPathfindCellChanged(Object *obj);	// 0x00241C25
@@ -209,17 +243,32 @@ public:
 	void CreateWOTRMPPlayers();		// 0x0023E99A
 	void CreateMPPlayers(Bool isSkirmish, Int progressCount);	// names every slot's player and adds its side and singleton team
 	void updateLoadProgress(Int progress);	// Zero Hour's: forwards to the load screen when there is one
+	void deleteLoadScreen();		// 0x0023C7D2 (Zero Hour's; map placeholder rva0023C7D2): deletes m_loadScreen and clears it
+	void startNewGame_Init(Bool loadingSaveGame);	// 0x00241230
+	void startNewGame_PlaceMPBuildings(Bool loadingSaveGame, Int *progress);	// 0x002421F5
+	void startNewGame_OpenLoadScreen(Bool loadingSaveGame, GameInfo *game);	// 0x00244CB0
+private:
+	LoadScreen *getLoadScreen(Bool loadingSaveGame);	// 0x0023DD48 (private in the map: AAE)
+public:
 	void startNewGame_LoadMap(Bool loadingSaveGame, Int *progress);	// loads the map, its sides, players and teams, and every subsystem's new-map state
 	void loadAmbientLightmap(AsciiString mapName);	// the map folder's ambientlightmap.tga, when the map is not a save
 	void startNewGame_LoadObjects(Bool loadingSaveGame);	// creates the map objects
 	Bool isCampaignGame();	// the single-player campaign query startNewGame_LoadMap tests before SetUpCampaignPlayers
 	void SetUpCampaignPlayers();
 	void friend_awakenUpdateModule(Object *obj, UpdateModule *module, UnsignedInt whenToWakeUp);	// 0x0024297F
+	void addCampaignCarryover(Bool loadingSaveGame);	// 0x0023D6D5: a fresh linear campaign mission brings the carried-over units in
+	void resetCRCTracking(Bool loadingSaveGame);	// 0x0023F88C: empties the command history and the CRC records; deep or lite CRC sets the run-ahead slack
+	void rva0023C8DA(Bool loadingSaveGame);	// 0x0023C8DA: the army summary's start when TheLivingWorldManager's query holds and the game is not loaded
+	void rva00246422(Bool loadingSaveGame);	// 0x00246422
+	void rva00248278(Bool loadingSaveGame);	// 0x00248278
+	void rva0023F52C(Bool loadingSaveGame);	// 0x0023F52C
+	void rva0024004D(Bool loadingSaveGame);	// 0x0024004D
 
 	// Map identities without a recovered name yet (spelled as the map has them).
 	Bool rva0042219();			// 0x00042219, mode gate
 	char rva0023C6FD();			// 0x0023C6FD (returns char in the map; SpecialPowerModule::rva00493251 gates the MP/skirmish filter on it)
 	Bool rva00085124();			// 0x00085124, mode 4-or-7 predicate
+	Bool rva0023C666();			// 0x0023C666 (map placeholder in G0023C3E9; the new-game steps test it before handing out rank points)
 	Bool rva001DCD1C();			// 0x001DCD1C
 	void rva0023CD9E(Bool paused, Int mode, Bool affectInput);	// 0x0023CD9E
 	void rva0023D0C2(Object *obj, Int value);	// 0x0023D0C2, +0x184 forwarder
@@ -232,6 +281,11 @@ public:
 	void rva0023F8DA();	// 0x0023F8DA: appends the game-over details of every slot to the last slot-name string, once
 	void rva0023E0C7();	// 0x0023E0C7: adds the observer side and its team to the sides list, then validates the sides
 	void rva0023D68E(Bool on);		// 0x0023D68E: passes the flag to every object's drawable (base sites only when set)
+	// 0x0023D661 (map placeholder rva0023D661, typed int): a polygon trigger is going away: every object forgets it
+	// (Object 0x0028B31A), then the audio manager (slot 96). Named after the audio callback it ends in.
+	void onPolygonTriggerDeleted(PolygonTrigger *trigger);
+	void rva0023E7D9();			// 0x0023E7D9: frees the +0x48 chain and the files listed at +0x50 (the destructor and reset call it)
+	void rva00376D49();			// 0x00376D49: the window cleanup (the destructor and reset call it)
 
 	UnsignedInt getFrame() const { return m_frame; }
 	UnsignedInt getTimestamp() const { return m_unk0x38; }	// the network command timestamp (W3DDisplay's network stats show it)
@@ -252,16 +306,16 @@ public:
 	void updateObjectsChangedTriggerAreas() { m_frameObjectsChangedTriggerAreas = m_frame; }
 
 	BuildableOverrideMap m_thingTemplateBuildableOverrides;	// +0x10 template name -> BuildableStatus (setBuildableStatusOverride 0x00246F71)
-	unsigned char m_unk0x24[0xC];		// +0x24 _STL::map<int, ?> (ctor 0x0024613C)
+	ControlBarOverrideMap m_controlBarOverrides;	// +0x24 (ctor 0x0024613C; reset clears it with 0x0024191A)
 	Real m_unk0x30;				// +0x30
 	Real m_unk0x34;				// +0x34
 	UnsignedInt m_unk0x38;			// +0x38 the network command timestamp
 	Bool m_unk0x3C;				// +0x3C
 	UnsignedInt m_frame;			// +0x40
 	Bool m_unk0x44;				// +0x44
-	Int m_unk0x48;				// +0x48
-	unsigned char m_unk0x4C[4];		// +0x4C not set by the ctor
-	_STL::list<Int> m_unk0x50;		// +0x50 (_List_base<int> ctor, cleared at the end of the ctor)
+	CRCRecord *m_crcRecords;		// +0x48 the frames whose logic CRCs are still being collected, by frame (ProcessCRC)
+	_STL::list<MemoryReadFile *>::iterator m_crcLogCursor;	// +0x4C not set by the ctor: ProcessCRC and rva0023E7D9 walk m_crcLogs with it
+	_STL::list<MemoryReadFile *> m_crcLogs;	// +0x50 the deep-CRC logs of the recent frames (_List_base ctor, cleared at the end of the ctor)
 	AsciiString m_unk0x54;			// +0x54 the game report's header text (bfmePopulateGameReport; the destructor releases it)
 	_STL::vector<AsciiString> m_unk0x58;	// +0x58 one name per player slot: rva0023FB58 returns a const AsciiString & into it
 	AsciiString m_unk0x64;			// +0x64 the game report's command-line summary (bfmePopulateGameReport)
@@ -326,7 +380,8 @@ public:
 	InvisibilityManager *m_manager178;	// +0x178
 	Int m_unk0x17C;				// +0x17C
 	UnsignedInt m_frameObjectsChangedTriggerAreas; // +0x180 Object::initObject 0x002934E7 stores the frame
-	unsigned char m_unk0x184[0x30];		// +0x184 a class with ctor 0x0040E039 (the +0x184 forwarders' target)
+	ArmySummarySystem m_armySummarySystem;	// +0x184 (ctor 0x0040E039, dtor 0x0040DB52; the +0x184 forwarders' target)
+	Int m_unk0x1B0;				// +0x1B0 not set by the ctor; init stores -1
 	Int m_unk0x1B4;				// +0x1B4
 	WindowLayout *m_background;		// +0x1B8 window cleanup 0x00376D49 owns it
 	Bool m_backgroundPending;		// +0x1BC
@@ -337,6 +392,16 @@ public:
 // SIZE 0x2A8
 
 extern GameLogic *TheGameLogic;
+
+// True while TheLinearCampaignManager runs a campaign (0x0023D607; isCampaignGame 0x00200084 calls it).
+Bool isLinearCampaignRunning();
+
+// The asset-load timing log: when GlobalData +0x123D is set, startNewGame names the log file
+// "assetload <map>[ (low|medium|high)].csv" here (VA 0x00E09B08), the logic update stores the frame in
+// TheAssetLoadLogFrame (VA 0x00E09A00), and AssetManagerImpl::LoadAsset 0x00623600 times loads while the
+// name is set.
+extern char TheAssetLoadLogName[];
+extern Int TheAssetLoadLogFrame;
 
 // True once the game has run long enough for players to give each other money.
 Bool canPlayersTransferMoneyYet();

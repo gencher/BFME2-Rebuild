@@ -55,6 +55,7 @@ public:
 	LivingWorldBattle *findPendingBattleByKey(int key); // 0x0020E5BB: battle +0x34, 0 for key 0
 	LivingWorldBattle *findCompletedBattleByKey(int key); // 0x0020E5FD: the same over +0x20
 	LivingWorldBattle *getSelectedBattle(); // 0x0020E6C0: the +0x10 key, pending first
+	LivingWorldBattle *rva0020E6B7(); // 0x0020E6B7: findPendingBattleByKey(+0x0C), the battle being fought (GameLogic's living-world rows)
 	LivingWorldBattle *SelectPendingBattle(); // The first pending battle whose rva003F4831 is positive
 	LivingWorldRegion *rva0020EAF6(int index); // (LivingWorldLogic::getBattleRegion 0x002B2B2D passes the battle region index)
 	void UpdateBattleMarkers();

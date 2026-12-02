@@ -266,7 +266,7 @@ public:
 	virtual void slot113();	// slot 113, 0x0008A566
 	virtual void slot114(const AsciiString &markerName);	// slot 114, 0x0008AD96
 	virtual Bool slot115();	// slot 115, 0x0008BCCC
-	virtual void slot116();	// slot 116, 0x0008ADEA
+	virtual void slot116(Int a, Int b, Int c, Bool d);	// slot 116, 0x0008ADEA
 	virtual void slot119();	// slot 119, 0x00087642
 	virtual void slot125();	// slot 125, 0x00087952
 	virtual void slot126();	// slot 126, 0x0008BD27

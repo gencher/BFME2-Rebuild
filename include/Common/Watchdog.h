@@ -52,6 +52,38 @@ public:
 
 Watchdog *createWatchdog(Int intervalSec, Int warnSec, Int hangSec);
 
+// Keeps a watchdog paused for a scope. GameLogic::startNewGame 0x00248558, GameLogic::clearGameData
+// 0x00376E92 and GameState's saveGame 0x002DD38D and doLoadGame 0x002DD91A build one on theBfmeDfe6e4:
+// the constructor 0x0023D46F stores the watchdog and pauses it (pause 0x00225476) when there is one,
+// and the destructor, expanded at every site, resumes it (resume 0x00225699).
+class WatchdogPauseScope
+{
+public:
+	WatchdogPauseScope(Watchdog *watchdog) : m_watchdog(watchdog)
+	{
+		if (watchdog)
+			watchdog->pause();
+	}
+	~WatchdogPauseScope()
+	{
+		if (m_watchdog)
+			m_watchdog->resume();
+	}
+
+private:
+	Watchdog *m_watchdog;
+};
+
+// The scope the same four functions build right after their WatchdogPauseScope. Its constructor and
+// destructor are out of line and empty in retail: the calls land on the folded empty bodies 0x0047A6A9
+// (RealRange's constructor) and 0x004B3FD0 (Region2D's destructor). The name describes the use only.
+class LongOperationScope
+{
+public:
+	LongOperationScope();
+	~LongOperationScope();
+};
+
 extern Watchdog *theBfmeDfe6e4;
 
 typedef char WatchdogSize[(sizeof(Watchdog) == 0x94) ? 1 : -1];

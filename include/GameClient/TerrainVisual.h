@@ -8,6 +8,8 @@
 #include "Common/AsciiString.h"
 #include "Common/GameType.h"
 #include "GameLogic/Map/AreaSet.h"
+#include "Common/Snapshot.h"
+#include "Common/SubsystemInterface.h"
 
 class ChunkInputStream;
 class Coord3D;
@@ -19,13 +21,15 @@ class RiverArea;
 class StandingWaterArea;
 class StandingWaveArea;
 
-class TerrainVisual
+// Bases as in Zero Hour (Snapshot at +0x00, SubsystemInterface at +0x04, SIZE 0x10 together): the primary
+// table 0x00803910 starts with Snapshot's four slots (dtor 0x002DABBB, loadPostProcess, GetSnapshotName
+// 0x002DAB5E, xfer 0x00306A9B), and W3DTerrainVisual's SubsystemInterface table 0x007C8068 holds init
+// 0x00091AEA, reset 0x00091CA7 and update 0x00091D0D; TheTimingLog's update 0x002431CB resets the terrain
+// through the +0x04 table (slot 9).
+class TerrainVisual : public Snapshot, public SubsystemInterface
 {
 public:
 	virtual ~TerrainVisual();						// slot 0
-	virtual void slot1() = 0;						// slot 1
-	virtual void slot2() = 0;						// slot 2
-	virtual void slot3() = 0;						// slot 3
 	virtual Bool load(const AsciiString &filename, ChunkInputStream *stream,
 		AreaSet<StandingWaterArea> *standingWater, AreaSet<RiverArea> *rivers,
 		AreaSet<StandingWaveArea> *standingWaves) = 0;	// slot 4 (W3DTerrainVisual::load)

@@ -97,4 +97,5 @@ typedef char GameEngineSize[(sizeof(GameEngine) == 0x60) ? 1 : -1];
 typedef char GameEngineFrameRatioOffset[(offsetof(GameEngine, m_clientFrameRatio) == 0x3C) ? 1 : -1];
 
 extern GameEngine *TheGameEngine;							// 0x00DFE710
+extern UnsignedInt SavedClientFrame;	// VA 0x00DFE6F4 (GameEngine.cpp): the client frame GameLogic's startNewGame and clearGameData reset
 

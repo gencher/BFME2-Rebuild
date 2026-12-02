@@ -18,6 +18,7 @@
 #include <map>
 #include <set>
 #include <list>
+#include <string>
 #include "Common/GameType.h"
 #include "Common/AsciiString.h"
 #include "Common/UnicodeString.h"
@@ -203,5 +204,21 @@ public:
 	virtual UnsignedByte get() const = 0;											// slot 0x184, 0x00386125 (the byte at +0x163C; the ledger's name)
 	virtual void set(UnsignedByte value) = 0;										// slot 0x188, 0x0038612C (the ledger's name)
 };
+
+// Zero Hour's buddy states (PeerDefs.h); GameLogic 0x0023F52C reports BUDDY_PLAYING with the staging room's name.
+enum GameSpyBuddyStatus
+{
+	BUDDY_OFFLINE,
+	BUDDY_ONLINE,
+	BUDDY_LOBBY,
+	BUDDY_STAGING,
+	BUDDY_LOADING,
+	BUDDY_PLAYING,
+	BUDDY_MATCHING,
+	BUDDY_MAX
+};
+
+// 0x003896E7: sends the local player's buddy status, its group room and the game's name.
+void updateBuddyStatus(GameSpyBuddyStatus status, Int groupRoom, _STL::string gameName);
 
 #endif

@@ -351,6 +351,9 @@ public:
 	void rva0028AE9B(Int value);				// 0x0028AE9B: the drawable's +0x360
 	void setReceivingDifficultyBonus(Bool receive);	// 0x0028B238: +0x43C, then the controller
 	Bool isInside(PolygonTrigger *trigger);	// 0x0028B411
+	// 0x0028B31A (map placeholder ?rva0028B31A@Object@@QAEXH@Z): clears every m_triggerInfo entry that names the
+	// trigger (pointer and the three flags); GameLogic 0x0023D661 calls it on every object for a deleted trigger.
+	void rva0028B31A(PolygonTrigger *trigger);
 	void updateTriggerAreaFlags();	// 0x0028B2BF
 	void friend_notifyOfNewMapBoundary();	// 0x0028B5EE
 	ExitInterface *getObjectExitInterface() const;	// 0x0028B445: behaviors (slot 20), then the contain (slot 29)
@@ -638,6 +641,7 @@ public:
 	void rva00293105();										// 0x00293105
 	void rva0023D3AF(void *arg);								// 0x0023D3AF
 	void rva00346C53(ObjectStatusTypes bit, Bool set);			// 0x00346C53
+	void rva0028CBFD();											// 0x0028CBFD (TheTimingLog's update 0x002431CB calls it on each object it places)
 	void rva00294C1A(Object *victim, Bool flag, Real amount);	// 0x00294C1A
 	void setModelConditionStateForHorde(ModelConditionFlagType flag);
 	void clearModelConditionStateForHorde(ModelConditionFlagType flag);
@@ -654,6 +658,10 @@ public:
 	Bool rva0028B3A6() const;								// 0x0028B3A6 (49 B; bool, used by canSelectionSalvage)
 	CanAttackResult getAbleToAttackSpecificObject(AbleToAttackType t, const Object *target, CommandSourceType cmdSource) const;	// 0x0028D051
 	BloodthirstyUpdateInterface *rva0028C1A9() const;					// 0x0028C1A9
+	// 0x0023C420 (map placeholder ?rva0023C420@Rva0023C420@@QAEXXZ, a 20-byte copy beside GameLogic's): frees the object
+	// through its virtual destructor (slot 7) and the global operator delete, null-safe (Zero Hour's deleteInstance;
+	// GameLogic::processDestroyList 0x002413DF calls it on every destroyed object).
+	void deleteInstance();
 	Bool rva0028B38D() const;	// 0x0028B38D: the AI's slot 90 answer, false without an AI (AIGroup::groupAttackObjectPrivate tests al)
 	void rva0028C20F(Int value);	// 0x0028C20F: every behavior's slot 27 interface whose slot 0 answers the value runs its slot 2
 	void doReviveCommandButton(Int index, CommandSourceType cmdSource);	// 0x0029725B (the map's placeholder BfmeK1094::bfmeApplyABG): does the index-th REVIVE (command 0x2E) button of the object's command set

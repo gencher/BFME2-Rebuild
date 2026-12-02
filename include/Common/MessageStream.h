@@ -540,6 +540,9 @@ public:
 
 extern MessageStream *TheMessageStream;
 extern CommandList *TheCommandList;
+// The second CommandList GameEngine::init 0x0022E2E4 creates (VA 0x00E00958, right after TheCommandList): the
+// recorder's dumpCommandHistory 0x0037BE15 walks its messages and GameLogic resets it when a game starts.
+extern CommandList *TheCommandHistory;
 
 #endif
 

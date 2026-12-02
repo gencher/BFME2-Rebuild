@@ -33,6 +33,7 @@ public:
 
 	bool hasCurrentCampaign() const { return m_currentCampaign != 0; }
 	void rva001ECEF6();												// (AptCampaignMenu::OnBttnLastMission 0x0052119F calls it with the current campaign)
+	void thru();													// 0x001EC98E: the current campaign's addCarryoverStuffToMap, when there is one
 
 	virtual void init() {}											// SubsystemInterface slot 1: the shared empty body
 	virtual void reset();											// SubsystemInterface slot 9, 0x001EB722
