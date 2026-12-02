@@ -383,6 +383,15 @@ void GameWindowManager::unlinkChildWindow(GameWindow *window)
 }
 
 // FUNCTION: BFME2 0x002C0C45 size=44 name=?bfmeLess@@YA_NPBVBfmeItemEG@@0@Z evidence=N:ledger
+// Tab ordering: windows sort top-to-bottom, then left-to-right.
+bool bfmeLess(const GameWindow *a, const GameWindow *b)
+{
+	if (a->m_regionLoY < b->m_regionLoY)
+		return true;
+	if (a->m_regionLoY > b->m_regionLoY)
+		return false;
+	return a->m_regionLoX < b->m_regionLoX;
+}
 
 // FUNCTION: BFME2 0x002C0C71 size=33 name=?isEnabled@GameWindowManager@@UAE_NPAVGameWindow@@@Z evidence=N:ledger
 bool GameWindowManager::isEnabled(GameWindow *window)
@@ -583,6 +592,40 @@ int GameWindowManager::drawWindow(GameWindow *window)
 }
 
 // FUNCTION: BFME2 0x002C108F size=185 name=?rva002C108F@Rva0008FF12Host@@QAEXXZ evidence=?:placeholder
+void GameWindowManager::winRepaint()
+{
+	GameWindow *window, *next;
+
+	// draw below windows
+	for (window = m_windowTail; window; window = next)
+	{
+		next = window->m_prev;
+		if (window->m_callbackExtra == m_unknown3C && !(window->m_status & 0x8000000) &&
+			(window->m_status & 0x40))
+			drawWindow(window);
+	}
+
+	// draw non-above and non-below windows
+	for (window = m_windowTail; window; window = next)
+	{
+		next = window->m_prev;
+		if (window->m_callbackExtra == m_unknown3C && !(window->m_status & 0x8000000) &&
+			!(window->m_status & (0x20 | 0x40)))
+			drawWindow(window);
+	}
+
+	// draw above windows
+	for (window = m_windowTail; window; window = next)
+	{
+		next = window->m_prev;
+		if (window->m_callbackExtra == m_unknown3C && !(window->m_status & 0x8000000) &&
+			(window->m_status & 0x20))
+			drawWindow(window);
+	}
+
+	if (m_unknown3C == 1 && TheTransitionHandler)
+		TheTransitionHandler->draw();
+}
 
 // FUNCTION: BFME2 0x002C1148 size=43 name=?dumpWindow@GameWindowManager@@IAEXPAVGameWindow@@@Z evidence=N:ledger
 void GameWindowManager::dumpWindow(GameWindow *window)

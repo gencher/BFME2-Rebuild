@@ -5,8 +5,32 @@
 // Extents and edges are hypotheses; byte verification alone does not establish original TU boundaries.
 // Edges: left=unknown-rows right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:K, hypothesis:name:invented
+#include "Common/GameType.h"
+#include "GameClient/WindowMessageBoxData.h"
+
 // FUNCTION: BFME2 0x00548B08 size=26 name=?messageBoxOK@@YAXXZ evidence=N:ledger tier=B hypothesis:mm1-neighbour-callers+shared-data
+static Bool messageBoxOpen = FALSE;
+static GameWinMsgBoxFunc okFunc = NULL;
+static GameWinMsgBoxFunc cancelFunc = NULL;
+void messageBoxOK()
+{
+	messageBoxOpen = FALSE;
+	if (okFunc)
+	{
+		okFunc();
+		okFunc = NULL;
+	}
+}
 // FUNCTION: BFME2 0x00548B22 size=26 name=?messageBoxCancel@@YAXXZ evidence=N:ledger tier=B hypothesis:mm1-neighbour-callers+shared-data
+void messageBoxCancel()
+{
+	messageBoxOpen = FALSE;
+	if (cancelFunc)
+	{
+		cancelFunc();
+		cancelFunc = NULL;
+	}
+}
 // FUNCTION: BFME2 0x00548B3C size=52 name=?rva00627A50Clear@@YAXXZ evidence=?:placeholder tier=B hypothesis:mm1-neighbour-callers+shared-data
 // FUNCTION: BFME2 0x00548B70 size=39 name=?rva00627AA0Call@@YAXXZ evidence=?:placeholder tier=B hypothesis:K
 
@@ -21,6 +45,11 @@
 // FUNCTION: BFME2 0x00548C30 size=33 name=?GameSpyUpdateOverlays@@YAXXZ evidence=N:ledger tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x00548C51 size=8 name=?ReOpenPlayerInfo@@YAXXZ evidence=N:ledger tier=B hypothesis:K
+static Bool reOpenPlayerInfoFlag = FALSE;
+void ReOpenPlayerInfo()
+{
+	reOpenPlayerInfoFlag = TRUE;
+}
 
 // FUNCTION: BFME2 0x00548C59 size=126 name=?GSMessageBoxOk@@YAXVUnicodeString@@0P6AXXZ@Z evidence=N:ledger tier=B hypothesis:K
 
