@@ -2658,6 +2658,10 @@ void GameLogic::bfmePopulateGameReport(GameInfo *game, Int *localSlot)
 
 
 // FUNCTION: BFME2 0x0024792F size=79 name=?setControlBarOverride@GameLogic@@QAEXABVAsciiString@@HPBVCommandButton@@@Z evidence=N:ledger tier=A
+void GameLogic::setControlBarOverride(const AsciiString &commandSetName, Int slot, const CommandButton *button)
+{
+	m_controlBarOverrides[_STL::make_pair(slot, commandSetName)] = button;
+}
 
 // FUNCTION: BFME2 0x0024797E size=2195 name=?DoXfer@GameLogicSnapshot@@QAEXPAVXfer@@@Z evidence=N:ledger tier=A
 
