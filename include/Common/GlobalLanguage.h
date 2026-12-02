@@ -19,11 +19,20 @@
 #define BFME2_GLOBALLANGUAGE_H
 
 #include <stddef.h>
+#include <list>
 #include "Common/SubsystemInterface.h"
 #include "Common/AsciiString.h"
 
 class INI;
 struct FieldParse;
+
+// One LocalFontFile entry: the font file named in language.ini and the temporary copy
+// installed for the session (empty until installed).
+struct LocalFontFile
+{
+	AsciiString fileName;
+	AsciiString installedPath;
+};
 
 struct FontDesc
 {
@@ -54,7 +63,7 @@ public:
 	AsciiString m_thousandSeparator;			// +0x10
 	AsciiString m_timeMinuteToSecondSeparator;	// +0x14
 	AsciiString m_unicodeFontName;				// +0x18
-	unsigned char m_unk0x1C[0x4];
+	AsciiString m_unicodeFontFileName;			// +0x1C
 	AsciiString m_audioLanguage;				// +0x20
 	bool m_useHardWordWrap;						// +0x24
 	unsigned char m_pad25[3];
@@ -82,7 +91,7 @@ public:
 	FontDesc m_helpBoxShortcutFont;				// +0x11C
 	FontDesc m_helpBoxDescriptionFont;			// +0x128
 	float m_resolutionFontAdjustment;			// +0x134
-	unsigned char m_unk0x138[0x4];
+	_STL::list<LocalFontFile> m_localFonts;		// +0x138
 };
 // SIZE 0x13C
 

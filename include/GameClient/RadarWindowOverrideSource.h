@@ -20,6 +20,7 @@ public:
 	GameWindow *getOverrideWindow() const;
 	// The script actions' forwarders (ScriptActions 0x003BD270..0x003BD459: each calls one of these through TheRadarWindowOverrideSource;
 	// the map spells them on one placeholder class each). Names are roles from the callers (the control-bar buttons they flash).
+	void rva002D55EF();	// 0x002D55EF (GameLogic 0x0023F52C calls it when a new game, not a loaded one, starts)
 	void setPlanningModeEnabled(unsigned char enable);	// 0x002D37BD (map: ?SetPlanningModeEnabled@Palantir@@QAEXE@Z)
 	void flashSpellStoreButton(Int frames);	// 0x002D381D
 	void flashObjectivesButton(Int frames);	// 0x002D382E

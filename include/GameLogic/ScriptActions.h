@@ -459,3 +459,5 @@ protected:
 public:
   void doDestroyAllContained(Parameter *unitParameter, Int damageType);
 };
+
+extern ScriptActions *TheScriptActions;	// VA 0x00E02D98

@@ -30,7 +30,19 @@ public:
 };
 typedef char AssetListSize[(sizeof(AssetList) == 0x14) ? 1 : -1];
 
+// The load mode the asset gatherers take next to an AssetList (ScriptEngine 0x00205358, Script::GetAssetList
+// 0x003B3836). GameLogic's new-game steps keep it as a one-byte local cleared to zero (0x00248278).
+struct AssetLoadMode
+{
+	AssetLoadMode() : m_unk0x00(FALSE) {}
+	Bool m_unk0x00;
+};
+
 // The asset manager's receiver steps through the list (G0061ED80.cpp; the map types the list as an int).
 void bfmeStepReceiverRecord(Int assets);
+// The asset manager's receiver merges the list's keys (0x0061F010, G0061ED80.cpp; the map types the list as an int).
+void bfmeMergeReceiverKeys(Int assets);
+// 0x0061F090 (G0061ED80.cpp, map placeholder): the asset receiver's progress in percent, 100 when there is none.
+UnsignedInt rva0061F090();
 
 #endif

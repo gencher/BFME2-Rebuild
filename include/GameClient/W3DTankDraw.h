@@ -51,6 +51,8 @@ protected:
 	void tossEmitters();
 	void createEmitters();
 	void updateTreadPositions(Real uvDelta);
+	void startMoveDebris();
+	void stopMoveDebris();
 	const W3DTankDrawModuleData *getW3DTankDrawModuleData() const { const ModuleData *data = getModuleData(); return static_cast<const W3DTankDrawModuleData *>(data); }
 
 	ParticleSystemHandle m_treadDebrisLeft;									// 0x2E8

@@ -9,6 +9,7 @@ class LivingWorldArmy;
 class LivingWorldBattleListener;
 class LivingWorldPlayer;
 class LivingWorldRegion;
+class ScoreKeeper;
 
 // LivingWorldArmy sends these five notifications from its listener list at
 // +0x08. The base table 0x0083702C has no deleting slot. Native dispatch
@@ -60,6 +61,13 @@ public:
 	int rva003F45DF();	// (the index of the first side with player records, 0 when none)
 	int *rva003F46F2(int side, int player);	// (the player's combat-stat record)
 	int rva003F48FE(int side, int player, int index);	// (army pointer from the native indexed list, held by the current int map key)
+	// GameLogic's living-world rows (0x0023D884, 0x0023D914): the side count (expanded), each side's records, and the
+	// combat stats a finished tactical battle hands back.
+	Int getNumSides() const { return m_sides.size(); }
+	int rva003F4DAE(int side);	// 0x003F4DAE: the number of player records on the side
+	LivingWorldPlayer *rva003F468D(int side, int index);	// 0x003F468D: the side's record's player
+	void rva003F470E(int side, int index, ScoreKeeper *scoreKeeper);	// 0x003F470E: fills the record's combat stats from the score keeper
+	void setWinningSide(int side) { m_unk0x38 = side; }	// the side GameLogic::LivingWorldTacticalBattleComplete reports as the victor's
 
 	// The serialized type name is at 0x00837040. The constructor clears it.
 	enum ResolutionType { RESOLUTION_NONE = 0 };
@@ -99,7 +107,7 @@ public:
 	int m_battleKey;	// +0x34, findCompletedBattleByKey 0x0020E5FD
 
 private:
-	int m_unk0x38;	// int xfer at 0x003F706D, initialized to -1
+	int m_unk0x38;	// int xfer at 0x003F706D, initialized to -1; the winning side (setWinningSide)
 	ResolutionType m_resolutionType;	// +0x3C, enum transferred by 0x003F3FB6
 };
 

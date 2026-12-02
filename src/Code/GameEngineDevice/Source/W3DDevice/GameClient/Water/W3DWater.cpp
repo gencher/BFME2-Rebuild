@@ -1,8 +1,13 @@
 // cl: /O1
+// dxsdk
 // Portions derived from Command & Conquer Generals and Command & Conquer Generals Zero Hour, (c) Electronic Arts Inc., GPL-3.0-or-later; see LICENSE and NOTICE.
+#include <string.h>
 #include "GameClient/W3DWater.h"
+#include "WW3D2/CameraClass.h"
 #include "GameClient/Water.h"
 #include "WW3D2/SurfaceClass.h"
+#include "WW3D2/dxwrapper.h"
+#include "WW3D2/DX8Caps.h"
 #include "WWMath/SphereClass.h"
 #include "WWMath/AABoxClass.h"
 #include "WWMath/Vector3.h"
@@ -60,8 +65,36 @@ void WaterRenderObjClass::Get_Obj_Space_Bounding_Box(AABoxClass &box) const
 // FUNCTION: BFME2 0x0007ECA3 size=281 name=?rva0007ECA3@Rva0007F944Item@@QAE_NPBURva0007F944Vec@@@Z evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x0007EDBC size=244 name=?createTexture@RenderableStandingWaterArea@@QAEXH@Z evidence=N:ledger tier=B hypothesis:K
+void RenderableStandingWaterArea::createTexture(Int index)
+{
+	AsciiString *name = m_area->getTextureName(index);
+	if (name->isEmpty())
+		return;
+
+	if (index == 0)
+	{
+		Int format = 0;
+		if (DXWrapper::Get_Current_Caps()->Support_Texture_Format(WW3D_FORMAT_U8V8))
+			format = WW3D_FORMAT_U8V8;
+		else if (DXWrapper::Get_Current_Caps()->Support_Texture_Format(WW3D_FORMAT_X8L8V8U8))
+			format = WW3D_FORMAT_X8L8V8U8;
+		else if (DXWrapper::Get_Current_Caps()->Support_Texture_Format(WW3D_FORMAT_L6V5U5))
+			format = WW3D_FORMAT_L6V5U5;
+		m_textures[0] = TextureAsset::Get(name->str(), 1, format);
+	}
+	else
+	{
+		m_textures[index] = TextureAsset::Get(name->str(), 0, 0);
+	}
+}
 
 // FUNCTION: BFME2 0x0007EEBE size=119 name=?createTexture@RenderableRiverArea@@QAEXH@Z evidence=N:ledger tier=B hypothesis:K
+void RenderableRiverArea::createTexture(Int index)
+{
+	AsciiString *name = m_area->getTextureName(index);
+	if (!name->isEmpty())
+		m_textures[index] = TextureAsset::Get(name->str(), 0, 0);
+}
 
 // FUNCTION: BFME2 0x0007EF35 size=454 name=?loadSetting@WaterRenderObjClass@@IAEXPAUSetting@1@W4TimeOfDay@@@Z evidence=N:ledger tier=B hypothesis:K
 void WaterRenderObjClass::loadSetting(Setting *setting, TimeOfDay timeOfDay)
@@ -213,6 +246,30 @@ void WaterRenderObjClass::loadSetting(Setting *setting, TimeOfDay timeOfDay)
 // FUNCTION: BFME2 0x000822F7 size=6 name=?name@WaterRenderObjClass@@QBEPBDXZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x00082329 size=410 name=??0WaterRenderObjClass@@QAE@XZ evidence=N:ledger tier=A
+WaterRenderObjClass::WaterRenderObjClass()
+	: m_parentScene(NULL),
+	  m_uOffset(0),
+	  m_vOffset(0),
+	  m_uScrollPerMs(0),
+	  m_vScrollPerMs(0),
+	  m_lastUpdateTime(0),
+	  m_unk0xF0(false),
+	  m_waterType(WATER_TYPE_0_TRANSLUCENT),
+	  m_reflectionCamera(new CameraClass),
+	  m_waterTrackSystem(NULL),
+	  m_standingWaveAreas(NULL),
+	  m_riverAreas(NULL),
+	  m_waterWaveAreas(NULL),
+	  m_unk0x12C(0),
+	  m_unk0x130(0),
+	  m_unk0x134(false),
+	  m_unk0x135(false),
+	  m_timeOfDay(TIME_OF_DAY_AFTERNOON),
+	  m_renderEnabled(false),
+	  m_currentStandingWave(NULL)
+{
+	memset(m_settings, 0, sizeof(m_settings));
+}
 
 // FUNCTION: BFME2 0x000824C3 size=32 name=?rva000824C3@Rva000824C3Host@@QAEXH@Z evidence=?:placeholder tier=A
 

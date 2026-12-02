@@ -67,6 +67,8 @@ public:
 	void rotateLocalTransformY(Real y);	// 0x001F3A25
 	void rotateLocalTransformZ(Real z);	// 0x001F3B1C
 	void destroy(); // 0x001F462C (ledger name; ActiveBody::deleteAllParticleSystems 0x004BE3EF calls it)
+	void setVelocityMultiplier(const Coord3D *coeff) { m_velocityMultiplier = *coeff; }
+	void setBurstCountMultiplier(Real value) { m_burstCountMultiplier = value; }
 
 	UnsignedByte m_unk0x04[0x98];
 	ParticleSystemHandle *m_firstHandle;					// 0x9C
@@ -78,7 +80,10 @@ public:
 	ObjectID m_attachedToObjectID;						// 0xB4 (attachToObject)
 	UnsignedByte m_unk0xB8[4];
 	Matrix3D m_localTransform;							// 0xBC (setPosition writes its translation column)
-	UnsignedByte m_unk0xEC[0x70];
+	UnsignedByte m_unk0xEC[0x44];
+	Coord3D m_velocityMultiplier;						// 0x130
+	Real m_burstCountMultiplier;						// 0x13C
+	UnsignedByte m_unk0x140[0x1C];
 	ParticleSystemHandle m_slaveSystem;					// 0x15C
 	ParticleSystemID m_slaveSystemID;					// 0x168
 	ParticleSystemHandle m_masterSystem;				// 0x16C
@@ -141,6 +146,9 @@ protected:
 
 	UnsignedByte m_unk0x10[0x3C];
 	_STL::list<ParticleSystemHandle> m_systems;			// 0x4C (findParticleSystemByID walks it)
+	UnsignedInt m_particleCount;						// 0x50 TheTimingLog's update 0x002431CB resets the manager while it is above 1 (Zero Hour's getParticleCount)
+public:
+	UnsignedInt getParticleCount() const { return m_particleCount; }
 };
 
 extern ParticleSystemManager *TheParticleSystemManager;

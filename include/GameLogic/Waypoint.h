@@ -75,6 +75,13 @@ extern UnsignedInt TheNextWaypointID;
 // Transfers a waypoint id through the int overload.
 void XferWaypointID(Xfer *xfer, int *value);
 
+// 0x00506CC3 (the ledger's placeholder name; Zero Hour's GameLogic.cpp has the same loop as its file-static
+// findNamedWaypoint, but that name is bound to ArmyPlacer's lookup 0x0037F4D0): walks
+// TheTerrainLogic->getFirstWaypoint() (slot 33) through m_next and returns the waypoint whose m_name compares equal,
+// else NULL. GameLogic's build-plot check 0x0023FD71, startNewGame_PlaceMPBuildings 0x002421F5 and eight other sites
+// call it.
+Waypoint *Rva00506CC3FindWaypoint(const AsciiString &name);
+
 typedef char WaypointOffsets[(offsetof(Waypoint, m_numLinks) == 0x4C &&
 	offsetof(Waypoint, m_pathLabel3) == 0x58 && offsetof(Waypoint, m_pathType) == 0x60 &&
 	offsetof(Waypoint, m_unk0xAC) == 0xAC && offsetof(Waypoint, m_unk0xBC) == 0xBC)

@@ -117,8 +117,8 @@ public:
     virtual void setCinematicFont(GameFont *);
     virtual void setCinematicTextFrames(int);
     virtual float getAverageFPS() = 0;
-    virtual void slot93() = 0;
-    virtual void slot94() = 0;
+    virtual Int getLastFrameDrawCalls() = 0;	// slot 93 (+0x174): W3DDisplay 0x00043F94 forwards to Debug_Statistics::Get_Draw_Calls; Zero Hour's name
+    virtual void getLastFrameVertexCounts(Int *counts) = 0;	// slot 94 (+0x178): W3DDisplay 0x00043F99 stores the DX8, skin and sorting vertex counts (TheTimingLog's TotalVerts/Skin/Sort column)
     virtual Render2DClass *slot95() = 0;
     virtual void slot96(const Region3D *extent) = 0;	// the new map's extent (GameLogic's map load)
     virtual void slot97();

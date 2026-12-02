@@ -31,6 +31,7 @@
 #include "GameLogic/Weapon.h"
 #include "Common/Coord2D.h"
 #include "GameLogic/Module/BodyModule.h"
+#include "GameLogic/DockingDesyncLog.h"
 #include "Common/Team.h"
 #include "Common/PlayerList.h"
 
@@ -535,6 +536,11 @@ void Object::updateTriggerAreaFlags()
 // FUNCTION: BFME2 0x0028B31A size=65 name=?rva0028B31A@Object@@QAEXH@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0028B35B size=50 name=?rva0028B35B@Object@@QBE_NPBV1@@Z evidence=?:placeholder tier=A
+Bool Object::rva0028B35B(const Object *other) const
+{
+	return m_geometryInfo.CollidesWith(*getPosition(), getOrientation(),
+		other->m_geometryInfo, *other->getPosition(), other->getOrientation());
+}
 
 // FUNCTION: BFME2 0x0028B38D size=25 name=?rva0028B38D@Object@@QBEHXZ evidence=?:placeholder tier=A
 
@@ -983,7 +989,7 @@ void *Object::rva0028BD3A() const
 }
 
 // FUNCTION: BFME2 0x0028BD5D size=53 name=?rva0028BD5D@Object@@QBEPAXH@Z evidence=?:placeholder tier=A
-void *Object::rva0028BD5D(int type) const
+SpecialPowerUpdateInterface *Object::rva0028BD5D(int type) const
 {
 	for (BehaviorModule **u = m_behaviors; *u; ++u)
 	{
@@ -1157,12 +1163,42 @@ void Object::rva0028C24C()
 }
 
 // FUNCTION: BFME2 0x0028C264 size=121 name=?rva0028C264@Object@@QAE_NPAHH@Z evidence=?:placeholder tier=A
+Bool Object::rva0028C264(Int *out, Int seconds)
+{
+	Int frames = seconds * BfmeLogicFramesPerSecond;
+	HordeContainInterface *horde = getHordeContainInterface();
+	if (horde)
+		return horde->rva0046BB6F(out, frames);
+
+	BodyModuleInterface *body = m_body;
+	if (body)
+	{
+		UnsignedInt damageFrame = body->getLastDamageTimestamp();
+		if (damageFrame != 0xFFFFFFFF && damageFrame + frames >= TheGameLogic->getFrame())
+		{
+			const DamageInfo *damage = body->getLastDamageInfo();
+			if (damage)
+				*out = damage->in.m_sourceID;
+			return true;
+		}
+	}
+	return false;
+}
 
 // FUNCTION: BFME2 0x0028C2DD size=331 name=?rva0028C2DD@Object@@QBEXPAVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
 // FUNCTION: BFME2 0x0028C428 size=142 name=?rva0028C428@Object@@QBE_NXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0028C4B6 size=55 name=?rva0028C4B6@Object@@QAEXXZ evidence=?:placeholder tier=A
+void Object::rva0028C4B6()
+{
+	HordeContainInterface *horde = rva0028C197();
+	if (horde && horde->rva0046F8F4() && horde->rva0046CDC9())
+	{
+		horde->rva004696E5();
+		TheControlBar->markUIDirty();
+	}
+}
 
 // FUNCTION: BFME2 0x0028C4ED size=38 name=?rva0028C4ED@Object@@QBE_NXZ evidence=?:placeholder tier=A
 Bool Object::isSlaved() const
@@ -1559,7 +1595,7 @@ Bool Object::isSelectable() const
 		return false;
 	Bool selectable = m_isSelectable;
 	const CommandButton *command = TheInGameUI->getGUICommand();
-	if (command && (int)command->getCommandType() == 0x18 && getTemplate()->isKindOf(KINDOF_WALK_ON_TOP_OF_WALL))
+	if (command && command->getCommandType() == 0x18 && getTemplate()->isKindOf(KINDOF_WALK_ON_TOP_OF_WALL))
 		selectable = true;
 	return selectable;
 }
@@ -1900,6 +1936,17 @@ Bool Object::ShroudHideIfFogged(Int playerIndex) const
 }
 
 // FUNCTION: BFME2 0x0028E7F8 size=82 name=?PartitionGetPlayerIndex@Object@@UBEHXZ evidence=N:ledger tier=A
+Int Object::PartitionGetPlayerIndex() const
+{
+	Player *player = getControllingPlayer();
+	if (player && !getIsUndetectedDefector() && !getTemplate()->isKindOf((KindOfType)55))
+	{
+		Team *team = m_team;
+		if (team && !team->rva0039F0D2() && !team->rva0039F824())
+			return player->getPlayerIndex();
+	}
+	return -1;
+}
 
 // FUNCTION: BFME2 0x0028E84A size=30 name=?rva0028E84A@Object@@UBEIXZ evidence=?:placeholder tier=A
 
@@ -2019,6 +2066,29 @@ void Object::forceEmotion(Int index, Real value, Int flag)
 // FUNCTION: BFME2 0x0028F326 size=294 name=?rva0028F326@Rva0028F326Owner@@QAEEIM@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0028F44C size=112 name=?rva0028F44C@Object@@QBE_NPBV1@@Z evidence=?:placeholder tier=A
+// Each side is replaced by its horde container before the horde is asked whether the source flanks it.
+Bool Object::rva0028F44C(const Object *source) const
+{
+	if (!source)
+		return false;
+	if (!getTemplate()->isKindOf(KINDOF_HORDE))
+	{
+		if (m_containedBy && m_containedBy->getTemplate()->isKindOf(KINDOF_HORDE))
+			return m_containedBy->rva0028F44C(source);
+		return false;
+	}
+	if (!source->getTemplate()->isKindOf(KINDOF_HORDE))
+	{
+		const Object *container = source->m_containedBy;
+		if (!container || !container->getTemplate()->isKindOf(KINDOF_HORDE))
+			return false;
+		source = container;
+	}
+	HordeContainInterface *horde = rva0028C197();
+	if (!horde)
+		return false;
+	return horde->isFlankedBy(const_cast<Object *>(source));
+}
 
 // FUNCTION: BFME2 0x0028F4BC size=51 name=?rva0028F4BC@Object@@QAEPAVRva00373EC6@@XZ evidence=?:placeholder tier=A
 // The first stealth module whose upgrade requirements hold (the One Ring / stealth callers
@@ -2297,8 +2367,57 @@ void Object::checkDisabledStatus()
 // FUNCTION: BFME2 0x00290496 size=70 name=?rva00290496@Object@@QAEXPAVPlayer@@@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x002904DC size=636 name=?getWorldspaceBestContactPoint@Object@@QBE_NPAVCoord3D@@PBU2@PBDHH_N@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+Bool Object::getWorldspaceBestContactPoint(Coord3D *pointOut, const Coord3D *callerPos, const char *label, Int preference, Int seed, Bool skipCollideTest) const
+{
+	if (g_bfmeDockingTraceActive && theLogicRandomLogFile)
+	{
+		const char *skipCollideTestString = skipCollideTest ? "TRUE" : "FALSE";
+		ObjectID id = getID();
+		const ThingTemplate *thingTemplate = getTemplate();
+		theLogicRandomLogFile->addLine("      Object::getWorldspaceBestContactPoint() BEGIN: Object %s(%d), callerPos=%g,%g,%g, pref=%d, seed=%d, skipCollideTest=%s",
+			thingTemplate->getName().str(), id, callerPos->x, callerPos->y, callerPos->z, preference, seed, skipCollideTestString);
+	}
+
+	Vector3 localCaller;
+	localCaller.X = callerPos->x;
+	localCaller.Y = callerPos->y;
+	localCaller.Z = callerPos->z;
+	Matrix3D inverse;
+	getTransformMatrix()->Get_Orthogonal_Inverse(inverse);
+	inverse.mulVector3(localCaller);
+
+	Coord3D localPoint;
+	if (!m_geometryInfo.getBestContactPoint(&localPoint, (const Coord3D *)&localCaller, label, preference, seed, skipCollideTest))
+	{
+		if (g_bfmeDockingTraceActive && theLogicRandomLogFile)
+			theLogicRandomLogFile->addLine("Geometry.getBestContactPoint failed, return FALSE");
+		return false;
+	}
+
+	BodyModuleInterface *body = getBodyModule();
+	if (body && body->getDamageState() == BODY_RUBBLE)
+		localPoint.z = m_geometryInfo.getMaxHeightAbovePosition();
+
+	Vector3 world;
+	getTransformMatrix()->mulVector3(Vector3(localPoint.x, localPoint.y, localPoint.z), world);
+	pointOut->set(world.X, world.Y, world.Z);
+
+	if (g_bfmeDockingTraceActive && theLogicRandomLogFile)
+		theLogicRandomLogFile->addLine("Geometry.getBestContactPoint succeeded, pointOut=%g,%g,%g, return TRUE", pointOut->x, pointOut->y, pointOut->z);
+	return true;
+}
 
 // FUNCTION: BFME2 0x00290758 size=73 name=?rva00290758@Object@@QAEXHH@Z evidence=?:placeholder tier=A
+void Object::rva00290758(Int maxBoxes, Int boxes)
+{
+	if (boxes > 0)
+		setModelConditionState((ModelConditionFlagType)85);
+	else
+		clearModelConditionState((ModelConditionFlagType)85);
+
+	if (m_drawable)
+		m_drawable->updateDrawableSupplyStatus(maxBoxes, boxes);
+}
 
 // FUNCTION: BFME2 0x002907A1 size=107 name=?isMobile@Object@@QBE_NXZ evidence=N:ledger tier=A
 // Zero Hour's test plus BFME 2's: disabled only by type 8 still moves, model condition 0x81
@@ -2323,6 +2442,12 @@ Bool Object::isMobile() const
 // FUNCTION: BFME2 0x0029080C size=274 name=?friend_bindToDrawable@Object@@QAEXPAVDrawable@@@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x0029091E size=69 name=?rva0029091E@Object@@QBE_NI@Z evidence=?:placeholder tier=A
+Bool Object::hasWeaponTemplateSetFor(WeaponSetType flag) const
+{
+	WeaponSetFlags flags;
+	flags.set(flag);
+	return m_template->findWeaponTemplateSet(flags) ? true : false;
+}
 
 // FUNCTION: BFME2 0x00290963 size=173 name=?setWeaponSetFlag@Object@@QAEXW4WeaponSetType@@@Z evidence=N:ledger tier=A
 extern const ModelConditionFlagType TheWeaponSetTypeToModelConditionTypeMap[];
@@ -2839,6 +2964,15 @@ void Object::clearScriptStatus(ObjectScriptStatusBit bit)
 // FUNCTION: BFME2 0x002934E7 size=1087 name=?initObject@Object@@QAEXXZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x00293926 size=47 name=?rva00293926@Object@@QAE_NW4KindOfType@@@Z evidence=?:placeholder tier=A
+Bool Object::rva00293926(KindOfType kind)
+{
+	if (testModelConditionState((ModelConditionFlagType)kind))
+		return true;
+	Object *horde = rva002931F5(false);
+	if (horde)
+		return horde->testModelConditionState((ModelConditionFlagType)kind);
+	return false;
+}
 
 // FUNCTION: BFME2 0x00293955 size=176 name=?clearModelConditionStateForHorde@Object@@QAEXW4ModelConditionFlagType@@@Z evidence=N:ledger tier=A
 void Object::clearModelConditionStateForHorde(ModelConditionFlagType flag)

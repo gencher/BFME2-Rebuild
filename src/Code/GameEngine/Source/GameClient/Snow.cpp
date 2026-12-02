@@ -10,6 +10,11 @@
 #include <stdlib.h>
 #include "GameClient/SnowManager.h"
 #include "GameClient/WeatherSetting.h"
+static __forceinline const WeatherSetting *currentWeather()
+{
+	return static_cast<const WeatherSetting *>(TheWeatherSetting);
+}
+
 // FUNCTION: BFME2 0x00201064 size=33 name=?init@SnowManager@@UAEXXZ evidence=N:ledger tier=B hypothesis:name:Z
 void SnowManager::init()
 {

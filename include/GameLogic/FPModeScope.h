@@ -13,7 +13,11 @@
 class FPModeScope
 {
 public:
-	FPModeScope();
+	FPModeScope()
+	{
+		if (TheGameLogic)
+			TheGameLogic->enterFPMode();
+	}
 	~FPModeScope()
 	{
 		if (TheGameLogic)

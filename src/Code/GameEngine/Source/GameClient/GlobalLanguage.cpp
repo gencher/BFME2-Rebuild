@@ -10,6 +10,7 @@
 #include "Common/INI.h"
 #include <math.h>
 #include "Common/GlobalData.h"
+#include "Common/Registry.h"
 #include "WWMath/FloatToLong.h"
 
 // The singleton (retail VA 0x00DFDC84).
@@ -35,8 +36,24 @@ int GlobalLanguage::adjustFontSize(int theFontSize)
 // FUNCTION: BFME2 0x001EA77F size=473 name=?onGameEngineExit@GlobalLanguage@@QAEXXZ evidence=N:ledger tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x001EA9B5 size=502 name=??0GlobalLanguage@@QAE@XZ evidence=N:ledger tier=B hypothesis:K
+GlobalLanguage::GlobalLanguage()
+	: m_decimalSeparator("."),
+	  m_thousandSeparator(","),
+	  m_timeMinuteToSecondSeparator(":"),
+	  m_audioLanguage(GetRegistryLanguage()),
+	  m_useHardWordWrap(false),
+	  m_militaryCaptionSpeed(0),
+	  m_resolutionFontAdjustment(0.7f)
+{
+	m_unicodeFontName.clear();
+	m_unicodeFontFileName.clear();
+	m_unicodeFontName.clear();
+}
 
 // FUNCTION: BFME2 0x001EABAB size=446 name=??1GlobalLanguage@@UAE@XZ evidence=N:ledger tier=B hypothesis:K
+GlobalLanguage::~GlobalLanguage()
+{
+}
 
 // FUNCTION: BFME2 0x001EAD69 size=107 name=?parseStringEntryRva001EAD69@@YAXPAVINI@@PAURva001EAD69Owner@@@Z evidence=N:ledger tier=B hypothesis:K
 

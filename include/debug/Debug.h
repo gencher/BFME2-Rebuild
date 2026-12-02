@@ -296,6 +296,8 @@ extern Debug *theDebug;								// RVA 0x009E0880
 // The report macros' entry tests (the map's names): whether reports are enabled, then the call site record.
 bool bfmeRva000387C0();
 void _bfme_debugRecordCallsite(int kind);
+// 0x00038780 (debug_debug.cpp; the map spells it ?rva0038780@@YAXXZ): sets theDebug's noAssertDialog flag.
+void DebugDisableAssertDialog();
 
 // Streams a string's text: retail's out-of-line COMDAT 0x000028E8 (??$?6D@@YAAAVDebug@@AAV0@ABV?$StringBase@D@@@Z)
 // is `mov eax, [s]; ... debug << s.str()` through slot 14 (operator<<(const char *)); KeepObjectDie's

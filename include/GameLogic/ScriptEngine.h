@@ -41,6 +41,8 @@ class ScriptAction;
 class Condition;
 class ScriptActions;
 class ScriptConditions;
+class AssetList;
+struct AssetLoadMode;
 class Player;
 class SequentialScript;
 class ScriptList;
@@ -126,6 +128,8 @@ public:
 	virtual void init();			// slot 1, 0x00205AFD
 	virtual void reset();			// slot 9, 0x00209ABE
 	virtual void update();			// slot 10, 0x0020D065
+	void initActionTemplates();		// init calls it, then initConditionTemplates: Zero Hour's template tables, out of init
+	void initConditionTemplates();
 
 	enum FadeType { FADE_NONE = 0, FADE_SUBTRACT = 1, FADE_ADD = 2, FADE_SATURATE = 3, FADE_MULTIPLY = 4 };	// setFade 0x00203777
 
@@ -181,6 +185,7 @@ public:
 	Int rva00357B82(Parameter *sideParm);	// 0x00357B82
 	// Player-mask resolver for a named side or player (the map's second argument is a Bool pointer; actions pass 0).
 	Int rva00357475(const AsciiString &name, Bool *flag);	// 0x00357475
+	void rva00205358(AssetList *assets, AssetLoadMode *mode);	// 0x00205358: the assets the map's scripts name (GameLogic 0x00248278)
 	void rva00208A09(const AsciiString &name, AsciiString other);	// 0x00208A09 (map: ?rva00208A09@ScriptEngine@@QAEXABVAsciiString@@V2@@Z)
 	void rva00208968(const AsciiString &name, Object *obj);	// 0x00208968
 	Bool rva00357AF8(Object *obj);	// 0x00357AF8 (true for a named object, or an unnamed one whose id is in the scoped object-id table)

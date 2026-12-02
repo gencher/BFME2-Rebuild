@@ -38,6 +38,21 @@ BfmeRecordOwner900::BfmeRecordOwner900()
 }
 
 // FUNCTION: BFME2 0x004CB7EE size=231 name=??0BfmeRecordOwner900@@QAE@ABU0@@Z evidence=N:ledger tier=B hypothesis:K
+BfmeRecordOwner900::BfmeRecordOwner900(const BfmeRecordOwner900 &other)
+	: m_unk0x000(other.m_unk0x000)
+	, m_unk0x080(other.m_unk0x080)
+	, m_unk0x100(other.m_unk0x100)
+	, m_unk0x10C(other.m_unk0x10C)
+	, m_unk0x118(other.m_unk0x118)
+	, m_unk0x164(other.m_unk0x164)
+	, m_unk0x1B0(other.m_unk0x1B0)
+	, m_unk0x370(other.m_unk0x370)
+	, m_unk0x37C(other.m_unk0x37C)
+	, m_unk0x380(other.m_unk0x380)
+	, m_unk0x381(other.m_unk0x381)
+	, m_unk0x382(other.m_unk0x382)
+{
+}
 
 // FUNCTION: BFME2 0x004CB9F3 size=28 name=??0UpgradeSoundSelectorClientBehaviorModuleData@@QAE@XZ evidence=N:ledger tier=B hypothesis:K
 UpgradeSoundSelectorClientBehaviorModuleData::UpgradeSoundSelectorClientBehaviorModuleData()

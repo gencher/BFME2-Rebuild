@@ -19,7 +19,7 @@ public:
 	virtual void removeAllBibs();
 
 protected:
-	Byte m_unk0x04[0x10];							// 0x04
+	Byte m_unk0x10[4];								// 0x10 (0x04..0x0F is TerrainVisual's SubsystemInterface)
 	BaseHeightMapRenderObjClass *m_terrainRenderObject;	// 0x14
 	Byte m_unk0x18[4];								// 0x18
 	WorldHeightMap *m_logicHeightMap;				// 0x1C

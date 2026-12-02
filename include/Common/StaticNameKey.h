@@ -28,6 +28,7 @@ extern StaticNameKey TheKey_playerIsHuman;				// 0x00DBDE2C
 extern StaticNameKey TheKey_playerEnemies;				// 0x00DBDE4C
 extern StaticNameKey TheKey_playerAllies;				// 0x00DBDE54
 extern const StaticNameKey TheKey_multiplayerIsLocal;	// 0x00DBDE8C
+extern const StaticNameKey TheKey_InitialCameraPosition;	// 0x00DBDF24 (the waypoint the camera starts on; GameLogic 0x00248278)
 extern StaticNameKey TheKey_weather;					// 0x00DBDEB4 (WorldHeightMap::ParseWorldDictDataChunk)
 extern const StaticNameKey TheKey_playerColor;			// 0x00DBDE64 (Player::setColorsFromDict 0x002A9ACC)
 extern const StaticNameKey TheKey_playerNightColor;		// 0x00DBDE6C

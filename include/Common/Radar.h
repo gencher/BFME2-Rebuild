@@ -131,6 +131,7 @@ struct RadarEventColors {
 class Radar : public Snapshot, public SubsystemInterface
 {
 public:
+	void forceOn(Bool force) { m_radarForceOn = force; }	// Zero Hour's (GameLogic 0x0023F52C sets it for a replay)
 	void removeObject(Object *obj);	// 0x002D7714 (map spells the parameter PAURva002D76C6Owner; StealthUpdate::changeVisualDisguise 0x00374BC8 passes the object)
 	void createPlayerEvent(const Player *player, const Coord3D *world, RadarEventType type, Real secondsToLive);	// 0x002D893B (map spells the first parameter PBURva002D893BColorSource; BattlePlanUpdate::setStatus 0x00497FF3 passes the controlling player)
 	void addObject(Object *obj);	// 0x002D7FEC: KeepObjectDie::onDie adds a kept object to the radar

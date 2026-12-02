@@ -78,7 +78,7 @@ public:
 	virtual void init();	// slot 4, target 0x0025F00D; W3DView::init 0x0008C224 overrides it and SubsystemInterface::init (the +0xB4 table entry 0x0008DE53 is its this-adjusting thunk); Zero Hour's View::init
 	virtual void reset();	// slot 5, target 0x0025F3F3; W3DView::reset 0x00085947 starts with a call to it and overrides SubsystemInterface::reset through the thunk 0x0008BD4E; Zero Hour's View::reset
 	virtual void slot6();	// slot 6, target 0x0030F45F (name and signature not evidenced)
-	virtual void slot7();	// slot 7, target 0x002B2420 (name and signature not evidenced)
+	virtual void setZoomLimited(Bool limit);	// slot 7, target 0x002B2420 (stores the byte at +0x44); Zero Hour's name (TheTimingLog's update 0x002431CB passes false)
 	virtual Bool slot8();	// slot 8, target 0x0008BB0A: returns whether the zoom limits are active
 	virtual Drawable * pickDrawable(const ICoord2D *screen, Bool forceAttack, Int pickType) = 0;	// slot 9, W3DView 0x0008B1E5
 	virtual Int iterateDrawablesInRegion(IRegion2D *screenRegion, Bool (*callback)(Drawable *, void *), void *userData) = 0;	// slot 10, W3DView 0x00086245
@@ -189,7 +189,7 @@ public:
 	virtual void slot113();	// slot 113, target 0x005DAA6C (name and signature not evidenced)
 	virtual void slot114(const AsciiString &markerName);	// slot 114, target 0x0047A69C (name and signature not evidenced)
 	virtual Bool slot115();	// slot 115, target 0x0010857B; Mouse 0x001EDE9C tests the result (name not evidenced)
-	virtual void slot116();	// slot 116, target 0x001F01E8 (name and signature not evidenced)
+	virtual void slot116(Int a, Int b, Int c, Bool d);	// slot 116, target 0x001F01E8 (`ret 0x10`); GameLogic 0x0023F52C passes 0, 0, 0, true when slot 115 holds (name not evidenced)
 	virtual void slot117();	// slot 117, target 0x0021914D (name and signature not evidenced)
 	virtual void slot118();	// slot 118, target 0x001F34E9 (name and signature not evidenced)
 	virtual void slot119();	// slot 119, target 0x000B3FD0 (name and signature not evidenced)

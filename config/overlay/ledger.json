@@ -314,6 +314,26 @@
       "after": "MATCH"
     },
     {
+      "id": "sideslistnotifier-dtor-fold",
+      "rva": "0x0007FAB3",
+      "op": "add_name",
+      "name": "??1SidesListNotifier@@QAE@XZ",
+      "change": "add fold alias: SidesListNotifier's implicit destructor (its only member is a vector of listener pointers at +0) is the shared vector destructor 0x0007FAB3; SidesList keeps the notifier as its third base at +0x10 and unwinds it through this body",
+      "pin": {
+        "size": 14,
+        "role": "icf_fold",
+        "name": "??1?$vector@HV?$allocator@H@_STL@@@_STL@@QAE@XZ",
+        "fold_group": "F0007FAB3"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x0007FAB3 is 'mov eax,[ecx]; test eax,eax; je; push eax; call 0x00030830; pop ecx; ret', the body of an STLport vector destructor. SidesListNotifier (size 0x10, begin/end pair at +0/+4 as dispatch 0x0032AE25 and dispatchIndexed 0x0032AE92 read it) has no destructor of its own, so its implicit destructor is that vector destructor; the SidesList constructor 0x0032EE24 matches byte for byte with the notifier as the third base (vptr stores of the two bases after the notifier constructor) and the judge's only complaint is the unwind funclet's name",
+        "verified": "verify_tu laptop/t3 SidesList.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "SidesList.cpp 0x0032EE24 SidesList() WRONG_REFERENCE (all bytes equal; the unwind funclet names ??1SidesListNotifier@@QAE@XZ)",
+      "after": "SidesList.cpp 0x0032EE24 MATCH"
+    },
+    {
       "id": "aistructurecreeptactic-vslot04",
       "rva": "0x0008BB81",
       "op": "add_name",
@@ -1134,6 +1154,46 @@
       "after": "InGameUI.cpp 0x002A61A9 MATCH"
     },
     {
+      "id": "vectorbase-ctor-renderable-river-area",
+      "rva": "0x00211E58",
+      "op": "add_name",
+      "name": "??0?$_Vector_base@V?$RefCountPtr@VRenderableRiverArea@@@@V?$allocator@V?$RefCountPtr@VRenderableRiverArea@@@@@_STL@@@_STL@@QAE@ABV?$allocator@V?$RefCountPtr@VRenderableRiverArea@@@@@1@@Z",
+      "change": "add accepted name to the pointer-element _Vector_base constructor fold: WaterRenderObjClass's constructor builds its vector of RefCountPtr<RenderableRiverArea> through it (the same 29-byte body serves every one-pointer-element vector)",
+      "pin": {
+        "size": 29,
+        "role": "icf_fold",
+        "name": "??0?$_Vector_base@HV?$allocator@H@_STL@@@_STL@@QAE@ABV?$allocator@H@1@@Z",
+        "fold_group": "F00211E58"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "the water constructor calls 0x00611E58 once for the standing-water vector (+0x108) and once for the river vector (+0x118); both element types are 4-byte reference pointers and the fold already lists the int and BfmeE8 vectors",
+        "verified": "verify_tu --overlay-effect W3DWater.cpp"
+      },
+      "before": "WRONG_REFERENCE (inconsistent relocation binding)",
+      "after": "MATCH"
+    },
+    {
+      "id": "vectorbase-ctor-renderable-standingwater-area",
+      "rva": "0x00211E58",
+      "op": "add_name",
+      "name": "??0?$_Vector_base@V?$RefCountPtr@VRenderableStandingWaterArea@@@@V?$allocator@V?$RefCountPtr@VRenderableStandingWaterArea@@@@@_STL@@@_STL@@QAE@ABV?$allocator@V?$RefCountPtr@VRenderableStandingWaterArea@@@@@1@@Z",
+      "change": "add accepted name to the pointer-element _Vector_base constructor fold: WaterRenderObjClass's constructor builds its vector of RefCountPtr<RenderableStandingWaterArea> through it (the same 29-byte body serves every one-pointer-element vector)",
+      "pin": {
+        "size": 29,
+        "role": "icf_fold",
+        "name": "??0?$_Vector_base@HV?$allocator@H@_STL@@@_STL@@QAE@ABV?$allocator@H@1@@Z",
+        "fold_group": "F00211E58"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "the water constructor calls 0x00611E58 once for the standing-water vector (+0x108) and once for the river vector (+0x118); both element types are 4-byte reference pointers and the fold already lists the int and BfmeE8 vectors",
+        "verified": "verify_tu --overlay-effect W3DWater.cpp"
+      },
+      "before": "WRONG_REFERENCE (inconsistent relocation binding)",
+      "after": "MATCH"
+    },
+    {
       "id": "fontsubst-sort-push-heap",
       "rva": "0x0021773C",
       "op": "set_name",
@@ -1233,6 +1293,46 @@
       "after": "CreateAHero.cpp 0x0021F5E3 MATCH"
     },
     {
+      "id": "armysummarycategory-ctor",
+      "rva": "0x0022078E",
+      "op": "set_name",
+      "replace": true,
+      "name": "??0ArmySummaryCategory@@QAE@XZ",
+      "change": "set name: the constructor of the 0xC-byte army-summary category record (Name, PluralName, Filter); the ledger spells it as LocomotorStore, a different class that has its own constructor",
+      "pin": {
+        "size": 54,
+        "role": "owned",
+        "name": "??0LocomotorStore@@QAE@XZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the field table at VA 0x00BE6AD0 read by the record's INI parser (0x00220FC4, the only caller of 0x0022078E) lists Name (+0), PluralName (+4) and Filter (+8, parsed by the ObjectFilter parser 0x00361CA5); the constructor zeroes the two AsciiStrings and runs ObjectFilter's constructor (0x003623E5) at +8; its container is the vector the army-summary description code builds, 0xC-byte stride (0x00220AEB)",
+        "verified": "verify_tu laptop/t5 ArmySummaryDescription.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "ArmySummaryDescription.cpp 0x0022078E MISNAMED (bytes identical)",
+      "after": "ArmySummaryDescription.cpp 0x0022078E MATCH"
+    },
+    {
+      "id": "armysummarycategory-dtor",
+      "rva": "0x002207C4",
+      "op": "set_name",
+      "replace": true,
+      "name": "??1ArmySummaryCategory@@QAE@XZ",
+      "change": "set name: the destructor of the army-summary category record; the ledger spells it as LocomotorStore's destructor",
+      "pin": {
+        "size": 68,
+        "role": "owned",
+        "name": "??1LocomotorStore@@QAE@XZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x002207C4 runs ObjectFilter's destructor (0x00360D26) on +8 and releases the AsciiStrings at +4 and +0 (0x00036410); its callers are the range destroyer 0x00220AEB (0xC stride), the record parser 0x00220FC4 and a deleting thunk at 0x00220906",
+        "verified": "verify_tu laptop/t5 ArmySummaryDescription.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "ArmySummaryDescription.cpp 0x002207C4 MISNAMED (bytes identical)",
+      "after": "ArmySummaryDescription.cpp 0x002207C4 MATCH"
+    },
+    {
       "id": "delayedworldtexteventmodule-gettype-fold",
       "rva": "0x0022C4CB",
       "op": "add_name",
@@ -1288,6 +1388,45 @@
       },
       "before": "0x002376C6 MISNAMED; 0x002376CC WRONG_REFERENCE",
       "after": "0x002376C6 MATCH; 0x002376CC MATCH"
+    },
+    {
+      "id": "destroyversionrecords-entry-pointers",
+      "rva": "0x002385E6",
+      "op": "set_name",
+      "replace": true,
+      "name": "?destroyVersionRecords@@YAXPAUVersionBlockEntry@@0@Z",
+      "change": "set name: the range destroyer takes the record pointers (VersionBlockEntry*, stepping 0x18 bytes and calling the entry destructor 0x00238580 on each); the ledger spells the pointers as void*",
+      "pin": {
+        "size": 25,
+        "role": "owned",
+        "name": "?destroyVersionRecords@@YAXPAX0@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x006385E6: loop esi from [esp+8] to [esp+0xC] step 0x18, 'mov ecx,esi; call 0x00638580' (~VersionBlockEntry, which frees the two string buffers at +0xC and +0), ret; 0x002385FF (~VersionBlockParserInner) pushes the record range and calls it",
+        "verified": "verify_tu laptop/t5 version.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "version.cpp 0x002385E6 MISNAMED",
+      "after": "version.cpp 0x002385E6 MATCH"
+    },
+    {
+      "id": "pair-int-asciistring-less",
+      "rva": "0x00240CE0",
+      "op": "add_name",
+      "name": "??$?MHVAsciiString@@@_STL@@YA_NABU?$pair@HVAsciiString@@@0@0@Z",
+      "change": "add accepted name: the placeholder operator<(TreeKey00242F5E) is STLport's operator< for pair<int, AsciiString>, the key compare of GameLogic's control bar override map",
+      "pin": {
+        "size": 47,
+        "role": "owned",
+        "name": "??M@YA_NABUTreeKey00242F5E@@0@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "0x00240CE0 compares the Int at +0 of both operands (jg -> true, jl -> false) and then calls AsciiString's operator< 0x0005598C on the +4 members: STLport's template operator<(const pair<T1,T2>&, const pair<T1,T2>&). Its operands are the map keys built by make_pair<int, AsciiString> 0x0023FC23 (accepted name) in GameLogic::setControlBarOverride 0x0024792F and getCommandButtonOverride 0x00246F8E, and _M_find 0x00241BD2 calls it",
+        "verified": "verify_tu mac/cr10 GameLogic.cpp GameLogicDispatch.cpp Team.cpp --base 50399494a --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "0x00240CE0 MISNAMED; GameLogic::getCommandButtonOverride 0x00246F8E WRONG_REFERENCE (code target identity at 0x240CE0)",
+      "after": "0x00240CE0 MATCH, 0x00246F8E MATCH"
     },
     {
       "id": "opencontain-moduledata-condmap-tree-erase",
@@ -3163,6 +3302,25 @@
       "after": "0x00302B7D MATCH"
     },
     {
+      "id": "riverarea-gettexturename-asciistring",
+      "rva": "0x0030BBA9",
+      "op": "add_name",
+      "name": "?getTextureName@RiverArea@@QAEPAVAsciiString@@H@Z",
+      "change": "add accepted name with the real return type: the 11-byte accessor returns the address of the area's index-th texture name (an AsciiString array at +0x40), which the ledger spells as void *",
+      "pin": {
+        "size": 11,
+        "role": "owned",
+        "name": "?getTextureName@RiverArea@@QAEPAXH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "mov eax,[esp+4]; lea eax,[ecx+eax*4+0x40]; ret 4: the element is 4 bytes wide (AsciiString); RenderableRiverArea::createTexture 0x0007EEBE tests the result with StringBase<char>::isEmpty and reads its text; the standing-water twin 0x0030812E is the same body with offset 0x78",
+        "verified": "verify_tu --overlay-effect W3DWater.cpp"
+      },
+      "before": "WRONG_REFERENCE (callee spelled with void *)",
+      "after": "MATCH"
+    },
+    {
       "id": "controlbar-findnonconstcommandset-fold",
       "rva": "0x0031D5F8",
       "op": "add_name",
@@ -3454,6 +3612,177 @@
       "after": "0x0034EBE8 MATCH"
     },
     {
+      "id": "aiupdate-canautoacquire",
+      "rva": "0x0036CC7E",
+      "op": "add_name",
+      "name": "?canAutoAcquire@AIUpdateInterface@@QBE_NXZ",
+      "change": "add accepted name: Zero Hour's AIUpdateInterface::canAutoAcquire for the uncalled copy the ledger spells with a placeholder class",
+      "pin": {
+        "size": 11,
+        "role": "owned",
+        "name": "?get@Rva0036CC7ECmpBoolField@@QBE_NXZ"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "getModuleData() at +0x0C, byte test of AutoAcquireEnemiesWhenIdle +0x1C != 0: Zero Hour's AIUpdate.h inline (return getAIUpdateModuleData()->m_autoAcquireEnemiesWhenIdle), which AIGroup::groupIdle and groupMoveToPosition expand; the header inline compiles to these 11 bytes",
+        "verified": "verify_tu mac/cr11b src/unk/O00421744.cpp src/Code/GameEngine/Source/GameLogic/AI/AIGroup.cpp --base 902fbfff6 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "AIGroup.cpp 0x0036CC7E MISSING (the compiled name pairs with no row)",
+      "after": "AIGroup.cpp 0x0036CC7E MATCH"
+    },
+    {
+      "id": "aiupdate-canautoacquirewhilestealthed",
+      "rva": "0x0036CC89",
+      "op": "add_name",
+      "name": "?canAutoAcquireWhileStealthed@AIUpdateInterface@@QBE_NXZ",
+      "change": "add accepted name: Zero Hour's AIUpdateInterface::canAutoAcquireWhileStealthed for the uncalled copy the ledger spells with a placeholder class",
+      "pin": {
+        "size": 11,
+        "role": "owned",
+        "name": "?get@Rva0036CC89CmpBoolField@@QBE_NXZ"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "getModuleData() +0x1C AND AAS_Idle_Stealthed (2): Zero Hour's AIUpdate.h inline (m_autoAcquireEnemiesWhenIdle & AAS_Idle_Stealthed), expanded by AIGroup::groupIdle and groupMoveToPosition; the header inline compiles to these 11 bytes",
+        "verified": "verify_tu mac/cr11b src/unk/O00421744.cpp src/Code/GameEngine/Source/GameLogic/AI/AIGroup.cpp --base 902fbfff6 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "AIGroup.cpp 0x0036CC89 MISSING (the compiled name pairs with no row)",
+      "after": "AIGroup.cpp 0x0036CC89 MATCH"
+    },
+    {
+      "id": "aigroup-computeindividualdestination-mangling",
+      "rva": "0x0036CC94",
+      "op": "add_name",
+      "name": "?computeIndividualDestination@AIGroup@@SAXPAVCoord3D@@PBV2@PAVObject@@1PBMH@Z",
+      "change": "add accepted name: both ledger spellings mix class and struct keys for Coord3D (PAVCoord3D@@PBU2@ and PAUCoord3D@@PBU2@); with Coord3D a class (retail exports ??0Matrix4D@@QAE@ABVCoord3D@@@Z) the const Coord3D * back-reference is PBV2@",
+      "pin": {
+        "size": 499,
+        "role": "owned",
+        "name": "?computeIndividualDestination@AIGroup@@SAXPAVCoord3D@@PBU2@PAVObject@@1PBMH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the static takes (Coord3D *dest, const Coord3D *groupDest, Object *obj, const Coord3D *center, const Real *facing, Int mode): it writes [arg0], reads [arg1] and [arg3], and groupMoveToPosition 0x00372571 pushes &dest, &goal, the unit, &center, parms->facing and the move type; the compiled body is byte-identical and the judge reports MISNAMED only on the key letter",
+        "verified": "verify_tu mac/cr11 AIGroup.cpp --base 50399494a --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "AIGroup.cpp 0x0036CC94 MISNAMED",
+      "after": "AIGroup.cpp 0x0036CC94 MATCH"
+    },
+    {
+      "id": "aigroup-groupdospecialpower-cmdsource",
+      "rva": "0x0036D869",
+      "op": "add_name",
+      "name": "?groupDoSpecialPower@AIGroup@@QAE_NIIW4CommandSourceType@@@Z",
+      "change": "add accepted name: the third argument the ledger spells as an int is the command source",
+      "pin": {
+        "size": 409,
+        "role": "owned",
+        "name": "?groupDoSpecialPower@AIGroup@@QAE_NIIH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "argument 3 is compared with 0 (CMD_FROM_PLAYER) before the AI's +0x3C5 test and stored into AIUpdateInterface::m_lastCommandSource (+0x48, read back by the folded getter slot 143 as a CommandSourceType); arguments 1 and 2 are Zero Hour's special power ID and command options (findSpecialPowerTemplateByID, ActionManager::canDoSpecialPower 0x0041CCD5, Object::doSpecialPower 0x0028DF48)",
+        "verified": "verify_tu mac/cr11 AIGroup.cpp --base 50399494a --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "AIGroup.cpp 0x0036D869 MISNAMED",
+      "after": "AIGroup.cpp 0x0036D869 MATCH"
+    },
+    {
+      "id": "aigroup-groupdospecialpoweratlocation-cmdsource",
+      "rva": "0x0036DA02",
+      "op": "add_name",
+      "name": "?groupDoSpecialPowerAtLocation@AIGroup@@QAE_NIPBVCoord3D@@PBVObject@@IW4CommandSourceType@@@Z",
+      "change": "add accepted name: the fifth argument the ledger spells as an int is the command source",
+      "pin": {
+        "size": 440,
+        "role": "owned",
+        "name": "?groupDoSpecialPowerAtLocation@AIGroup@@QAE_NIPBVCoord3D@@PBVObject@@IH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "argument 5 is compared with 0 (CMD_FROM_PLAYER) before the AI's +0x3C5 test and before Object 0x00293105, and stored into AIUpdateInterface::m_lastCommandSource (+0x48); arguments 1..4 go to findSpecialPowerTemplateByID, ActionManager::canDoSpecialPowerAtLocation 0x0041D60B and Object::doSpecialPowerAtLocation 0x0028E0F9 as in Zero Hour (without the angle)",
+        "verified": "verify_tu mac/cr11 AIGroup.cpp --base 50399494a --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "AIGroup.cpp 0x0036DA02 MISNAMED",
+      "after": "AIGroup.cpp 0x0036DA02 MATCH"
+    },
+    {
+      "id": "aigroup-groupoverridespecialpowerdestination-types",
+      "rva": "0x0036E1F7",
+      "op": "add_name",
+      "name": "?groupOverrideSpecialPowerDestination@AIGroup@@QAEXW4SpecialPowerType@@PBVCoord3D@@W4CommandSourceType@@@Z",
+      "change": "add accepted name: the ledger spells Zero Hour's groupOverrideSpecialPowerDestination(SpecialPowerType, const Coord3D *, CommandSourceType) with three ints",
+      "pin": {
+        "size": 56,
+        "role": "owned",
+        "name": "?groupOverrideSpecialPowerDestination@AIGroup@@QAEXHHH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the body is Zero Hour's: for each member, Object 0x0028BD5D (findSpecialPowerWithOverridableDestination) with the first argument, then the result's SpecialPowerUpdateInterface slot 5 (setSpecialPowerOverridableDestination(const Coord3D *)) with the second; the third (the command source) is not read (ret 0xC)",
+        "verified": "verify_tu mac/cr11 AIGroup.cpp --base 50399494a --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "AIGroup.cpp 0x0036E1F7 MISNAMED",
+      "after": "AIGroup.cpp 0x0036E1F7 MATCH"
+    },
+    {
+      "id": "aigroup-privategatherandmoveinformationtoposition-types",
+      "rva": "0x003724B8",
+      "op": "add_name",
+      "name": "?privateGatherAndMoveInFormationToPosition@AIGroup@@QAE_NPBVCoord3D@@W4CommandSourceType@@HPAVObject@@_N@Z",
+      "change": "add accepted name: the ledger spells the five arguments and the Bool result as ints and a char",
+      "pin": {
+        "size": 137,
+        "role": "owned",
+        "name": "?privateGatherAndMoveInFormationToPosition@AIGroup@@QAEDHHHHH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "argument 1 goes to computeGroundPath 0x0036D3A3 and moveFormationToPos 0x00371166 as the const Coord3D * position, argument 2 to both as the CommandSourceType, argument 3 to createFormation 0x005494A0 and moveFormationToPos as the Int mode, argument 5 to moveFormationToPos's Bool; argument 4 is groupMoveToPosition's ignore-obstacle Object (parms +0x08, also passed by groupGatherAndMoveInFormationToPosition 0x00372C22); callers test al",
+        "verified": "verify_tu mac/cr11 AIGroup.cpp --base 50399494a --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "AIGroup.cpp 0x003724B8 MISNAMED and its caller 0x00372B09 WRONG_REFERENCE",
+      "after": "AIGroup.cpp 0x003724B8 and 0x00372B09 MATCH"
+    },
+    {
+      "id": "aigroup-groupgatherandmoveinformationtoposition-types",
+      "rva": "0x00372C22",
+      "op": "add_name",
+      "name": "?groupGatherAndMoveInFormationToPosition@AIGroup@@QAEXPBVCoord3D@@W4CommandSourceType@@PAVObject@@_N@Z",
+      "change": "add accepted name: the ledger spells the four arguments as ints",
+      "pin": {
+        "size": 82,
+        "role": "owned",
+        "name": "?groupGatherAndMoveInFormationToPosition@AIGroup@@QAEXHHHH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the arguments go unchanged to privateGatherAndMoveInFormationToPosition 0x003724B8 (position, command source, mode 0, ignore-obstacle object, Bool) and the position and command source to groupMoveToPosition 0x00372571's move parms",
+        "verified": "verify_tu mac/cr11 AIGroup.cpp --base 50399494a --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "AIGroup.cpp 0x00372C22 MISNAMED",
+      "after": "AIGroup.cpp 0x00372C22 MATCH"
+    },
+    {
+      "id": "aigroup-groupgatherandattackinformationtoposition-types",
+      "rva": "0x00372C74",
+      "op": "add_name",
+      "name": "?groupGatherAndAttackInFormationToPosition@AIGroup@@QAEXPBVCoord3D@@W4CommandSourceType@@PAVObject@@_N@Z",
+      "change": "add accepted name: the ledger spells the four arguments as ints",
+      "pin": {
+        "size": 52,
+        "role": "owned",
+        "name": "?groupGatherAndAttackInFormationToPosition@AIGroup@@QAEXHHHH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the arguments go to privateGatherAndMoveInFormationToPosition 0x003724B8 with mode 1, and the position and command source to groupAttackMoveToPosition 0x00372B09 (const Coord3D *, Int, CommandSourceType)",
+        "verified": "verify_tu mac/cr11 AIGroup.cpp --base 50399494a --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "AIGroup.cpp 0x00372C74 MISNAMED",
+      "after": "AIGroup.cpp 0x00372C74 MATCH"
+    },
+    {
       "id": "mineshaftportalnetworkmanager-hasusablenetwork-typed",
       "rva": "0x00373278",
       "op": "add_name",
@@ -3490,6 +3819,26 @@
       },
       "before": "0x003734A4 MISNAMED",
       "after": "0x003734A4 MATCH or PARTIAL (see push_back reference)"
+    },
+    {
+      "id": "mineshaftportalbehaviour-xfer-slot3",
+      "rva": "0x00373A0F",
+      "op": "set_name",
+      "replace": true,
+      "name": "?xfer@MineshaftPortalBehaviour@@UAEXPAVXfer@@@Z",
+      "change": "set name: the row is Snapshot::xfer (slot 3 of the behaviour's Snapshot table) overridden by MineshaftPortalBehaviour; the ledger spells it DoXfer, a name no Snapshot subclass can override slot 3 with",
+      "pin": {
+        "size": 325,
+        "role": "owned",
+        "name": "?DoXfer@MineshaftPortalBehaviour@@UAEXPAVXfer@@@Z"
+      },
+      "evidence": {
+        "kind": "vtable-slot",
+        "detail": "the table at VA 0x00C17DD0 holds 0x00373800, 0x00497805, 0x003730F6 (GetSnapshotName, '\"MineshaftPortalBehaviour\"') and 0x00373A0F at slot 3; the body calls UpdateModule::xfer (0x0044DF9F), tests IsLightCRC, transfers a Version(1,1), a waypoint id, two Bools and the pending ObjectID list (the Snapshot::xfer shape)",
+        "verified": "verify_tu laptop/t5 MineshaftPortalBehaviour.cpp --base dev --overlay=config/overlay/ledger.json --overlay-effect --psdk"
+      },
+      "before": "MineshaftPortalBehaviour.cpp 0x00373A0F MISNAMED (bytes identical)",
+      "after": "MineshaftPortalBehaviour.cpp 0x00373A0F MATCH"
     },
     {
       "id": "map-int-uint-minsert-fold",
@@ -3530,6 +3879,26 @@
       },
       "before": "HordeContain.cpp 0x00474EA8 WRONG_REFERENCE (inconsistent relocation binding for map<ObjectID, int>'s _M_insert) once xfer is written",
       "after": "HordeContain.cpp 0x00474EA8 MATCH, 0x0046E455 MATCH with map<int, HordeBackAwayGoal>'s _M_insert"
+    },
+    {
+      "id": "accumulateonlinemiscprefs-psplayerstats",
+      "rva": "0x00384A62",
+      "op": "set_name",
+      "replace": true,
+      "name": "?accumulateOnlineMiscPrefs@@YAXPAVPSPlayerStats@@@Z",
+      "change": "the parameter is GameSpy's persistent-storage PSPlayerStats record, not an invented OnlineMiscProfileStats struct: the only caller 0x0038725F passes the PSPlayerStats it builds from the profile reply; the function reads the profile id at +0x150 and adds the MiscPref digits to the desync (+0x140) and disconnect (+0x13C) counters, as Zero Hour's updateAdditionalGameSpyDisconnections does on stats->desyncs/stats->discons",
+      "pin": {
+        "size": 887,
+        "role": "owned",
+        "name": "?accumulateOnlineMiscPrefs@@YAXPAUOnlineMiscProfileStats@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the caller at 0x0078736D pushes the address of a local built with the PSPlayerStats-sized stats helpers; body mirrors the donor function: id test, then six MiscPref keys '0'..'5' through abs(atoi) into two counters",
+        "verified": "verify_tu --overlay-effect PeerDefs.cpp"
+      },
+      "before": "MISSING",
+      "after": "MATCH"
     },
     {
       "id": "castlebehavior-maploadpostprocess-dict",
@@ -3856,6 +4225,25 @@
       "after": "ExperienceTracker.cpp 0x0039B1E2 MATCH"
     },
     {
+      "id": "hashtable-asciistring-buildablestatus-clear-fold",
+      "rva": "0x003A2A41",
+      "op": "add_name",
+      "name": "?clear@?$hashtable@U?$pair@$$CBVAsciiString@@W4BuildableStatus@@@_STL@@VAsciiString@@U?$hash@VAsciiString@@@rts@@U?$_Select1st@U?$pair@$$CBVAsciiString@@W4BuildableStatus@@@_STL@@@2@U?$equal_to@VAsciiString@@@2@V?$allocator@U?$pair@$$CBVAsciiString@@W4BuildableStatus@@@_STL@@@2@@_STL@@QAEXXZ",
+      "change": "add accepted name: the hashtable clear at 0x003A2A41 is also the clear of GameLogic's buildable override map (pair<const AsciiString, BuildableStatus>), identical code for a four-byte mapped value",
+      "pin": {
+        "size": 73,
+        "role": "owned",
+        "name": "?rva003A2A41@Rva000427195@@QAEXXZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "GameLogic::reset 0x002442A4 calls 0x003A2A41 on this+0x10 (m_thingTemplateBuildableOverrides, whose operator[] 0x002460C3 is hash_map<AsciiString, BuildableStatus, ...>) and the accepted name already names the ThingTemplate * instantiation: clear only walks the buckets, releases each node's AsciiString key and frees the 0xC-byte node, so both instantiations compile to the same bytes and ICF keeps one copy",
+        "verified": "verify_tu mac/cr10 GameLogic.cpp GameLogicDispatch.cpp Team.cpp --base 50399494a --overlay=config/overlay/ledger.json --overlay-effect"
+      },
+      "before": "GameLogic::reset 0x002442A4 WRONG_REFERENCE (code target identity at 0x3A2A41)",
+      "after": "0x002442A4 MATCH"
+    },
+    {
       "id": "kindof-bitflags-getbitnameslist",
       "rva": "0x003B31A7",
       "op": "add_name",
@@ -3991,6 +4379,310 @@
       },
       "before": "CreateAHeroHero.cpp 0x00406F51 MISNAMED (bytes identical)",
       "after": "CreateAHeroHero.cpp 0x00406F51 MATCH"
+    },
+    {
+      "id": "formationassistant-criterialess-draglength",
+      "rva": "0x004216FE",
+      "op": "add_name",
+      "name": "??RFormationSelectionCriteriaLess@@QBE_NABUFormationSelectionCriteria@@M@Z",
+      "change": "add accepted name: FormationAssistant.cpp's real name and types for the row the ledger spells with a placeholder",
+      "pin": {
+        "size": 26,
+        "role": "owned",
+        "name": "?rva004216FE@Rva004216FE@@QAEHPBURva004216EC@@M@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "uncalled out-of-line copy of the selection criteria comparator inlined into __lower_bound 0x0042299E: thiscall, (criteria, drag length), true when the criteria's +0x04 MaxDragLength is below the length; FormationAssistant::selectFormationTemplate 0x004233F5 runs lower_bound over the criteria deque with it",
+        "verified": "verify_tu mac/cr11b src/unk/O00421744.cpp src/Code/GameEngine/Source/GameLogic/AI/AIGroup.cpp --base 902fbfff6 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "O00421744.cpp 0x004216FE MISSING (the compiled name pairs with no row)",
+      "after": "O00421744.cpp 0x004216FE MATCH"
+    },
+    {
+      "id": "formationassistant-enableformations",
+      "rva": "0x00421718",
+      "op": "add_name",
+      "name": "?enableFormations@FormationAssistant@@SAXXZ",
+      "change": "add accepted name: FormationAssistant.cpp's real name and types for the row the ledger spells with a placeholder",
+      "pin": {
+        "size": 8,
+        "role": "owned",
+        "name": "?Rva00421718@@YAXXZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "stores 1 into the Bool at VA 0x00DC84F5 (initialized 1), the switch init 0x00424DDE, canFormSelection 0x00422CF3, the template choice 0x00422544/0x004233F5 test; no caller in retail",
+        "verified": "verify_tu mac/cr11b src/unk/O00421744.cpp src/Code/GameEngine/Source/GameLogic/AI/AIGroup.cpp --base 902fbfff6 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "O00421744.cpp 0x00421718 MATCH through the placeholder rename (the overlay changes no verdict; it records the real name)",
+      "after": "O00421744.cpp 0x00421718 MATCH under the real name"
+    },
+    {
+      "id": "formationassistant-disableformations",
+      "rva": "0x00421720",
+      "op": "add_name",
+      "name": "?disableFormations@FormationAssistant@@SAXXZ",
+      "change": "add accepted name: FormationAssistant.cpp's real name and types for the row the ledger spells with a placeholder",
+      "pin": {
+        "size": 8,
+        "role": "owned",
+        "name": "?Rva00421720@@YAXXZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "stores 0 into the Bool at VA 0x00DC84F5 (see 0x00421718); no caller in retail",
+        "verified": "verify_tu mac/cr11b src/unk/O00421744.cpp src/Code/GameEngine/Source/GameLogic/AI/AIGroup.cpp --base 902fbfff6 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "O00421744.cpp 0x00421720 MATCH through the placeholder rename (the overlay changes no verdict; it records the real name)",
+      "after": "O00421744.cpp 0x00421720 MATCH under the real name"
+    },
+    {
+      "id": "formationassistant-reset",
+      "rva": "0x00421744",
+      "op": "add_name",
+      "name": "?reset@FormationAssistant@@UAEXXZ",
+      "change": "add accepted name: FormationAssistant.cpp's real name and types for the row the ledger spells with a placeholder",
+      "pin": {
+        "size": 5,
+        "role": "owned",
+        "name": "?disable@Rva00421744ByteSetter@@QAEXXZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "FormationAssistant vftable 0x00C3BEE0 slot 9 (SubsystemInterface::reset): clears the byte +0x34 that ScriptConditions reads for PLAYER_ISSUED_FORMATION_ORDER",
+        "verified": "verify_tu mac/cr11b src/unk/O00421744.cpp src/Code/GameEngine/Source/GameLogic/AI/AIGroup.cpp --base 902fbfff6 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "O00421744.cpp 0x00421744 MATCH through the placeholder rename (the overlay changes no verdict; it records the real name)",
+      "after": "O00421744.cpp 0x00421744 MATCH under the real name"
+    },
+    {
+      "id": "formationassistant-templaterow-hasunitfor",
+      "rva": "0x00421A57",
+      "op": "add_name",
+      "name": "?hasUnitFor@FormationTemplateRow@@QAE_NPAVObject@@@Z",
+      "change": "add accepted name: FormationAssistant.cpp's real name and types for the row the ledger spells with a placeholder",
+      "pin": {
+        "size": 45,
+        "role": "owned",
+        "name": "?rva00421A57@Rva00421A57@@QAE_NH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "a template row (0x18) accepts the object when any ObjectFilter of its +0x0C vector accepts it (ObjectFilter::accepts 0x00362437 with no player); createFormation 0x00424E77 keeps building rows while one does",
+        "verified": "verify_tu mac/cr11b src/unk/O00421744.cpp src/Code/GameEngine/Source/GameLogic/AI/AIGroup.cpp --base 902fbfff6 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "O00421744.cpp 0x00421A57 MATCH through the placeholder rename (the overlay changes no verdict; it records the real name)",
+      "after": "O00421744.cpp 0x00421A57 MATCH under the real name"
+    },
+    {
+      "id": "formationassistant-footprint",
+      "rva": "0x00422377",
+      "op": "add_name",
+      "name": "?getFormationFootprint@@YAXPAUICoord2D@@PAVObject@@@Z",
+      "change": "add accepted name: FormationAssistant.cpp's real name and types for the row the ledger spells with a placeholder",
+      "pin": {
+        "size": 232,
+        "role": "owned",
+        "name": "?Rva00422377Get@@YAXPAURva00422377Out@@PAURva00422377In@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the cells an object covers in a formation row: (1 + 2 * major radius) both ways, or for KINDOF_LARGE_RECTANGLE_PATHFIND (template +0x11F bit 2) 2 * radius + 4 of the shape GeometryInfo 0x006BD9C0 fills (a default GeometryShape, as Geometry.cpp's s_noShape data); buildFormationRow 0x0042481E stores it at slot +0x08",
+        "verified": "verify_tu mac/cr11b src/unk/O00421744.cpp src/Code/GameEngine/Source/GameLogic/AI/AIGroup.cpp --base 902fbfff6 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "O00421744.cpp 0x00422377 MATCH through the placeholder rename (the overlay changes no verdict; it records the real name)",
+      "after": "O00421744.cpp 0x00422377 MATCH under the real name"
+    },
+    {
+      "id": "formationassistant-findtemplateforcount",
+      "rva": "0x00422544",
+      "op": "add_name",
+      "name": "?findFormationTemplateForCount@FormationAssistant@@QAEHPAV?$list@PAVObject@@V?$FreelistAllocator@PAVObject@@@@@_STL@@@Z",
+      "change": "add accepted name: FormationAssistant.cpp's real name and types for the row the ledger spells with a placeholder",
+      "pin": {
+        "size": 244,
+        "role": "owned",
+        "name": "?Rva00422544Find@@YGHPAURva00422544List@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "thiscall member (selectFormationTemplate 0x004233F5 calls it with its own this in ecx; ret 4): the selection criteria whose MaxUnitsSelected is the smallest above the object count, else the largest; -1 while disabled or without criteria",
+        "verified": "verify_tu mac/cr11b src/unk/O00421744.cpp src/Code/GameEngine/Source/GameLogic/AI/AIGroup.cpp --base 902fbfff6 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "O00421744.cpp 0x00422544 MATCH through the placeholder rename (the overlay changes no verdict; it records the real name)",
+      "after": "O00421744.cpp 0x00422544 MATCH under the real name"
+    },
+    {
+      "id": "formationassistant-unittemplateless",
+      "rva": "0x00422CA8",
+      "op": "add_name",
+      "name": "??RFormationUnitTemplateLess@@QBE_NPBUFormationUnit@@0@Z",
+      "change": "add accepted name: FormationAssistant.cpp's real name and types for the row the ledger spells with a placeholder",
+      "pin": {
+        "size": 65,
+        "role": "owned",
+        "name": "??RRva00422CA8@@QBE_NHH@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the comparator Formation::optimizeUnits 0x0042550E sorts and upper_bounds its FormationUnit pointers with: both objects found by ID through one TheGameLogic load, false when either is gone, else template address order",
+        "verified": "verify_tu mac/cr11b src/unk/O00421744.cpp src/Code/GameEngine/Source/GameLogic/AI/AIGroup.cpp --base 902fbfff6 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "O00421744.cpp 0x00422CA8 MATCH through the placeholder rename (the overlay changes no verdict; it records the real name)",
+      "after": "O00421744.cpp 0x00422CA8 MATCH under the real name"
+    },
+    {
+      "id": "formationassistant-canformselection",
+      "rva": "0x00422CF3",
+      "op": "add_name",
+      "name": "?canFormSelection@FormationAssistant@@QAE_NPBV?$list@PAVDrawable@@V?$allocator@PAVDrawable@@@_STL@@@_STL@@@Z",
+      "change": "add accepted name: FormationAssistant.cpp's real name and types for the row the ledger spells with a placeholder",
+      "pin": {
+        "size": 41,
+        "role": "owned",
+        "name": "?rva00422CF3HasOne@Rva0022AD10Subsystem@@QAE_NPAX@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "FormationTranslator::WaitForSecondButtonDownStateHandler 0x00431C9D passes TheInGameUI->getAllSelectedDrawables() (InGameUI slot 73): true while the assistant is enabled and the list is not empty",
+        "verified": "verify_tu mac/cr11b src/unk/O00421744.cpp src/Code/GameEngine/Source/GameLogic/AI/AIGroup.cpp --base 902fbfff6 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "O00421744.cpp 0x00422CF3 MATCH through the placeholder rename (the overlay changes no verdict; it records the real name)",
+      "after": "O00421744.cpp 0x00422CF3 MATCH under the real name"
+    },
+    {
+      "id": "formationassistant-selecttemplate",
+      "rva": "0x004233F5",
+      "op": "add_name",
+      "name": "?selectFormationTemplate@FormationAssistant@@QAEHPAV?$list@PAVObject@@V?$FreelistAllocator@PAVObject@@@@@_STL@@M@Z",
+      "change": "add accepted name: FormationAssistant.cpp's real name and types for the row the ledger spells with a placeholder",
+      "pin": {
+        "size": 144,
+        "role": "owned",
+        "name": "?rva004233F5@Rva004233F5@@QAEHPAURva00422544List@@M@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "InGameUI::updateFormationPreview 0x002A4E1F: below ActivationDragDistance (+0x2C) the count-based choice 0x00422544, else lower_bound of the drag length over the criteria (back() when past the end); -1 while disabled",
+        "verified": "verify_tu mac/cr11b src/unk/O00421744.cpp src/Code/GameEngine/Source/GameLogic/AI/AIGroup.cpp --base 902fbfff6 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "O00421744.cpp 0x004233F5 MATCH through the placeholder rename (the overlay changes no verdict; it records the real name)",
+      "after": "O00421744.cpp 0x004233F5 MATCH under the real name"
+    },
+    {
+      "id": "formationassistant-getvalidobjectlist-types",
+      "rva": "0x00423A75",
+      "op": "add_name",
+      "name": "?getValidObjectList@FormationAssistant@@QAE_NPBV?$list@PAVObject@@V?$allocator@PAVObject@@@_STL@@@_STL@@PAVPlayer@@PAV?$list@PAVObject@@V?$FreelistAllocator@PAVObject@@@@@3@@Z",
+      "change": "add accepted name: FormationAssistant.cpp's real name and types for the row the ledger spells with a placeholder",
+      "pin": {
+        "size": 119,
+        "role": "owned",
+        "name": "?getValidObjectList@FormationAssistant@@QAE_NPAVRva001EB130Holder@@PAVPlayer@@0@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "AIGroup::groupMoveToPosition 0x00372571 passes &m_memberList (a plain list<Object *>) and its pooled list<Object *, FreelistAllocator> (constructor 0x001EB984, Object * pool 0x00DB8FEC); the output is cleared through the pooled clear 0x001EB130 and filled with the pooled push_back 0x001EC03C; the ledger spelled both lists with one placeholder",
+        "verified": "verify_tu mac/cr11b src/unk/O00421744.cpp src/Code/GameEngine/Source/GameLogic/AI/AIGroup.cpp --base 902fbfff6 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "O00421744.cpp 0x00423A75 MATCH through the placeholder rename (the overlay changes no verdict; it records the real name)",
+      "after": "O00421744.cpp 0x00423A75 MATCH under the real name"
+    },
+    {
+      "id": "formationassistant-getvalidselectedobjects-types",
+      "rva": "0x00423AEC",
+      "op": "add_name",
+      "name": "?getValidSelectedObjectsForPlayer@FormationAssistant@@QAE_NPAVPlayer@@PAV?$list@W4ObjectID@@V?$FreelistAllocator@W4ObjectID@@@@@_STL@@@Z",
+      "change": "add accepted name: FormationAssistant.cpp's real name and types for the row the ledger spells with a placeholder",
+      "pin": {
+        "size": 147,
+        "role": "owned",
+        "name": "?getValidSelectedObjectsForPlayer@FormationAssistant@@QAE_NPAVPlayer@@PAVRva0029FB3BMember@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the output is InGameUI's pooled ObjectID list (constructor 0x0029FB3B, clear 0x0026549E, push_back 0x002A1B6F of the object's +0x74 ID); WorldBuilder names the function",
+        "verified": "verify_tu mac/cr11b src/unk/O00421744.cpp src/Code/GameEngine/Source/GameLogic/AI/AIGroup.cpp --base 902fbfff6 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "O00421744.cpp 0x00423AEC MATCH through the placeholder rename (the overlay changes no verdict; it records the real name)",
+      "after": "O00421744.cpp 0x00423AEC MATCH under the real name"
+    },
+    {
+      "id": "formationassistant-templaterow-ctor",
+      "rva": "0x00424CB6",
+      "op": "add_name",
+      "name": "??0FormationTemplateRow@@QAE@I@Z",
+      "change": "add accepted name: FormationAssistant.cpp's real name and types for the row the ledger spells with a placeholder",
+      "pin": {
+        "size": 33,
+        "role": "owned",
+        "name": "??0LightSubPoint@@QAE@I@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the formation template row (0x18): its vector of cells sized to the column count (0x0042499E) and an empty filter vector at +0x0C; the template constructor 0x004257AD builds its rows from one; the ledger's LightSubPoint is the neighbouring LightPointSystem unit's name",
+        "verified": "verify_tu mac/cr11b src/unk/O00421744.cpp src/Code/GameEngine/Source/GameLogic/AI/AIGroup.cpp --base 902fbfff6 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "O00421744.cpp 0x00424CB6 MISNAMED",
+      "after": "O00421744.cpp 0x00424CB6 MATCH"
+    },
+    {
+      "id": "formationassistant-init",
+      "rva": "0x00424DDE",
+      "op": "add_name",
+      "name": "?init@FormationAssistant@@UAEXXZ",
+      "change": "add accepted name: FormationAssistant.cpp's real name and types for the row the ledger spells with a placeholder",
+      "pin": {
+        "size": 153,
+        "role": "owned",
+        "name": "?init@Rva00425CE2@@UAEXXZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "FormationAssistant vftable 0x00C3BEE0 slot 1 (SubsystemInterface::init): while enabled, loads Data\\INI\\FormationAssistant.ini and sorts the selection criteria by drag length",
+        "verified": "verify_tu mac/cr11b src/unk/O00421744.cpp src/Code/GameEngine/Source/GameLogic/AI/AIGroup.cpp --base 902fbfff6 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "O00421744.cpp 0x00424DDE MATCH through the placeholder rename (the overlay changes no verdict; it records the real name)",
+      "after": "O00421744.cpp 0x00424DDE MATCH under the real name"
+    },
+    {
+      "id": "formationassistant-template-dtor",
+      "rva": "0x00425801",
+      "op": "add_name",
+      "name": "??1FormationTemplate@@QAE@XZ",
+      "change": "add accepted name: the destructor of FormationAssistant.cpp's formation template, which the ledger names after the neighbouring LightPointSystem unit",
+      "pin": {
+        "size": 5,
+        "role": "thunk",
+        "name": "??1LightPoint@@QAE@XZ"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the formation template's destructor: a jump to vector<FormationTemplateRow>'s destructor 0x00425717 (its only member with one); the deleter 0x00425B75 calls it before operator delete. The ledger's LightPoint is the neighbouring LightPointSystem unit's name; the template (0x10: rows vector +0x00, name key +0x0C, constructor 0x004257AD) is built by parseFormationTemplate 0x00425842 and kept in the deque at VA 0x00E03174",
+        "verified": "verify_tu mac/cr11b src/unk/O00421744.cpp src/Code/GameEngine/Source/GameLogic/AI/AIGroup.cpp --base 902fbfff6 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "O00421744.cpp 0x00425B75 WRONG_REFERENCE (its call to the destructor thunk 0x00425801 has no accepted name)",
+      "after": "O00421744.cpp 0x00425B75 MATCH"
+    },
+    {
+      "id": "formationassistant-deletetemplate",
+      "rva": "0x00425B75",
+      "op": "add_name",
+      "name": "??RDeleteFormationTemplate@@QBEXPAVFormationTemplate@@@Z",
+      "change": "add accepted name: FormationAssistant.cpp's real name and types for the row the ledger spells with a placeholder",
+      "pin": {
+        "size": 27,
+        "role": "owned",
+        "name": "?Rva00425B75Delete@@YGXPAVLightPoint@@@Z"
+      },
+      "evidence": {
+        "kind": "retail-bytes",
+        "detail": "the functor the destructor 0x00425CE2 passes to for_each 0x00425CBE over the template deque: deletes the template (destructor thunk 0x00425801, operator delete); thiscall with an unused this (ret 4)",
+        "verified": "verify_tu mac/cr11b src/unk/O00421744.cpp src/Code/GameEngine/Source/GameLogic/AI/AIGroup.cpp --base 902fbfff6 --overlay=config/overlay/ledger.json --overlay-effect --psdk --why"
+      },
+      "before": "O00421744.cpp 0x00425B75 MATCH through the placeholder rename (the overlay changes no verdict; it records the real name)",
+      "after": "O00421744.cpp 0x00425B75 MATCH under the real name"
     },
     {
       "id": "commandtranslator-evaluateforceattack-nested-enum",
@@ -4568,6 +5260,26 @@
       },
       "before": "CastleSystem.cpp 0x0039981E WRONG_REFERENCE (stand-in rule)",
       "after": "0x0039981E MATCH"
+    },
+    {
+      "id": "fontdesc-dtor-fold",
+      "rva": "0x0048BA39",
+      "op": "add_name",
+      "name": "??1FontDesc@@QAE@XZ",
+      "change": "add accepted name to the 5-byte ICF fold of the AsciiString-only destructors: FontDesc's implicit destructor releases its single AsciiString member, and the GlobalLanguage constructor's unwind funclets call this fold for each FontDesc member",
+      "pin": {
+        "size": 5,
+        "role": "icf_fold",
+        "name": "??1?$pair@VAsciiString@@VCoord3D@@@_STL@@QAE@XZ",
+        "fold_group": "F0048BA39"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "FontDesc (name AsciiString, int, bool) has no user destructor; the fold already carries the same-shaped HelpBoxFontDesc and other AsciiString-holder destructors; the GlobalLanguage constructor's unwind funclets for the 22 FontDesc members jump to it",
+        "verified": "verify_tu --overlay-effect GlobalLanguage.cpp"
+      },
+      "before": "WRONG_REFERENCE (compiled ??1FontDesc@@QAE@XZ not accepted)",
+      "after": "MATCH"
     },
     {
       "id": "particleboneinfo-dtor-fold",

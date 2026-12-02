@@ -69,5 +69,6 @@ private:
 };
 
 extern ThingFactory *TheThingFactory;
+extern unsigned char isLoadingMap;	// VA 0x00DFF004 (ThingFactory.cpp): set while a map loads; GameLogic::startNewGame clears it
 
 #endif

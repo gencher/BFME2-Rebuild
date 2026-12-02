@@ -112,8 +112,10 @@ public:
     const UpgradeTemplate *findVeterancyUpgrade(VeterancyLevel) const;
     UpgradeTemplate *newUpgrade(const AsciiString &,bool);
     void linkUpgrade(UpgradeTemplate *);
-    // 0x0026F11A: ignores this (a shared body: the money test and, when asked, the message); the third argument is 0 at its caller.
-    bool canAffordUpgrade(Player *player, const UpgradeTemplate *upgrade, unsigned int unused, bool displayReason);
+    // 0x0026F11A: ignores this (a shared body: the money test and, when asked, the message). The third argument goes
+    // to calcCostToBuild with the player: AIGroup::queueUpgrade 0x0036DE89 passes the member that would research it,
+    // AIPlayer 0 (no object).
+    bool canAffordUpgrade(Player *player, const UpgradeTemplate *upgrade, Object *obj, bool displayReason);
     const UpgradeTemplate *findFirstUpgradeInMask(const UpgradeMaskType *mask) const; // 0x0026F0F0 (first template whose m_maskIndex bit is set in the mask)
     void rva0026F93C(); // native post-load sub-upgrade resolution walk; reset26FBBC
     static void parseUpgradeDefinition(INI *);

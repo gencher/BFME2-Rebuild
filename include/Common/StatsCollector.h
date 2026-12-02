@@ -9,6 +9,7 @@ class StatsCollector
 {
 public:
 	StatsCollector();
+	~StatsCollector();	// out of line: GameLogic::reset 0x002442A4 deletes TheStatsCollector through 0x0048BA39 (the shared AsciiString release fold: m_statsFileName is its only member with a destructor)
 	void reset();	// 0x00437DF8 (Zero Hour's StatsCollector::reset: the stats directory, the file name, the initial info, a first collection, then zeroOutStats)
 	void update();
 	void collectUnitCountStats();
