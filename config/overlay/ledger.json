@@ -412,6 +412,25 @@
       "after": "0x0009A64D MATCH"
     },
     {
+      "id": "dynamicaudioeventinforef-clear",
+      "rva": "0x000A8C9B",
+      "op": "add_name",
+      "name": "?clear@DynamicAudioEventInfoRef@@QAEXXZ",
+      "change": "add accepted name: the four-byte counted-handle clear (release a non-null pointee, null the pointer) is shared by every handle class; the dynamic audio event handle's setter 0x000A8CE5 calls it exactly as OpaqueRefElement4's does",
+      "pin": {
+        "size": 19,
+        "role": "owned",
+        "name": "?clear@OpaqueRefElement4@@QAEXXZ"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "retail setter 0x000A8CE5 (body shared with OpaqueRefElement4) calls 0x000A8C9B; GameClient::xfer 0x0023B509 stores freshly created DynamicAudioEventInfo pointers into its DynamicAudioEventInfoRef holder through that setter (rows 0x00239ED8/0x0023AD91 name the holder vector's element with the placeholder Rva0036CA00Str)",
+        "verified": "verify_tu --overlay-effect GameClient.cpp"
+      },
+      "before": "0x0023B509 WRONG_REFERENCE",
+      "after": "0x0023B509 MATCH"
+    },
+    {
       "id": "uniticon-vector-fill-insert",
       "rva": "0x000B02B6",
       "op": "add_name",
@@ -1529,6 +1548,28 @@
       },
       "before": "version.cpp 0x002385E6 MISNAMED",
       "after": "version.cpp 0x002385E6 MATCH"
+    },
+    {
+      "id": "gameclient-drawable-hash-dtor-thunk",
+      "rva": "0x00239DF9",
+      "op": "add_name",
+      "name": "??1?$hash_map@W4DrawableID@@PAVDrawable@@U?$hash@W4DrawableID@@@rts@@U?$equal_to@W4DrawableID@@@4@V?$allocator@U?$pair@$$CBW4DrawableID@@PAVDrawable@@@_STL@@@_STL@@@_STL@@QAE@XZ",
+      "shared_with": [
+        "0x00239CC9"
+      ],
+      "change": "add accepted name to the 5-byte jmp thunk: GameClient's constructor unwind entry for the drawable hash (+0x18) jumps to the thunk, which jumps to the hash_map destructor 0x00239CC9; the ledger spells the thunk with a disassembler label (j_00239df9)",
+      "pin": {
+        "size": 5,
+        "role": "thunk",
+        "name": "?j_00239df9@@YAXXZ"
+      },
+      "evidence": {
+        "kind": "identical-copy",
+        "detail": "0x00239DF9 is jmp 0x00239CC9 (hash_map<DrawableID, Drawable *> destructor, 57 bytes, row accepts this exact name); GameClient::GameClient 0x0023BC36 builds the hash at +0x18 with 0x0023BC17 and its unwind funclet calls 0x00239DF9; ~hash_map compiles to the same 5-byte jmp",
+        "verified": "verify_tu --overlay-effect GameClient.cpp"
+      },
+      "before": "0x0023BC36 WRONG_REFERENCE",
+      "after": "0x0023BC36 MATCH"
     },
     {
       "id": "pair-int-asciistring-less",

@@ -14,6 +14,7 @@ public:
     DynamicAudioEventInfo(const AudioEventInfo &,int context);
     virtual ~DynamicAudioEventInfo();
     virtual const AsciiString &getAudioName() const;
+    const AsciiString &getOriginalName() const;   // the override's original name when bit 0 is set, else the base name
     void overrideAudioName(const AsciiString &);
     void overrideLoopFlag(bool);
     void overrideVolume(float);
@@ -27,3 +28,27 @@ public:
     int m_context;
 };
 typedef char DynamicAudioEventInfoSize[sizeof(DynamicAudioEventInfo)==0xD0?1:-1];
+
+// Counted handle to a dynamic event info: one pointer, the same four-byte handle shape as every other counted
+// reference (the copy, clear and setter bodies are shared). GameClient::xfer keeps the events it saves and
+// restores in a vector of them.
+class DynamicAudioEventInfoRef {
+public:
+    DynamicAudioEventInfoRef() : m_info(0) {}
+    DynamicAudioEventInfoRef(const DynamicAudioEventInfoRef &other) : m_info(other.m_info) { if (m_info) m_info->Add_Ref(); }
+    ~DynamicAudioEventInfoRef() { if (m_info) m_info->Release_Ref(); }
+    void clear() { if (m_info) m_info->Release_Ref(); m_info = 0; }
+    void set(DynamicAudioEventInfo *info)
+    {
+        if (info != m_info)
+        {
+            clear();
+            m_info = info;
+            if (info)
+                info->Add_Ref();
+        }
+    }
+    DynamicAudioEventInfo *get() const { return m_info; }
+private:
+    DynamicAudioEventInfo *m_info;
+};

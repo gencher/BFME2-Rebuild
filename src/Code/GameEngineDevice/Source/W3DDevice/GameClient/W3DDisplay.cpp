@@ -1875,7 +1875,7 @@ void W3DDisplay::draw()
 	else if (m_debugDisplayCallback == SkirmishAIDebugDisplay)
 		gatherSkirmishAIStats();
 
-	Bool freezeTime = !TheGameClient->m_unk0xC8[0];
+	Bool freezeTime = !TheGameClient->m_unk0xC8;
 
 	/// @todo: I'm assuming the first view is our main 3D view.
 	View *primaryView = getFirstView();

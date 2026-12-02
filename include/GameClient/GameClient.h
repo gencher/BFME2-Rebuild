@@ -34,13 +34,17 @@
 
 #include <stddef.h>
 #include "Common/GameType.h"
+#include "Common/OwnedPtr.h"
 #include "Common/AsciiString.h"
 #include "Common/Snapshot.h"
 #include "Common/SubsystemInterface.h"
 #include "Common/STLTypedefs.h"
+#include "Common/RTSEqualTo.h"
 #include "Common/StlHashMap.h"
 #include "Common/GameMessageTranslator.h"
 #include "GameClient/CommandXlat.h"
+#include "Common/DynamicAudioEventInfo.h"
+#include "Common/GameAudio.h"
 
 class Drawable;
 class FrustumClass;
@@ -50,7 +54,9 @@ class Mouse;
 class SnowManager;
 class W3DDisplayStringManager;
 class ThingTemplate;
+class GameClientListener;
 class Xfer;
+class UnicodeString;
 class Coord3D;
 struct RayEffectData;
 struct Region3D;
@@ -58,11 +64,13 @@ enum DrawableStatus;
 enum Scorches;
 enum TimeOfDay;
 
+enum { MAX_CLIENT_TRANSLATORS = 32 };
+
 typedef void (*GameClientFuncPtr)(Drawable *draw, void *userData);
 
 class Drawable;
 // Zero Hour's name: DrawableID -> Drawable * (STLport hash_map, SIZE 0x14).
-typedef _STL::hash_map<DrawableID, Drawable *, rts::hash<DrawableID>, _STL::equal_to<DrawableID> > DrawablePtrHash;
+typedef _STL::hash_map<DrawableID, Drawable *, rts::hash<DrawableID>, rts::equal_to<DrawableID> > DrawablePtrHash;
 
 class GameClient : public SubsystemInterface, public Snapshot
 {
@@ -129,6 +137,8 @@ public:
 	void addIconLayer(int layer, Drawable *drawable);	// 0x00239FCC
 	DrawableTOCEntry *findTOCEntryById(unsigned short id);		// 0x002399EB
 	void addTOCEntry(AsciiString name, unsigned short id);			// 0x0023AB78
+	void rva0023ABDD();								// drops the saved audio handles and events (no real name evidenced)
+	void xferDrawableTOC(Xfer *xfer);
 	void restorePriorDisplayMode();								// 0x00238FC0 (role name: copies the saved display-mode fields at +0xD8/+0xDC/+0xE0 back over +0xCC/+0xD0/+0xD4)
 
 protected:
@@ -141,28 +151,42 @@ public:
 	Drawable *m_drawableList;				// +0x14
 	DrawablePtrHash m_drawableHash;			// +0x18 findDrawableByID 0x00239C21 calls _M_find on it (hash_map ctor 0x0023BC17)
 	UnsignedInt m_nextDrawableID;			// +0x2C
-	unsigned char m_unk0x30[0x80];			// +0x30
+	Int m_translators[MAX_CLIENT_TRANSLATORS];	// +0x30 (the constructor fills the slots with -1)
 	Int m_unk0xB0;							// +0xB0
 	CommandTranslator *m_commandTranslator;	// +0xB4, evaluateContextCommand 0x00238F15 forwards to it
-	Int m_unk0xB8;							// +0xB8
+	ObjectID m_unk0xB8;						// +0xB8
 	AsciiString m_unk0xBC;					// +0xBC
-	Bool m_unk0xC0[2];						// +0xC0
+	Bool m_unk0xC0;							// +0xC0
+	Bool m_unk0xC1;							// +0xC1
 	Int m_renderedObjectCount;				// +0xC4 (Zero Hour's name; W3DView::draw resets it every frame)
-	Bool m_unk0xC8[3];						// +0xC8
-	Int m_unk0xCC[6];						// +0xCC
+	Bool m_unk0xC8;							// +0xC8
+	Bool m_unk0xC9;							// +0xC9
+	Bool m_unk0xCA;							// +0xCA
+	Int m_unk0xCC;							// +0xCC
+	Int m_unk0xD0;							// +0xD0
+	Int m_unk0xD4;							// +0xD4
+	Int m_unk0xD8;							// +0xD8
+	Int m_unk0xDC;							// +0xDC
+	Int m_unk0xE0;							// +0xE0
 	_STL::list<Drawable *> m_unk0xE4;		// +0xE4 (destroyDrawable 0x00239F40 pushes onto it; role not recovered)
-	unsigned char m_unk0xE8[0xC];			// +0xE8 a vector
+	_STL::vector<Drawable *> m_unk0xE8;		// +0xE8
 	_STL::list<DrawableTOCEntry> m_drawableTOC;	// +0xF4, walked by findTOCEntryById 0x002399EB and findTOCEntryByName 0x00239C5E
 	_STL::list<Drawable *> m_iconLayers[10];	// +0xF8 (addIconLayer 0x00239FCC pushes the drawable onto the list at index layer; the constructor builds the ten lists with an eh vector)
-	unsigned char m_unk0x120[0xC];			// +0x120 a vector
-	unsigned char m_unk0x12C[0xC];			// +0x12C a vector
+	_STL::vector<AudioHandle> m_audioHandles;	// +0x120 the playing audio handles the save keeps (version 3)
+	_STL::vector<DynamicAudioEventInfoRef> m_audioEvents;	// +0x12C the dynamic audio events the save keeps (version 3)
 	Int m_unk0x138;							// +0x138
-	Int m_unk0x13C;							// +0x13C
+	OwnedPtr<GameClientListener> m_listener;	// +0x13C
 };
 // SIZE 0x140
 typedef char GameClientSize[(sizeof(GameClient) == 0x140) ? 1 : -1];
 typedef char GameClientListOffset[(offsetof(GameClient, m_drawableList) == 0x14) ? 1 : -1];
 typedef char GameClientNextIDOffset[(offsetof(GameClient, m_nextDrawableID) == 0x2C) ? 1 : -1];
+
+// The briefing text lines the in-game UI keeps; GameClient::xfer saves and restores them after the drawables.
+// No real names are evidenced; they keep the ledger's.
+_STL::list<UnicodeString> *Rva00433B18Get();				// the list of lines
+void Rva00433C75(const AsciiString &text, bool flag);		// sets the text
+void Rva00433C18(const UnicodeString &line, bool flag);	// adds a line
 
 extern GameClient *TheGameClient;
 
