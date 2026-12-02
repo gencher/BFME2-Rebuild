@@ -70,13 +70,6 @@ void PathfindCell::setFlag21(Bool set)
 }
 
 // FUNCTION: BFME2 0x0052E0A1 size=45 name=?rva0052E0A1@PathfindCell@@QAE_NH@Z evidence=S:strong (caller-this) tier=B hypothesis:mm1-neighbour-callers
-Bool PathfindCell::rva0052E0A1(Int grade)
-{
-	if (m_unkBits19 == grade)
-		return false;
-	m_unkBits19 = grade;
-	return true;
-}
 
 // FUNCTION: BFME2 0x0052E0CE size=46 name=?rva0052E0CE@Rva0052E0CE@@QAE_N_N@Z evidence=?:placeholder tier=B hypothesis:K
 Bool PathfindCell::setFlag23(Bool set)
