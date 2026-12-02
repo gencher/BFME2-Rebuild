@@ -1752,6 +1752,14 @@ Bool ScriptEngine::evaluateConditions(Script *pScript, Team *thisTeam, Player *p
 	return testValue;
 }
 // FUNCTION: BFME2 0x00209811 size=132 name=?rva00209811@ScriptEngine@@QAEXABVAsciiString@@E@Z evidence=?:placeholder tier=A
+void ScriptEngine::rva00209811(const AsciiString &name, unsigned char value)
+{
+	_STL::map<AsciiString, unsigned char>::iterator it = m_keyedByteFlags.find(name);
+	if (it != m_keyedByteFlags.end())
+		it->second = value;
+	else
+		m_keyedByteFlags.insert(_STL::make_pair(name, value));
+}
 
 // FUNCTION: BFME2 0x00209ABE size=855 name=?reset@ScriptEngine@@UAEXXZ evidence=N:ledger tier=A
 
