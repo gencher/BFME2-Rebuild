@@ -5,7 +5,6 @@
 // (INI::parseReal -> Real, parseDurationUnsignedInt -> UnsignedInt, ...);
 // names are the INI tokens. Byte gaps are bytes no table entry writes.
 // Unresolved (byte storage up to the next member, named after the token):
-//   m_wayPoint +0x120: DynamicPortalBehaviourData::parseWayPoint 0x0046133B
 //   m_link +0x12C: DynamicPortalBehaviourData::parseLink 0x004616B1
 #pragma once
 #ifndef BFME2_DYNAMIC_PORTAL_BEHAVIOUR_MODULE_DATA_H
@@ -13,6 +12,7 @@
 
 #include <stddef.h>
 #include "Common/GameType.h"
+#include "Common/Vector.h"
 #include "GameLogic/Module/ModuleData.h"
 #include "GameLogic/Module/UpgradeModule.h"
 #include "GameLogic/Module/UpgradeMuxData.h"
@@ -23,7 +23,12 @@
 class INI;
 class MultiIniFieldParse;
 
-class INI;
+// One WayPoint entry: IsEndPortalAboveWall reads the bone index from the first word.
+struct DynamicPortalWaypoint
+{
+	Int m_boneIndex;
+	Int m_unk0x04;
+};
 
 // the INI-side owner of the WayPoint and Link parsers
 class DynamicPortalBehaviourData
@@ -40,14 +45,16 @@ public:
 	static void buildFieldParse(MultiIniFieldParse &parse);
 	static ModuleData *friend_newModuleData(INI *ini);
 
+	Int getNumWayPoints() const { return m_wayPoint.size(); }
+
 	Int m_numberOfBones;                                   // +0x118 NumberOfBones
 	AsciiString m_bonePrefix;                              // +0x11C BonePrefix
-	UnsignedByte m_wayPoint[0xC];                          // +0x120 WayPoint; unresolved: DynamicPortalBehaviourData::parseWayPoint
+	_STL::vector<DynamicPortalWaypoint> m_wayPoint;        // +0x120 WayPoint
 	UnsignedByte m_link[0xC];                              // +0x12C Link; unresolved: DynamicPortalBehaviourData::parseLink
 	AsciiString m_wallBoundsMesh;                          // +0x138 WallBoundsMesh
 	Bool m_generateNow;                                    // +0x13C GenerateNow
 	Bool m_allowEnemies;                                   // +0x13D AllowEnemies
-	UnsignedInt m_aboveWall;                               // +0x140 AboveWall
+	Int m_aboveWall;                                       // +0x140 AboveWall (an index into the waypoints; IsEndPortalAboveWall compares it signed)
 	Coord3D m_topAttackPos;                                // +0x144 TopAttackPos
 	Real m_topAttackRadius;                                // +0x150 TopAttackRadius
 	Real m_activationDelaySeconds;                         // +0x154 ActivationDelaySeconds

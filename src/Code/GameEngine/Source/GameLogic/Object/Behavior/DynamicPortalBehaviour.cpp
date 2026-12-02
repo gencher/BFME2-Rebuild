@@ -18,6 +18,8 @@
 #include "GameLogic/Module/DynamicPortalBehaviourModuleData.h"
 #include "GameLogic/Module/UpgradeMuxData.h"
 #include "GameLogic/Object.h"
+#include "GameLogic/AI.h"
+#include "GameLogic/AIPathfind.h"
 #include "GameLogic/Module/FoundationAIUpdate.h"
 void XferWaypointID(Xfer *xfer, Int *id);
 // FUNCTION: BFME2 0x004608E0 size=108 name=?rva004608E0@DynamicPortalBehaviour@@SAPAVModule@@PAVObject@@@Z evidence=?:placeholder tier=B hypothesis:mm1-neighbour-class
@@ -145,6 +147,31 @@ void DynamicPortalBehaviour::upgradeRemovalImplementation()
 // FUNCTION: BFME2 0x00460CBA size=288 name=?rva00460CBA@DynamicPortalBehaviour@@QAEXPAVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
 // FUNCTION: BFME2 0x00460DF6 size=290 name=?IsEndPortalAboveWall@DynamicPortalBehaviour@@QAE_NPAVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+Bool DynamicPortalBehaviour::IsEndPortalAboveWall(Coord3D *out)
+{
+	const DynamicPortalBehaviourModuleData *data = getDynamicPortalBehaviourModuleData();
+	if (data->m_aboveWall < 0)
+	{
+		if (out)
+			*out = *getObject()->getPosition();
+		return true;
+	}
+	if (data->m_aboveWall >= data->getNumWayPoints())
+	{
+		if (out)
+			*out = *getObject()->getPosition();
+		return true;
+	}
+
+	Coord3D bones[16];
+	Object *obj = getObject();
+	obj->getMultiLogicalBonePosition(data->m_bonePrefix.str(), data->m_numberOfBones, bones, NULL, true, 0);
+	const DynamicPortalWaypoint *waypoint = &data->m_wayPoint[data->m_aboveWall];
+	Coord3D point = bones[waypoint->m_boneIndex];
+	if (out)
+		*out = point;
+	return TheAI->pathfinder()->IsPointOnWall((Int)&point, false);
+}
 
 // FUNCTION: BFME2 0x00460F18 size=45 name=?Rva00460F18Construct@@YAXPAXPBX@Z evidence=?:placeholder tier=A
 
@@ -155,7 +182,7 @@ void DynamicPortalBehaviour::rva00461257()
 {
 	if (!m_wasDestroyed)
 	{
-		if (((const unsigned char *)getModuleData())[0x13C] || m_unk0x3C)
+		if (getDynamicPortalBehaviourModuleData()->m_generateNow || m_unk0x3C)
 			createWaypoints();
 	}
 }

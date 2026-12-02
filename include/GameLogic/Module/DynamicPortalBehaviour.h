@@ -9,7 +9,9 @@
 #include "GameLogic/Module/CreateModule.h"
 #include "GameLogic/Module/DieModuleInterface.h"
 #include "GameLogic/Module/UpgradeModule.h"
+#include "GameLogic/Module/DynamicPortalBehaviourModuleData.h"
 
+class Coord3D;
 class ModuleData;
 class Object;
 class Thing;
@@ -36,10 +38,14 @@ public:
 	virtual void vslot02() {}							// shared empty body 0x000B3FD0
 	virtual Bool shouldDoOnBuildComplete() const { return true; }	// 0x0050B5C6
 
+	const DynamicPortalBehaviourModuleData *getDynamicPortalBehaviourModuleData() const { return static_cast<const DynamicPortalBehaviourModuleData *>(getModuleData()); }
+
 	static Module *rva004608E0(Object *obj);			// looks up the portal module on obj
 	void rva0046094C();								// called by the siege deploy special power
 	// Creates the portal waypoints.
 	void createWaypoints();
+	// Whether the end portal's AboveWall waypoint lies on a wall; fills out with that waypoint (the object's position when none).
+	Bool IsEndPortalAboveWall(Coord3D *out);
 
 protected:
 	virtual const char *GetSnapshotName() const;
