@@ -6,11 +6,15 @@
 #ifndef BFME2_SYSTEMTIME_H
 #define BFME2_SYSTEMTIME_H
 
+// A unit that already included windows.h has the Platform SDK's record and declaration (winbase.h defines
+// _WINBASE_); Recorder.h's replay header reaches units of both kinds.
+#ifndef _WINBASE_
 struct SYSTEMTIME
 {
 	unsigned short wYear, wMonth, wDayOfWeek, wDay, wHour, wMinute, wSecond, wMilliseconds;
 };
 
 extern "C" __declspec(dllimport) void __stdcall GetLocalTime(SYSTEMTIME *time);
+#endif
 
 #endif
