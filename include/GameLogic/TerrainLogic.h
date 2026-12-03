@@ -45,6 +45,7 @@ class Waypoint;
 class WaterHandle;
 class Matrix3D;
 class Object;
+class ThingTemplate;
 class Xfer;
 class RiverArea;
 class StandingWaterArea;
