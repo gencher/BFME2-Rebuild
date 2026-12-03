@@ -599,7 +599,7 @@ class Resolver:
  def funcinfo(self,index,rva,parent):
   if parent is None:self.fail('FuncInfo has no identified parent')
   loc=self.obj.loc(index)
-  if self.obj.root(loc[0])!=self.parent_root(parent):self.fail('FuncInfo belongs to a different COFF parent',True)
+  if self.obj.root(loc[0])!=self.folded_frame_root(parent):self.fail('FuncInfo belongs to a different COFF parent',True)
   cb=self.obj.bytes(loc,28);tb=self.pe.read(rva,28)
   if U(cb)!=0x19930520 or U(tb)!=0x19930520:self.fail('wrong/unsupported VC7.1 FuncInfo magic',True)
   for off in (0,4,12,20):
@@ -619,7 +619,7 @@ class Resolver:
   self.proofs.append({'kind':'funcinfo','rva':'0x%08X'%rva,'states':states,'try_blocks':tries,'parent':'0x%08X'%parent})
  def table(self,index,addend,rva,count,width,kind,parent):
   self.bind(index,rva-addend);loc=self.obj.loc(index,addend)
-  if self.obj.root(loc[0])!=self.parent_root(parent):self.fail(kind+' belongs to wrong COFF parent',True)
+  if self.obj.root(loc[0])!=self.folded_frame_root(parent):self.fail(kind+' belongs to wrong COFF parent',True)
   if kind in ('unwind-map','handler-array'):
    for k in range(count):
     at=(loc[0],loc[1]+k*width);rel=[(o,t,j) for o,t,j in self.obj.relocs(at,width) if t!=0]
