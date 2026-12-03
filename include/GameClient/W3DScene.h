@@ -8,10 +8,10 @@
 #include "Common/SubsystemInterface.h"
 #include "WW3D2/LightEnvironmentClass.h"
 #include "WW3D2/SceneClass.h"
+#include "GameClient/W3DDynamicLight.h"
 
 class LightClass;
 class MaterialPassClass;
-class W3DDynamicLight;
 class W3DShroudMaterialPassClass;
 
 class RTS3DScene : public SimpleSceneClass, public SubsystemInterface
