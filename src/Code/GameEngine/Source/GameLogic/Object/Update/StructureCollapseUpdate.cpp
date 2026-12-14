@@ -326,7 +326,7 @@ UpdateSleepTime StructureCollapseUpdate::update()
 			doCollapseDoneStuff();
 
 			building->clearModelConditionFlags(ModelConditionFlags(ModelConditionFlags::kInit, 0x43, 0x44, 0x45, 5));
-			building->setModelConditionState(MODELCONDITION_RUBBLE_RISE_START);
+			building->setModelConditionState(MODELCONDITION_POST_RUBBLE);
 			building->setOrientation(building->getOrientation());
 
 			BodyModuleInterface *body = building->getBodyModule();
