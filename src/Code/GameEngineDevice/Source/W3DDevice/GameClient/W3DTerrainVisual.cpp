@@ -7,6 +7,7 @@
 // Edges: left=unknown-rows right=no-edge-evidence; proof_first=false
 // Hypothesis rules: hypothesis:K, hypothesis:cohesion, hypothesis:name:Z
 #include "Common/GlobalData.h"
+#include "Common/ModelState.h"
 #include "Common/TerrainTypeCollection.h"
 #include "Common/ThingTemplate.h"
 #include "GameClient/BaseHeightMapRenderObjClass.h"
@@ -16,9 +17,7 @@
 
 extern TerrainTypeCollection *TheTerrainTypes;
 
-// The two model conditions and the weather value that addProp tests.
-static const Int MODELCONDITION_NIGHT = 7;
-static const Int MODELCONDITION_SNOW = 8;
+// The weather value that addProp tests.
 static const Int WEATHER_SNOWY = 1;
 
 // FUNCTION: BFME2 0x00091A5A size=38 name=?setHeight@WorldHeightMap@@QAEXHHG@Z evidence=N:ledger tier=B hypothesis:K
