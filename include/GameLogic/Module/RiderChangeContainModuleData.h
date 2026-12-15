@@ -3,6 +3,7 @@
 #include <stddef.h>
 #include "Common/AsciiString.h"
 #include "Common/GameType.h"
+#include "Common/ModelState.h"
 #include "GameLogic/Module/SiegeEngineContainModuleData.h"
 
 enum WeaponSetType;

@@ -13,6 +13,7 @@
 
 #include <stddef.h>
 #include "Common/GameType.h"
+#include "Common/ModelState.h"
 #include "Common/AsciiString.h"
 #include "GameLogic/CreateAHeroData.h"
 

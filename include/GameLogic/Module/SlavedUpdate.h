@@ -51,6 +51,7 @@
 
 #include <stddef.h>
 #include "Common/GameType.h"
+#include "Common/ModelState.h"
 #include "GameLogic/Module/UpdateModule.h"
 #include "GameLogic/Module/SlavedUpdateInterface.h"
 #include "GameLogic/Module/SlavedUpdateModuleData.h"

@@ -37,6 +37,7 @@
 #include "GameLogic/PartitionManager.h"
 #include "Common/AsciiString.h"
 #include "Common/ModelConditionFlags.h"
+#include "Common/ModelState.h"
 #include "Common/Geometry.h"
 #include "Common/BitFlags11.h"
 #include "Common/BitFlags.h"

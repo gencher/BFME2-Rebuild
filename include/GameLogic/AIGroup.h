@@ -15,6 +15,7 @@
 #include "Common/Coord3D.h"
 
 #include "Common/GameType.h"
+#include "Common/ModelState.h"
 #include "Common/Snapshot.h"
 #include "Common/StlList.h"
 #include "Common/Vector.h"
