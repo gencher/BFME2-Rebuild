@@ -6,7 +6,6 @@
 #include "Common/PixelRegion.h"
 #include "Common/Region2D.h"
 #include "Common/SubsystemInterface.h"
-#include "WWLib/RefCountPtr.h"
 
 // The Status bit names (retail VA 0x00DBCEDC, in Image's object). Zero Hour's name and guard.
 #ifdef DEFINE_IMAGE_STATUS_NAMES
@@ -17,9 +16,7 @@ static const char *imageStatusNames[] =
 };
 #endif
 class INI;
-class TextureClass;
-// Retail calls the texture handle's assignment out of line.
-template <> const RefCountPtr<TextureClass> &RefCountPtr<TextureClass>::operator=(const RefCountPtr<TextureClass> &rhs);
+class TextureAsset;
 struct FieldParse;
 extern const FieldParse m_imageFieldParseTable[];
 // Target ctor2D8FE4, allocations4E8C3/57CE45: size34, no observed base.
@@ -29,7 +26,7 @@ class Image {
 public:
     Image();
     virtual ~Image();
-    void bfmeSetTexture(const RefCountPtr<TextureClass> &texture);
+    void bfmeSetTexture(const TextureAsset &texture);
     void setName(const AsciiString &name) { m_name=name; }
     const AsciiString &getName() const { return m_name; }
     void setFilename(const AsciiString &name) { m_filename=name; }
@@ -53,11 +50,10 @@ public:
     ICoord2D m_textureSize; // C
     Region2D m_UVCoords; // 14
     ICoord2D m_imageSize; // 24
-    // 2C: the ctor stores 0; the destructor (0x002D91CC) takes the pointer, and if it is
-    // set, releases the TextureClass pointer held in the first word of the 4-byte block
-    // (call 0x0061ED10, the ICF-folded TextureBaseClass/TextureClass::Release_Ref) and frees
-    // the block. So the Image owns a 4-byte holder of one TextureClass pointer.
-    RefCountPtr<TextureClass> *m_texture;
+    // 2C: a texture handle on the heap, made by the first bfmeSetTexture. The destructor
+    // deletes it: the handle's destructor releases its asset factory reference
+    // (AssetFactoryBase::ReleaseRef), then the 4-byte block is freed.
+    TextureAsset *m_texture;
     unsigned int m_status; // 30
 };
 typedef char ImageSizeCheck[sizeof(Image)==0x34 ? 1 : -1];

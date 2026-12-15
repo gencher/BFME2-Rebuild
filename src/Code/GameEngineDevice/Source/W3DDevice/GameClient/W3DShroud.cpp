@@ -111,7 +111,7 @@ FXShader::RenderingMethod *FXShader::RenderingMethodDelegate::Resolve_Method()
 }
 
 // FUNCTION: BFME2 0x00072B25 size=21 name=?setTexture@W3DShaderManager@@SAXHABVTextureHandle@@@Z evidence=N:ledger tier=B hypothesis:cohesion
-void W3DShaderManager::setTexture(int stage, const TextureHandle &texture)
+void W3DShaderManager::setTexture(int stage, const TextureAsset &texture)
 {
 	g_shaderTextureSlots[stage] = texture;
 }

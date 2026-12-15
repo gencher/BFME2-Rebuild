@@ -20,6 +20,7 @@
 // Hypothesis rules: hypothesis:K, hypothesis:Z, hypothesis:name:Z
 #include "Common/INI.h"
 #include "Common/Region2D.h"
+#include "WW3D2/TextureAsset.h"
 
 // The mapped image collection singleton (retail VA 0x00DFF078).
 ImageCollection *TheMappedImageCollection = NULL;
@@ -118,10 +119,10 @@ Image::Image()
 }
 
 // FUNCTION: BFME2 0x002D905E size=47 name=?bfmeSetTexture@Image@@QAEXABVBfmeMapPictureTexture@@@Z evidence=N:ledger tier=B hypothesis:K
-void Image::bfmeSetTexture(const RefCountPtr<TextureClass> &texture)
+void Image::bfmeSetTexture(const TextureAsset &texture)
 {
 	if (!m_texture)
-		m_texture = new RefCountPtr<TextureClass>;
+		m_texture = new TextureAsset;
 	*m_texture = texture;
 }
 
