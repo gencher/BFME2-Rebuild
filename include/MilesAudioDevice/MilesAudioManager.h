@@ -4,6 +4,7 @@
 #include "Common/GameAudio.h"
 #include "Common/Coord3D.h"
 #include "sys_util/Synchronization.h"
+#include "upstream/miles-sdk-stub-bfme/MSS/MSS.h"
 
 class INI;
 
@@ -12,7 +13,7 @@ class INI;
 struct ProviderInfo
 {
 	AsciiString name;
-	unsigned int id;
+	HPROVIDER id;
 	bool m_isValid;
 };
 
@@ -143,7 +144,12 @@ public:
 	virtual float getFrameMilliseconds();
 	virtual void loadAudioINIFiles();
 
+protected:
+	void initDelayFilter();
+
 private:
+	void buildProviderList();
+
 	char m_earlyFieldsBeforeLastFrame[0x94 - 0x10];
 	unsigned int m_lastFrameCount;
 	char m_earlyFieldsAfterLastFrame[0xd0 - 0x98];
@@ -176,7 +182,9 @@ private:
 	unsigned int m_providerCount; // 0x9CC
 	unsigned int m_selectedProvider; // 0x9D0
 	Mutex m_mutex;
-	char m_postMutexPad[0xb3c - 0x9dc];
+	char m_postMutexPad[0x9e4 - 0x9dc];
+	HPROVIDER m_delayFilter; // 0x9E4 the "Mono Delay Filter" provider, found once
+	char m_postDelayFilterPad[0xb3c - 0x9e8];
 	int m_activeMusicSystem[3];
 	char m_lateFields2[0xbe4 - 0xb48];
 	int m_reverbRoomType;

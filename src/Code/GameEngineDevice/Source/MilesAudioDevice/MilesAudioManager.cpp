@@ -401,8 +401,36 @@ void MilesAudioManager::setOn(bool on, int affect)
 // FUNCTION: BFME2 0x000516EF size=85 name=?rva000516EF@MilesAudioManager@@UAE_NPBVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
 
 // FUNCTION: BFME2 0x00051744 size=73 name=?buildProviderList@MilesAudioManager@@AAEXXZ evidence=N:ledger tier=A
+void MilesAudioManager::buildProviderList()
+{
+	HPROENUM next = HPROENUM_FIRST;
+	char *name;
+	unsigned int index = 0;
+	while (index < MAX_HW_PROVIDERS && AIL_enumerate_3D_providers(&next, &m_provider3D[index].id, &name)) {
+		m_provider3D[index].name.set(name);
+		++index;
+	}
+
+	m_providerCount = index;
+}
 
 // FUNCTION: BFME2 0x0005178D size=83 name=?initDelayFilter@MilesAudioManager@@IAEXXZ evidence=N:ledger tier=A
+void MilesAudioManager::initDelayFilter()
+{
+	if (m_delayFilter != 0) {
+		return;
+	}
+
+	char *filterName;
+	HPROENUM enumFilters = HPROENUM_FIRST;
+	HPROVIDER currentProvider;
+	while (AIL_enumerate_filters(&enumFilters, &currentProvider, &filterName)) {
+		if (strcmp(filterName, "Mono Delay Filter") == 0) {
+			m_delayFilter = currentProvider;
+			break;
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x000517E0 size=17 name=?rva000517E0@Rva000517E0@@QBE_NXZ evidence=?:placeholder tier=A
 bool MilesAudioManager::isProviderSelected() const
