@@ -28,6 +28,7 @@
 class ThingTemplate;
 class Object;
 class PayloadContainView;
+struct BfmeStringRecord00466E64;
 
 // PROVISIONAL name (see above).
 class TransportPayloadInterface
@@ -76,6 +77,8 @@ protected:
 	void killRidersWhoAreNotFreeToExit();								// 0x00467F3B
 public:
 	void UpdateUpgradeCreationTriggers();								// 0x00468045
+	Bool rva00466D50(UnsignedInt transportSlotCount);					// 0x00466D50 room for a passenger of this size
+	BfmeStringRecord00466E64 *rva00467799(const StringBase<char> &upgradeName);	// 0x00467799 the trigger of an upgrade, or null
 
 protected:
 	virtual ~TransportContain();

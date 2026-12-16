@@ -27,6 +27,11 @@ void rva00467DE6(INI *ini, void *instance, void *store, const void *userData);
 #include "Common/ThingTemplate.h"
 #include "Common/KindOf.h"
 #include "Common/DisabledTypes.h"
+#include "Common/CreateMask.h"
+#include "Common/Upgrade.h"
+#include "Common/GlobalData.h"
+#include "Common/ThingFactory.h"
+#include "GameLogic/Module/BodyModule.h"
 // FUNCTION: BFME2 0x00466D50 size=67 name=?rva00466D50@Rva00466D50@@QAE_NI@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x00466D93 size=22 name=?rva00466D93@Rva00466D93@@UAEHPBVThingTemplate@@PAVObject@@@Z evidence=?:placeholder tier=A
@@ -191,6 +196,68 @@ Int TransportContain::containSlot51() const
 // FUNCTION: BFME2 0x0046800B size=30 name=?rva0046800B@Rva0046800B@@QAEXXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x00468045 size=517 name=?UpdateUpgradeCreationTriggers@TransportContain@@QAEXXZ evidence=N:ledger tier=A
+// The INI's UpgradeCreationTrigger lines: once the transport has an upgrade it was waiting for, the passengers of that
+// line are created inside it. An upgrade leaves the list by having its name cleared.
+void TransportContain::UpdateUpgradeCreationTriggers()
+{
+	UnsignedInt count = m_unk0x110.size();
+	Object *object = getObject();
+	if (count == 0 || !object)
+		return;
+	ContainModuleInterface *contain = object->getContain();
+	if (!contain)
+		return;
+
+	// Whether any name in the list still has a trigger; without one the list is dropped at the end.
+	Bool found = false;
+	for (UnsignedInt i = 0; i < count; i++)
+	{
+		if (m_unk0x110[i].compare(AsciiString::TheEmptyString) != 0)
+		{
+			const BfmeStringRecord00466E64 *trigger = rva00467799(m_unk0x110[i]);
+			if (trigger)
+			{
+				found = true;
+				const UpgradeTemplate *upgrade = TheUpgradeCenter->findUpgrade(m_unk0x110[i]);
+				if (upgrade && object->hasUpgrade(upgrade))
+				{
+					m_unk0x110[i].clear();
+					const ThingTemplate *passengerTemplate = TheThingFactory->findTemplate(trigger->m_passengerName);
+					if (passengerTemplate)
+					{
+						CreateMask mask;
+						memset(&mask, 0, sizeof(mask));
+						// The ordinary members of a horde may be drawn in low detail.
+						if (contain->getHordeContainInterface() && !TheWritableGlobalData->m_unk0xD35[0x10]
+							&& !passengerTemplate->isKindOf(KINDOF_HERO) && !passengerTemplate->isKindOf(KINDOF_MONSTER)
+							&& TheAI->getAiData()->m_forceHordesToLowLOD)
+							mask.m_bits[OBJECT_STATUS_CREATE_DRAWABLE_WITH_LOW_DETAIL >> 5] |= 1 << (OBJECT_STATUS_CREATE_DRAWABLE_WITH_LOW_DETAIL & 31);
+						UnsignedInt passengers = trigger->m_count;
+						for (UnsignedInt j = 0; j < passengers; j++)
+						{
+							if (!rva00466D50((signed char)passengerTemplate->m_transportSlotCount))
+								break;
+							Object *passenger = TheThingFactory->newObject(passengerTemplate, object->getTeam(), &mask, INVALID_ID);
+							if (!passenger)
+								break;
+							if (!isValidContainerFor(passenger, false, false))
+							{
+								TheGameLogic->destroyObject(passenger);
+								break;
+							}
+							// Passengers of an indestructible transport are indestructible as well.
+							if (object->getBodyModule() && object->getBodyModule()->isIndestructible() && passenger->getBodyModule())
+								passenger->getBodyModule()->setIndestructible(true);
+							contain->addToContain(passenger);
+						}
+					}
+				}
+			}
+		}
+	}
+	if (!found)
+		m_unk0x110.clear();
+}
 
 // FUNCTION: BFME2 0x00468301 size=468 name=??0TransportContainModuleData@@QAE@XZ evidence=N:ledger tier=A
 

@@ -15,13 +15,23 @@
 #include "GameLogic/Module/OpenContainModuleData.h"
 #include "Common/AsciiString.h"
 #include "Common/KindOf.h"
+#include "Common/Coord3D.h"
 
 class INI;
 class MultiIniFieldParse;
+class WeaponTemplate;
 
 // Base OpenContainModuleData: the constructor calls its constructor on this. It ends at 0x98 (its own operator-new size);
 // this class's members follow it.
 typedef char TransportContainModuleData_base_size[(sizeof(OpenContainModuleData) == 0x98) ? 1 : -1];
+
+// One UpgradeCreationTrigger line: when the transport has the upgrade, it gets this many passengers of the template.
+struct BfmeStringRecord00466E64
+{
+	AsciiString m_upgradeName;
+	AsciiString m_passengerName;
+	UnsignedInt m_count;
+};
 
 class TransportContainModuleData : public OpenContainModuleData
 {
@@ -38,15 +48,31 @@ public:
 	UnsignedInt m_exitDelay;	// +0xAC ExitDelay
 	KindOfMaskType m_typeOneForWeaponSet;	// +0xB0 TypeOneForWeaponSet
 	KindOfMaskType m_typeTwoForWeaponSet;	// +0xCC TypeTwoForWeaponSet
-	UnsignedByte m_unk0xE8[0x54];
+	KindOfMaskType m_typeOneForWeaponState;	// +0xE8 TypeOneForWeaponState
+	KindOfMaskType m_typeTwoForWeaponState;	// +0x104 TypeTwoForWeaponState
+	KindOfMaskType m_typeThreeForWeaponState;	// +0x120 TypeThreeForWeaponState
 	Bool m_forceOrientationContainer;	// INI ForceOrientationContainer
-	UnsignedByte m_unk0x13D;
+	UnsignedByte m_unk0x13D;                               // +0x13D CanGrabStructure
 	Bool m_scatterNearbyOnExit;                            // +0x13E ScatterNearbyOnExit
 	Bool m_orientLikeContainerOnExit;                      // +0x13F OrientLikeContainerOnExit
 	Bool m_goAggressiveOnExit;                             // +0x140 GoAggressiveOnExit
 	Bool m_resetMoodCheckTimeOnExit;                       // +0x141 ResetMoodCheckTimeOnExit
 	Bool m_destroyRidersWhoAreNotFreeToExit;               // +0x142 DestroyRidersWhoAreNotFreeToExit
-	UnsignedByte m_unk0x143[0x49];
+	const WeaponTemplate *m_grabWeapon;                    // +0x144 GrabWeapon
+	Bool m_fireGrabWeaponOnVictim;                         // +0x148 FireGrabWeaponOnVictim
+	ModelConditionFlagType m_conditionForEntry;                       // +0x14C ConditionForEntry; an animation condition, -1 for none
+	Bool m_shouldThrowOutPassengers;                       // +0x150 ShouldThrowOutPassengers
+	UnsignedInt m_throwOutPassengersDelay;                 // +0x154 ThrowOutPassengersDelay; duration, frames
+	Coord3D m_throwOutPassengersVelocity;                  // +0x158 ThrowOutPassengersVelocity
+	const WeaponTemplate *m_throwOutPassengersLandingWarhead;	// +0x164 ThrowOutPassengersLandingWarhead
+	UnsignedByte m_unk0x168[4];                            // +0x168 FadeFilter; an ObjectFilter
+	Bool m_fadePassengerOnEnter;                           // +0x16C FadePassengerOnEnter
+	Bool m_fadePassengerOnExit;                            // +0x16D FadePassengerOnExit
+	Real m_enterFadeTime;                                  // +0x170 EnterFadeTime; milliseconds
+	Real m_exitFadeTime;                                   // +0x174 ExitFadeTime; milliseconds
+	Bool m_fadeReverse;                                    // +0x178 FadeReverse
+	Real m_releaseSnappyness;                              // +0x17C ReleaseSnappyness
+	UnsignedByte m_unk0x180[0xC];                          // +0x180 UpgradeCreationTrigger; a vector of the record above
 };
 // SIZE 0x18C
 typedef char TransportContainModuleData_size[(sizeof(TransportContainModuleData) == 0x18C) ? 1 : -1];
@@ -58,5 +84,8 @@ typedef char TransportContainModuleData_off_m_orientLikeContainerOnExit[(offseto
 typedef char TransportContainModuleData_off_m_goAggressiveOnExit[(offsetof(TransportContainModuleData, m_goAggressiveOnExit) == 0x140) ? 1 : -1];
 typedef char TransportContainModuleData_off_m_resetMoodCheckTimeOnExit[(offsetof(TransportContainModuleData, m_resetMoodCheckTimeOnExit) == 0x141) ? 1 : -1];
 typedef char TransportContainModuleData_off_m_destroyRidersWhoAreNotFreeToExit[(offsetof(TransportContainModuleData, m_destroyRidersWhoAreNotFreeToExit) == 0x142) ? 1 : -1];
+typedef char TransportContainModuleData_off_m_grabWeapon[(offsetof(TransportContainModuleData, m_grabWeapon) == 0x144) ? 1 : -1];
+typedef char TransportContainModuleData_off_m_fadePassengerOnEnter[(offsetof(TransportContainModuleData, m_fadePassengerOnEnter) == 0x16C) ? 1 : -1];
+typedef char TransportContainModuleData_off_m_releaseSnappyness[(offsetof(TransportContainModuleData, m_releaseSnappyness) == 0x17C) ? 1 : -1];
 
 #endif
