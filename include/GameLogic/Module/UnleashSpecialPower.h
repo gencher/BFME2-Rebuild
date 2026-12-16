@@ -33,7 +33,7 @@ public:
 	virtual NameKeyType getModuleNameKey() const;
 	virtual ~UnleashSpecialPower();
 	virtual void triggerAbilityEffect();	// override: triggerAbilityEffect slot 17 at +0x0 (0x004CE18A)
-	virtual bool vslot07(int);
+	virtual bool vslot08(const Coord3D *location);
 
 protected:
 	virtual const char *GetSnapshotName() const;
@@ -41,7 +41,7 @@ protected:
 
 public:
 protected:
-	virtual void loadPostProcess() { UpdateModule::loadPostProcess(); }	// retail slot 0x00497805: a jmp to UpdateModule's, ICF-folded across classes
+	virtual void loadPostProcess() { SpecialAbilityUpdate::loadPostProcess(); }	// Slot 1 forwards through the ability base.
 };
 // SIZE 0x88
 typedef char UnleashSpecialPower_size[(sizeof(UnleashSpecialPower) == 0x88) ? 1 : -1];

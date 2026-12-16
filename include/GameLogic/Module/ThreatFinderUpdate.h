@@ -38,6 +38,7 @@ public:
 	virtual ~ThreatFinderUpdate();
 
 	virtual NameKeyType getModuleNameKey() const;
+	virtual UpdateSleepTime update();
 	virtual void mapLoadPostProcess(const Dict *properties);
 
 protected:

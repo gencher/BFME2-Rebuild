@@ -64,6 +64,8 @@ protected:
 	virtual ~TaintSpecialPower();
 
 public:
+	virtual void doSpecialPower(unsigned int commandOptions);
+	virtual void doSpecialPowerAtObject(Object *object, unsigned int commandOptions);
 	virtual void doSpecialPowerAtLocation(const Coord3D *loc, unsigned int options);	// slot 12, 0x004C4B3C
 	Object *addObject(const Coord3D *pos, const AsciiString &asciiString);	// The named template, placed and given the owner's team
 	void rva004C49AE(const Coord3D *loc);					// (address-named; owner unresolved)

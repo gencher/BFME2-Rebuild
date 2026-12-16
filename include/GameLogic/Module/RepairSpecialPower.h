@@ -54,6 +54,8 @@ public:
 	RepairSpecialPower(Thing *thing, const ModuleData *moduleData);
 	static Module *friend_newModuleInstance(Thing *thing, const ModuleData *moduleData);
 	virtual NameKeyType getModuleNameKey() const;
+	virtual void doSpecialPower(unsigned int) {}	// Slot 10 ignores requests without a target.
+	virtual void doSpecialPowerAtLocation(const Coord3D *, unsigned int) {}	// Slot 12 ignores location targets.
 	virtual void doSpecialPowerAtObject(Object *object, unsigned int commandOptions);	// override: doSpecialPowerAtObject slot 11 at +0x10 (0x004C875E)
 
 protected:

@@ -33,6 +33,7 @@ public:
 	virtual ~ClearanceTestingSlowDeathBehavior();
 	static Module *friend_newModuleInstance(Thing *thing, const ModuleData *moduleData);
 	virtual NameKeyType getModuleNameKey() const;
+	virtual Bool vslot03() const;
 	virtual const char *GetSnapshotName() const;
 	virtual ClearanceTestGeometryInterface *getClearanceTestGeometryInterface();
 	virtual ClearanceTestGeometryInterface *slot24();

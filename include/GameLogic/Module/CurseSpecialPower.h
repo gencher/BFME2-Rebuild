@@ -41,7 +41,7 @@ protected:
 
 public:
 protected:
-	virtual void loadPostProcess() { UpdateModule::loadPostProcess(); }	// retail slot 0x00497805: a jmp to UpdateModule's, ICF-folded across classes
+	virtual void loadPostProcess() { SpecialAbilityUpdate::loadPostProcess(); }	// Slot 1 forwards to the ability base.
 };
 // SIZE 0x88
 typedef char CurseSpecialPower_size[(sizeof(CurseSpecialPower) == 0x88) ? 1 : -1];

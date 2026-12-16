@@ -29,6 +29,7 @@ public:
 	RadarMarkerClientUpdate(Thing *thing, const ModuleData *moduleData);
 	static Module *friend_newModuleInstance(Thing *thing, const ModuleData *moduleData);
 	virtual NameKeyType getModuleNameKey() const;
+	virtual Bool vslot11() { return false; }	// Client slot 11 returns false.
 	virtual ~RadarMarkerClientUpdate();
 
 protected:

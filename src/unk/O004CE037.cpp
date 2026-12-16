@@ -112,7 +112,7 @@ void ActivateModuleSpecialPower::xfer(Xfer *xfer)
 }
 
 // FUNCTION: BFME2 0x004CE0D9 size=177 name=?rva004CE0D9@UnleashSpecialPower@@UAE_NH@Z evidence=?:placeholder
-bool UnleashSpecialPower::vslot07(int)
+bool UnleashSpecialPower::vslot08(const Coord3D *)
 {
 	Object *object = getObject();
 	if (!object)

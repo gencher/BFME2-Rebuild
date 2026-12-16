@@ -24,6 +24,7 @@ class WallHubBehaviorModuleData : public ModuleData
 public:
 	WallHubBehaviorModuleData();
 	virtual ~WallHubBehaviorModuleData();
+	virtual Bool slot06() const { return true; }	// Slot 6 returns true for wall hubs.
 	static void buildFieldParse(MultiIniFieldParse &parse);
 	static ModuleData *friend_newModuleData(INI *ini);
 

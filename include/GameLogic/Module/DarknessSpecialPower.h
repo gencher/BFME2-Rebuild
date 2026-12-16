@@ -56,6 +56,8 @@ public:
 	static Module *friend_newModuleInstance(Thing *thing, const ModuleData *moduleData);
 	void rva004C4E93(const Coord3D *location);
 	virtual NameKeyType getModuleNameKey() const;
+	virtual void doSpecialPower(unsigned int commandOptions);
+	virtual void doSpecialPowerAtObject(Object *object, unsigned int commandOptions);
 	virtual void doSpecialPowerAtLocation(const Coord3D *location, unsigned int commandOptions);	// override: doSpecialPowerAtLocation slot 12 at +0x10 (0x004C4F1C)
 
 protected:

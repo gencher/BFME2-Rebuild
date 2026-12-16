@@ -23,6 +23,7 @@ public:
 	DirectInputKeyboard();							// 0x00098B55
 	virtual ~DirectInputKeyboard();
 	virtual void init();
+	virtual void reset() { Keyboard::reset(); }	// Slot 9 forwards to the keyboard reset.
 	virtual void update();							// 0x00098BC3
 	virtual bool getCapsState();
 
