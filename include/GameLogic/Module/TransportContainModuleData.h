@@ -11,11 +11,13 @@
 #include <stddef.h>
 #include <list>
 #include <utility>
+#include <vector>
 #include "Common/GameType.h"
 #include "GameLogic/Module/OpenContainModuleData.h"
 #include "Common/AsciiString.h"
 #include "Common/KindOf.h"
 #include "Common/Coord3D.h"
+#include "GameLogic/ObjectFilter.h"
 
 class INI;
 class MultiIniFieldParse;
@@ -52,7 +54,7 @@ public:
 	KindOfMaskType m_typeTwoForWeaponState;	// +0x104 TypeTwoForWeaponState
 	KindOfMaskType m_typeThreeForWeaponState;	// +0x120 TypeThreeForWeaponState
 	Bool m_forceOrientationContainer;	// INI ForceOrientationContainer
-	UnsignedByte m_unk0x13D;                               // +0x13D CanGrabStructure
+	Bool m_canGrabStructure;                               // +0x13D CanGrabStructure
 	Bool m_scatterNearbyOnExit;                            // +0x13E ScatterNearbyOnExit
 	Bool m_orientLikeContainerOnExit;                      // +0x13F OrientLikeContainerOnExit
 	Bool m_goAggressiveOnExit;                             // +0x140 GoAggressiveOnExit
@@ -65,14 +67,14 @@ public:
 	UnsignedInt m_throwOutPassengersDelay;                 // +0x154 ThrowOutPassengersDelay; duration, frames
 	Coord3D m_throwOutPassengersVelocity;                  // +0x158 ThrowOutPassengersVelocity
 	const WeaponTemplate *m_throwOutPassengersLandingWarhead;	// +0x164 ThrowOutPassengersLandingWarhead
-	UnsignedByte m_unk0x168[4];                            // +0x168 FadeFilter; an ObjectFilter
+	ObjectFilter m_fadeFilter;                             // +0x168 FadeFilter
 	Bool m_fadePassengerOnEnter;                           // +0x16C FadePassengerOnEnter
 	Bool m_fadePassengerOnExit;                            // +0x16D FadePassengerOnExit
 	Real m_enterFadeTime;                                  // +0x170 EnterFadeTime; milliseconds
 	Real m_exitFadeTime;                                   // +0x174 ExitFadeTime; milliseconds
 	Bool m_fadeReverse;                                    // +0x178 FadeReverse
 	Real m_releaseSnappyness;                              // +0x17C ReleaseSnappyness
-	UnsignedByte m_unk0x180[0xC];                          // +0x180 UpgradeCreationTrigger; a vector of the record above
+	_STL::vector<BfmeStringRecord00466E64> m_upgradeCreationTriggers;	// +0x180 UpgradeCreationTrigger, one entry a line
 };
 // SIZE 0x18C
 typedef char TransportContainModuleData_size[(sizeof(TransportContainModuleData) == 0x18C) ? 1 : -1];
@@ -85,7 +87,7 @@ typedef char TransportContainModuleData_off_m_goAggressiveOnExit[(offsetof(Trans
 typedef char TransportContainModuleData_off_m_resetMoodCheckTimeOnExit[(offsetof(TransportContainModuleData, m_resetMoodCheckTimeOnExit) == 0x141) ? 1 : -1];
 typedef char TransportContainModuleData_off_m_destroyRidersWhoAreNotFreeToExit[(offsetof(TransportContainModuleData, m_destroyRidersWhoAreNotFreeToExit) == 0x142) ? 1 : -1];
 typedef char TransportContainModuleData_off_m_grabWeapon[(offsetof(TransportContainModuleData, m_grabWeapon) == 0x144) ? 1 : -1];
-typedef char TransportContainModuleData_off_m_fadePassengerOnEnter[(offsetof(TransportContainModuleData, m_fadePassengerOnEnter) == 0x16C) ? 1 : -1];
+typedef char TransportContainModuleData_off_m_fadeFilter[(offsetof(TransportContainModuleData, m_fadeFilter) == 0x168) ? 1 : -1];
 typedef char TransportContainModuleData_off_m_releaseSnappyness[(offsetof(TransportContainModuleData, m_releaseSnappyness) == 0x17C) ? 1 : -1];
 
 #endif

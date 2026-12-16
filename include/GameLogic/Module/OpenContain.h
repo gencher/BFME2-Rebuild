@@ -89,6 +89,7 @@ public:
 	}
 	const char *name() const;											// 0x004647BA
 	void pruneDeadWanters();											// 0x00463A81 (Zero Hour's name; the map spells it Rva00463A81)
+	void rva00464B96(Object *obj);										// 0x00464B96 Zero Hour's scatterToNearbyPosition: the place a rider takes around the dead container
 	void updateTransientPassenger();									// 0x0046391B (map: ?rva0046391B@Rva00463A81@@QAEXXZ): update 0x004640BE calls it every frame; counts m_unk0xEC down and, at zero, takes the rider whose ID is m_unk0xE4 out of the container, unhides it and destroys it if it left the list
 	void recountStealthUnitsContained();								// 0x00462F34 (counts the riders with KINDOF_STEALTH_GARRISON again)
 	Int shouldKillPassengersOnContainerDeath() const;				// 0x00462785 (the map files it under the placeholder class Rva00462785; the primary this is the caller's interface this minus 0x20): m_unk0xE1 and the module data's KillPassengersOnDeath; GarrisonContain::onRemoving 0x00478D0A tests it
@@ -173,7 +174,7 @@ public:
 	virtual void containSlot24();
 	virtual void onSelling();
 	virtual void containSlot26();
-	virtual void containSlot27(Int, Int) {}			// 27: the shared `ret 8` 0x0050B238
+	virtual void containSlot27(Object *, Bool) {}			// 27: the shared `ret 8` 0x0050B238
 	virtual Int getContainMax() const;
 	virtual ExitInterface *getContainExitInterface();
 	virtual HordeContainInterface *getHordeContainInterface() { return 0; }				// 31: the shared `xor eax,eax; ret` 0x000D43D0
@@ -267,7 +268,9 @@ protected:
 public:
 	virtual void vslot23() {}											// 23: the shared `ret` 0x000B3FD0
 	virtual void vslot24(Object *obj, Bool add, Int);						// 24
-	virtual void vslot25() {}											// 25: the shared `ret` 0x000B3FD0
+protected:
+	virtual void killRidersWhoAreNotFreeToExit() {}						// 25: the shared `ret` 0x000B3FD0
+public:
 	virtual void vslot26(const ContainedItemsList *list, std::map<Int, Int> *map);	// 26, 0x00465972
 
 public:

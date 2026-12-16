@@ -27,11 +27,18 @@ void rva00467DE6(INI *ini, void *instance, void *store, const void *userData);
 #include "Common/ThingTemplate.h"
 #include "Common/KindOf.h"
 #include "Common/DisabledTypes.h"
+#include "GameClient/Drawable.h"
+#include "GameClient/GameClient.h"
+#include "GameLogic/Module/HordeContainInterface.h"
+#include "GameLogic/WeaponStore.h"
+#include "GameLogic/Module/BodyModule.h"
 #include "Common/CreateMask.h"
 #include "Common/Upgrade.h"
 #include "Common/GlobalData.h"
 #include "Common/ThingFactory.h"
-#include "GameLogic/Module/BodyModule.h"
+#include "GameLogic/Damage.h"
+
+extern Real g_secondsPerLogicFrame;
 // FUNCTION: BFME2 0x00466D50 size=67 name=?rva00466D50@Rva00466D50@@QAE_NI@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x00466D93 size=22 name=?rva00466D93@Rva00466D93@@UAEHPBVThingTemplate@@PAVObject@@@Z evidence=?:placeholder tier=A
@@ -61,6 +68,49 @@ Bool TransportContain::vslot14(Int)
 }
 
 // FUNCTION: BFME2 0x00466EDE size=258 name=?slot38@TransportContain@@UAE_NPAVObject@@HH@Z evidence=N:ledger tier=A
+// Zero Hour's TransportContain::isValidContainerFor, with the entry condition and the structure grab added.
+Bool TransportContain::isValidContainerFor(Object *rider, Bool checkCapacity, Bool flag)
+{
+	const TransportContainModuleData *data = getTransportContainModuleData();
+	if (!rider)
+		return false;
+	if (rider->testStatus(OBJECT_STATUS_TEMPORARILY_DEFECTED))
+		return false;
+	if (data->m_conditionForEntry != MODELCONDITION_INVALID && !getObject()->testModelConditionState(data->m_conditionForEntry))
+		return false;
+
+	// A special zero-slot container, such as a parachute, is judged by the first object inside it.
+	if (rider->getContain() && rider->getContain()->containSlot05())
+	{
+		ContainmentListView items = rider->getContain()->getList();
+		if (!items.objects().empty())
+		{
+			if (items.objects().front())
+				rider = items.objects().front();
+		}
+	}
+
+	// extend functionality
+	if (!OpenContain::isValidContainerFor(rider, checkCapacity, flag))
+		return false;
+
+	if (rider->getTemplate()->isKindOf(KINDOF_CHUNK_VENDOR) && getTransportContainModuleData()->m_canGrabStructure)
+		return getCount(0) < getContainMax();
+
+	// if 0, this object isn't transportable.
+	Int transportSlotCount = rider->getTransportSlotCount();
+	if (transportSlotCount == 0)
+		return false;
+
+	if (checkCapacity)
+	{
+		return m_unk0x100 + getCount(0) + transportSlotCount <= getContainMax();
+	}
+	else
+	{
+		return true;
+	}
+}
 
 // FUNCTION: BFME2 0x00466FE0 size=246 name=?createPayloadMember@TransportContain@@UAEPAVObject@@PBVThingTemplate@@PAVPayloadContainView@@PAV2@PBDH@Z evidence=N:ledger tier=A
 
@@ -112,6 +162,20 @@ void TransportContain::onCapture(Player *oldOwner, Player *newOwner)
 }
 
 // FUNCTION: BFME2 0x0046731A size=166 name=?rva0046731A@Rva0046731A@@QAEXPAVObject@@@Z evidence=?:placeholder tier=A
+extern KindOfMaskType KINDOFMASK_NONE;
+void TransportContain::containSlot59(Object *rider)
+{
+	containSlot60();
+
+	const TransportContainModuleData *data = getTransportContainModuleData();
+	Object *object = getObject();
+	if (data->m_typeOneForWeaponState.any() && rider->isKindOfMulti(data->m_typeOneForWeaponState, KINDOFMASK_NONE))
+		object->setModelConditionState(MODELCONDITION_WEAPONSTATE_ONE);
+	else if (data->m_typeTwoForWeaponState.any() && rider->isKindOfMulti(data->m_typeTwoForWeaponState, KINDOFMASK_NONE))
+		object->setModelConditionState(MODELCONDITION_WEAPONSTATE_TWO);
+	else if (data->m_typeThreeForWeaponState.any() && rider->isKindOfMulti(data->m_typeThreeForWeaponState, KINDOFMASK_NONE))
+		object->setModelConditionState(MODELCONDITION_WEAPONSTATE_THREE);
+}
 
 // FUNCTION: BFME2 0x004673C0 size=76 name=?rva004673C0@TransportContain@@UAEXXZ evidence=?:placeholder tier=A
 void TransportContain::containSlot60()
@@ -163,8 +227,164 @@ void TransportContain::letRidersUpgradeWeaponSet()
 // FUNCTION: BFME2 0x00467763 size=45 name=?Rva00467763Construct@@YAXPAXPBX@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0046781F size=665 name=?rva0046781F@Rva0046781F@@QAEXPAVObject@@_N@Z evidence=?:placeholder tier=A
+// Zero Hour's TransportContain::onContaining, with the grab weapon, the throw-out timer and the fade added.
+void TransportContain::onContaining(Object *rider, Bool wasSelected)
+{
+	OpenContain::onContaining(rider, wasSelected);
+
+	const TransportContainModuleData *data = getTransportContainModuleData();
+
+	// objects inside a transport are held
+	rider->setDisabled(DISABLED_HELD);
+
+	if (m_unk0x10C)
+		rider->clearModelConditionState(MODELCONDITION_TRANSPORT_MOVING);
+
+	m_unk0x100 += rider->getTransportSlotCount() - 1;
+
+	// when we go from holding nothing to holding something we have a model condition
+	// to visually show the change
+	if (getCount(0) == 1)
+		getObject()->setModelConditionState(MODELCONDITION_LOADED);
+
+	Drawable *drawable = rider->getDrawable();
+	if (drawable)
+	{
+		if (!isPassengerAllowedToFire())
+			rider->setModelConditionState(MODELCONDITION_PASSENGER);
+		else if (rider->getTemplate()->isKindOf(KINDOF_WORKING_PASSENGER))
+			rider->setModelConditionState(MODELCONDITION_PASSENGER);
+		else
+			rider->setModelConditionState(MODELCONDITION_TRANSPORT_STOPPED);
+		drawable->rva00274176(false);
+	}
+
+	containSlot59(rider);
+	containSlot27(rider, getObjectStatusOfContained(0).test(OBJECT_STATUS_ENCLOSED));
+
+	if (data->m_grabWeapon && getObject()->getRelationship(rider) != ALLIES)
+	{
+		if (!data->m_fireGrabWeaponOnVictim)
+			rider->setStatus(OBJECT_STATUS_UNATTACKABLE, true);
+		TheWeaponStore->createAndFireTempWeapon(data->m_grabWeapon, getObject(), getObject()->getPosition());
+		if (!data->m_fireGrabWeaponOnVictim)
+			rider->setStatus(OBJECT_STATUS_UNATTACKABLE, false);
+	}
+
+	if (data->m_shouldThrowOutPassengers)
+		m_unk0x108 = TheGameLogic->getFrame() + data->m_throwOutPassengersDelay;
+
+	if (data->m_fadePassengerOnEnter && drawable && data->m_enterFadeTime != 0.0f && data->m_fadeFilter.accepts(rider, 0))
+	{
+		if (rider->getTemplate()->isKindOf(KINDOF_HORDE) && rider->rva0028C197())
+		{
+			HordeConstObjectList members;
+			rider->rva0028C197()->rva0046D1F7(members);
+			for (HordeConstObjectList::iterator it = members.begin(); it != members.end(); ++it)
+			{
+				const Object *member = *it;
+				if (member)
+				{
+					Drawable *memberDrawable = member->getDrawable();
+					if (memberDrawable)
+					{
+						if (data->m_fadeReverse)
+							memberDrawable->fadeOut(BfmeClientFramesPerMillisecond * data->m_enterFadeTime);
+						else
+							memberDrawable->fadeIn(BfmeClientFramesPerMillisecond * data->m_enterFadeTime);
+					}
+				}
+			}
+		}
+		else if (data->m_fadeReverse)
+			drawable->fadeOut(BfmeClientFramesPerMillisecond * data->m_enterFadeTime);
+		else
+			drawable->fadeIn(BfmeClientFramesPerMillisecond * data->m_enterFadeTime);
+	}
+}
 
 // FUNCTION: BFME2 0x00467AB8 size=726 name=?onRemoving@Rva00467AB8@@QAEXPAVObject@@@Z evidence=?:placeholder tier=A
+// Zero Hour's TransportContain::onRemoving, with the parasite drawable and the fade added.
+void TransportContain::onRemoving(Object *rider)
+{
+	OpenContain::onRemoving(rider);
+
+	// object is no longer held inside a transport
+	rider->clearDisabled(DISABLED_HELD);
+	rider->clearModelConditionState(MODELCONDITION_TRANSPORT_MOVING);
+
+	const TransportContainModuleData *data = getTransportContainModuleData();
+	Object *object = getObject();
+	Drawable *drawable = object->getDrawable();
+
+	if (!data->m_exitBone.isEmpty())
+	{
+		Drawable *draw = getObject()->getDrawable();
+		if (draw)
+		{
+			Coord3D bonePos, worldPos;
+			if (draw->getPristineBonePositions(data->m_exitBone.str(), 0, &bonePos, 0, 1, 0) == 1)
+			{
+				getObject()->convertBonePosToWorldPos(&bonePos, 0, &worldPos, 0);
+				rider->setPosition(&worldPos);
+			}
+		}
+	}
+
+	if (data->m_orientLikeContainerOnExit)
+		rider->setOrientation(getObject()->getOrientation());
+
+	m_unk0x100 -= rider->getTransportSlotCount() - 1;
+
+	// when we are empty again, clear the model condition for loaded
+	if (getCount(0) == 0)
+		object->clearModelConditionState(MODELCONDITION_LOADED);
+
+	rider->clearModelConditionState(MODELCONDITION_PASSENGER);
+
+	AIUpdateInterface *ai = rider->getAI();
+	// AI might need help using this transport in a good way.  Make the passengers aggressive.
+	if (data->m_goAggressiveOnExit && ai)
+		ai->rva0026DE3B(2);
+
+	if (getObject()->isEffectivelyDead() && !rider->isEffectivelyDead())
+		rva00464B96(rider);
+
+	if (data->m_resetMoodCheckTimeOnExit && ai)
+		ai->rva00262FFF();
+
+	m_frameExitNotBusy = TheGameLogic->getFrame() + data->m_exitDelay;
+
+	Drawable *riderDrawable = rider->getDrawable();
+	if (!getObjectStatusOfContained(0).test(OBJECT_STATUS_ENCLOSED) && drawable && riderDrawable)
+	{
+		drawable->rva002716D3(riderDrawable->getID());
+		riderDrawable->rva00274445(data->m_releaseSnappyness);
+	}
+
+	containSlot60();
+
+	if (data->m_fadePassengerOnExit && riderDrawable && data->m_exitFadeTime != 0.0f && data->m_fadeFilter.accepts(rider, 0))
+	{
+		if (rider->getTemplate()->isKindOf(KINDOF_HORDE) && rider->rva0028C197())
+		{
+			HordeConstObjectList members;
+			rider->rva0028C197()->rva0046D1F7(members);
+			for (HordeConstObjectList::iterator it = members.begin(); it != members.end(); ++it)
+			{
+				const Object *member = *it;
+				if (member)
+				{
+					Drawable *memberDrawable = member->getDrawable();
+					if (memberDrawable)
+						memberDrawable->fadeIn(BfmeClientFramesPerMillisecond * data->m_exitFadeTime);
+				}
+			}
+		}
+		else
+			riderDrawable->fadeIn(BfmeClientFramesPerMillisecond * data->m_exitFadeTime);
+	}
+}
 
 // FUNCTION: BFME2 0x00467DCD size=25 name=?Rva00467DCDDestroy@@YAXPAUElem00467DCD@@0@Z evidence=?:placeholder tier=A
 
@@ -192,6 +412,24 @@ Int TransportContain::containSlot51() const
 }
 
 // FUNCTION: BFME2 0x00467F3B size=145 name=?killRidersWhoAreNotFreeToExit@TransportContain@@MAEXXZ evidence=N:ledger tier=A
+void TransportContain::killRidersWhoAreNotFreeToExit()
+{
+	const TransportContainModuleData *data = getTransportContainModuleData();
+	_STL::list<Object *> riders = getContainList().toList();
+	_STL::list<Object *>::iterator it = riders.begin();
+	while (it != riders.end())
+	{
+		// increment the iterator, since death will pull this guy from the list somewhere else
+		Object *rider = *it++;
+		if (!isSpecificRiderFreeToExit(rider))
+		{
+			if (data->m_destroyRidersWhoAreNotFreeToExit)
+				TheGameLogic->destroyObject(rider);
+			else
+				rider->kill(DAMAGE_UNRESISTABLE, DEATH_NORMAL);
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x0046800B size=30 name=?rva0046800B@Rva0046800B@@QAEXXZ evidence=?:placeholder tier=A
 
@@ -260,6 +498,41 @@ void TransportContain::UpdateUpgradeCreationTriggers()
 }
 
 // FUNCTION: BFME2 0x00468301 size=468 name=??0TransportContainModuleData@@QAE@XZ evidence=N:ledger tier=A
+TransportContainModuleData::TransportContainModuleData() :
+	m_slots(0),
+	m_exitPitchRate(0.0f),
+	m_healthRegenPercentPerSec(0.0f),
+	m_exitDelay(0),
+	m_typeOneForWeaponSet(KINDOFMASK_NONE),
+	m_typeTwoForWeaponSet(KINDOFMASK_NONE),
+	m_typeOneForWeaponState(KINDOFMASK_NONE),
+	m_typeTwoForWeaponState(KINDOFMASK_NONE),
+	m_typeThreeForWeaponState(KINDOFMASK_NONE),
+	m_forceOrientationContainer(true),
+	m_canGrabStructure(false),
+	m_scatterNearbyOnExit(true),
+	m_orientLikeContainerOnExit(false),
+	m_goAggressiveOnExit(false),
+	m_resetMoodCheckTimeOnExit(true),
+	m_destroyRidersWhoAreNotFreeToExit(false),
+	m_grabWeapon(0),
+	m_fireGrabWeaponOnVictim(true),
+	m_conditionForEntry(MODELCONDITION_INVALID),
+	m_shouldThrowOutPassengers(false),
+	m_throwOutPassengersDelay(0),
+	m_throwOutPassengersVelocity(0.0f, 0.0f, 0.0f),
+	m_throwOutPassengersLandingWarhead(0),
+	m_fadePassengerOnEnter(false),
+	m_fadePassengerOnExit(false),
+	m_enterFadeTime(0.0f),
+	m_exitFadeTime(0.0f),
+	m_fadeReverse(false),
+	m_releaseSnappyness(0.7f)
+{
+	m_passengerFilter.initFromStorages(KINDOFMASK_NONE, KINDOFMASK_NONE);
+	m_manualPickUpFilter.applyFilter(KINDOFMASK_NONE);
+	m_fadeFilter.initFromStorages(KINDOFMASK_NONE, KINDOFMASK_NONE);
+}
 
 // FUNCTION: BFME2 0x004684F1 size=104 name=??1TransportContainModuleData@@UAE@XZ evidence=N:ledger tier=A
 
@@ -268,6 +541,75 @@ void TransportContain::UpdateUpgradeCreationTriggers()
 // FUNCTION: BFME2 0x00468657 size=242 name=?rva00468657@Rva00468657@@QAEXPAVObject@@_N@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x00468749 size=392 name=?update@TransportContain@@UAE?AW4UpdateSleepTime@@XZ evidence=N:ledger tier=B hypothesis:K
+// Zero Hour's TransportContain::update, with the throw-out timer and the moving condition of the riders added.
+UpdateSleepTime TransportContain::update()
+{
+	const TransportContainModuleData *data = getTransportContainModuleData();
+
+	if (data->m_shouldThrowOutPassengers && TheGameLogic->getFrame() >= m_unk0x108)
+		vslot29();
+
+	if (data->m_healthRegenPercentPerSec != 0.0f)
+	{
+		ContainModuleInterface *contain = getObject()->getContain();
+		if (contain)
+		{
+			// This transport has a health regeneration value, so go through and heal all inside.
+			ContainmentListView riders = contain->getList();
+			_STL::list<Object *>::const_iterator it = riders.objects().begin();
+			while (it != riders.objects().end())
+			{
+				Object *rider = *it;
+				++it;
+				BodyModuleInterface *body = rider->getBodyModule();
+				if (body->getHealth() < body->getMaxHealth())
+				{
+					Real regen = body->getMaxHealth() * data->m_healthRegenPercentPerSec * (double)g_secondsPerLogicFrame;
+					rider->attemptHealing(regen * 0.01f, getObject());
+				}
+			}
+		}
+	}
+
+	UpdateUpgradeCreationTriggers();
+
+	Object *object = getObject();
+	Bool moving = object->testConditionBit(MODELCONDITION_MOVING);
+	Bool changed = false;
+	if (m_unk0x10C && !moving)
+	{
+		m_unk0x10C = false;
+		changed = true;
+	}
+	else if (!m_unk0x10C && moving)
+	{
+		m_unk0x10C = true;
+		changed = true;
+	}
+	if (changed)
+	{
+		ContainModuleInterface *contain = object->getContain();
+		if (contain)
+		{
+			ContainmentListView riders = contain->getList();
+			for (_STL::list<Object *>::const_iterator it = riders.objects().begin(); it != riders.objects().end(); ++it)
+			{
+				Object *rider = *it;
+				if (rider)
+				{
+					if (m_unk0x10C)
+						rider->setModelConditionState(MODELCONDITION_TRANSPORT_MOVING);
+					else
+						rider->clearModelConditionState(MODELCONDITION_TRANSPORT_MOVING);
+				}
+			}
+		}
+	}
+
+	UpdateSleepTime result = OpenContain::update();
+	letRidersUpgradeWeaponSet();
+	return result;
+}
 
 // FUNCTION: BFME2 0x00468908 size=215 name=?Rva00468908Parse@@YAXPAVINI@@PAX1PBX@Z evidence=?:placeholder tier=B hypothesis:K
 

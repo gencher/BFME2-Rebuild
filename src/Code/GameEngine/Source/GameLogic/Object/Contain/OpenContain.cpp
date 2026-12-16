@@ -897,7 +897,7 @@ void OpenContain::onDie(const DamageInfo *damageInfo)
 	{
 		if (getOpenContainModuleData()->m_damagePercentToUnits > 0.0f)
 			containSlot82();
-		vslot25();
+		killRidersWhoAreNotFreeToExit();
 		removeAllContained(false);
 	}
 	else

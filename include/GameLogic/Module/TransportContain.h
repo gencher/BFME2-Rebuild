@@ -54,6 +54,10 @@ public:
 	virtual Bool containSlot50() { return true; }
 	virtual Int containSlot51() const;
 	virtual void onContaining(Object *obj, Bool wasSelected);			// slot 22 of table 0x00844030: 0x0046781F (calls OpenContain's 0x00463097 first)
+	virtual void onRemoving(Object *obj);
+	virtual Int getContainMax() const;
+	virtual Bool isValidContainerFor(Object *obj, Bool checkCapacity, Bool flag);
+	virtual void containSlot59(Object *object);
 	virtual void containSlot60();										// 60: clears the weapon-state model conditions of the object
 
 	// ExitInterface
@@ -74,7 +78,7 @@ protected:
 	virtual void vslot29();												// 29, 0x0046740C
 	virtual void letRidersUpgradeWeaponSet();							// 30, 0x0046760D
 
-	void killRidersWhoAreNotFreeToExit();								// 0x00467F3B
+	virtual void killRidersWhoAreNotFreeToExit();						// 25, 0x00467F3B
 public:
 	void UpdateUpgradeCreationTriggers();								// 0x00468045
 	Bool rva00466D50(UnsignedInt transportSlotCount);					// 0x00466D50 room for a passenger of this size

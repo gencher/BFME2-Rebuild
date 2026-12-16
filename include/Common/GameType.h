@@ -251,9 +251,17 @@ enum ModelConditionFlagType
 	// The game's ModelConditionFlag name table (0x009BAA98) has GARRISONED at 10;
 	// CaveContain::onRemoving 0x004668DC clears it on the object it lets out.
 	MODELCONDITION_GARRISONED = 10,
+	MODELCONDITION_WEAPONSTATE_ONE = 18,
+	MODELCONDITION_WEAPONSTATE_TWO = 19,
+	MODELCONDITION_WEAPONSTATE_THREE = 20,
     MODELCONDITION_RUBBLE_RISE_START=59,
     MODELCONDITION_RUBBLE_RISE_DONE=60,
+	MODELCONDITION_MOVING = 61,
 	MODELCONDITION_40 = 0x40,	// set on a horde with a sacrifice kill (BloodthirstyUpdate)
+	MODELCONDITION_LOADED = 87,
+	MODELCONDITION_PASSENGER = 88,
+	MODELCONDITION_TRANSPORT_MOVING = 89,
+	MODELCONDITION_TRANSPORT_STOPPED = 90,
 	MODELCONDITION_RIDERLESS = 297,	// DetachableRiderUpdate sets it when the rider is gone
 	MODELCONDITION_DISGUISED = 300,	// set while SpecialDisguiseUpdate disguises the unit
 	// WeaponFireSpecialAbilityUpdate's per-weapon conditions (WhichSpecialWeapon 1-6).

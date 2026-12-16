@@ -80,7 +80,7 @@ public:
 	virtual void containSlot24() = 0;
 	virtual void onSelling() = 0;										// 25
 	virtual void containSlot26() = 0;
-	virtual void containSlot27(Int, Int) = 0;					// 27: OpenContain's is the shared `ret 8` 0x0050B238
+	virtual void containSlot27(Object *obj, Bool enclosed) = 0;					// 27: OpenContain's is the shared `ret 8` 0x0050B238
 	virtual Int getContainMax() const = 0;								// 28
 	virtual ExitInterface *getContainExitInterface() = 0;				// 29
 	// 30/31: one body (0x0046F7B9 in HordeContain, 0x000D43D0 elsewhere); declared

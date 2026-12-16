@@ -340,6 +340,7 @@ public:
 	void rva0027167F(Int value);						// 0x0027167F, object-draw slot 16
 	void notifyDrawableDependencyCleared();				// 0x002716AC (map: placeholder), object-draw slot 18
 	void rva002716D3(Int value);						// 0x002716D3, object-draw slot 19
+	void rva00274445(Real snappyness);					// 0x00274445 (TransportContain::onRemoving passes ReleaseSnappyness)
 	void rva00271AEA();									// 0x00271AEA, draw-module slot 15
 	Bool isAmbientSoundPlaying();						// 0x002714B4 (map: placeholder): TheAudio slot 52 on +0x144
 	void rva002714CA();									// 0x002714CA: removes the +0x148 sound, then marks it 1
