@@ -61,6 +61,7 @@ class SlavedUpdateInterface;
 class ProductionUpdateInterface;
 class RainOfFireUpdateInterface;
 class RunOffMapBehaviorInterface;
+class ClickReactionBehaviorInterface;
 class BehaviorModuleInterface
 {
 public:
@@ -99,7 +100,7 @@ public:
 	virtual SpawnBehaviorInterface *getSpawnBehaviorInterface() = 0;
 	virtual RainOfFireUpdateInterface *getRainOfFireUpdateInterface() = 0;
 	virtual void *slot32() = 0;
-	virtual void *slot33() = 0;
+	virtual ClickReactionBehaviorInterface *slot33() = 0;		// 33: ClickReactionBehavior overrides it
 	virtual void *slot34() = 0;
 	virtual RunOffMapBehaviorInterface *getRunOffMapBehaviorInterface() = 0;
 	virtual void *slot36() = 0;
@@ -163,7 +164,7 @@ public:
 	virtual SpawnBehaviorInterface *getSpawnBehaviorInterface() { return 0; }
 	virtual RainOfFireUpdateInterface *getRainOfFireUpdateInterface() { return 0; }
 	virtual void *slot32() { return 0; }
-	virtual void *slot33() { return 0; }
+	virtual ClickReactionBehaviorInterface *slot33() { return 0; }
 	virtual void *slot34() { return 0; }
 	virtual RunOffMapBehaviorInterface *getRunOffMapBehaviorInterface() { return 0; }
 	virtual void *slot36() { return 0; }

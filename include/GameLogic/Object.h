@@ -95,6 +95,7 @@ class SpecialPowerCompletionDie;
 class SpecialPowerTemplate;
 class DockUpdateInterface;
 class ExitInterface;
+class ClickReactionBehaviorInterface;
 class SpawnBehaviorInterface;
 enum WeaponLockType;
 enum PathfindLayerEnum;
@@ -330,7 +331,7 @@ public:
 	ProductionUpdateInterface *getProductionUpdateInterface(Bool checkProductionState);
 	FoundationAIUpdateInterface *rva0028BCF4() const;							// 0x0028BCF4: the first slot-38 answer
 	void *rva0028BD17() const;							// 0x0028BD17: the first slot-32 answer
-	void *rva0028BD3A() const;							// 0x0028BD3A: the first slot-33 answer
+	ClickReactionBehaviorInterface *rva0028BD3A() const;							// 0x0028BD3A: the first slot-33 answer
 	WallHubBehaviorInterface *getWallHubInterface(UnsignedInt options);	// the wall hub registered under these Options; options 0 takes the first
 	Bool isSlaved() const;								// 0x0028C4ED (map: placeholder): any slaved-update interface
 	ObjectID rva0028C513() const;						// the first slaved-update interface's slaver

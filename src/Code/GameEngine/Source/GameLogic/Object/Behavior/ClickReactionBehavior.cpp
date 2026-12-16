@@ -4,7 +4,108 @@
 // Extents and edges are hypotheses; byte verification alone does not establish original TU boundaries.
 // Edges: left=unknown-rows right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:cohesion
+#include "Common/RandomValue.h"
+#include "Common/ModelConditionFlags.h"
+#include "GameClient/Drawable.h"
+#include "GameLogic/Object.h"
+#include "GameLogic/Module/AIUpdate.h"
+#include "GameLogic/Module/ClickReactionBehavior.h"
+#include "GameLogic/Module/ClickReactionBehaviorModuleData.h"
+
+// The numbers of these conditions in the game's name tables.
+static const UnsignedInt WEAPONSET_RAMPAGE = 8;
+static const UnsignedInt CONDITION_RAMPAGE_ANIMATION_ONLY = 162;
+static const UnsignedInt CONDITION_REACT_1 = 164;
+static const UnsignedInt CONDITION_REACT_2 = 165;
+static const UnsignedInt CONDITION_REACT_3 = 166;
+static const UnsignedInt CONDITION_REACT_4 = 167;
+static const UnsignedInt CONDITION_REACT_5 = 168;
+static const UnsignedInt CONDITION_REACT_6 = 169;
+static const UnsignedInt CONDITION_HIT_REACTION = 172;
+
 // FUNCTION: BFME2 0x004596F9 size=363 name=?rva004596F9@ClickReactionBehavior@@UAEXXZ evidence=?:placeholder tier=A
+// The object was clicked. Clicks in quick succession raise the level of the reaction, up to five; the first three levels
+// are picked at random, so that calm clicks do not always look the same. The level's model condition starts the animation.
+void ClickReactionBehavior::rva004596F9()
+{
+	Object *obj = getObject();
+	const ClickReactionBehaviorModuleData *data = static_cast<const ClickReactionBehaviorModuleData *>(m_moduleData);
+	if (obj == NULL)
+		return;
+	Drawable *draw = obj->getDrawable();
+	if (draw == NULL)
+		return;
+	if (obj->getWeaponSetFlags().test(WEAPONSET_RAMPAGE))
+		return;
+	if (obj->getModelConditionFlags().testShifted(CONDITION_RAMPAGE_ANIMATION_ONLY))
+		return;
+	if (obj->getModelConditionFlags().testShifted(CONDITION_HIT_REACTION))
+		return;
+	AIUpdateInterface *ai = obj->getAIUpdateInterface();
+	if (ai == NULL || !ai->isIdle())
+		return;
+
+	Int timer = data->m_clickReactionTimer;
+	if (timer <= 0)
+		return;
+	Int limit = timer * 5;
+	m_unk0x24 += timer;
+	m_unk0x24 = _STL::min(m_unk0x24, limit);
+	if (m_unk0x28 > 0)
+		return;
+
+	Int level = m_unk0x24 / timer;
+	if (level <= 3)
+		level = GetGameLogicRandomValue(1, 3, "C:\\projects\\bfme2patch103\\bfme2\\Code\\GameEngine\\Source\\GameLogic\\Object\\Behavior\\ClickReactionBehavior.cpp", 116);
+	if (level <= 0)
+		return;
+
+	switch (level)
+	{
+		case 1:
+			obj->setModelConditionState(CONDITION_REACT_1);
+			break;
+		case 2:
+			obj->setModelConditionState(CONDITION_REACT_2);
+			break;
+		case 3:
+			obj->setModelConditionState(CONDITION_REACT_3);
+			break;
+		case 4:
+			obj->setModelConditionState(CONDITION_REACT_4);
+			break;
+		case 5:
+			obj->setModelConditionState(CONDITION_REACT_5);
+			break;
+		default:
+			obj->setModelConditionState(CONDITION_REACT_5);
+			break;
+	}
+	draw->rva00274176(false);
+
+	Int index = level - 1;
+	if (index >= 0 && index < 5)
+		m_unk0x28 = data->m_reactionFrames[index];
+}
 
 // FUNCTION: BFME2 0x00459864 size=95 name=?rva00459864@Rva00459864@@QAEX_N@Z evidence=?:placeholder tier=B hypothesis:cohesion
+// Ends the reaction and takes its model conditions off the object.
+void ClickReactionBehavior::rva00459864(Bool updateDrawable)
+{
+	Drawable *draw = getObject()->getDrawable();
+	if (draw == NULL)
+		return;
 
+	m_unk0x28 = 0;
+	ModelConditionFlags reactions;
+	reactions.clear();
+	reactions.set(CONDITION_REACT_1);
+	reactions.set(CONDITION_REACT_2);
+	reactions.set(CONDITION_REACT_3);
+	reactions.set(CONDITION_REACT_4);
+	reactions.set(CONDITION_REACT_5);
+	reactions.set(CONDITION_REACT_6);
+	getObject()->clearModelConditionFlags(reactions);
+	if (updateDrawable)
+		draw->rva00274176(false);
+}

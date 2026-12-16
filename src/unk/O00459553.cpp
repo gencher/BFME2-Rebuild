@@ -18,11 +18,11 @@
 static const FieldParse s_clickReactionBehaviorModuleDataFieldParse[] =
 {
 	{ "ClickReactionTimer", INI::parseInt, 0, offsetof(ClickReactionBehaviorModuleData, m_clickReactionTimer) },
-	{ "ReactionFrames1", INI::parseInt, 0, offsetof(ClickReactionBehaviorModuleData, m_reactionFrames1) },
-	{ "ReactionFrames2", INI::parseInt, 0, offsetof(ClickReactionBehaviorModuleData, m_reactionFrames2) },
-	{ "ReactionFrames3", INI::parseInt, 0, offsetof(ClickReactionBehaviorModuleData, m_reactionFrames3) },
-	{ "ReactionFrames4", INI::parseInt, 0, offsetof(ClickReactionBehaviorModuleData, m_reactionFrames4) },
-	{ "ReactionFrames5", INI::parseInt, 0, offsetof(ClickReactionBehaviorModuleData, m_reactionFrames5) },
+	{ "ReactionFrames1", INI::parseInt, 0, offsetof(ClickReactionBehaviorModuleData, m_reactionFrames[0]) },
+	{ "ReactionFrames2", INI::parseInt, 0, offsetof(ClickReactionBehaviorModuleData, m_reactionFrames[1]) },
+	{ "ReactionFrames3", INI::parseInt, 0, offsetof(ClickReactionBehaviorModuleData, m_reactionFrames[2]) },
+	{ "ReactionFrames4", INI::parseInt, 0, offsetof(ClickReactionBehaviorModuleData, m_reactionFrames[3]) },
+	{ "ReactionFrames5", INI::parseInt, 0, offsetof(ClickReactionBehaviorModuleData, m_reactionFrames[4]) },
 	{ 0, 0, 0, 0 }
 };
 
@@ -55,7 +55,7 @@ NameKeyType ClickReactionBehavior::getModuleNameKey() const
 ClickReactionBehaviorModuleData::ClickReactionBehaviorModuleData()
 {
 	m_clickReactionTimer = 600;
-	memset(&m_reactionFrames1, 0, 5 * sizeof(Int));
+	memset(m_reactionFrames, 0, sizeof(m_reactionFrames));
 }
 
 // FUNCTION: BFME2 0x0045960C size=17 name=?buildFieldParse@ClickReactionBehaviorModuleData@@SAXAAVMultiIniFieldParse@@@Z evidence=N:ledger tier=B hypothesis:K

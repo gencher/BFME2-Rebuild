@@ -23,19 +23,11 @@ public:
 	static ModuleData *friend_newModuleData(INI *ini);
 
 	Int m_clickReactionTimer;                              // +0x8 ClickReactionTimer
-	Int m_reactionFrames1;                                 // +0xC ReactionFrames1
-	Int m_reactionFrames2;                                 // +0x10 ReactionFrames2
-	Int m_reactionFrames3;                                 // +0x14 ReactionFrames3
-	Int m_reactionFrames4;                                 // +0x18 ReactionFrames4
-	Int m_reactionFrames5;                                 // +0x1C ReactionFrames5
+	Int m_reactionFrames[5];                               // +0xC ReactionFrames1 to ReactionFrames5: how long each level of the reaction plays
 };
 // SIZE 0x20
 typedef char ClickReactionBehaviorModuleData_size[(sizeof(ClickReactionBehaviorModuleData) == 0x20) ? 1 : -1];
 typedef char ClickReactionBehaviorModuleData_off_m_clickReactionTimer[(offsetof(ClickReactionBehaviorModuleData, m_clickReactionTimer) == 0x8) ? 1 : -1];
-typedef char ClickReactionBehaviorModuleData_off_m_reactionFrames1[(offsetof(ClickReactionBehaviorModuleData, m_reactionFrames1) == 0xC) ? 1 : -1];
-typedef char ClickReactionBehaviorModuleData_off_m_reactionFrames2[(offsetof(ClickReactionBehaviorModuleData, m_reactionFrames2) == 0x10) ? 1 : -1];
-typedef char ClickReactionBehaviorModuleData_off_m_reactionFrames3[(offsetof(ClickReactionBehaviorModuleData, m_reactionFrames3) == 0x14) ? 1 : -1];
-typedef char ClickReactionBehaviorModuleData_off_m_reactionFrames4[(offsetof(ClickReactionBehaviorModuleData, m_reactionFrames4) == 0x18) ? 1 : -1];
-typedef char ClickReactionBehaviorModuleData_off_m_reactionFrames5[(offsetof(ClickReactionBehaviorModuleData, m_reactionFrames5) == 0x1C) ? 1 : -1];
+typedef char ClickReactionBehaviorModuleData_off_m_reactionFrames[(offsetof(ClickReactionBehaviorModuleData, m_reactionFrames) == 0xC) ? 1 : -1];
 
 #endif

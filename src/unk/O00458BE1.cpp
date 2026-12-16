@@ -7,6 +7,23 @@
 // Hypothesis rules: hypothesis:K, hypothesis:name:invented
 #include "GameLogic/Module/RampageBehaviorModuleData.h"
 #include "Common/GlobalData.h"
+#include "Common/Upgrade.h"
+#include "GameClient/Drawable.h"
+#include "GameLogic/Object.h"
+#include "GameLogic/Module/AIUpdate.h"
+#include "GameLogic/Module/BodyModule.h"
+#include "GameLogic/Module/ClickReactionBehavior.h"
+#include "GameLogic/Module/RampageBehavior.h"
+
+// The numbers of these conditions in the game's name tables.
+static const UnsignedInt WEAPONSET_CLOSE_RANGE = 7;
+static const UnsignedInt WEAPONSET_RAMPAGE = 8;
+static const UnsignedInt CONDITION_WEAPONSTATE_CLOSE_RANGE = 160;
+static const UnsignedInt CONDITION_RAMPAGE_ANIMATION_ONLY = 162;
+static const UnsignedInt CONDITION_HIT_REACTION = 172;
+static const UnsignedInt CONDITION_HIT_LEVEL_1 = 173;
+static const UnsignedInt CONDITION_HIT_LEVEL_2 = 174;
+static const UnsignedInt CONDITION_HIT_LEVEL_3 = 175;
 
 // FUNCTION: BFME2 0x00458BE1 size=46 name=?rva00458BE1@Rva00458BE1@@QAEEXZ evidence=?:placeholder tier=B hypothesis:K
 
@@ -25,4 +42,75 @@ RampageBehaviorModuleData::RampageBehaviorModuleData()
 // FUNCTION: BFME2 0x00458C9B size=48 name=??1RampageBehaviorModuleData@@UAE@XZ evidence=N:ledger tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x00458CCB size=689 name=?update@RampageBehavior@@UAE?AW4UpdateSleepTime@@XZ evidence=N:ledger tier=B hypothesis:K
+// Lets a badly hurt unit lose control. Once its health falls below the threshold it starts to rampage if enough enemies are
+// near, and only plays the angry animation if they are not. The reset timer keeps the next fit apart from the last.
+UpdateSleepTime RampageBehavior::update()
+{
+	Object *obj = getObject();
+	AIUpdateInterface *ai = obj->getAIUpdateInterface();
+	BodyModuleInterface *body = obj->getBodyModule();
+	Drawable *draw = obj->getDrawable();
+	if (body != NULL && ai != NULL && draw != NULL)
+	{
+		const RampageBehaviorModuleData *data = static_cast<const RampageBehaviorModuleData *>(m_moduleData);
+		for (_STL::vector<AsciiString>::const_iterator it = data->m_requiredUpgrade.begin(); it != data->m_requiredUpgrade.end(); ++it)
+		{
+			if (!obj->hasUpgrade(TheUpgradeCenter->findUpgrade(*it)))
+				return UPDATE_SLEEP_NONE;
+		}
 
+		Real health = body->getHealth();
+		Real maxHealth = body->getMaxHealth();
+		Real healthRatio = health / _STL::max(maxHealth, 1.0f);
+		if (m_unk0x24 > 0)
+		{
+			--m_unk0x24;
+			if (m_unk0x24 <= 0 || obj->isEffectivelyDead() || obj->rva0028B7C8())
+			{
+				if (obj->getWeaponSetFlags().test(WEAPONSET_RAMPAGE))
+					obj->clearWeaponSetFlag((WeaponSetType)WEAPONSET_RAMPAGE);
+				if (!obj->isEffectivelyDead() && !obj->rva0028B7C8())
+					ai->aiIdle(CMD_FROM_AI);
+				m_unk0x28 = data->m_rampageResetTimer;
+				m_unk0x24 = 0;
+				obj->clearModelConditionState(CONDITION_RAMPAGE_ANIMATION_ONLY);
+				draw->rva00274176(false);
+			}
+		}
+		else if (healthRatio < data->m_rampageHealthThreshold && !obj->isEffectivelyDead()
+			&& !obj->getWeaponSetFlags().test(WEAPONSET_RAMPAGE) && health < m_unk0x20 && m_unk0x28 == 0)
+		{
+			if (rva00458BE1())
+			{
+				obj->clearWeaponSetFlag((WeaponSetType)WEAPONSET_CLOSE_RANGE);
+				obj->setWeaponSetFlag((WeaponSetType)WEAPONSET_RAMPAGE);
+				ai->aiAttackPosition(obj->getPosition(), 0x0FFFFFFE, CMD_FROM_AI);
+				m_unk0x24 = data->m_rampageLifeTimer;
+			}
+			else
+			{
+				obj->setModelConditionState(CONDITION_RAMPAGE_ANIMATION_ONLY);
+				ai->rva0045003E(0, CMD_FROM_AI);
+				m_unk0x24 = data->m_rampageAngryLifeTimer;
+			}
+			obj->clearModelConditionState(CONDITION_WEAPONSTATE_CLOSE_RANGE);
+			obj->clearModelConditionState(CONDITION_HIT_REACTION);
+			obj->clearModelConditionState(CONDITION_HIT_LEVEL_1);
+			obj->clearModelConditionState(CONDITION_HIT_LEVEL_2);
+			obj->clearModelConditionState(CONDITION_HIT_LEVEL_3);
+			ClickReactionBehaviorInterface *click = obj->rva0028BD3A();
+			if (click)
+				click->rva00459864(false);
+			draw->rva00274176(false);
+		}
+
+		if (m_unk0x28 > 0)
+		{
+			--m_unk0x28;
+			if (m_unk0x28 <= 0)
+				m_unk0x20 = health;
+		}
+		return UPDATE_SLEEP_NONE;
+	}
+	return UPDATE_SLEEP_FOREVER;
+}

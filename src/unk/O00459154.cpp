@@ -12,17 +12,30 @@
 #include "GameLogic/Module/HitReactionBehavior.h"
 #include "Common/NameKeyGenerator.h"
 #include "Common/Xfer.h"
+#include "Common/DisabledTypes.h"
+#include "GameClient/Drawable.h"
+#include "GameLogic/GameLogic.h"
+#include "GameLogic/Object.h"
+#include "GameLogic/Module/AIUpdate.h"
+#include "GameLogic/Module/BodyModule.h"
+#include "GameLogic/Module/ClickReactionBehavior.h"
+
+// The game's condition names: HIT_REACTION and the three HIT_LEVELs after it.
+static const UnsignedInt CONDITION_HIT_REACTION = 172;
+static const UnsignedInt CONDITION_HIT_LEVEL_1 = 173;
+static const UnsignedInt CONDITION_HIT_LEVEL_2 = 174;
+static const UnsignedInt CONDITION_HIT_LEVEL_3 = 175;
 
 // The table retail passes to MultiIniFieldParse::add (VA 0x00C410F0), read back
 // entry by entry from the image.
 static const FieldParse s_hitReactionBehaviorModuleDataFieldParse[] =
 {
-	{ "HitReactionLifeTimer1", INI::parseDurationUnsignedInt, 0, offsetof(HitReactionBehaviorModuleData, m_hitReactionLifeTimer1) },
-	{ "HitReactionLifeTimer2", INI::parseDurationUnsignedInt, 0, offsetof(HitReactionBehaviorModuleData, m_hitReactionLifeTimer2) },
-	{ "HitReactionLifeTimer3", INI::parseDurationUnsignedInt, 0, offsetof(HitReactionBehaviorModuleData, m_hitReactionLifeTimer3) },
-	{ "HitReactionThreshold1", INI::parseReal, 0, offsetof(HitReactionBehaviorModuleData, m_hitReactionThreshold1) },
-	{ "HitReactionThreshold2", INI::parseReal, 0, offsetof(HitReactionBehaviorModuleData, m_hitReactionThreshold2) },
-	{ "HitReactionThreshold3", INI::parseReal, 0, offsetof(HitReactionBehaviorModuleData, m_hitReactionThreshold3) },
+	{ "HitReactionLifeTimer1", INI::parseDurationUnsignedInt, 0, offsetof(HitReactionBehaviorModuleData, m_hitReactionLifeTimer[0]) },
+	{ "HitReactionLifeTimer2", INI::parseDurationUnsignedInt, 0, offsetof(HitReactionBehaviorModuleData, m_hitReactionLifeTimer[1]) },
+	{ "HitReactionLifeTimer3", INI::parseDurationUnsignedInt, 0, offsetof(HitReactionBehaviorModuleData, m_hitReactionLifeTimer[2]) },
+	{ "HitReactionThreshold1", INI::parseReal, 0, offsetof(HitReactionBehaviorModuleData, m_hitReactionThreshold[0]) },
+	{ "HitReactionThreshold2", INI::parseReal, 0, offsetof(HitReactionBehaviorModuleData, m_hitReactionThreshold[1]) },
+	{ "HitReactionThreshold3", INI::parseReal, 0, offsetof(HitReactionBehaviorModuleData, m_hitReactionThreshold[2]) },
 	{ "FastHitsResetReaction", INI::parseBool, 0, offsetof(HitReactionBehaviorModuleData, m_fastHitsResetReaction) },
 	{ "HitsParalyze", INI::parseBool, 0, offsetof(HitReactionBehaviorModuleData, m_hitsParalyze) },
 	{ 0, 0, 0, 0 }
@@ -64,8 +77,8 @@ HitReactionBehaviorModuleData::HitReactionBehaviorModuleData()
 {
 	for (Int i = 0; i < 3; ++i)
 	{
-		(&m_hitReactionLifeTimer1)[i] = 0;
-		(&m_hitReactionThreshold1)[i] = FLT_MAX;
+		m_hitReactionLifeTimer[i] = 0;
+		m_hitReactionThreshold[i] = FLT_MAX;
 	}
 }
 
@@ -85,3 +98,92 @@ HitReactionBehavior::HitReactionBehavior(Thing *thing, const ModuleData *moduleD
 }
 
 // FUNCTION: BFME2 0x004592A1 size=681 name=?update@HitReactionBehavior@@UAE?AW4UpdateSleepTime@@XZ evidence=N:ledger tier=B hypothesis:mm1-neighbour-class
+// Plays the hit reaction. A loss of health since the last frame picks a level by the thresholds, sets the level's model
+// conditions and starts its timer, which clears them again when it ends.
+UpdateSleepTime HitReactionBehavior::update()
+{
+	Object *obj = getObject();
+	AIUpdateInterface *ai = obj->getAIUpdateInterface();
+	BodyModuleInterface *body = obj->getBodyModule();
+	Drawable *draw = obj->getDrawable();
+	const HitReactionBehaviorModuleData *data = static_cast<const HitReactionBehaviorModuleData *>(m_moduleData);
+	if (ai != NULL && draw != NULL && body != NULL)
+	{
+		Real health = body->getHealth();
+		Bool reacting = m_unk0x20 > 0;
+		if (reacting)
+		{
+			--m_unk0x20;
+			if (m_unk0x20 <= 0 || obj->isEffectivelyDead() || !ai->isIdle())
+			{
+				if (draw->m_conditionFlags.test(CONDITION_HIT_REACTION))
+				{
+					obj->clearModelConditionState(CONDITION_HIT_REACTION);
+					obj->clearModelConditionState(CONDITION_HIT_LEVEL_1);
+					obj->clearModelConditionState(CONDITION_HIT_LEVEL_2);
+					obj->clearModelConditionState(CONDITION_HIT_LEVEL_3);
+					draw->rva00274176(false);
+				}
+				m_unk0x20 = 0;
+			}
+		}
+
+		if (!reacting || data->m_fastHitsResetReaction)
+		{
+			if ((ai->isIdle() || data->m_hitsParalyze) && m_unk0x24 > health)
+			{
+				if (draw->m_conditionFlags.test(CONDITION_HIT_REACTION))
+				{
+					obj->clearModelConditionState(CONDITION_HIT_REACTION);
+					obj->clearModelConditionState(CONDITION_HIT_LEVEL_1);
+					obj->clearModelConditionState(CONDITION_HIT_LEVEL_2);
+					obj->clearModelConditionState(CONDITION_HIT_LEVEL_3);
+					draw->rva00274176(false);
+				}
+
+				Real damage = m_unk0x24 - health;
+				Int level = -1;
+				if (damage >= data->m_hitReactionThreshold[2])
+					level = 2;
+				else if (damage >= data->m_hitReactionThreshold[1])
+					level = 1;
+				else if (damage >= data->m_hitReactionThreshold[0])
+					level = 0;
+
+				if (level >= 0)
+				{
+					m_unk0x20 = data->m_hitReactionLifeTimer[level];
+					if (m_unk0x20 > 0 && !draw->m_conditionFlags.test(CONDITION_HIT_REACTION))
+					{
+						obj->setModelConditionState(CONDITION_HIT_REACTION);
+						switch (level)
+						{
+							case 0:
+								obj->setModelConditionState(CONDITION_HIT_LEVEL_1);
+								break;
+							case 1:
+								obj->setModelConditionState(CONDITION_HIT_LEVEL_2);
+								break;
+							case 2:
+								obj->setModelConditionState(CONDITION_HIT_LEVEL_3);
+								break;
+						}
+
+						ClickReactionBehaviorInterface *click = obj->rva0028BD3A();
+						if (click)
+							click->rva00459864(false);
+
+						if (data->m_hitsParalyze)
+							obj->setDisabledUntil(DISABLED_PARALYZED, TheGameLogic->getFrame() + m_unk0x20);
+						draw->rva00274176(false);
+					}
+				}
+			}
+		}
+
+		m_unk0x24 = health;
+		if (!obj->isEffectivelyDead())
+			return UPDATE_SLEEP_NONE;
+	}
+	return UPDATE_SLEEP_FOREVER;
+}

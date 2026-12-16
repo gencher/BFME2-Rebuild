@@ -1071,11 +1071,11 @@ void *Object::rva0028BD17() const
 }
 
 // FUNCTION: BFME2 0x0028BD3A size=35 name=?rva0028BD3A@Object@@QBEPAXXZ evidence=?:placeholder tier=A
-void *Object::rva0028BD3A() const
+ClickReactionBehaviorInterface *Object::rva0028BD3A() const
 {
 	for (BehaviorModule **b = m_behaviors; *b; ++b)
 	{
-		void *found = (*b)->slot33();
+		ClickReactionBehaviorInterface *found = (*b)->slot33();
 		if (found)
 			return found;
 	}

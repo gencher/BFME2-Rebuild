@@ -31,6 +31,7 @@ public:
 	virtual const char *GetSnapshotName() const;
 	const char *name() const;						// (non-virtual, the literal)
 	virtual ~RampageBehavior();
+	Bool rva00458BE1();							// 0x00458BE1: enough enemies near to rampage
 	virtual UpdateSleepTime update();	// override: update slot 0 at +0x10 (0x00458CCB)
 
 protected:
