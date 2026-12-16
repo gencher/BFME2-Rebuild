@@ -1,0 +1,904 @@
+source_file	asserted_rows	first_rva	end_rva	ledger_objects_holding_them	ledger_objects_with_that_name
+Code/Libraries/Source/ini/INI.cpp	15	0x0002BC6E	0x0002F259	O0002BABA	O0002BABA,O00615B80
+Code/Libraries/Source/memorypool/memorypool_allocator.cpp	1	0x00030730	0x000307EE	retained:O00030000	O0002FC80
+Code/Libraries/Source/debug/debug_debug.cpp	3	0x000398A0	0x0003B66F	O00038330	O00038330
+Code/Libraries/Source/debug/debug_purecall.cpp	1	0x0003B810	0x0003B84E	O0003B810	O0003B810
+Code/Libraries/Source/debug/debug_stack.cpp	3	0x0003B9C0	0x0003BF60	O0003B9E0	O0003B9E0
+Code/Libraries/Source/debug/debug_internal.cpp	2	0x0003E450	0x0003E56D	O0003E450	O0003E360,O0003E450
+Code/Libraries/Source/debug/debug_cmd.cpp	1	0x0003E570	0x0003F304	O0003E570	O0003E570
+Code/Libraries/Source/sys_util/Synchronization.cpp	3	0x00041004	0x000412D6	O00041004,O00041118	O00041118
+Code/GameEngineDevice/Source/MilesAudioDevice/MilesAudioSettings.cpp	1	0x00041403	0x00041457	O000416EC	
+Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DDisplay.cpp	10	0x00043D0F	0x0004BEF2	O00043073	O00043073
+Code/GameEngineDevice/Source/MilesAudioDevice/MilesAudioManager.cpp	74	0x000512C4	0x00062690	O00050C61	O00050C61
+Code/GameEngineDevice/Source/W3DDevice/GameClient/BaseHeightMap.cpp	4	0x00066E69	0x0006B4CC	O0006653B	O0006653B
+Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DScene.cpp	3	0x0006ED55	0x00070F80	O0006E5A0	O0006E5A0
+Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DShroud.cpp	4	0x000728F0	0x000732AC	O000728F0	O000728F0
+Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DTaint.cpp	4	0x00073816	0x0007461F	O000728F0	
+Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DShaderManager.cpp	3	0x00075D52	0x00078246	O00075480	O00075480
+Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DFileSystem.cpp	2	0x000787BA	0x000788AF	O000782A5	O000782A5
+Code/GameEngineDevice/Source/W3DDevice/GameClient/Drawable/W3DHordeModelDraw.cpp	2	0x0007912D	0x0007A83C	O0007898B	O0007898B
+Code/GameEngineDevice/Source/W3DDevice/GameClient/Shadow/W3DShadowMapManager.cpp	4	0x0007BBA2	0x0007DE26	O0007B734	O0007B734
+Code/GameEngineDevice/Source/W3DDevice/GameClient/Water/W3DWater.cpp	9	0x0007EDBC	0x00082EB8	O0007E829	O0007E829
+Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DTerrainTracks.cpp	3	0x00083CE9	0x00084DAC	O00083C8A	O00083C8A
+Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DView.cpp	5	0x00086A94	0x0008C224	O00085553	O00085553
+Code/GameEngineDevice/Source/W3DDevice/GameClient/GUI/W3DGameFont.cpp	1	0x000902A6	0x00090360	O00090000	O00090000
+Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DSnow.cpp	1	0x0009390F	0x00093ACB	O00093162	O00093162
+Code/GameEngineDevice/Source/MilesAudioDevice/MilesAudioCache.cpp	7	0x000A7E9E	0x000A8684	O000A77B3	O000A77B3
+Code/GameEngineDevice/Source/MilesAudioDevice/AudioRequest.cpp	1	0x000A870E	0x000A87BC	O000A870E	O000A870E
+Code/GameEngineDevice/Source/W3DDevice/GameClient/GUI/W3DAptAux.cpp	15	0x000A8F98	0x000AB7FB	G000A8F13,retained:O000A9D36	O000A91FD,retained:O000A9D36
+Code/GameEngineDevice/Source/W3DDevice/GameClient/WorldHeightMap.cpp	5	0x000AC2F6	0x000B1973	O000ABD00	O000ABD00
+Code/GameEngineDevice/Source/W3DDevice/GameClient/Drawable/W3DDebrisDraw.cpp	1	0x000B1EEB	0x000B207F	O000B1EEB	O000B19C3
+Code/GameEngineDevice/Source/W3DDevice/GameClient/Drawable/W3DScriptedModelDraw.cpp	18	0x000B2D93	0x000C8B83	O000B2CBD	O000B2CBD
+Code/GameEngineDevice/Source/W3DDevice/GameClient/Drawable/W3DLaserDraw.cpp	1	0x000C9D38	0x000CA089	O000C928F	O000C928F
+Code/GameEngineDevice/Source/W3DDevice/GameClient/Drawable/W3DRopeDraw.cpp	1	0x000CA9F1	0x000CAC25	O000CA72E	O000CA72E,O0010185A
+Code/GameEngineDevice/Source/W3DDevice/GameClient/Drawable/W3DTruckDraw.cpp	1	0x000CB8CB	0x000CC781	O000CB14E	O000CB133,O000CB14E
+Code/GameEngineDevice/Source/W3DDevice/GameClient/Drawable/W3DLightDraw.cpp	1	0x000CF91D	0x000CFA3C	O000CFA3C	
+Code/GameEngineDevice/Source/W3DDevice/GameClient/Drawable/W3DBoatWakeModelDraw.cpp	1	0x000D1056	0x000D1112	O000D0B63	
+Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DBuffBuffer.cpp	6	0x000D1C10	0x000D3C74	O000D1BA0,G000D3C4B	O000D1BA0
+Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DBibBuffer.cpp	2	0x000D3C9F	0x000D402E	O000D3C74	O000D3C74
+Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DRoadBuffer.cpp	6	0x000D4941	0x000DD71C	O000D4435	O000D4435
+Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DBridgeBuffer.cpp	1	0x000DD8B8	0x000DD948	O000DD816	O000DD816
+Code/GameEngineDevice/Source/W3DDevice/GameClient/FlatHeightMap.cpp	9	0x000E188F	0x000E2EB7	O000E0EDD	O000E0EDD
+Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DFloorBuffer.cpp	3	0x000E479C	0x000E6350	O000E44BE	O000E44BE
+Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DVegetationBufferBase.cpp	1	0x000E67E3	0x000E6878	O000E63DC	O000E63DC
+Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DShrubBuffer.cpp	4	0x000E6EF0	0x000E8C2D	O000E6EF0	O000E6EF0
+Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DTreeBuffer.cpp	4	0x000EA644	0x000EB6BB	O000EA1DB	O000EA1DB
+Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DPropBuffer.cpp	1	0x000EE822	0x000EE901	O000EA1DB	O000EEBF7
+Code/GameEngineDevice/Source/W3DDevice/GameClient/TerrainTex.cpp	3	0x000EF2C1	0x000EF7A1	O000EF2A0	O000EF2A0
+Code/GameEngineDevice/Source/W3DDevice/GameClient/Shadow/W3DVolumetricShadow.cpp	14	0x000EFD77	0x000F49D0	O000EFB68,O000F0F98,O000F1D24	O000F1D24
+Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DShader/W3DScreenCrossFadeFilter.cpp	1	0x000F6544	0x000F685E	O000F5AD4	
+Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DShader/W3DScreenBWFilter.cpp	2	0x000FBA57	0x000FC34F	O000FB9D4	
+Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DShader/W3DScreenBWZoomFilter.cpp	1	0x000FCF54	0x000FD257	O000FB9D4	O000FB9D4
+Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DShader/W3DScreenMotionBlurFilter.cpp	1	0x000FD5B7	0x000FDB21	O000FB9D4	
+Code/GameEngineDevice/Source/W3DDevice/GameClient/Water/W3DWaterTracks.cpp	2	0x000FE001	0x000FE9C7	O000FDF4C	O000FDF4C
+Code/GameEngineDevice/Source/W3DDevice/GameClient/Water/W3DWaterDraw.cpp	2	0x00100A0B	0x001014A9	O001007D5	
+Code/GameEngineDevice/Source/W3DDevice/GameClient/Shadow/W3DVolumetricShadowV2.cpp	9	0x00106CF0	0x001080B4	G00106CEC,O0010713A,O0010737E	
+Code/GameEngineDevice/Source/W3DDevice/GameClient/Shadow/W3DProjectedShadow.cpp	5	0x00108996	0x0010C6C4	O001085D7	O001085D7
+Code/GameEngineDevice/Source/MilesAudioDevice/OpenAudioFile.cpp	1	0x0010EC4D	0x0010ECB5	G0010EC4D	
+Code/GameEngineDevice/Source/MilesAudioDevice/MilesStreamHandleWrapperImplementation.cpp	4	0x0010F11C	0x0010F760	O0010EE29	O0010EE29
+Code/GameEngineDevice/Source/W3DDevice/GameClient/Gui/W3DAptRenderer.cpp	1	0x00111224	0x00111312	G001101D7	
+Code/GameEngineDevice/Source/W3DDevice/GameClient/posteffect/LookupTablePostEffect.cpp	1	0x00111C05	0x00111D65	O00111B9A	
+Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DTerrainBackground.cpp	3	0x00112898	0x00115DA7	O00111FCF	O00111FCF
+Code/GameEngineDevice/Source/W3DDevice/GameClient/Shadow/W3DBufferManager.cpp	6	0x00115ECB	0x0011646E	O00115DF4	O00115DF4
+Code/Libraries/Source/WWVegas/WW3D2/surfaceclass.cpp	6	0x00116620	0x00116D02	O00116620	O00116620
+Code/Libraries/Source/WWVegas/WW3D2/ww3d.cpp	13	0x001172B0	0x001186FB	O00116E10	O00116E10
+Code/Libraries/Source/WWVegas/WW3D2/render2d.cpp	2	0x0011A040	0x0011C0EB	O001188C0	O001188C0
+Code/Libraries/Source/WWVegas/WW3D2/sortingrenderer.cpp	4	0x0011C6B0	0x00130A1E	O0011C6B0,O0012D2D0,O0012E840	O0012E840
+Code/Libraries/Source/WWVegas/WW3D2/dxwrapper.cpp	25	0x0011CDE0	0x001258FC	O0011CC60	O0011CC60
+Code/Libraries/Source/WWVegas/WW3D2/simplestreakrender.cpp	2	0x00126433	0x00129428	O0012639E	
+Code/Libraries/Source/WWVegas/WW3D2/statistics.cpp	1	0x0012A450	0x0012A4CA	retained:O00129470	O00129470,retained:O00129470
+Code/Libraries/Source/WWVegas/WW3D2/assetinit.cpp	5	0x0012C889	0x0012D295	O0012C889	O0012C889
+Code/Libraries/Source/WWVegas/WW3D2/texture.cpp	17	0x001310CF	0x00133380	O001310CF	O001310CF
+Code/Libraries/Source/WWVegas/WW3D2/camera.cpp	2	0x00133DA0	0x001349DD	O00133A00	O00133A00
+Code/Libraries/Source/WWVegas/WW3D2/renderasset.cpp	4	0x00135E86	0x00137461	O00135E00	O00135E00
+Code/Libraries/Source/WWVegas/WW3D2/dx8indexbuffer.cpp	9	0x001386C0	0x00139063	O001386A0	O001386A0
+Code/Libraries/Source/WWVegas/WW3D2/dx8vertexbuffer.cpp	17	0x00139350	0x0013B093	O00139480	O00139480
+Code/Libraries/Source/WWVegas/WW3D2/rendobj.cpp	5	0x0013B710	0x0013BCEA	O0013B430	O0013B160,O0013B430
+Code/Libraries/Source/WWVegas/WW3D2/vertmaterial.cpp	7	0x0013CAB0	0x0013D247	O0013C970	O0013C970
+Code/Libraries/Source/WWVegas/WW3D2/lightenvironment.cpp	1	0x00140730	0x00140762	O0013F7B0	O0011C320,O0013F2E0
+Code/Libraries/Source/WWVegas/WW3D2/scene.cpp	5	0x001415B0	0x00142166	O00140C60	O00140C60
+Code/Libraries/Source/WWVegas/WW3D2/rinfo.cpp	5	0x00142BE0	0x0014306D	O00142BA0	O00142BA0
+Code/Libraries/Source/WWVegas/WW3D2/dx8renderer.cpp	15	0x00143890	0x00148A98	O00143890	O00143890
+Code/Libraries/Source/WWVegas/WW3D2/mesh.cpp	11	0x001499D0	0x0014CD63	O00149540	O00149540
+Code/Libraries/Source/WWVegas/WW3D2/animasset.cpp	4	0x0014CE16	0x0014D078	O0014CD63	
+Code/Libraries/Source/WWVegas/WW3D2/fxshadernamespacesas.cpp	14	0x0014D474	0x001501CA	O0014DA92	O0014DA92
+Code/Libraries/Source/WWVegas/WW3D2/fxshaderparameter.cpp	1	0x0015115C	0x00151243	O0015140A	
+Code/Libraries/Source/WWVegas/WW3D2/fxshaderasset.cpp	5	0x001514F5	0x00151CD8	O0015140A	O0015140A
+Code/Libraries/Source/WWVegas/WW3D2/fxshadersetup.cpp	5	0x00151CEE	0x00152FCE	O0015140A	
+Code/Libraries/Source/WWVegas/WW3D2/fxshaderparameterbinder.cpp	11	0x0015306D	0x001540A1	O00152FDA	O00152FDA
+Code/Libraries/Source/WWVegas/WW3D2/render2dsentence.cpp	9	0x001543F0	0x00159FB6	O001542D0	O001542D0
+Code/Libraries/Source/WWVegas/WW3D2/meshmatdesc.cpp	2	0x0015B960	0x0015D7D5	O0015A040	O0015A040
+Code/Libraries/Source/WWVegas/WW3D2/htree.cpp	14	0x00160BB0	0x00166A65	O001606E0	O001606E0
+Code/Libraries/Source/WWVegas/WW3D2/line3d.cpp	1	0x00166C40	0x00166DDD	O00166A70	O00166A70
+Code/Libraries/Source/WWVegas/WW3D2/simplestreak.cpp	2	0x00168157	0x00168690	O00167F48	
+Code/Libraries/Source/WWVegas/WW3D2/meshgeometry.cpp	15	0x001692F0	0x0016EAEC	O00168F30	O00168F30
+Code/Libraries/Source/WWVegas/WW3D2/matinfo.cpp	3	0x0016ECD0	0x0016FC07	O0016EBA0	O0016EBA0
+Code/Libraries/Source/WWVegas/WW3D2/texturepacker.cpp	1	0x001711A6	0x00171522	O00170999	
+Code/Libraries/Source/WWVegas/WW3D2/meshmdl.cpp	3	0x00172030	0x00172E07	O00171760	O00171760
+Code/Libraries/Source/WWVegas/WW3D2/fxshaderrenderer.cpp	2	0x0017438B	0x00174A57	O001733D0	O001733D0
+Code/Libraries/Source/WWVegas/WW3D2/boxrobj.cpp	3	0x00174DD0	0x00174F16	O00174C80	O0006614F,O00174C80
+Code/Libraries/Source/WWVegas/WW3D2/static_sort_list.cpp	1	0x00176970	0x001769A9	O00176970	O00176970
+Code/Libraries/Source/WWVegas/WW3D2/quadgr.cpp	1	0x00177A42	0x00177ACB	G00177923	
+Code/Libraries/Source/WWVegas/WW3D2/pointgr.cpp	3	0x00179160	0x0017FADF	O00178E50	O00178E50
+Code/Libraries/Source/WWVegas/WW3D2/hierarchyasset.cpp	4	0x0017FB0F	0x0017FD8B	O0017FAFB	
+Code/Libraries/Source/WWVegas/WW3D2/hlodasset.cpp	2	0x00180054	0x0018010E	O0017FEC1	
+Code/Libraries/Source/WWVegas/WW3D2/meshasset.cpp	3	0x00180274	0x00180527	O0018021C	
+Code/Libraries/Source/WWVegas/WW3D2/particleasset.cpp	3	0x001805AE	0x00180734	O00180527	
+Code/Libraries/Source/WWVegas/WW3D2/boxasset.cpp	3	0x00180815	0x00180A46	O00180778,G001809EA	
+Code/Libraries/Source/WWVegas/WW3D2/aggregateasset.cpp	3	0x00180C11	0x00180D4A	O00180A46	
+Code/Libraries/Source/WWVegas/WW3D2/nullrobj.cpp	1	0x001810D0	0x00181123	O001810D0	O00180E60,O003AEF34
+Code/Libraries/Source/WWVegas/WW3D2/dx8fvf.cpp	1	0x001818C0	0x00181F69	O00181500	O00181500
+Code/Libraries/Source/WWVegas/WW3D2/dx8polygonrenderer.cpp	1	0x00187DE0	0x00187E6B	O00187CE0	O00187CE0
+Code/Libraries/Source/WWVegas/WW3D2/meshmdlio.cpp	12	0x00188290	0x0018BD7B	O00188180	O00188180
+Code/Libraries/Source/WWVegas/WW3D2/fxshadernamespaceww3d.cpp	2	0x0018BF25	0x0018C088	O0018BD89	O0018BD89
+Code/Libraries/Source/WWVegas/WW3D2/fxshadergeometry.cpp	3	0x0018C09B	0x0018D16B	O0018C088	O0018C088
+Code/Libraries/Source/WWVegas/WW3D2/hrawanim.cpp	12	0x0018D540	0x0018EBBE	retained:O0018D2A0	O0018D1E0,retained:O0018D2A0
+Code/Libraries/Source/WWVegas/WW3D2/hcanim.cpp	12	0x0018F490	0x00190F05	O0018F0E0	O0018F0E0
+Code/Libraries/Source/WWVegas/WW3D2/seglinerenderer.cpp	1	0x00191C10	0x00195AA2	O00191140	O0015DF60
+Code/Libraries/Source/WWVegas/WW3D2/motchan.cpp	3	0x00195C00	0x00195F5B	O00195AB0	O00195AB0
+Code/Libraries/Source/WWVegas/WW3D2/hanim.cpp	10	0x00196640	0x00196770	O00196120	O00196120
+Code/Libraries/Source/WWVegas/WW3D2/aabtree.cpp	3	0x00197C30	0x001989D1	O00197B40	O00168C00,O00197B40
+Code/Libraries/Source/WWVegas/WW3D2/aabtreebuilder.cpp	6	0x00198D40	0x00199CCF	O00198B20	O00198B20
+Code/Libraries/Source/WWVegas/WW3D2/fxshaderw3dconverter.cpp	1	0x00199FA5	0x00199FCC	G00199FA5	
+Code/Libraries/Source/WWVegas/WW3D2/hlod.cpp	19	0x0019B630	0x001A09E4	O0019B0F0	O0019B0F0
+Code/Libraries/Source/WWVegas/WW3D2/part_emt.cpp	1	0x001A2B00	0x001A30CE	O001A1070	O001A1070
+Code/Libraries/Source/WWVegas/WW3D2/agg_def.cpp	1	0x001A4010	0x001A441F	retained:O001A3110	O000F0F98,O001A3110,retained:O001A3110
+Code/Libraries/Source/WWVegas/WW3D2/animobj.cpp	1	0x001A4DE0	0x001A4E65	O001A47E0	O001A47E0
+Code/Libraries/Source/WWVegas/WW3D2/composite.cpp	9	0x001A5E70	0x001A6486	O001A5D30	O001A5D30
+Code/Libraries/Source/WWVegas/WW3D2/part_buf.cpp	6	0x001A6710	0x001AF3EC	O001A6560	O001A6560
+Code/Libraries/Source/WWVegas/WW3D2/linegrp.cpp	2	0x001B3720	0x001B49B3	O001B3490	O001B3490
+Code/Libraries/Source/subsystem/SubsystemLegend.cpp	1	0x001B4D7F	0x001B4E07	O001B4B5C	O001B4B5C
+Code/Libraries/Source/subsystem/SubsystemInterface.cpp	2	0x001B5207	0x001B536B	O001B4E21	O001B4E21
+Code/GameEngine/Source/GameLogic/Object/Armor.cpp	3	0x001D9001	0x001D9611	O001D8E7F	O001D8E7F
+Code/GameEngine/Source/Common/Audio/AudioEventInfo.cpp	7	0x001D982B	0x001DBA6D	O001D982B,G001DBA69	O001D982B
+Code/GameEngine/Source/Common/INI/INITerrainBridge.cpp	1	0x001DAEB8	0x001DAF77	O001DAEB8	O001DAEB8
+Code/GameEngine/Source/Common/INI/INICommandButton.cpp	1	0x001DAF81	0x001DB080	O001DAF81	O001DAF81
+Code/GameEngine/Source/GameClient/MessageStream/MetaEvent.cpp	2	0x001DB0B5	0x001DB432	O001DB0B5	O001DB0B5
+Code/GameEngine/Source/Common/INI/INIControlBarScheme.cpp	1	0x001DB68C	0x001DB6FD	O001DB68C	O001DB68C
+Code/GameEngine/Source/GameClient/GUI/ControlBar/ControlBarResizer.cpp	4	0x001DB775	0x001DBA69	retained:O001DB71C	O001DB6FD,retained:O001DB71C
+Code/GameEngine/Source/GameClient/GUI/GameWindowTransitions.cpp	3	0x001DC345	0x001DC6DF	O001DBACA	O001DBACA
+Code/GameEngine/Source/GameClient/Eva.cpp	17	0x001DCE6B	0x001DFA48	retained:O001DCFC9	O001DCDAF,retained:O001DCFC9
+Code/GameEngine/Source/GameClient/FXList.cpp	18	0x001E022D	0x001E323B	O001DFAE0	O001DFAE0
+Code/GameEngine/Source/GameLogic/Object/Locomotor.cpp	12	0x001E38B9	0x001EA3AE	O001E3647	O001E3647
+Code/GameEngine/Source/GameLogic/System/LinearCampaignManager.cpp	7	0x001EB68A	0x001ED62E	O001EAE63	O001EAE63
+Code/GameEngine/Source/Common/INI/INIMappedImage.cpp	1	0x001ED63C	0x001ED6EE	O001ED63C	O001ED63C
+Code/GameEngine/Source/GameClient/Input/Mouse.cpp	2	0x001EEFD2	0x001EF2CB	O001EDC41	O001EDC41
+Code/GameEngine/Source/Common/INI/INIMultiplayer.cpp	1	0x001EF367	0x001EF3BF	O001EF367	O001EF367
+Code/GameEngine/Source/GameNetwork/GameSpy/Chat.cpp	1	0x001EFD9C	0x001EFFC6	O001EF471	O001EF471
+Code/GameEngine/Source/GameLogic/Object/ObjectCreationList.cpp	10	0x001F0188	0x001F311B	O001F0132	O001F0132
+Code/GameEngine/Source/GameClient/System/FXParticleSystem.cpp	13	0x001F3FEA	0x001FCE6B	O001F384A	O001F384A
+Code/GameEngine/Source/Common/RTS/PlayerTemplate.cpp	2	0x001FD5B2	0x001FF218	O001FD1B7	O001FD1B7
+Code/GameEngine/Source/Common/INI/INITerrainRoad.cpp	1	0x001FF288	0x001FF347	O001FF288	O001FF288
+Code/GameEngine/Source/Common/RTS/Science.cpp	1	0x001FF8FB	0x001FF909	O001FF354	O001FF354
+Code/GameEngine/Source/GameLogic/System/RankInfo.cpp	1	0x002000A4	0x002000D7	O002000A4	O002000A4
+Code/GameEngine/Source/GameClient/GUI/Shell/ShellMenuScheme.cpp	1	0x00200984	0x002009F5	O002004A5	O002004A5
+Code/GameEngine/Source/Common/INI/INITerrain.cpp	2	0x00200A65	0x00200BB4	retained:O00200A65	O00200A01,retained:O00200A65
+Code/GameEngine/Source/GameClient/GUI/HeaderTemplate.cpp	3	0x00201B05	0x00201D34	retained:O00201A33	O00201998,retained:O00201A33
+Code/GameEngine/Source/Common/GameLOD.cpp	6	0x0020200D	0x00202CF8	retained:O0020202B	O0020200D,retained:O0020202B
+Code/GameEngine/Source/GameLogic/ScriptEngine/ScriptEngine.cpp	37	0x00203629	0x0020D065	O002034C4	O002034C4
+Code/GameEngine/Source/Common/INI/INIEnvironment.cpp	1	0x0020D6F5	0x0020D7A6	O0020D4E3	
+Code/GameEngine/Source/GameLogic/LargeGroupAudio/LargeGroupAudio.cpp	5	0x0020D7F9	0x0020E1E1	O0020D7AC	O0020D7AC
+Code/GameEngine/Source/GameLogic/System/LivingWorld/LivingWorldRegionManager.cpp	19	0x0020E63F	0x00210B38	O0020E374	O0020E374
+Code/GameEngine/Source/GameClient/LivingWorld/LivingWorldManager.cpp	5	0x00210D68	0x00213A0E	O00210D68	O00210D68
+Code/GameEngine/Source/GameLogic/System/AttributeModifierStore.cpp	9	0x00214738	0x00214D4A	O002146E1,G00214983,O00214ACC	O002146E1
+Code/GameEngine/Source/Common/Rts/playeraitype.cpp	1	0x00215B14	0x00215C38	O0021545C	O0021545C
+Code/GameEngine/Source/Common/Ini/INIVictorySystem.cpp	2	0x00215C54	0x00215E21	O00215D0B	O00215D0B
+Code/GameEngine/Source/GameClient/Gui/InGame/Tactical/BannerUI.cpp	11	0x00215EA4	0x002173E3	O00215E6F	O00215E6F
+Code/GameEngine/Source/GameClient/GUI/GameFont.cpp	3	0x002173FA	0x00218FC2	retained:O002173FA	O002173FA,retained:O002173FA
+Code/GameEngine/Source/GameLogic/Object/CreateAHero.cpp	69	0x00219239	0x002206F8	O0021915B	O0021915B
+Code/GameEngine/Source/GameClient/ArmySummaryDescription.cpp	6	0x00220808	0x00220EBA	O0022074B	O0022074B
+Code/GameEngine/Source/GameClient/Gui/InGame/Strategic/StrategicHUDSettings.cpp	1	0x0022157B	0x002215D5	O0022104E	
+Code/GameEngine/Source/GameClient/Gui/InGame/InGameNotificationType.cpp	6	0x00221714	0x0022232E	O002216A6	O002216A6
+Code/GameEngine/Source/GameClient/GUI/AptPlayer.cpp	23	0x00222481	0x00225301	O0022244D	O0022244D
+Code/GameEngine/Source/Common/System/WatchdogThread.cpp	3	0x00225492	0x00225699	O002254CA	O002254CA
+Code/GameEngine/Source/Common/GameEngine.cpp	5	0x00225F81	0x0023054C	O00225D68	O00225D68
+Code/GameEngine/Source/GameClient/Input/Keyboard.cpp	1	0x002326FB	0x00232763	O002306B8	O002306B8
+Code/GameEngine/Source/GameClient/GUI/IMEManager.cpp	4	0x00232E9A	0x00233E8B	O00232DB4	O00232DB4
+Code/GameEngine/Source/Common/RandomValue.cpp	5	0x00233FF4	0x0023424C	O00233EC3	O00233EC3
+Code/GameEngine/Source/Common/GlobalData.cpp	3	0x00235736	0x00237AB1	retained:O002352BC	O0023428D,retained:O002352BC
+Code/GameEngine/Source/Common/System/GameCommon.cpp	2	0x00238895	0x0023899F	G00238895,O00238954	O00238954
+Code/GameEngine/Source/GameClient/GameClient.cpp	9	0x00238F79	0x0023BC17	retained:O00238E25	O00238E25,retained:O00238E25
+Code/GameEngine/Source/GameLogic/System/GameLogic.cpp	31	0x0023CB2C	0x00248278	O0023C8DA,G0023D0E3,O0023D494	O0023D494
+Code/GameEngine/Source/GameNetwork/LANAPICallbacks.cpp	5	0x00248E41	0x0024A178	O00248D9D	O00248D9D
+Code/GameEngine/Source/Common/Thing/ModuleFactory.cpp	3	0x0025674F	0x002567EA	O00255C5E	O0024EEBB
+Code/GameEngine/Source/GameLogic/SkirmishAI/AIStatCollector/AIStatBase.cpp	2	0x0025BF8C	0x0025C07D	G0025BF8C	
+Code/GameEngine/Source/GameClient/Display.cpp	5	0x0025C6E2	0x0025D9CB	O0025C262	O0025C262
+Code/GameEngine/Source/GameNetwork/Network.cpp	7	0x0025DBCD	0x0025E5F4	O0025DB6D	O0025DB6D
+Code/GameEngine/Source/GameClient/GameSubTitles.cpp	3	0x0025FF8F	0x00260AD6	O0025FB9B	O0025FB9B
+Code/GameEngine/Source/GameLogic/Object/partitionfilter.cpp	1	0x00261535	0x0026156C	O00260E01	O00260E01
+Code/GameEngine/Source/GameClient/DisplayStringManager.cpp	1	0x00262027	0x00262045	O00262027	O00262027
+Code/GameEngine/Source/GameLogic/Object/Update/AIUpdate.cpp	54	0x00262453	0x0026ED95	O00265667	O00265667
+Code/GameEngine/Source/Common/System/Upgrade.cpp	5	0x0026F16D	0x0026FAFE	retained:O0026EDDC	O0026EDC4,retained:O0026EDDC
+Code/GameEngine/Source/GameClient/Drawable.cpp	23	0x0027015F	0x0027BB65	O00270098	O00270098
+Code/GameEngine/Source/GameLogic/Map/TerrainLogic.cpp	20	0x0027CEDE	0x0028562E	O0027C79C	O0027C79C
+Code/GameEngine/Source/GameLogic/Map/FireLogicSystem.cpp	10	0x00285778	0x002885EC	O00285745	O00285745
+Code/GameEngine/Source/GameLogic/System/ExperienceLevelSystem.cpp	14	0x00288621	0x0028A5D5	O0028879C	O0028879C
+Code/GameEngine/Source/GameLogic/Object/Object.cpp	60	0x0028AD42	0x0029A10F	O0028AB4E	O0028AB4E
+Code/GameEngine/Source/GameClient/InGameUI.cpp	27	0x0029A72C	0x002A70AD	O0029B0A9,O002A6AC2	O0029B0A9
+Code/GameEngine/Source/Common/Rts/Command.cpp	3	0x002A71BC	0x002A7818	G002A71B1,O002A75DA,G002A77C1	O002A7548
+Code/GameEngine/Source/Common/RTS/PlayerList.cpp	7	0x002A79A9	0x002A8306	O002A79A9	O002A79A9
+Code/GameEngine/Source/GameLogic/SkirmishAI/SkirmishAIManager.cpp	9	0x002A89D2	0x002A9706	G002A89D2,O002A8B24	O002A8B24
+Code/GameEngine/Source/Common/RTS/Player.cpp	31	0x002A9994	0x002B21EF	O002A9994	O002A9994
+Code/GameEngine/Source/GameLogic/System/LivingWorld/LivingWorldLogic.cpp	75	0x002B2590	0x002BE73E	O002B2275	O002B2275
+Code/GameEngine/Source/GameClient/LivingWorld/LivingWorld.cpp	3	0x002BE8F9	0x002C021A	O002BE7BB	O002BE7BB
+Code/GameEngine/Source/GameClient/GUI/GameWindowManager.cpp	13	0x002C0A0F	0x002C2EDF	O002C08EF	O002C08EF
+Code/GameEngine/Source/GameLogic/SkirmishAI/AITacticalAI/AITargetChooser/AITarget.cpp	6	0x002C585A	0x002C5DA6	O002C58B3	
+Code/GameEngine/Source/GameLogic/SkirmishAI/AITacticalAI/TacticalAI.cpp	5	0x002C5FAA	0x002C6779	O002C5EF0	
+Code/GameEngine/Source/GameLogic/SkirmishAI/SkirmishAI.cpp	12	0x002C67DC	0x002C717E	O002C5EF0	O002C5EF0
+Code/GameEngine/Source/GameLogic/Object/WeaponSet.cpp	5	0x002C787F	0x002C8E39	O002C726C	O002C726C
+Code/GameEngine/Source/GameLogic/Object/Weapon.cpp	27	0x002C99C4	0x002CE964	O002C9055,O002CE6C5	O002C9055
+Code/GameEngine/Source/Common/CRCDebug.cpp	2	0x002CEA55	0x002CED26	O002CEA55	O002CEA55
+Code/GameEngine/Source/Common/Thing/ThingFactory.cpp	7	0x002CF21B	0x002D1E54	O002CEFCD	O002CEFCD
+Code/GameEngine/Source/GameClient/Gui/InGame/Tactical/Palantir.cpp	23	0x002D2E57	0x002D6AE2	O002D2DD4	O002D2DD4
+Code/GameEngine/Source/GameClient/System/Anim2D.cpp	12	0x002D6B2D	0x002D75C6	O002D6AF5	O002D6AF5
+Code/GameEngine/Source/Common/System/Radar.cpp	11	0x002D75E5	0x002D8E63	O002D75E5	O002D75E5
+Code/GameEngine/Source/Common/Audio/AudioEventRTS.cpp	5	0x002D9622	0x002D9F9F	retained:O002D954D	O002D94DD,retained:O002D954D
+Code/GameEngine/Source/GameClient/MapPreviewTextureAsset.cpp	1	0x002DB8BF	0x002DB93E	O002DB882	
+Code/GameEngine/Source/Common/System/SaveGame/GameState.cpp	17	0x002DBDB4	0x002DF1F1	O002DB9CB	O002DB9CB
+Code/GameEngine/Source/GameLogic/System/LivingWorld/LivingWorldBuildingTemplate.cpp	2	0x002DFD9F	0x002E00AF	O002DFA7A	O002DFA7A
+Code/GameEngine/Source/GameLogic/System/LivingWorld/LivingWorldPlayer.cpp	17	0x002E0699	0x002E36AF	G002E05CA,retained:O002E07C6,G002E3442	O002E074E,retained:O002E07C6
+Code/GameEngine/Source/GameLogic/Map/PolygonTrigger.cpp	7	0x002E36EF	0x002E41EC	O002E36B7	O002E36B7
+Code/GameEngine/Source/Common/OptionPreferences.cpp	3	0x002E4B2D	0x002E55D8	O002E427D	
+Code/GameEngine/Source/GameClient/GameText.cpp	2	0x002E57C6	0x002E6695	retained:O002E5719	O002E5611,retained:O002E5719
+Code/GameEngine/Source/GameLogic/Pathfinder/pathfinder.cpp	87	0x002E7133	0x002FD651	O002E6BE2	O002E6BE2
+Code/GameEngine/Source/GameLogic/AI/AI.cpp	3	0x002FD766	0x002FE76B	retained:O002FD73B	O002FD73B,retained:O002FD73B
+Code/GameEngine/Source/GameClient/MapUtil.cpp	6	0x003001CD	0x00305749	G0030000C,retained:O003004A5	O003004A5,retained:O003004A5
+Code/GameEngine/Source/GameLogic/Object/GhostObject.cpp	1	0x003059F5	0x00305A8F	O003058F9	O003058F9
+Code/GameEngine/Source/Common/System/xferhelp.cpp	1	0x00306232	0x003062FE	O00305F92	O00305F92
+Code/GameEngine/Source/GameLogic/Object/BuffLogic.cpp	1	0x0030682A	0x00306910	O003067C4	O003067C4
+Code/GameEngine/Source/Common/Thing/Module.cpp	1	0x00306AA7	0x00306B13	O00306AA7	O004CB148
+Code/GameEngine/Source/Common/System/DataChunk.cpp	17	0x00306D7B	0x00307EDC	retained:O00306C08	O00306C08,retained:O00306C08
+Code/GameEngine/Source/GameLogic/Map/StandingWaterArea.cpp	4	0x00308765	0x00309CF8	O00308139	O00308139
+Code/GameEngine/Source/Common/Thing/Thing.cpp	7	0x0030A120	0x0030AD7D	O0030A120	O0030A120
+Code/GameEngine/Source/GameClient/System/DebugDisplay.cpp	1	0x0030B07A	0x0030B0A3	G0030AE42	
+Code/GameEngine/Source/Common/AreaPolygon.cpp	6	0x0030B85A	0x0030BBA5	G0030B831,O0030B9F3,O0030BAF8	O0030B395
+Code/GameEngine/Source/GameLogic/Map/RiverArea.cpp	2	0x0030BBA9	0x0030C882	G0030BBA5,O0030BBB4	
+Code/GameEngine/Source/GameLogic/Map/StandingWaveArea.cpp	1	0x0030CEED	0x0030D0EB	O0030CC3B	
+Code/GameEngine/Source/Common/MapObject.cpp	2	0x0030DE61	0x0030E26F	O0030D3D4	O0030D3D4
+Code/GameEngine/Source/Common/ParabolicEase.cpp	2	0x0030E51F	0x0030E67C	O0030E51F	O0030E51F
+Code/GameEngine/Source/GameClient/SmoothCameraHeightField.cpp	1	0x0030E961	0x0030EC75	G0030E67C	
+Code/GameEngine/Source/GameClient/CameraAnimation/AnimationPlaybackCameraController.cpp	1	0x0030F3BF	0x0030F404	O0030F2CB	
+Code/GameEngine/Source/Common/MessageStream.cpp	3	0x0030F4EA	0x0030F642	retained:O0030F4AF	O0030F463,retained:O0030F4AF
+Code/GameEngine/Source/Common/Dict.cpp	12	0x0031313B	0x003137EE	O0031313B	O0031313B
+Code/GameEngine/Source/GameClient/GUI/GameWindow.cpp	9	0x003143B9	0x003144FD	O0031396B	O0031396B
+Code/GameEngine/Source/GameClient/GUI/GameWindowGlobal.cpp	2	0x00314C3E	0x00314D11	retained:O00314C1D	O00314C1D,retained:O00314C1D
+Code/GameEngine/Source/GameClient/GUI/GameWindowManagerScript.cpp	15	0x00315994	0x003175D1	retained:O00315ACC	O00314EEE,retained:O00315ACC
+Code/GameEngine/Source/GameLogic/System/GlobalWeatherSystem.cpp	1	0x0031842A	0x003184B8	retained:O0031842A	O0031842A,retained:O0031842A
+Code/GameEngine/Source/GameLogic/System/LivingWorld/LivingWorldArmy.cpp	10	0x003192B9	0x0031A6DB	O00318B5C	O00318B5C
+Code/GameEngine/Source/GameClient/GUI/ControlBar/ControlBar.cpp	13	0x0031AD5A	0x0031ED00	O0031AA4B	O0031AA4B
+Code/GameEngine/Source/GameClient/GUI/ControlBar/ControlBarScheme.cpp	11	0x0031F799	0x00320607	retained:O0031ED2C	O0031ED2C,retained:O0031ED2C
+Code/GameEngine/Source/GameClient/GUI/Gadget/GadgetTextEntry.cpp	1	0x0032060D	0x00320626	G00320607	
+Code/GameEngine/Source/GameClient/GUI/WinInstanceData.cpp	2	0x00322352	0x00322414	O00322174	O00322174
+Code/GameEngine/Source/GameClient/GUI/Gadget/GadgetComboBox.cpp	5	0x00322699	0x00323578	O00322430	O00322430
+Code/GameEngine/Source/GameClient/GUI/Gadget/GadgetListBox.cpp	9	0x0032431F	0x00326F9B	O00323D86	O00323D86
+Code/GameEngine/Source/GameClient/GUI/Gadget/GadgetPushButton.cpp	3	0x00327C61	0x003288E9	O00327C39,G0032884A	O00327C39
+Code/GameEngine/Source/GameLogic/Map/OldPolygonTrigger.cpp	7	0x00328A8A	0x00329653	O00328A8A	
+Code/GameEngine/Source/GameLogic/Map/SidesList.cpp	28	0x003297FB	0x0032FEF5	O003297FB	O003297FB
+Code/GameEngine/Source/GameClient/CameraAnimation/CameraAnimationList.cpp	3	0x003306B0	0x003308EE	O0033066D,O003307F2	
+Code/GameEngine/Source/GameClient/RadiusDecal.cpp	3	0x0033121F	0x00331578	O00330CDD	O00330CDD
+Code/GameEngine/Source/GameLogic/ScriptEngine/LuaScriptEngine.cpp	34	0x00332B7A	0x00338317	retained:O00332D75	O00332B7A,retained:O00332D75
+Code/GameEngine/Source/Common/INI/inihelp.cpp	8	0x0033940F	0x0033A3EE	O003389DD	O003389DD
+Code/GameEngine/Source/Common/Thing/ThingTemplate.cpp	14	0x0033A920	0x0033E90B	O0033A50D	O0033A50D
+Code/GameEngine/Source/GameLogic/Object/Update/ProjectileStreamUpdate.cpp	1	0x0033EEE2	0x0033EF86	O0033EE25	O0033EE25
+Code/GameEngine/Source/GameLogic/AI/AIStates.cpp	32	0x0033FCE1	0x0048898C	O0033F35E,O00488515	O0033F35E
+Code/GameEngine/Source/GameLogic/System/AiOrdersManager.cpp	4	0x00355183	0x003558D6	O00354EF6,O003557B7	
+Code/GameEngine/Source/GameClient/GUI/LoadScreen.cpp	5	0x00355C77	0x00356E8E	G00355C39,retained:O00355DD4	O00355DC5,retained:O00355DD4
+Code/GameEngine/Source/GameLogic/ScriptEngine/ScriptEngineSupport.cpp	7	0x00356F6E	0x003588E7	O00356F6E	O00356F6E
+Code/GameEngine/Source/GameClient/MessageStream/HotKey.cpp	4	0x00359302	0x0035973D	O00358A53	O00358A53
+Code/GameEngine/Source/GameLogic/System/TerrainResourceManager.cpp	6	0x00359902	0x0035AEBB	O0035986C	O0035986C
+Code/GameEngine/Source/GameClient/Gui/ControlBar/CommandButton.cpp	4	0x0035AED4	0x0035B8AA	retained:O0035AED4	O0035AED4,retained:O0035AED4
+Code/GameEngine/Source/GameClient/GUI/Shell/Shell.cpp	12	0x0035BD8B	0x0035C6B4	O0035BD00	O0035BD00
+Code/GameEngine/Source/GameLogic/System/CrateSystem.cpp	1	0x0035CFEA	0x0035D097	O0035C972	O0035C972
+Code/GameEngine/Source/GameClient/Gui/Transitions/SoundFadeTransition.cpp	1	0x0035D14A	0x0035D1BD	O0035D097	O0035D097
+Code/GameEngine/Source/GameClient/Gui/Transitions/FreezePostLoadSoundsTransition.cpp	1	0x0035D3C7	0x0035D43E	O0035D32B	O0035D32B
+Code/GameEngine/Source/GameClient/Gui/Transitions/ReverseSoundTransition.cpp	1	0x0035D4E6	0x0035D512	retained:O0035D4DB	
+Code/GameEngine/Source/GameClient/Gui/Transitions/ScoreScaleUpTransition.cpp	1	0x0035D5C4	0x0035D62E	retained:O0035D4DB	
+Code/GameEngine/Source/GameClient/Gui/Transitions/ControlBarArrowTransition.cpp	1	0x0035D75D	0x0035D781	retained:O0035D4DB	
+Code/GameEngine/Source/GameClient/Gui/Transitions/MainMenuSmallScaleDownTransition.cpp	1	0x0035DA10	0x0035DA9F	retained:O0035D4DB	
+Code/GameEngine/Source/GameClient/Gui/Transitions/MainMenuMediumScaleUpTransition.cpp	1	0x0035DD08	0x0035DD9C	retained:O0035D4DB	
+Code/GameEngine/Source/GameClient/Gui/Transitions/MainMenuScaleUpTransition.cpp	1	0x0035E0F7	0x0035E185	retained:O0035D4DB	O0035D45A
+Code/GameEngine/Source/GameClient/Gui/Transitions/ButtonFlashTransition.cpp	1	0x0035E387	0x0035E5BB	retained:O0035D4DB	
+Code/GameEngine/Source/GameClient/Gui/Transitions/FlashTransition.cpp	1	0x0035EDE5	0x0035EE5E	retained:O0035D4DB	
+Code/GameEngine/Source/GameClient/Gui/Transitions/FullFadeTransition.cpp	1	0x0035F241	0x0035F2B3	retained:O0035D4DB	
+Code/GameEngine/Source/GameClient/Gui/Transitions/FadeTransition.cpp	1	0x0035F43D	0x0035F49E	retained:O0035D4DB	
+Code/GameEngine/Source/GameClient/Gui/Transitions/CountUpTransition.cpp	1	0x0035F896	0x0035F9E7	retained:O0035D4DB	
+Code/GameEngine/Source/GameClient/Gui/Transitions/TextOnFrameTransition.cpp	1	0x0035FACE	0x0035FB18	retained:O0035D4DB	
+Code/GameEngine/Source/GameClient/Gui/Transitions/TextTypeTransition.cpp	1	0x0035FE72	0x0035FF1D	retained:O0035D4DB	
+Code/GameEngine/Source/GameClient/Gui/Transitions/ScreenFadeTransition.cpp	1	0x0036044A	0x00360474	O003603D4	O0035FF76
+Code/GameEngine/Source/GameLogic/System/ObjectFilter.cpp	4	0x00360CED	0x003623E5	O00360C45	O00360C45
+Code/GameEngine/Source/GameClient/BuffManager.cpp	11	0x00362499	0x00362E16	O0036247C	O0036247C
+Code/GameEngine/Source/GameLogic/Object/Update/LaserUpdate.cpp	1	0x0036355C	0x00363853	retained:O00362EEE	O00362EEE,retained:O00362EEE
+Code/GameEngine/Source/GameLogic/Pathfinder/pathfinder_path.cpp	8	0x00363930	0x003664DD	O003638BA	O003638BA
+Code/GameEngine/Source/GameLogic/Pathfinder/pathfinder_layer.cpp	8	0x003665BB	0x00367369	O003638BA,O00366E2E	O00366E2E
+Code/GameEngine/Source/GameLogic/Object/Update/AIUpdate/GiantBirdAIUpdate.cpp	2	0x00368662	0x0036890E	retained:O00367564	O00367518,retained:O00367564
+Code/GameEngine/Source/GameLogic/AI/AIGroup.cpp	28	0x0036CBF9	0x00372CA8	O0036CBF9	O0036CBF9
+Code/GameEngine/Source/GameLogic/Object/Behavior/MineshaftPortalBehaviour.cpp	9	0x00373158	0x00373B54	O00372CEC	O00372CEC
+Code/GameEngine/Source/GameLogic/Object/Update/StealthUpdate.cpp	1	0x00374942	0x00374AE8	O00373CCA	O00373CCA
+Code/GameEngine/Source/GameLogic/Object/ObjectTypes.cpp	2	0x00376B1E	0x00376C50	O00376988	O00376988
+Code/GameEngine/Source/GameLogic/System/GameLogicDispatch.cpp	1	0x003775F7	0x00377613	O00376E92	O00376E92
+Code/GameEngine/Source/Common/Recorder.cpp	8	0x0037ADB6	0x0037D96B	O0037B326	O0037B326
+Code/GameEngine/Source/GameLogic/System/CarryoverUnit.cpp	4	0x0037DC52	0x0037E07C	G0037DC52,O0037DC62	O0037DC62
+Code/GameEngine/Source/Common/Rts/UnitRevivalTracker.cpp	14	0x0037E18A	0x0037F4C0	O0037E1FD	O0037E1FD
+Code/GameEngine/Source/GameLogic/System/ArmyPlacer.cpp	6	0x0037F4D0	0x0037FEA3	O0037F551	O0037F551
+Code/GameEngine/Source/Common/System/SciencePurchasePointTracker.cpp	1	0x0038037C	0x00380459	G00380200	
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptGuiFX.cpp	5	0x003807B7	0x00380C1E	O003806D4	O003806D4
+Code/GameEngine/Source/GameNetwork/ChatSystem.cpp	3	0x00381458	0x00381C4B	O003814F9	
+Code/GameEngine/Source/GameNetwork/GameSpy/PeerDefs.cpp	5	0x00382767	0x003858DF	O00381D9E	O00381D9E
+Code/GameEngine/Source/GameClient/LanguageFilter.cpp	1	0x00388102	0x00388261	O00387AC3	O00387AC3
+Code/GameEngine/Source/GameNetwork/GameSpy/Thread/PeerThread.cpp	21	0x003896BD	0x003900A1	O003888A8	O003888A8
+Code/GameEngine/Source/Common/System/BuildAssistant.cpp	6	0x00391B08	0x00394879	O0039161C	O0039161C
+Code/GameEngine/Source/GameLogic/System/CastleSystem.cpp	8	0x003956C3	0x0039973B	retained:O003956E8	O003955AF,retained:O003956E8
+Code/GameEngine/Source/GameLogic/Object/ExperienceTracker.cpp	1	0x0039AEBC	0x0039AF5A	retained:O0039ABFF	O0039ABFF,retained:O0039ABFF
+Code/GameEngine/Source/Common/RTS/ScoreKeeper.cpp	6	0x0039C09C	0x0039D40F	O0039B668	O0039B668
+Code/GameEngine/Source/Common/RTS/Team.cpp	26	0x0039D7CF	0x003A40F5	O0039D40F	O0039D40F
+Code/GameEngine/Source/GameClient/System/FXParticleSystem/fxpswindmodule.cpp	1	0x003A5572	0x003A5757	O003A5572	O003A5572
+Code/GameEngine/Source/GameClient/System/FXParticleSystem/fxpsstoragemodule.cpp	1	0x003B0578	0x003B07B8	O003AFDF1	O003AFDF1
+Code/GameEngine/Source/Common/RTS/Money.cpp	1	0x003B0CB3	0x003B0D7C	G003B0CB3	
+Code/GameEngine/Source/Common/UserPreferences.cpp	1	0x003B1C89	0x003B1CEE	O003B1A09	O00535781
+Code/GameEngine/Source/GameLogic/ScriptEngine/Scripts.cpp	33	0x003B23F7	0x003B8ACB	O003B23DE	O003B23DE
+Code/GameEngine/Source/GameLogic/System/LivingWorld/LivingWorldCampaignManager.cpp	5	0x003B8C06	0x003B8E89	O003B8B61	O003B8B61
+Code/GameEngine/Source/GameLogic/ScriptEngine/ScriptActions.cpp	56	0x003BB556	0x003CED5B	O003BA8AC	O003BA8AC
+Code/GameEngine/Source/GameLogic/ScriptEngine/ScriptConditions.cpp	19	0x003E3FFE	0x003EC5C0	O003E3C66	O003E3C66
+Code/GameEngine/Source/Common/crc.cpp	1	0x003EC8F7	0x003EC922	G003EC8F7	O006199B0
+Code/GameEngine/Source/GameLogic/Object/Update/ThreatFinderUpdate.cpp	5	0x003ECB52	0x003ED191	retained:O003ECCD0	O003ECA81
+Code/GameEngine/Source/GameLogic/LargeGroupAudio/LargeGroupAudioKeyList.cpp	3	0x003ED5A5	0x003EDBAE	O003ED391	
+Code/GameEngine/Source/GameLogic/LargeGroupAudio/LargeGroupAudioAudioMap.cpp	2	0x003EDDD4	0x003EE6F7	G003EDBAE,retained:O003EE576	O003EE1BE,retained:O003EE576
+Code/GameEngine/Source/GameClient/LivingWorld/LivingWorldRegionEffectsManager.cpp	3	0x003EE746	0x003EF13E	O003EE7E1	O003EE7E1
+Code/GameEngine/Source/GameLogic/System/LivingWorld/LivingWorldRegion.cpp	14	0x003EFD3D	0x003F3F03	retained:O003F08EE	O003EFCD1,retained:O003F08EE
+Code/GameEngine/Source/GameLogic/System/LivingWorld/LivingWorldBattle.cpp	12	0x003F3FFE	0x003F6EA1	O003F40EF	O003F40EF
+Code/GameEngine/Source/GameLogic/System/LivingWorld/AutoResolve/LivingWorldAutoResolveBattleBonus.cpp	3	0x003F777F	0x003F7BB4	O003F74F5,G003F7B59	O003F74F5
+Code/GameEngine/Source/GameLogic/System/LivingWorld/LivingWorldTutorial.cpp	7	0x003F83D9	0x003F9257	O003F83D9	O003F83D9
+Code/GameEngine/Source/GameClient/LivingWorld/LivingWorldEyeTower.cpp	1	0x003F92BB	0x003F92DA	O003F92BB	O003F92BB
+Code/GameEngine/Source/GameClient/LivingWorld/LivingWorldVisual.cpp	3	0x003FB602	0x003FC780	G003FB602,retained:O003FBF50	
+Code/GameEngine/Source/Common/GameEngineControl.cpp	2	0x003FE6E8	0x003FE881	O003FE60F	
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptPalantir.cpp	2	0x003FE954	0x003FEA42	O003FE954	O003FE954
+Code/GameEngine/Source/GameNetwork/GameInfo.cpp	14	0x003FF16F	0x0040203C	O003FF0B4	O003FF0B4
+Code/GameEngine/Source/GameLogic/System/AttributeModifier.cpp	3	0x004031DD	0x0040426D	retained:O00403A5B	O004030EF
+Code/GameEngine/Source/GameLogic/Object/VictorySystem.cpp	2	0x00404DE5	0x0040596C	retained:O00404DE5	O0040471B,retained:O00404DE5
+Code/GameEngine/Source/GameClient/GUI/GUICallbacks/ControlBarPopupDescription.cpp	2	0x00405B8D	0x00406B14	O00405976	O00405976
+Code/GameEngine/Source/GameClient/Gui/ControlBar/ArmySummaryHelpSource.cpp	1	0x00406BF3	0x00406CB7	O00406BB0	
+Code/GameEngine/Source/GameLogic/Object/CreateAHeroHero.cpp	20	0x00406EA7	0x00409C3D	retained:O00406DE3	O00406DE3,retained:O00406DE3
+Code/GameEngine/Source/GameClient/Gui/ControlBar/CommandSet.cpp	4	0x00409F83	0x0040A13F	retained:O00406DE3,O0040A092	O0040A092
+Code/GameEngine/Source/GameLogic/Object/CreateAHeroList.cpp	1	0x0040A424	0x0040A441	O0040A16E	
+Code/GameEngine/Source/GameLogic/System/AwardSystem.cpp	4	0x0040A7D5	0x0040BFAA	retained:O0040BF17	O0040A68F,retained:O0040BF17
+Code/GameEngine/Source/GameLogic/System/ArmySummaryEntry.cpp	5	0x0040C430	0x0040C804	O0040C39E	O0040C39E
+Code/GameEngine/Source/GameLogic/System/ArmySummary.cpp	19	0x0040CA61	0x0040FB15	O0040C94A	O0040C94A
+Code/GameEngine/Source/GameClient/Gui/AptComponents.cpp	5	0x004107CD	0x004121B2	O004102C8	O004102C8
+Code/GameEngine/Source/GameClient/Gui/AptUtils.cpp	6	0x0041273C	0x00412F14	O0041270D	O0041270D
+Code/GameEngine/Source/GameLogic/System/LivingWorld/AutoResolve/LivingWorldAutoResolveHandicaps.cpp	1	0x0041355D	0x004135B5	O0041330C	O0041330C
+Code/GameEngine/Source/GameLogic/System/LivingWorld/AutoResolve/LivingWorldAutoResolveSciencePurchasePointBonus.cpp	2	0x004135CD	0x00413BC5	retained:O004135CD	O004135CD,retained:O004135CD
+Code/GameEngine/Source/GameLogic/System/LivingWorld/AutoResolve/LivingWorldAutoResolveReinforcementSchedule.cpp	1	0x00413BC5	0x00413C02	G00413BC5	
+Code/GameEngine/Source/GameLogic/System/LivingWorld/AutoResolve/LivingWorldAutoResolveResourceBonus.cpp	2	0x00413DCC	0x00414307	retained:O00413DCC	O00413DCC,retained:O00413DCC
+Code/GameEngine/Source/GameClient/System/ScoredKillEvaAnnouncer.cpp	3	0x00414DAA	0x0041505A	O00414307	O00414307
+Code/GameEngine/Source/GameClient/CrowdResponseSystem.cpp	2	0x0041530B	0x00415C68	O004151C4	O004151C4
+Code/GameEngine/Source/GameNetwork/GameSpy/BuddyDefs.cpp	1	0x00416C69	0x004177B5	O00415EA3	O00415EA3
+Code/GameEngine/Source/GameLogic/System/LivingWorld/AutoResolve/LivingWorldAutoResolveBody.cpp	2	0x00418573	0x004185E4	G00418573	
+Code/GameEngine/Source/GameLogic/System/LivingWorld/AutoResolve/LivingWorldAutoResolveWeapon.cpp	2	0x0041951D	0x004195EC	O0041951D	O0041951D
+Code/GameEngine/Source/GameNetwork/GameSpy/Thread/GameResultsThread.cpp	1	0x0041A843	0x0041A96D	O00419CFB	O00419CFB
+Code/GameEngine/Source/Common/System/SaveGame/GameStateMap.cpp	4	0x0041AD08	0x0041B603	O0041AC6A	O0041AC6A
+Code/GameEngine/Source/Common/RTS/ActionManager.cpp	7	0x0041BB49	0x0041E3CC	retained:O0041B8B5	O0041B80F,retained:O0041B8B5
+Code/GameEngine/Source/GameLogic/SkirmishAI/AIBaseBuilder/AIBaseTemplate.cpp	5	0x0041E717	0x0041F25D	O0041E6BE	
+Code/GameEngine/Source/GameLogic/SkirmishAI/ArmyDefinitionManager.cpp	3	0x0041F2A8	0x0041F8F4	O0041F369	
+Code/GameEngine/Source/GameClient/System/MeshInstancingManager.cpp	1	0x0041FD3D	0x0041FDDE	O0041FD3D	O0041FD3D
+Code/GameEngine/Source/GameLogic/ScriptEngine/VictoryConditions.cpp	3	0x0041FFAD	0x004200FD	O0041FDF8	O0041FDF8
+Code/GameEngine/Source/GameLogic/System/DelayedExperienceLevelGrantSystem.cpp	1	0x00420F3F	0x00421084	O00420B2F	O00420B2F
+Code/GameEngine/Source/GameLogic/System/LightPointSystem.cpp	1	0x00421572	0x0042169B	O004210B0	O004210B0
+Code/GameEngine/Source/Common/System/FormationAssistant.cpp	3	0x00423A75	0x004256D5	O00421744	
+Code/GameEngine/Source/GameLogic/System/EmotionSystem.cpp	3	0x0042632F	0x00426612	G00426306,O0042643D	
+Code/GameEngine/Source/GameLogic/System/MissionObjectiveTracker.cpp	2	0x00426C6F	0x00426DD6	O0042666E	O0042666E
+Code/GameEngine/Source/GameLogic/System/LivingWorld/AutoResolve/LivingWorldAutoResolveArmor.cpp	1	0x00427392	0x004274AB	O00427157	O00427157
+Code/GameEngine/Source/GameLogic/System/CaveSystem.cpp	2	0x004275B6	0x00427810	retained:O004275B6	O0042755D,retained:O004275B6
+Code/GameEngine/Source/GameClient/MessageStream/CommandXlat.cpp	6	0x00429007	0x0042AF97	O00428DEA	O00428DEA
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUI.cpp	2	0x0042C145	0x0042C5BC	O0042C0DB,O0042C1BC	
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/CampaignInGameUI.cpp	1	0x0042C879	0x0042C8D1	O0042C1BC	
+Code/GameEngine/Source/GameClient/Gui/InGame/Strategic/StrategicHUD.cpp	20	0x0042D4A3	0x0042E71D	O0042C1BC	O0042C1BC
+Code/GameEngine/Source/GameClient/MessageStream/LookAtXlat.cpp	3	0x0042E75F	0x0042F213	O0042E75F	O0042E75F
+Code/GameEngine/Source/GameClient/MessageStream/GUICommandTranslator.cpp	2	0x004311A7	0x004312E5	O00431057	O00431057
+Code/GameEngine/Source/GameClient/MessageStream/FormationTranslator.cpp	6	0x004318A8	0x00431ED6	O004318D8	
+Code/GameEngine/Source/GameClient/MessageStream/AptTranslator.cpp	4	0x0043283C	0x00432A1F	O0043283C	
+Code/GameEngine/Source/GameClient/AnimationSoundModuleManager.cpp	3	0x00432F23	0x00432FEF	O00432FEF	
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptSaveLoad.cpp	14	0x00433D4D	0x00436701	O00433D4D	O00433D4D
+Code/GameEngine/Source/Common/StatsCollector.cpp	3	0x00437755	0x00437CFF	retained:O00437607	O00437607,retained:O00437607
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptMessageBox.cpp	5	0x00437E72	0x00438083	O00437E72,O00437F0A,G00437F61	O00437F0A
+Code/GameEngine/Source/GameLogic/System/InvisibilityManager.cpp	2	0x00439CF7	0x00439F3F	O00438144	O00438144
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptLoadScreen.cpp	6	0x0043A15D	0x0043B0B1	O0043A0B2	O0043A0B2
+Code/GameEngine/Source/GameLogic/System/DOTManager.cpp	2	0x0043B73D	0x0043B9E8	O0043B0B1	O0043B0B1
+Code/GameEngine/Source/Common/SkirmishPreferences.cpp	1	0x0043BC0A	0x0043BD36	O0043B9E8	
+Code/GameEngine/Source/GameClient/Gui/InGame/Tactical/SpellStore.cpp	15	0x0043C754	0x0043DA1B	O0043C6EA	O0043C6EA
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptMpGameSetup.cpp	31	0x0043DC93	0x0044400E	O0043DB6E	O0043DB6E
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptLanLobby.cpp	22	0x00444165	0x00446A67	O00444016	O00444016
+Code/GameEngine/Source/GameNetwork/GUIUtil.cpp	6	0x00446A95	0x004476E0	O00446A95,G004474C7	
+Code/GameEngine/Source/GameNetwork/LANGameInfo.cpp	9	0x00447773	0x00448D06	G00447773,O00447794,O004482DF,G004483BC,O00448423	O00447794
+Code/GameEngine/Source/GameNetwork/LANAPI.cpp	6	0x004497EC	0x0044B7A9	O00449522	O00449522
+Code/GameEngine/Source/GameNetwork/HeroTransfer.cpp	2	0x0044C2C6	0x0044C5C1	O0044C205	O0044C205
+Code/GameEngine/Source/Common/MpPreferences.cpp	2	0x0044D512	0x0044D836	G0044D330	
+Code/GameEngine/Source/GameLogic/Object/Update/UpdateModule.cpp	1	0x0044DF28	0x0044DF5B	O0044DF28	O0044DF28
+Code/GameEngine/Source/GameLogic/Object/Update/BloodthirstyUpdate.cpp	4	0x0044E1B9	0x0044E533	retained:O0044E12F	O0044E12F
+Code/GameEngine/Source/GameLogic/Object/Update/SpecialAbilityUpdate.cpp	2	0x0044EF2C	0x00451EAC	retained:O0044E85E	O0044E5E7,retained:O0044E85E
+Code/GameEngine/Source/GameLogic/Object/Update/AIUpdate/FoundationAIUpdate.cpp	1	0x00455241	0x0045527A	O00455070	O00455070
+Code/GameEngine/Source/GameLogic/Object/Behavior/BridgeBehavior.cpp	9	0x0045657F	0x00457FD7	retained:O00456556	O00456556,retained:O00456556
+Code/GameEngine/Source/GameLogic/Object/Behavior/BridgeScaffoldBehavior.cpp	1	0x00458422	0x00458638	retained:O00458279	O00458279,retained:O00458279
+Code/GameEngine/Source/GameLogic/Object/Behavior/BridgeTowerBehavior.cpp	2	0x00458841	0x00458A88	O004586C7	O004586C7
+Code/GameEngine/Source/GameLogic/Object/Behavior/AutoAbilityBehavior.cpp	1	0x0045A6D3	0x0045A6FE	retained:O0045A291	
+Code/GameEngine/Source/GameLogic/Object/Behavior/BezierProjectileBehavior.cpp	1	0x0045CA8E	0x0045CC71	O0045B4E2	O0045B4E2
+Code/GameEngine/Source/GameLogic/Object/Behavior/InstantDeathBehavior.cpp	3	0x0045CF9B	0x0045D271	O0045CF55,retained:O0045D3C5	O0045CF55
+Code/GameEngine/Source/GameLogic/Object/Behavior/SlowDeathBehavior.cpp	6	0x0045D97A	0x0045E88D	retained:O0045D3C5	O0045D1BD,retained:O0045D3C5
+Code/GameEngine/Source/GameLogic/Object/Behavior/StancesBehavior.cpp	2	0x0045EDD5	0x0045F21C	retained:O0045ED9D	
+Code/GameEngine/Source/GameLogic/Object/Behavior/SpawnBehavior.cpp	5	0x0045F8E0	0x0046070E	O0045F2F8	O0045F2F8
+Code/GameEngine/Source/GameLogic/Object/Behavior/DynamicPortalBehaviour.cpp	4	0x00460DF6	0x004617AD	O004609BC	O004609BC
+Code/GameEngine/Source/GameLogic/Object/Behavior/FakePathfindPortalBehaviour.cpp	1	0x004618AB	0x004618D4	retained:O004619A7	O0046183B
+Code/GameEngine/Source/GameLogic/Object/Behavior/GiantBirdSlowDeathBehavior.cpp	2	0x00461F12	0x00462151	O00461EA0	
+Code/GameEngine/Source/GameLogic/Object/Contain/OpenContain.cpp	7	0x00462F75	0x00466398	O004622FC	O004622FC
+Code/GameEngine/Source/GameLogic/Object/Contain/TransportContain.cpp	1	0x004670D6	0x004671AC	O00466D50	O00466D50
+Code/GameEngine/Source/GameLogic/Object/Contain/HordeContain/HordeContain.cpp	22	0x0046936B	0x004758D6	O00468CB6	O00468CB6
+Code/GameEngine/Source/GameLogic/Object/Contain/GarrisonContain.cpp	9	0x00477DA1	0x00479ADA	O00477DA1	O00477DA1
+Code/GameEngine/Source/GameLogic/Object/Contain/HordeContain/HordeGarrisonContain.cpp	1	0x00479E62	0x00479F29	retained:O00479BCA	O00479ADA,retained:O00479BCA
+Code/GameEngine/Source/GameLogic/Object/Contain/HordeContain/AODHordeContain.cpp	1	0x0047B690	0x0047B985	O0047A413	O0047A413
+Code/GameEngine/Source/GameLogic/Object/Contain/SiegeEngineContain.cpp	3	0x0047BBA7	0x0047C21D	O0047B993,G0047BD4C,O0047BEF8	O0047CF67
+Code/GameEngine/Source/GameLogic/Object/Contain/HordeContain/HordeSiegeEngineContain.cpp	4	0x0047CB89	0x0047DA08	O0047CB89,O0047CD98,O0047CF67,O0047D53A	O0047CD98
+Code/GameEngine/Source/GameLogic/Object/Behavior/ShareExperienceBehavior.cpp	1	0x0047FFFE	0x00480093	O0047FFFE	
+Code/GameEngine/Source/GameLogic/Object/Contain/HordeContain/SlaughterHordeContain.cpp	1	0x004808E8	0x00480DF4	O0048029A	O0048029A
+Code/GameEngine/Source/GameLogic/Object/Contain/HordeContain/ProductionQueueHordeContain.cpp	2	0x004813B3	0x0048175B	O00481230	O00481230
+Code/GameEngine/Source/GameLogic/Object/Behavior/PropagandaTowerBehavior.cpp	2	0x00481842	0x00481F82	retained:O0048182C	O0048180C,retained:O0048182C
+Code/GameEngine/Source/GameLogic/Object/Behavior/TerrainResourceBehavior.cpp	1	0x004822A5	0x00482551	O00481F82	
+Code/GameEngine/Source/GameLogic/Object/Behavior/FireWeaponWhenDamagedBehavior.cpp	1	0x00482B24	0x00482BB9	O00482551	O00482551
+Code/GameEngine/Source/GameLogic/Object/Behavior/PoisonedBehavior.cpp	1	0x00483133	0x004831CB	O00482ED9	O00482ED9
+Code/GameEngine/Source/GameLogic/Object/Behavior/RebuildHoleBehavior.cpp	2	0x0048337A	0x0048353E	retained:O004831CB	O004831CB,retained:O004831CB
+Code/GameEngine/Source/GameLogic/Object/Behavior/ClearanceTestingSlowDeathBehavior.cpp	1	0x00483DA4	0x00483DF8	retained:O00483C63	
+Code/GameEngine/Source/GameLogic/Object/Behavior/ReplenishUnitsBehavior.cpp	1	0x0048438A	0x00484598	O00484161	O00484161
+Code/GameEngine/Source/GameLogic/Object/Die/CreateObjectDie.cpp	2	0x004859A2	0x00485C86	retained:O00485956	O0048593D,retained:O00485956
+Code/GameEngine/Source/GameLogic/Object/Die/CrushDie.cpp	1	0x00486327	0x004864AA	O00486136	O00486136
+Code/GameEngine/Source/GameLogic/Object/Die/UpgradeDie.cpp	1	0x00486C00	0x00486C76	retained:O00486B6F	O00486B56,retained:O00486B6F
+Code/GameEngine/Source/GameLogic/Object/Update/BoneFXUpdate.cpp	2	0x00487634	0x00487DD2	O0048707A	O0048707A
+Code/GameEngine/Source/GameLogic/Object/Update/ProductionExitUpdate/DefaultProductionExitUpdate.cpp	1	0x00488099	0x00488268	retained:O00487F5A	O00487F3A,retained:O00487F5A
+Code/GameEngine/Source/GameLogic/Object/Update/AIUpdate/DozerAIUpdate.cpp	15	0x00488B54	0x0048AF0B	O00488515	O00488515
+Code/GameEngine/Source/GameLogic/Object/Update/DynamicShroudClearingRangeUpdate.cpp	1	0x0048B067	0x0048B164	retained:O0048B03E	O0048B03E,retained:O0048B03E
+Code/GameEngine/Source/GameLogic/Object/Update/FlammableUpdate.cpp	2	0x0048C50D	0x0048C64F	O0048C50D	O0048C50D
+Code/GameEngine/Source/GameLogic/Object/Update/AIUpdate/DeployStyleAIUpdate.cpp	1	0x0048E90B	0x0048E983	O0048E634	O0048E634
+Code/GameEngine/Source/GameLogic/Object/Update/PickupStuffUpdate.cpp	2	0x00492089	0x0049212B	retained:O00491DEC	O00491DD3,retained:O00491DEC
+Code/GameEngine/Source/GameLogic/Object/SpecialPower/WeaponFireSpecialAbilityUpdate.cpp	1	0x004925E5	0x00492685	O0049256B	O0049256B
+Code/GameEngine/Source/GameLogic/Object/SpecialPower/SpecialPowerModule.cpp	2	0x0049369D	0x0049490F	O00492FC2	O00492FC2
+Code/GameEngine/Source/GameLogic/Object/Update/DemoTrapUpdate.cpp	1	0x004959FF	0x00495A2B	O00495916	O00495916
+Code/GameEngine/Source/GameLogic/Object/Update/AutoPickUpUpdate.cpp	1	0x00495E01	0x00496292	O00495DD4	O00495C48,retained:O00495C68
+Code/GameEngine/Source/GameLogic/Object/Update/BannerCarrierUpdate.cpp	1	0x00497524	0x004976AE	O004969E7	
+Code/GameEngine/Source/GameLogic/Object/Update/BattlePlanUpdate.cpp	2	0x0049797F	0x00497AE8	O004976DB	O004976DB
+Code/GameEngine/Source/GameLogic/Object/Behavior/GateOpenAndCloseBehavior.cpp	10	0x00498798	0x00499475	O00498707	O00498707
+Code/GameEngine/Source/GameLogic/Object/Update/AIUpdate/HordeAIUpdate.cpp	6	0x0049A6DC	0x0049AC5F	retained:O0049A67C	O0049A64B
+Code/GameEngine/Source/GameLogic/Object/SpecialPower/GiveUpgradeUpdate.cpp	2	0x0049C592	0x0049C8E9	O0049C3F6	O0049C3F6
+Code/GameEngine/Source/GameLogic/Object/Update/ProductionUpdate.cpp	5	0x0049CD4F	0x0049FDC2	O0049CB72	O0049CB72
+Code/GameEngine/Source/GameLogic/Object/Update/ProductionExitUpdate/QueueProductionExitUpdate.cpp	2	0x004A0547	0x004A0C0E	O0049FFF7	O0049FFF7
+Code/GameEngine/Source/GameLogic/Object/Update/DockUpdate/SupplyCenterDockUpdate.cpp	1	0x004A0EAD	0x004A10D5	O004A0DAC	O004A0DAC
+Code/GameEngine/Source/GameLogic/Object/Update/BroadcastStealthUpdate.cpp	1	0x004A35C9	0x004A3752	O004A34C0	
+Code/GameEngine/Source/GameLogic/Object/Update/InvisibilityUpdate.cpp	1	0x004A3A20	0x004A3B35	O004A3871	
+Code/GameEngine/Source/GameLogic/Object/Update/ProductionExitUpdate/SpawnPointProductionExitUpdate.cpp	2	0x004A3CEA	0x004A3F04	O004A3B35	O004A3B35
+Code/GameEngine/Source/GameLogic/Object/Update/HijackerUpdate.cpp	1	0x004A40DB	0x004A4214	O004A3F81	O004A3F81
+Code/GameEngine/Source/GameLogic/Object/Update/StructureCollapseUpdate.cpp	1	0x004A43E9	0x004A44B1	retained:O004A4234	O004A4214,retained:O004A4234
+Code/GameEngine/Source/GameLogic/Object/Update/RubbleRiseUpdate.cpp	1	0x004A4E1E	0x004A4EE9	retained:O004A4C39	O004A4C19,retained:O004A4C39
+Code/GameEngine/Source/GameLogic/Object/Update/StructureToppleUpdate.cpp	1	0x004A584B	0x004A58BD	O004A54A8	O004A54A8
+Code/GameEngine/Source/GameLogic/Object/Update/ProductionExitUpdate/SupplyCenterProductionExitUpdate.cpp	1	0x004A6702	0x004A6933	retained:O004A655D	O004A653D,retained:O004A655D
+Code/GameEngine/Source/GameLogic/Object/Update/AIUpdate/SupplyTruckAIUpdate.cpp	1	0x004A7275	0x004A732B	O004A6933	O004A6933
+Code/GameEngine/Source/GameLogic/Object/Update/ToppleUpdate.cpp	1	0x004A878F	0x004A8D06	O004A8091	O004A8091
+Code/GameEngine/Source/GameLogic/Object/Update/AIUpdate/WorkerAIUpdate.cpp	8	0x004A97EE	0x004AB09D	O004A9617	O004A9617
+Code/GameEngine/Source/GameLogic/Object/Update/WallUpgradeUpdate.cpp	1	0x004AB415	0x004AB4AB	O004AB415	
+Code/GameEngine/Source/GameLogic/Object/Update/LargeGroupAudioUpdate.cpp	4	0x004AB8DC	0x004ABE53	retained:O004AB897	O004AB7C8
+Code/GameEngine/Source/GameLogic/Object/Update/RainOfFireUpdate.cpp	1	0x004AC0A8	0x004AC12F	G004AC03D	O004AC24D,retained:O004AC2A8
+Code/GameEngine/Source/GameLogic/Object/Update/DestroyEnvironmentUpdate.cpp	1	0x004AC63A	0x004AC680	G004AC5F5	
+Code/GameEngine/Source/GameLogic/Object/Update/PartTheHeavensUpdate.cpp	1	0x004AC998	0x004AC9DE	retained:O004AC93C	
+Code/GameEngine/Source/GameLogic/Object/SpecialPower/ToggleMountedSpecialAbilityUpdate.cpp	1	0x004ADD8D	0x004ADF0B	retained:O004AD9DA	O004AD9B0
+Code/GameEngine/Source/GameLogic/Object/Update/DetachableRiderUpdate.cpp	1	0x004AE988	0x004AE9FA	retained:O004AE988	O004AE78E,retained:O004AE988
+Code/GameEngine/Source/GameLogic/Object/Update/RespawnUpdate.cpp	8	0x004AEFAD	0x004AFB01	O004AEF46	O004AEF46
+Code/GameEngine/Source/GameLogic/Object/Update/AIGateUpdate.cpp	4	0x004B0942	0x004B0CD4	retained:O004B0876	O004B0802
+Code/GameEngine/Source/GameLogic/Object/Update/EmotionTrackerUpdate.cpp	8	0x004B0D28	0x004B21B9	O004B0D28	O004B0D28
+Code/GameEngine/Source/GameLogic/Object/AISpecialPower/AISpecialPowerUpdate.cpp	2	0x004B303F	0x004B3352	O004B2E79	O004B2E79
+Code/GameEngine/Source/GameLogic/Object/Upgrade/SubObjectsUpgrade.cpp	1	0x004B4F91	0x004B5020	O004B4CDF	O004B4CDF
+Code/GameEngine/Source/GameLogic/Object/Upgrade/WeaponBonusUpgrade.cpp	1	0x004B5680	0x004B568B	O004B55C8	O004B55C8
+Code/GameEngine/Source/GameLogic/Object/Upgrade/CastleUpgrade.cpp	1	0x004B698A	0x004B6A3C	O004B68B6	
+Code/GameEngine/Source/GameLogic/Object/Upgrade/GeometryUpgrade.cpp	1	0x004B6C8A	0x004B6EE2	O004B6AB9	O004B6AB9
+Code/GameEngine/Source/GameLogic/Object/Create/GrantUpgradeCreate.cpp	1	0x004B9093	0x004B90E1	O004B8F62	O004B8F62
+Code/GameEngine/Source/GameLogic/Object/Damage/TransitionDamageFX.cpp	1	0x004B9C4D	0x004B9D86	O004B98C6	O004B98C6
+Code/GameEngine/Source/GameLogic/Object/Damage/CallHelpOnDamage.cpp	1	0x004BB547	0x004BB68E	G004BB547	
+Code/GameEngine/Source/GameLogic/Object/Collide/FireWeaponCollide.cpp	1	0x004BB85C	0x004BB8BA	O004BB6FC	O004BB6FC
+Code/GameEngine/Source/GameLogic/Object/Collide/CrateCollide/SalvageCrateCollide.cpp	1	0x004BD442	0x004BD5ED	O004BD1D7	O004BD1D7
+Code/GameEngine/Source/GameLogic/Object/Body/InactiveBody.cpp	1	0x004BD92C	0x004BD97A	O004BD78F	O004BD78F
+Code/GameEngine/Source/GameLogic/Object/Body/ActiveBody.cpp	4	0x004BDAA9	0x004BF40F	O004BDAA9,O004BDB85	O004BDB85
+Code/GameEngine/Source/GameLogic/Object/Body/ImmortalBody.cpp	1	0x004C0918	0x004C0951	O004C086E	O004C086E
+Code/GameEngine/Source/GameLogic/Object/Body/SymbioticStructureBody.cpp	1	0x004C1170	0x004C121B	O004C0A4C	O004C0A4C
+Code/GameEngine/Source/GameLogic/Object/Body/RespawnBody.cpp	1	0x004C1395	0x004C14DF	G004C1395	
+Code/GameEngine/Source/GameLogic/Object/Body/DelayedDeathBody.cpp	1	0x004C167E	0x004C17CC	O004C15F1	
+Code/GameEngine/Source/GameLogic/Object/SpecialPower/OCLSpecialPower.cpp	1	0x004C3365	0x004C3780	retained:O004C30D8	O004C30BC,retained:O004C30D8
+Code/GameEngine/Source/GameLogic/Object/SpecialPower/ElvenWoodSpecialPower.cpp	1	0x004C397F	0x004C3A9F	O004C3ACC	O004C3ACC
+Code/GameEngine/Source/GameLogic/Object/SpecialPower/TaintSpecialPower.cpp	1	0x004C4940	0x004C49AE	O004C4940	O004C4940
+Code/GameEngine/Source/GameLogic/Object/SpecialPower/GrabPassengerSpecialPower.cpp	1	0x004C504E	0x004C51A0	O004C504E	O004C504E
+Code/GameEngine/Source/GameLogic/Object/SpecialPower/SiegeDeploySpecialPower.cpp	2	0x004C5E41	0x004C6133	O004C5736	O004C5736
+Code/GameEngine/Source/GameLogic/Object/SpecialPower/StopSpecialPower.cpp	1	0x004C683C	0x004C68AB	O004C679A	
+Code/GameEngine/Source/GameLogic/Object/SpecialPower/PlayerUpgradeSpecialPower.cpp	1	0x004C7CAD	0x004C7D68	G004C7CAD	
+Code/GameEngine/Source/GameLogic/Object/SpecialPower/SplitHordeSpecialPower.cpp	1	0x004C861E	0x004C8699	G004C861E	
+Code/GameEngine/Source/GameLogic/Object/Update/CritterEmitter.cpp	1	0x004C8E83	0x004C8EFF	O004C8E83	O004C8E83
+Code/GameEngine/Source/GameClient/Drawable/Update/AnimatedParticleSysBoneClientUpdate.cpp	1	0x004C9053	0x004C908B	O004C8FE8	O004C8FE8
+Code/GameEngine/Source/GameClient/Drawable/Update/BeaconClientUpdate.cpp	1	0x004C9674	0x004C97D7	O004C9598	O004C9598
+Code/GameEngine/Source/GameClient/Drawable/Update/EvaAnnounceClientCreate.cpp	1	0x004C9A82	0x004C9B44	O004C9A06	
+Code/GameEngine/Source/GameClient/Drawable/Update/RadarMarkerClientUpdate.cpp	1	0x004C9CF7	0x004C9D77	O004C9B8F	
+Code/GameEngine/Source/GameClient/Drawable/Behavior/AnimationSoundClientBehavior.cpp	2	0x004CA05A	0x004CA653	O004C9DC9	
+Code/GameEngine/Source/GameClient/Drawable/Behavior/TerrainResourceClientBehavior.cpp	3	0x004CC5AA	0x004CC63A	G004CC583,O004CC5FA	
+Code/GameEngine/Source/GameLogic/Object/Update/TemporarilyDefectUpdate.cpp	1	0x004CC795	0x004CC829	G004CC795	
+Code/GameEngine/Source/GameLogic/Object/SpecialPower/DominateEnemySpecialPower.cpp	1	0x004CCBDF	0x004CCD34	O004CC9B9	O004CC9B9
+Code/GameEngine/Source/GameLogic/Object/SpecialPower/GiveOrRestoreUpgradeSpecialPower.cpp	1	0x004CD1B9	0x004CD2CC	O004CD11B	
+Code/GameEngine/Source/GameLogic/Object/SpecialPower/ActivateModuleSpecialPower.cpp	2	0x004CDDBA	0x004CDF2B	retained:O004CDD33	O004CDD33,retained:O004CDD33
+Code/GameEngine/Source/GameLogic/Object/Update/NotifyTargetsOfImminentProbableCrushingMux.cpp	1	0x004CE700	0x004CEA8E	O004CE700	O004CE700
+Code/GameEngine/Source/GameLogic/Object/Update/HordeNotifyTargetsOfImminentProbableCrushingUpdate.cpp	1	0x004CED4B	0x004CEE09	O004CEAB7	
+Code/GameEngine/Source/GameLogic/Object/Update/NotifyTargetsOfImminentProbableCrushingUpdate.cpp	1	0x004CEE1A	0x004CEE39	O004CEAB7	
+Code/GameEngine/Source/GameNetwork/ConnectionManager.cpp	23	0x004CF1AD	0x004D374C	retained:O004CF032	O004CF032,retained:O004CF032
+Code/GameEngine/Source/GameNetwork/DisconnectManager.cpp	7	0x004D3D5C	0x004D46FC	O004D3822	O004D3822
+Code/GameEngine/Source/GameNetwork/Transport.cpp	8	0x004D4BA7	0x004D5534	O004D4A59	O004D4A59
+Code/GameEngine/Source/GameNetwork/NetCommandMsg.cpp	4	0x004D55BC	0x004D6A81	O004D5593	O004D5593
+Code/GameEngine/Source/GameLogic/AI/Squad.cpp	1	0x004D6EC4	0x004D6F86	O004D6C48	O004D6C48
+Code/GameEngine/Source/Common/StateMachine.cpp	10	0x004D7127	0x004D7B70	O004D7127,O004D7744	O004D7127,O00672340
+Code/GameEngine/Source/GameLogic/AI/TurretAI.cpp	2	0x004D8DEA	0x004D92E9	O004D7B70	O004D7B70
+Code/GameEngine/Source/GameClient/Drawable/PickAndPlayUnitVoiceResponse.cpp	5	0x004D93F7	0x004DBED3	O004D94B3	O004D94B3
+Code/GameEngine/Source/GameLogic/System/EmotionNugget.cpp	3	0x004DC702	0x004DD206	O004DC625	O004DC625
+Code/GameEngine/Source/GameLogic/Pathfinder/PathfinderPosGoalManager.cpp	5	0x004DD8FA	0x004DE4E2	O004DD619	O004DD619
+Code/GameEngine/Source/GameLogic/Object/FiringTracker.cpp	1	0x004DEBC1	0x004DEC88	O004DEA0C	O004DEA0C
+Code/GameEngine/Source/Common/RTS/Energy.cpp	3	0x004DF161	0x004DF25B	O004DF161	O004DF161
+Code/GameEngine/Source/GameLogic/Object/Helper/ObjectGuardingHelper.cpp	1	0x004DF4D5	0x004DF52E	O004DF2E2	O004DF2E2
+Code/GameEngine/Source/GameLogic/SkirmishAI/AIStatCollector/AIStatCollector.cpp	4	0x004DF98B	0x004E04D9	O004DF983	
+Code/GameEngine/Source/GameLogic/System/LivingWorld/LivingWorldBuilding.cpp	4	0x004E063F	0x004E12BC	O004E06A7	O004E06A7
+Code/GameEngine/Source/GameLogic/System/LivingWorld/LivingWorldCampaignObjects.cpp	7	0x004E23E2	0x004E3B78	O004E12D7	O004E12D7
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptObjectivesMenu.cpp	10	0x004E4038	0x004E4DFF	O004E4038	O004E4038
+Code/GameEngine/Source/GameClient/GUI/IngameNoticeDisplay.cpp	2	0x004E5DB2	0x004E61C8	O004E56B7	
+Code/GameEngine/Source/GameClient/Gui/PlaceTerrainResourceClaimantFeedback.cpp	4	0x004E6328	0x004E6745	O004E6273	O004E6273
+Code/GameEngine/Source/GameClient/Gui/InGame/InGameNotificationBoxMovieClip.cpp	11	0x004E67A3	0x004E725F	O004E67A3	O004E67A3
+Code/GameEngine/Source/GameClient/Gui/ControlBar/UnitHelpSource.cpp	1	0x004E73B9	0x004E74A0	O004E72C0	
+Code/GameEngine/Source/GameClient/Gui/TerrainResourceClaimFeedback.cpp	2	0x004E7A85	0x004E7D16	O004E7A85,O004E7B13	
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptInGameChat.cpp	4	0x004E8258	0x004E8D3E	O004E81FF	O004E81FF
+Code/GameEngine/Source/GameLogic/SkirmishAI/GameTeams.cpp	5	0x004E93E8	0x004E98AC	O004E8FF6	O004E8FF6
+Code/GameEngine/Source/GameLogic/SkirmishAI/AIWallBuilder/AIWallBuilder.cpp	5	0x004E98DE	0x004E9FB2	O004E98B4	O004E98B4
+Code/GameEngine/Source/GameLogic/SkirmishAI/AIEconomyBuilder/AIEconomyBuilder.cpp	7	0x004EA046	0x004EAAF3	O004EA046	
+Code/GameEngine/Source/GameLogic/SkirmishAI/AIWallBuilder/AIWall.cpp	8	0x004EAF18	0x004EBF4B	O004EA046	O004EA046
+Code/GameEngine/Source/GameLogic/SkirmishAI/AIBuilder.cpp	9	0x004EC088	0x004ECD9F	O004EA046,G004EC83F,O004EC869,O004ECA01	O004ECA01
+Code/GameEngine/Source/GameLogic/SkirmishAI/AITacticalAI/AITacticsGenerator/AITactic.cpp	17	0x004ECF41	0x004EDFD6	O004ECDA7	O004ECDA7
+Code/GameEngine/Source/GameLogic/System/LivingWorld/LivingWorldScoreKeeper.cpp	7	0x004EE057	0x004EF2FA	O004EE072	O004EE072
+Code/GameEngine/Source/GameLogic/AI/AIPlayer.cpp	5	0x004F09CF	0x004F48D8	O004EFFC9	O004EFFC9
+Code/GameEngine/Source/Common/RTS/ProductionPrerequisite.cpp	3	0x004F4B6D	0x004F4DC0	O004F4B6D	O004F4B6D
+Code/GameEngine/Source/Common/RTS/TunnelTracker.cpp	4	0x004F54BF	0x004F5918	O004F5385	O004F5385
+Code/GameEngine/Source/GameLogic/System/LivingWorld/AutoResolve/LivingWorldAutoResolveBattle.cpp	7	0x004F6234	0x004FA5B8	O004F62DE	O004F62DE
+Code/GameEngine/Source/GameLogic/System/LivingWorld/BuildingNuggets/LivingWorldBuildingNuggetSpawnArmy.cpp	3	0x004FA5F8	0x004FABE2	O004FA5B8	O004FA5B8
+Code/GameEngine/Source/GameLogic/System/LivingWorld/LivingWorldAISupport/LivingWorldAI.cpp	2	0x004FB600	0x004FBB25	O004FB27E	O004FB27E
+Code/GameEngine/Source/GameLogic/System/LivingWorld/LivingWorldRegionAwardDispute.cpp	1	0x004FBED6	0x004FBF8E	O004FBE7A	
+Code/GameEngine/Source/GameLogic/System/LivingWorld/LivingWorldBuildPlot.cpp	6	0x004FC185	0x004FC8B3	O004FC185	O004FC185
+Code/GameEngine/Source/GameLogic/System/LivingWorld/LivingWorldScenario.cpp	5	0x004FC8D6	0x004FD4AE	O004FC8B3	O004FC8B3
+Code/GameEngine/Source/GameNetwork/GameSpy/StagingRoomGameInfo.cpp	5	0x004FDBF5	0x004FF207	O004FDA17	O004FDA17
+Code/GameEngine/Source/GameLogic/System/LivingWorld/LivingWorldAISupport/LivingWorldAIInformation.cpp	5	0x004FF5B7	0x00503D15	O004FF515,O00500500	O004FF515
+Code/GameEngine/Source/Common/ControlPoint.cpp	1	0x005045E0	0x00504682	O00503D4E	
+Code/GameEngine/Source/Common/FCurve.cpp	2	0x00504AB4	0x00504D57	O00504682	
+Code/GameEngine/Source/GameLogic/SkirmishAI/AITacticalAI/AITargetChooser/AITargetChooser.cpp	5	0x0050535A	0x005058F7	O005052AE	O005052AE
+Code/GameEngine/Source/GameLogic/SkirmishAI/AITacticalAI/AITacticsGenerator/AITacticsGenerator.cpp	5	0x00505924	0x00506A0C	O00505924	O00505924
+Code/GameEngine/Source/GameLogic/SkirmishAI/AITacticalAI/AITacticalNavy/AITacticalNavy.cpp	1	0x00506A52	0x00506AFA	O00506A0C	
+Code/GameEngine/Source/GameLogic/SkirmishAI/AIBaseBuilder/AIBaseBuilder.cpp	4	0x00506BDC	0x00507548	O00506BDC	
+Code/GameEngine/Source/GameLogic/Object/WeaponEffects/DamageNugget.cpp	1	0x00508120	0x005084FC	O00507C0F	
+Code/GameEngine/Source/GameLogic/Object/WeaponEffects/ProjectileNugget.cpp	3	0x00509720	0x00509A3C	O005096FF	O005096FF
+Code/GameEngine/Source/GameLogic/Object/WeaponEffects/FireLogicNugget.cpp	2	0x0050BDD5	0x0050BF8F	O0050BDD5	
+Code/GameEngine/Source/GameNetwork/IPEnumeration.cpp	1	0x0050C02E	0x0050C1FD	O0050BFC4	O0050BFC4
+Code/GameEngine/Source/Common/Thing/ThingFactoryIniStatsHelper.cpp	1	0x0050C62D	0x0050C688	O0050C2BF	O0050C2BF
+Code/GameEngine/Source/GameClient/GUI/GUICallbacks/Menus/MapSelectMenu.cpp	3	0x0050D099	0x0050DBAA	O0050CEDE	O0050CEDE
+Code/GameEngine/Source/GameClient/GUI/ControlBar/ControlBarObserver.cpp	1	0x0050E08E	0x0050E3E5	O0050DE39	O0050DE39
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptPlayerTribute.cpp	28	0x0050E7EB	0x005114B7	O0050E7EB	O0050E7EB
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptMessenger.cpp	8	0x005114C6	0x0051265C	G005114B7,O00511540	O00511540
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptCampaignReview.cpp	5	0x00512838	0x00512C82	O005127F3	O005127F3
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptDisconnectScreen.cpp	3	0x00512D55	0x00513813	O00512CDF	O00512CDF
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptCreateAHero.cpp	4	0x005139B0	0x00513D55	O00513838	O00513838
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptMainMenu.cpp	5	0x00514D05	0x00516D03	O0051483C	O0051483C
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptOnlineShell.cpp	6	0x00517027	0x0051805B	O00516EA7	O00516EA7
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptOptions.cpp	7	0x005185D8	0x0051AEE3	O00518277	O00518277
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptQuitMenu.cpp	4	0x0051AF46	0x0051BED7	O0051AEEF	O0051AEEF
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptScoreScreen.cpp	11	0x0051BFF4	0x0051E2B7	O0051BF2D	O0051BF2D
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptTimeLine.cpp	11	0x0051E511	0x005210EC	O0051E2FB	O0051E2FB
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptCampaignMenu.cpp	4	0x0052112F	0x00521623	O0052112F	O0052112F
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptSkirmish.cpp	13	0x00521720	0x00523149	O00521623	O00521623
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptStrategicPlayerStatus.cpp	4	0x00523438	0x00523D54	O0052340D	O0052340D
+Code/GameEngine/Source/GameClient/Gui/MovieWindowPlayback.cpp	3	0x00524973	0x00524E95	O00524973,O00524CC6	
+Code/GameEngine/Source/GameClient/Gui/InGame/Tactical/InGameHeroSelectInterface.cpp	12	0x00525040	0x00527378	O00525162	O00525162
+Code/GameEngine/Source/GameClient/Gui/InGame/InGameHelpBoxMovieClip.cpp	2	0x00527890	0x00527AEB	O005277BA	O005277BA
+Code/GameEngine/Source/GameClient/Gui/InGame/Tactical/InGamePlanningModeInterface.cpp	4	0x00527D8F	0x00527F65	O00527D7E	
+Code/GameEngine/Source/GameClient/Gui/InGame/Tactical/AptInGameSideCommandBar.cpp	8	0x00528240	0x005288B8	O00528240	
+Code/GameEngine/Source/GameClient/Gui/InGame/Tactical/PalantirCommandInterface.cpp	10	0x00528C0C	0x00529DA9	O00528B37	O00528B37
+Code/GameEngine/Source/GameClient/Gui/InGame/Tactical/AptInGameSpellBookInterface.cpp	8	0x0052A321	0x0052AD30	O0052A34D	O0052A34D
+Code/GameEngine/Source/Common/System/xfer_MD5crc.cpp	2	0x0052B4FF	0x0052B56C	G0052B23D	
+Code/GameEngine/Source/GameLogic/System/LivingWorld/BuildingNuggets/LivingWorldBuildingNuggetTemplate.cpp	1	0x0052B634	0x0052B668	O0052B685	
+Code/GameEngine/Source/GameLogic/System/LivingWorld/LivingWorldCampaign.cpp	4	0x0052BAC1	0x0052D3F1	O0052BAC1	O0052BAC1
+Code/GameEngine/Source/GameLogic/Pathfinder/pathfinder_cell.cpp	12	0x0052D84C	0x0052DED3	O0052D84C	O0052D84C
+Code/GameEngine/Source/GameLogic/Pathfinder/pathfinder_classify.cpp	1	0x0052F63F	0x00530212	O0052E0CE	O0052E0CE
+Code/GameEngine/Source/GameLogic/Pathfinder/pathfinder_zonemanager.cpp	12	0x0053123A	0x0053442A	O00531132	O00531132
+Code/GameEngine/Source/GameLogic/Pathfinder/pathfinder_hierarchicalpath.cpp	1	0x0053446D	0x005344C0	O005344C8	
+Code/GameEngine/Source/Common/INI/INIMapCache.cpp	3	0x00534B6B	0x00535087	O00534B28	O00534B28
+Code/GameEngine/Source/GameLogic/Map/WaterArea.cpp	1	0x00537FCC	0x0053805D	O00537E7C	
+Code/GameEngine/Source/Common/QuadStrip2D.cpp	1	0x00538A0B	0x00538AB0	G00538A0B	
+Code/GameEngine/Source/GameClient/GUI/WindowLayout.cpp	2	0x00538B07	0x00538B95	O00538B07	O00538B07
+Code/GameEngine/Source/GameLogic/System/LivingWorld/LivingWorldArmyMoveQueue.cpp	1	0x00538E43	0x00538ED1	O00538DEA	
+Code/GameEngine/Source/GameClient/LivingWorld/LivingWorldArmyLine.cpp	1	0x005390AE	0x00539141	G00538ED1	
+Code/GameEngine/Source/GameClient/Gui/InGame/InGameSimpleHelp.cpp	1	0x0053973F	0x005397D3	O005394F0	
+Code/GameEngine/Source/GameClient/GUI/ControlBar/ControlBarCommandProcessing.cpp	1	0x00539A65	0x0053B0F3	O00539997	O00539997
+Code/GameEngine/Source/GameClient/GUI/AnimateWindowManager.cpp	4	0x0053B387	0x0053B8DE	O0053B25C	O0053B25C
+Code/GameEngine/Source/GameClient/GUI/ControlBar/ControlBarCommand.cpp	3	0x0053B98C	0x0053DA53	O0053B946	O0053B946
+Code/GameEngine/Source/GameClient/Gui/SelectGameWindowHotKeyAction.cpp	1	0x0053DA75	0x0053DAD0	O0053DA53	
+Code/GameEngine/Source/GameClient/GUI/ControlBar/ControlBarMultiSelect.cpp	2	0x0053DD53	0x0053E17E	O0053DB02	O0053DB02
+Code/GameEngine/Source/GameClient/GUI/ControlBar/ControlBarOCLTimer.cpp	2	0x0053E17E	0x0053E34A	O0053E17E	O0053E17E
+Code/GameEngine/Source/GameClient/GUI/ControlBar/ControlBarUnderConstruction.cpp	2	0x0053E3E6	0x0053E6E1	O0053E3E6	O0053E3E6
+Code/GameEngine/Source/GameClient/GUI/ControlBar/ControlBarStructureInventory.cpp	4	0x0053E6E6	0x0053EBF3	O0053E6E6	O0053E6E6
+Code/GameEngine/Source/GameClient/Gui/ControlBar/RadialWindowController.cpp	3	0x0053EC7D	0x0053ED05	O0053EC42	O0053EC42
+Code/GameEngine/Source/GameClient/GUI/WindowVideoManager.cpp	1	0x0053F53C	0x0053F63D	retained:O0053F06C	O0053F06C,retained:O0053F06C
+Code/GameEngine/Source/GameLogic/ScriptEngine/speedyxml.cpp	1	0x00542459	0x005424C4	O00542425	
+Code/GameEngine/Source/GameLogic/AI/AIGuard.cpp	1	0x005433FA	0x0054379B	O00542C19	O00542C19
+Code/GameEngine/Source/GameLogic/Ai/AIHarvest.cpp	1	0x00544E3B	0x00544E76	retained:O00544C24	O00544C03,retained:O00544C24
+Code/GameEngine/Source/GameLogic/Ai/GroupOrders/MoveToGroupOrder.cpp	1	0x00547368	0x005473F7	O00547188	O00547188
+Code/GameEngine/Source/GameLogic/Ai/GroupOrders/MoveToFormationGroupOrder.cpp	1	0x00547BCF	0x00547C9A	O00547AAE	O00547AAE
+Code/GameEngine/Source/GameLogic/System/ObjectOrderQueue.cpp	5	0x00548183	0x00548700	G005480E8	
+Code/GameEngine/Source/GameNetwork/GameSpyOverlay.cpp	2	0x00548B08	0x00548B3C	O00548B70	
+Code/GameEngine/Source/GameLogic/Ai/AIGroupFormations.cpp	4	0x00548FD4	0x00549C6D	O00548FAC	
+Code/GameEngine/Source/GameLogic/Object/SimpleObjectIterator.cpp	1	0x0054BBB5	0x0054BBDA	O00549CD4	O00549CD4
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptStrategicMessageBox.cpp	3	0x0054C742	0x0054C7FE	O0054C742,O0054C770	
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptMessageBoxMovieClip.cpp	5	0x0054C898	0x0054D12A	O0054C898	O0054C898
+Code/GameEngine/Source/GameNetwork/GameSpy/Thread/PingThread.cpp	1	0x005501F4	0x00550384	O0054F93F	O0054F93F
+Code/GameEngine/Source/GameNetwork/GameSpy/Thread/BuddyThread.cpp	2	0x00551BF4	0x00552BD8	O005505E3	O005505E3
+Code/GameEngine/Source/GameNetwork/GameSpy/Thread/PersistentStorageThread.cpp	12	0x00552CDE	0x005596EA	O00552C5F	O00552C5F
+Code/GameEngine/Source/GameNetwork/RankPointValue.cpp	3	0x00559AF9	0x00559CE5	G00559A11,retained:O00559B64	O00559B4B,retained:O00559B64
+Code/GameEngine/Source/Common/Rts/MpGameRules.cpp	2	0x00559FAC	0x0055A087	O0055A04C	O0055A04C
+Code/GameEngine/Source/Common/Rts/ScoredKillTracker.cpp	5	0x0055A93C	0x0055AB41	O0055A914	
+Code/GameEngine/Source/GameLogic/SkirmishAI/AIBuildable.cpp	6	0x0055AD91	0x0055B156	O0055AE75,O0055AFBF	O0055AE75
+Code/GameEngine/Source/GameClient/System/FXParticleSystem/fxpsgpudrawmodule.cpp	1	0x005639A4	0x00563CAF	G005625C5	
+Code/GameEngine/Source/GameLogic/System/LivingWorld/LivingWorldCampaignAct.cpp	2	0x00564C08	0x00565106	O00564B41	
+Code/GameEngine/Source/GameLogic/ScriptEngine/ScriptHelpers.cpp	1	0x00566E6C	0x00566EDD	G00566D83	
+Code/GameEngine/Source/Common/PartitionSolver.cpp	1	0x005675B3	0x005676F4	retained:O005675B3	O00566EDD,retained:O005675B3
+Code/GameEngine/Source/GameClient/Gui/InGame/Tactical/InGameToggleStanceCommandButton.cpp	13	0x00567700	0x0056850D	O0056773E	O0056773E
+Code/GameEngine/Source/GameLogic/LargeGroupAudio/LargeGroupAudioSoundKeyPair.cpp	8	0x005686C1	0x00569BBC	O005687FF	
+Code/GameEngine/Source/GameClient/LivingWorld/LivingWorldIconSubObjectTemplate.cpp	1	0x0056B7A0	0x0056B7DE	G0056B767	
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUICreateHelpFor.cpp	1	0x0056BC3D	0x0056BCE5	G0056BABF	
+Code/GameEngine/Source/GameClient/Gui/InGame/Tactical/InGameCommandButtonHelp.cpp	5	0x0056C716	0x0056D3E3	O0056C716	
+Code/GameEngine/Source/GameClient/Gui/AptMovieGameWindow.cpp	2	0x0056D6CE	0x0056D915	O0056D653	O0056D653
+Code/GameEngine/Source/GameClient/Gui/AptLivingWorldWindow.cpp	2	0x0056DA0F	0x0056DB90	O0056D983	
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptOnlineLogin.cpp	4	0x0056E79E	0x00571657	O0056DD64	O0056DD64
+Code/GameEngine/Source/GameLogic/SkirmishAI/AITacticalAI/AITargetChooser/AITargetHeuristics/AITargetHeuristicEnemyDozer.cpp	1	0x00572D2A	0x00572DD4	O00572C95	
+Code/GameEngine/Source/GameLogic/SkirmishAI/AITacticalAI/AITargetChooser/AITargetHeuristics/AITargetHeuristicTechBuilding.cpp	1	0x00572EFF	0x005730FF	G00572E0F	
+Code/GameEngine/Source/GameLogic/SkirmishAI/AITacticalAI/AITargetChooser/AITargetHeuristics/AITargetHeuristicExpansionBase.cpp	2	0x00573122	0x005734D7	O00573117	O00573117
+Code/GameEngine/Source/GameLogic/SkirmishAI/AITacticalAI/AITargetChooser/AITargetHeuristics/AITargetHeuristicEnemyStructure.cpp	1	0x005735C6	0x0057377E	O00573512	
+Code/GameEngine/Source/GameLogic/SkirmishAI/AIBuildableStructure.cpp	2	0x00573C7C	0x00573DCD	O00573A35	
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUIWaitMessage.cpp	1	0x00574192	0x00574251	G00574192	
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUICommonBehavior.cpp	10	0x00574383	0x00574E4E	O00574365	O005742A1
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUIPlanningPhaseBehavior.cpp	1	0x00575C15	0x00575C5D	O005754AB	
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUIResolveBattlesBehavior.cpp	10	0x0057667D	0x00576ED9	O005765D1,O00576AF3	
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUIPlanRetreatsPhaseBehavior.cpp	4	0x0057708F	0x00577634	O00576F48	
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/CampaignInGameUIResolveBattlesBehavior.cpp	1	0x005777A0	0x00577838	G005777A0	
+Code/GameEngine/Source/GameClient/Gui/InGame/AptRadialMenu.cpp	8	0x005778E3	0x00578513	O005778B6	
+Code/GameEngine/Source/GameClient/Gui/InGame/Strategic/StrategicHUDPalantir.cpp	9	0x0057864E	0x00578C0E	O00578526	O00578526
+Code/GameEngine/Source/GameClient/Gui/InGame/Strategic/StrategicHUDEndTurnButtonImpl.cpp	3	0x00579435	0x005794DD	O00579435	O00579435
+Code/GameEngine/Source/GameClient/Gui/InGame/Strategic/StrategicHUDStatsDisplayImpl.cpp	9	0x00579674	0x00579B81	O0057965D	O0057965D
+Code/GameEngine/Source/GameClient/Gui/InGame/Strategic/StrategicHUDChecklistUIImpl.cpp	27	0x0057A3B2	0x0057B93E	O0057A260	O0057A260
+Code/GameEngine/Source/GameClient/Gui/InGame/Strategic/StrategicHUDSelectionDetailsUIImpl.cpp	6	0x0057B9F1	0x0057BCD7	O0057B93E	O0057B93E
+Code/GameEngine/Source/GameClient/Gui/InGame/Strategic/StrategicHUDNewTurnIndicatorMovieClip.cpp	1	0x0057C094	0x0057C152	O0057C042	
+Code/GameEngine/Source/GameClient/Gui/InGame/AptLoadMovieFrame.cpp	2	0x0057C236	0x0057C394	O0057C236	O0057C236
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptMapPreview.cpp	20	0x0057C525	0x0057E3DB	O0057C549	O0057C549
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptMpGameRules.cpp	6	0x0057E55A	0x0057F0AA	O0057E55A	O0057E55A
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptMpClans.cpp	4	0x0057F5ED	0x0057FA1C	O0057F41A	O0057F41A
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptMpChat.cpp	2	0x0057FDEF	0x00580154	O0057FDBF	O0057FDBF
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptGameSorter.cpp	1	0x005803C0	0x0058062B	O005801C0	
+Code/GameEngine/Source/GameNetwork/LANAPIhandlers.cpp	3	0x00582287	0x00582FC1	O005815AB,G00582EB0	O005815AB
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptFileTransferPopup.cpp	2	0x00583034	0x00583202	O00582FC1	O00582FC1
+Code/GameEngine/Source/GameLogic/Object/Contain/HordeContain/HordeMeleeHoldGround.cpp	3	0x00583726	0x00583794	O00583726	O00583726
+Code/GameEngine/Source/GameLogic/Object/Contain/HordeContain/HordeMeleeSwarm.cpp	8	0x00583BE6	0x005849EF	O00583A4F	O00583A4F
+Code/GameEngine/Source/GameLogic/Object/Contain/HordeContain/HordeMeleeFormation.cpp	9	0x00584F03	0x00586A2C	O00584C69	O00584C69
+Code/GameEngine/Source/GameLogic/Object/Contain/HordeContain/HordeMeleeAmoeba.cpp	4	0x00587253	0x005880B8	O00587204	O00587204
+Code/GameEngine/Source/GameLogic/Object/SpecialPower/SpecialPowerUpdateModule.cpp	1	0x0058943A	0x00589560	O00589297	O00589297
+Code/GameEngine/Source/GameLogic/Object/Update/DockUpdate/DockUpdate.cpp	1	0x0058977F	0x005897FB	O0058964F	O0058964F
+Code/GameEngine/Source/GameLogic/SkirmishAI/AISpecialPowers/AISpecialPowerInstanceType.cpp	1	0x0058A5C7	0x0058A617	G0058A5C7	
+Code/GameEngine/Source/GameLogic/SkirmishAI/AISpecialPowers/AISPecialPower.cpp	1	0x0058AD81	0x0058AD94	G0058AD81	O0058ADD0
+Code/GameEngine/Source/GameLogic/SkirmishAI/AIDifficulty.cpp	2	0x0058AEBC	0x0058B03E	O0058AEBC	O0058AEBC
+Code/GameEngine/Source/GameNetwork/NetCommandList.cpp	1	0x0058B2C6	0x0058B4E2	O0058B06A	O0058B06A
+Code/GameEngine/Source/GameNetwork/FrameDataManager.cpp	2	0x0058B6AB	0x0058B74B	O0058B567	O0058B567
+Code/GameEngine/Source/GameNetwork/NetCommandWrapperList.cpp	1	0x0058C047	0x0058C0AE	retained:O0058BFA8	O0058BFA8,retained:O0058BFA8
+Code/GameEngine/Source/GameNetwork/NetPacket.cpp	6	0x00591EA6	0x0059460D	O0058C356	O0058C356
+Code/GameEngine/Source/GameNetwork/udp.cpp	3	0x005949AB	0x00594C7F	O005948F5	O005948F5
+Code/GameEngine/Source/GameNetwork/FirewallHelper.cpp	5	0x00594F19	0x00595C04	O00594CDD	O00594CDD
+Code/GameEngine/Source/GameLogic/SkirmishAI/AIStatCollector/AIUnitStats.cpp	3	0x0059614B	0x00596366	G00596095,O00596225,G005962F7	
+Code/GameEngine/Source/GameLogic/SkirmishAI/AIStatCollector/AIEconomyStats.cpp	2	0x00596394	0x005963F0	O00596389	
+Code/GameEngine/Source/GameLogic/SkirmishAI/AIStatCollector/AIStructureStats.cpp	2	0x00596548	0x0059667D	G00596446	
+Code/GameEngine/Source/GameClient/GUI/FadeInTextRender.cpp	2	0x005967B3	0x00596AE9	O0059668D	
+Code/GameEngine/Source/GameLogic/SkirmishAI/AIEconomyBuilder/AIMoneyLender.cpp	1	0x00596B10	0x00596BA2	O00596B05	
+Code/GameEngine/Source/GameLogic/SkirmishAI/AIWallBuilder/AIBuildableWallSegment.cpp	3	0x00596C6B	0x00596EEF	O00596C6B	
+Code/GameEngine/Source/GameLogic/SkirmishAI/AIEconomyBuilder/AIFarm.cpp	2	0x00596F23	0x005970C9	O00596F18	
+Code/GameEngine/Source/GameLogic/SkirmishAI/AIUpgrade/AIUpgrade.cpp	4	0x0059738A	0x005975C0	O005973D8	O005973D8
+Code/GameEngine/Source/GameLogic/SkirmishAI/AIUpgrade/AIUpgradeScienceBuilder/AIUpgradeScienceBuilder.cpp	4	0x0059771B	0x00597E30	O0059764A	O0059764A
+Code/GameEngine/Source/GameLogic/SkirmishAI/AIUnitBuilder/AIUnitBuilder.cpp	8	0x00598207	0x00598C7C	O00598016	O00598016
+Code/GameEngine/Source/GameLogic/SkirmishAI/AIUpgrade/AIUnitUpgrader/AIUnitUpgrader.cpp	5	0x00598F24	0x005993B1	G00598F24,O00598FB7	O00598FB7
+Code/GameEngine/Source/GameLogic/SkirmishAI/AIDozerManager.cpp	4	0x00599564	0x00599EDC	O00599435	
+Code/GameEngine/Source/GameLogic/SkirmishAI/AITeamBuilder/AITeamBuilder.cpp	12	0x00599F74	0x0059ADB9	O00599FAA	O00599FAA
+Code/GameEngine/Source/GameLogic/System/LivingWorld/AutoResolve/LivingWorldAutoResolveUnit.cpp	1	0x0059B1EC	0x0059B2EC	O0059AFFB	
+Code/GameEngine/Source/GameLogic/System/LivingWorld/LivingWorldAISupport/LivingWorldAIArmyMover.cpp	1	0x0059C15B	0x0059C631	O0059BD58	O0059BD58
+Code/GameEngine/Source/GameLogic/System/LivingWorld/LivingWorldScenarioOwnershipSet.cpp	3	0x0059E2AB	0x0059E81F	G0059E2AB,O0059E574	
+Code/GameEngine/Source/GameLogic/System/LivingWorld/LivingWorldScenarioStartingRestriction.cpp	1	0x0059E8A1	0x0059E920	O0059E861	O0059E861
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptOnlineCustomMatch.cpp	30	0x0059EB6F	0x005A51B9	O0059EC72	O0059EC72
+Code/GameEngine/Source/GameNetwork/NAT.cpp	17	0x005A688C	0x005A8F57	O005A6732	O005A6732
+Code/GameEngine/Source/GameLogic/SkirmishAI/AITacticalAI/AITargetChooser/AIEnemyManager.cpp	2	0x005A91BE	0x005A990B	O005A9146	O005A9146
+Code/GameEngine/Source/GameLogic/SkirmishAI/AITacticalAI/AITacticsGenerator/OffensiveTactics/AIBasePenetrationTroopsTactic.cpp	3	0x005A9916	0x005A9A57	O005A990B	O005A990B
+Code/GameEngine/Source/GameLogic/SkirmishAI/AITacticalAI/AITacticsGenerator/OffensiveTactics/AISiegeGatesTactic.cpp	1	0x005A9AD8	0x005A9B20	O005A9ACD	O005A9ACD
+Code/GameEngine/Source/GameLogic/SkirmishAI/AITacticalAI/AITacticsGenerator/OffensiveTactics/AISimpleSiegeTactic.cpp	3	0x005A9CBE	0x005AA046	O005A9CB3	O005A9CB3
+Code/GameEngine/Source/GameLogic/SkirmishAI/AITacticalAI/AITacticsGenerator/OffensiveTactics/AIFlankAttackTactic.cpp	4	0x005AA0D8	0x005AA60F	O005AA05A	O005AA05A
+Code/GameEngine/Source/GameLogic/SkirmishAI/AITacticalAI/AITacticsGenerator/OffensiveTactics/AISimpleAttackTactic.cpp	1	0x005AA652	0x005AA663	O005AA647	
+Code/GameEngine/Source/GameLogic/SkirmishAI/AITacticalAI/AITacticsGenerator/DefensiveTactics/AISimpleDefenseTactic.cpp	1	0x005AA740	0x005AA7C3	O005AA735	
+Code/GameEngine/Source/GameLogic/SkirmishAI/AITacticalAI/AITacticsGenerator/ExpansionTactics/AISimpleExpansionTactic.cpp	4	0x005AA86B	0x005AAB91	O005AA860	O005AA860
+Code/GameEngine/Source/GameLogic/SkirmishAI/AITacticalAI/AITacticsGenerator/TargetlessTactics/AIRoamingDefenseTactic.cpp	4	0x005AAC35	0x005AB125	O005AAB91	O005AAB91
+Code/GameEngine/Source/GameLogic/SkirmishAI/AITacticalAI/AITacticsGenerator/TargetlessTactics/AIStartWoTRBattleTactic.cpp	2	0x005AB130	0x005AB309	O005AB125	O005AB125
+Code/GameEngine/Source/GameLogic/SkirmishAI/AITacticalAI/AITacticsGenerator/TargetlessTactics/AIReturnTheRingTactic.cpp	8	0x005AB314	0x005AB7BA	O005AB309	O005AB309
+Code/GameEngine/Source/GameLogic/SkirmishAI/AITacticalAI/AITacticsGenerator/TargetlessTactics/AIStructureCreepTactic.cpp	5	0x005AB9EE	0x005AC0B5	O005AB7E5	O005AB7E5
+Code/GameEngine/Source/GameLogic/SkirmishAI/AITacticalAI/AITacticsGenerator/TargetlessTactics/AIRingHeroTactic.cpp	7	0x005AC866	0x005ACCE4	O005AC866	O005AC866
+Code/GameEngine/Source/GameLogic/SkirmishAI/AITacticalAI/AITacticsGenerator/TargetlessTactics/AIFarmKillSquad.cpp	7	0x005ACCEF	0x005AD6C3	O005ACCE4	O005ACCE4
+Code/GameEngine/Source/GameLogic/SkirmishAI/AITacticalAI/AITacticalNavy/AINavyUnitBattleShip.cpp	2	0x005AD6F5	0x005AD929	O005AD6F5	O005AD6F5
+Code/GameEngine/Source/GameLogic/SkirmishAI/AIBaseBuilder/AIBase.cpp	4	0x005ADAB2	0x005AE30A	O005AD964	O005AD964
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptMessengerLan.cpp	2	0x005AE31F	0x005AE5E8	O005AE30A	
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptMessengerOnline.cpp	10	0x005AE66B	0x005AF9C7	O005AE5EE	O005AE5EE
+Code/GameEngine/Source/GameClient/Gui/ChatWindowsInGame.cpp	1	0x005AFA3C	0x005AFC21	O005AFA03	O005AFA03
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptMyHero.cpp	9	0x005B0357	0x005B21DA	O005B0357	O005B0357
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptCreateAHeroPowers.cpp	10	0x005B2794	0x005B486D	O005B271E	O005B271E
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptCreateAHeroAppearance.cpp	3	0x005B488F	0x005B4F6F	O005B488F	O005B488F
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptCreateAHeroClass.cpp	4	0x005B5485	0x005B5AAF	O005B5418	O005B5418
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptCreateAHeroManager.cpp	6	0x005B5B39	0x005B6A05	O005B5AC3	O005B5AC3
+Code/GameEngine/Source/GameClient/Credits.cpp	1	0x005B7E02	0x005B7F59	O005B72A5	O005B72A5
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptOnlineStats.cpp	1	0x005B8F04	0x005B8F69	O005B7FA4	O005B7FA4
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptOnlineHome.cpp	4	0x005B906C	0x005BA02B	O005B906C	O005B906C
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptOnlineQuickMatch.cpp	4	0x005BA593	0x005BB3A1	O005BA31F	O005BA31F
+Code/GameEngine/Source/GameNetwork/GameSpy/MainMenuUtils.cpp	6	0x005BC887	0x005BD5D2	O005BC495	O005BC495
+Code/GameEngine/Source/GameNetwork/GameSpy/PersistentStorageDefs.cpp	1	0x005BDAC1	0x005BE199	O005BD910	O005BD910
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptTimeLineStats.cpp	4	0x005BE2D2	0x005BF177	O005BE20B	
+Code/GameEngine/Source/Common/StatsReporter.cpp	2	0x005BFD35	0x005C1860	G005BFD35	
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptSkirmishStats.cpp	1	0x005C1A8D	0x005C1A9E	O005C1A8D	
+Code/GameEngine/Source/GameClient/Gui/InGame/Tactical/ObjectRank.cpp	2	0x005C3000	0x005C31D5	G005C3000	
+Code/GameEngine/Source/GameClient/Gui/InGame/AptMovieClipFrame.cpp	2	0x005C3209	0x005C33D2	O005C3209	O005C3209
+Code/GameEngine/Source/GameClient/Gui/InGame/Tactical/ParasiticInGameCommandButton.cpp	4	0x005C33DD	0x005C392A	O005C33D2	
+Code/GameEngine/Source/GameClient/Gui/InGame/InGameCommandButtonToggleFlash.cpp	1	0x005C394D	0x005C3975	G005C394D	
+Code/GameEngine/Source/GameClient/Gui/InGame/InGameCommandSubMenu.cpp	4	0x005C3ACD	0x005C3EE0	O005C3975	
+Code/GameEngine/Source/GameLogic/System/LivingWorld/BuildingNuggets/LivingWorldBuildingNuggetIncreaseCommandPoints.cpp	2	0x005C436E	0x005C43C9	O005C4352	
+Code/GameEngine/Source/GameLogic/System/LivingWorld/BuildingNuggets/LivingWorldBuildingNuggetUpgradeTroops.cpp	2	0x005C47C4	0x005C47EA	O005C47A8	
+Code/GameEngine/Source/GameClient/GUI/ProcessAnimateWindow.cpp	24	0x005C50A8	0x005C6599	O005C5069	O005C5069
+Code/GameEngine/Source/GameClient/Gui/RadialMenuLayoutController.cpp	1	0x005C6F9D	0x005C702D	G005C6F9D	O005C6599
+Code/GameEngine/Source/GameClient/CameraAnimation/CameraAnimationFrameData.cpp	4	0x005C702D	0x005C71AD	G005C6F9D	
+Code/GameEngine/Source/GameClient/Gui/InGame/Tactical/InGameCommandButtonMovieClip.cpp	7	0x005C78D0	0x005C7C5D	O005C78C9	
+Code/GameEngine/Source/GameLogic/LargeGroupAudio/LargeGroupAudioGridCell.cpp	7	0x005C879E	0x005C8E0A	O005C815B	
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUIGetDisplayName.cpp	2	0x005C94C8	0x005C95EC	G005C94C8	
+Code/GameEngine/Source/GameClient/Gui/MovieGameWindow.cpp	1	0x005C97BE	0x005C9823	O005C962C	
+Code/GameEngine/Source/Common/GameSpyLoginPreferences.cpp	2	0x005CADD3	0x005CAEA3	O005C9DA8	
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUIRegionDisplay.cpp	2	0x005CB2D2	0x005CB723	G005CB29A,O005CB337	O005CB288
+Code/GameEngine/Source/GameClient/LivingWorld/LivingWorldThingPicker.cpp	1	0x005CBB4A	0x005CBC95	O005CBB0A	
+Code/GameEngine/Source/GameClient/UserInputTranslator.cpp	1	0x005CBC95	0x005CC1A0	O005CBC95	
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUIPauseMenuOpener.cpp	1	0x005CC2C5	0x005CC2DC	O005CC24C	
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUIRegionDetailsPanel.cpp	1	0x005CC81F	0x005CC90C	O005CC4B3	
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUIChecklist.cpp	6	0x005CC99A	0x005CD0D7	G005CC99A,G005CC9A9,O005CCBD0	
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUIPlayerStatusDisplayer.cpp	1	0x005CD6EC	0x005CD708	O005CD649	
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUIManualPhaseEnder.cpp	3	0x005CD8A5	0x005CD9AE	O005CD841	
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUIPlanningPhaseGarrisonSelection.cpp	1	0x005CD9F2	0x005CD9FF	O005CD9C0	
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUIPlanningPhaseHeroArmySelection.cpp	1	0x005CDD25	0x005CDD32	O005CDCEE	
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUIPlanningPhaseBuildingSelection.cpp	3	0x005CE0DF	0x005CE7A3	O005CE0B8	
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUIPlanningPhaseRegionSelection.cpp	1	0x005CE9CA	0x005CE9E9	O005CE912	
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUIBattleResolver.cpp	17	0x005CF9C9	0x005D0F95	retained:O005CF9B2	O005CF937,retained:O005CF9B2
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUITacticalBattleResolver.cpp	3	0x005D1129	0x005D124D	O005D1064	
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUIRegionAwardDialog.cpp	4	0x005D13E2	0x005D1846	O005D1335	O005D1335
+Code/GameEngine/Source/GameClient/Gui/InGame/Strategic/StrategicHUDChecklistUI.cpp	1	0x005D1A87	0x005D1ADE	G005D1A87	
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUIResolveRegionOwnershipChecklistItem.cpp	1	0x005D1B01	0x005D1B85	G005D1A87	
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUIHeroArmySelectionHandler.cpp	1	0x005D2006	0x005D2015	G005D2006	
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUIGetSelectionPortrait.cpp	3	0x005D232D	0x005D23FE	G005D2006	
+Code/GameEngine/Source/GameClient/Gui/InGame/Strategic/StrategicHUDCommandUIImpl.cpp	8	0x005D2405	0x005D2BD4	O005D2405	O005D2405
+Code/GameEngine/Source/GameClient/Gui/InGame/Strategic/StrategicHUDRegionStatsTrayMovieClip.cpp	2	0x005D2FD0	0x005D3272	O005D2EF1	O005D2EF1
+Code/GameEngine/Source/GameClient/Gui/InGame/Strategic/StrategicHUDRegionUIMovieClip.cpp	2	0x005D366A	0x005D3846	G005D366A	
+Code/GameEngine/Source/GameClient/Gui/InGame/Strategic/StrategicHUDSelectionUIImpl.cpp	6	0x005D38C8	0x005D3D97	O005D388B	O005D388B
+Code/GameEngine/Source/GameClient/Gui/InGame/Strategic/StrategicHUDChecklistUIItemMovieClip.cpp	5	0x005D4118	0x005D4867	O005D3FBD	O005D3FBD
+Code/GameEngine/Source/GameClient/Gui/AptScrollBar.cpp	5	0x005D4949	0x005D4BAE	O005D4867	
+Code/GameEngine/Source/GameClient/Gui/InGame/Strategic/StrategicHUDSelectionDetailsPanelFrame.cpp	1	0x005D5001	0x005D508E	O005D4E8B	
+Code/GameEngine/Source/GameClient/Gui/ChatWindowsLan.cpp	2	0x005D56D0	0x005D57D3	O005D50D8	
+Code/GameEngine/Source/GameClient/Gui/ChatWindowsOnline.cpp	3	0x005D58E6	0x005D6FCC	O005D583C	O005D583C
+Code/GameEngine/Source/GameLogic/SkirmishAI/AISpecialPowers/AISpellBookPowers/AISpellBookStructureBaseKill.cpp	1	0x005D7558	0x005D75BE	O005D7558	
+Code/GameEngine/Source/GameLogic/SkirmishAI/AISpecialPowers/AISpellBookPowers/AISpellBookTreeKiller.cpp	1	0x005D7766	0x005D7843	O005D7706	
+Code/GameEngine/Source/GameLogic/SkirmishAI/AISpecialPowers/AISpellBookPowers/AISpellBookBuffEconomyBuilding.cpp	1	0x005D796F	0x005D7A09	G005D796F	
+Code/GameEngine/Source/GameLogic/SkirmishAI/AISpecialPowers/AISpellBookPowers/AISpellBookRebuild.cpp	1	0x005D7A42	0x005D7AB3	G005D796F	
+Code/GameEngine/Source/GameLogic/SkirmishAI/AISpecialPowers/AISpellBookPowers/AISpellBookBuffTerrain.cpp	1	0x005D7AEC	0x005D7B2C	G005D796F	
+Code/GameEngine/Source/GameLogic/SkirmishAI/AISpecialPowers/AISpellBookPowers/AISpellBookEnshroudingMist.cpp	1	0x005D7B65	0x005D7C05	G005D796F	
+Code/GameEngine/Source/GameLogic/SkirmishAI/AISpecialPowers/AISpellBookPowers/AISpellBookStructureBreaker.cpp	1	0x005D7D93	0x005D7E02	G005D796F	
+Code/GameEngine/Source/GameLogic/SkirmishAI/AISpecialPowers/AISpellBookPowers/AISpellBookShroudReveal.cpp	1	0x005D7FA6	0x005D816B	O005D7FA6	O005D7FA6
+Code/GameEngine/Source/GameLogic/SkirmishAI/AISpecialPowers/AISpellBookPowers/AISpellBookHeal.cpp	1	0x005D81A4	0x005D8211	G005D81A4	
+Code/GameEngine/Source/GameLogic/SkirmishAI/AISpecialPowers/AISpellBookPowers/AISpellBookAssistBattle.cpp	2	0x005D839B	0x005D84F6	O005D839B	O005D839B
+Code/GameEngine/Source/GameLogic/SkirmishAI/AISpecialPowers/AISpecialPowerInstances/AISpecialPowerToggleMounted.cpp	1	0x005D9BCC	0x005D9C5A	G005D9BCC	
+Code/GameEngine/Source/GameLogic/SkirmishAI/AISpecialPowers/AISpecialPowerInstances/AISpecialPowerEnemyTypeKiller.cpp	1	0x005D9E12	0x005D9F5E	G005D9D81	
+Code/GameEngine/Source/GameLogic/SkirmishAI/AISpecialPowers/AISpecialPowerInstances/AISpecialPowerElendil.cpp	1	0x005D9F97	0x005DA0D0	G005D9D81	
+Code/GameEngine/Source/GameLogic/SkirmishAI/AISpecialPowers/AISpecialPowerInstances/AISpecialPowerSelfBuff.cpp	1	0x005DA37A	0x005DA4C8	G005D9D81	
+Code/GameEngine/Source/GameLogic/SkirmishAI/AIUpgrade/AIUpgradeHeuristicFactoryUnlock.cpp	2	0x005DA67F	0x005DA7D9	O005DA7D9	
+Code/GameEngine/Source/GameLogic/SkirmishAI/AIUnitBuilder/AIBuildableUnit.cpp	4	0x005DAC38	0x005DAEDF	O005DAC6D	O005DAC6D
+Code/GameEngine/Source/GameLogic/System/LivingWorld/AutoResolve/ExperienceTrackerAutoResolve.cpp	2	0x005DB074	0x005DB100	O005DAFFE	O005DAFFE
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptConnectionScreen.cpp	7	0x005DB335	0x005DB7F2	G005DB204,O005DB36A	O005DB36A
+Code/GameEngine/Source/GameNetwork/PortNegotiationSchema.cpp	16	0x005DB98E	0x005DC408	O005DB84F	O005DB84F
+Code/GameEngine/Source/GameLogic/SkirmishAI/AITacticalAI/AITacticsGenerator/AITacticOffensive.cpp	1	0x005DC763	0x005DC85F	G005DC722	
+Code/GameEngine/Source/GameLogic/SkirmishAI/AITacticalAI/AITacticsGenerator/AITacticSiege.cpp	3	0x005DC8A2	0x005DCAE5	G005DC722	
+Code/GameEngine/Source/GameLogic/SkirmishAI/AITacticalAI/AITacticsGenerator/AITacticDefensive.cpp	1	0x005DCB32	0x005DCBAB	O005DCB27	O005DCB27
+Code/GameEngine/Source/GameLogic/SkirmishAI/AIBaseBuilder/BuildPhase.cpp	2	0x005DCCFB	0x005DCFC9	O005DCC60,G005DCE62	
+Code/GameEngine/Source/GameClient/Gui/GUICallbacks/Apt/AptStats.cpp	4	0x005DCFCE	0x005DD6B6	O005DCFCE	O005DCFCE
+Code/GameEngine/Source/GameClient/GUI/GameStats.cpp	4	0x005DDE01	0x005DE926	O005DD6B6	O005DD6B6
+Code/GameEngine/Source/Common/LadderPreferences.cpp	1	0x005E0201	0x005E03F6	O005DF17C	O005DF17C
+Code/GameEngine/Source/GameNetwork/DownloadManager.cpp	1	0x005E07C0	0x005E08AB	retained:O005E048B	O005E048B,retained:O005E048B
+Code/GameEngine/Source/GameClient/Gui/InGame/InGameHotSpotSimpleHelp.cpp	3	0x005E0B8F	0x005E0CC7	O005E0B8F	
+Code/GameEngine/Source/GameClient/Gui/InGame/Strategic/StrategicHUDCommandButtonMovieClip.cpp	9	0x005E0CEB	0x005E11E8	O005E0CC7	O005E0CC7
+Code/GameEngine/Source/GameClient/Gui/InGame/Strategic/StrategicHUDStandardCommandButtonSettings.cpp	2	0x005E16B9	0x005E184E	G005E16B9	O005E16A7
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUIRegionDetailsArmiesPage.cpp	4	0x005E1B4E	0x005E20A6	O005E1B4E,O005E1D5D	
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUIRegionDetailsStructuresPage.cpp	12	0x005E215E	0x005E29CD	O005E2144,O005E2896	O005E2144
+Code/GameEngine/Source/GameClient/Gui/InGame/Strategic/StrategicHUDRegionDetailsMovieClip.cpp	10	0x005E2CFA	0x005E3258	O005E2D26	O005E2D26
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUIRegionDetailsTerritoryPage.cpp	1	0x005E34B0	0x005E3585	O005E34B0	
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUIArmyDetailsPanel.cpp	12	0x005E3F0A	0x005E549E	O005E39F3	O005E3955
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUIPlanningPhaseArmySelection.cpp	8	0x005E56FC	0x005E6765	O005E569A	O005E569A
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUIHeroArmyDetailsPanel.cpp	4	0x005E6863	0x005E6D0D	G005E683E,O005E6938,O005E6BC5	
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUIBuildQueueDetailsPanel.cpp	25	0x005E704E	0x005E87E0	O005E704E	O005E7037
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUIDestroyBuildingButton.cpp	1	0x005E8D38	0x005E8D71	O005E8CF8	
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUIBuildPlotRadialMenu.cpp	1	0x005E8FEC	0x005E908C	O005E8F6F	
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUICancelArmyMoveButton.cpp	1	0x005E917A	0x005E91A9	O005E917A	
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUIBuildBuildingButton.cpp	3	0x005E92B1	0x005E957C	O005E92B1	
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUIBattlePromptDialog.cpp	6	0x005E95A8	0x005E9EEC	O005E95A8,O005E971F	
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUIDynamicAutoResolveDialog.cpp	18	0x005EA05D	0x005EB258	O005EA038	O005E9F80
+Code/GameEngine/Source/GameClient/Gui/InGame/Strategic/StrategicConflictResults.cpp	6	0x005EB77D	0x005EC09B	O005EB77D,O005EBCCE	O005EBCCE
+Code/GameEngine/Source/GameClient/Gui/InGame/Strategic/StrategicVeterancy.cpp	5	0x005EC10A	0x005ECFC8	O005EC09B	
+Code/GameEngine/Source/GameClient/Gui/InGame/Strategic/StrategicHUDRegionAwardMovieClip.cpp	13	0x005ED230	0x005EE250	O005ED1CD,O005EE0F4	O005ED1CD
+Code/GameEngine/Source/GameLogic/SkirmishAI/AISpecialPowers/AISPecialPowerTargetAoE.cpp	2	0x005EE2CF	0x005EE8DD	G005EE258,O005EE816	O005EE317
+Code/GameEngine/Source/GameLogic/SkirmishAI/AISpecialPowers/AISpellBookPowers/AISpellBookBase.cpp	3	0x005EEA20	0x005EED92	G005EE9CE	
+Code/GameEngine/Source/GameLogic/SkirmishAI/AISpecialPowers/AISPecialPowerTargetEnemy.cpp	1	0x005EEDF5	0x005EEE1F	O005EEDB5	
+Code/GameEngine/Source/GameClient/Gui/InGame/Strategic/StrategicHUDRegionDetailsArmiesMovieClip.cpp	10	0x005EEE74	0x005EFF60	O005EEE74	O005EEE74
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUIGetTypeImage.cpp	4	0x005F0152	0x005F02C4	O005EFF68,O005F0185,G005F0236	
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUIGetButtonImage.cpp	2	0x005F031D	0x005F0473	G005F0236	
+Code/GameEngine/Source/GameClient/Gui/InGame/Strategic/StrategicHUDRegionDetailsStructuresMovieClip.cpp	11	0x005F0473	0x005F0CC1	O005F0473	O005F0473
+Code/GameEngine/Source/GameClient/Gui/InGame/Strategic/StrategicHUDRegionDetailsTerritoryMovieClip.cpp	5	0x005F17ED	0x005F1CE8	O005F17ED	O005F17ED
+Code/GameEngine/Source/GameClient/Gui/InGame/Strategic/StrategicHUDArmyDetailsMovieClip.cpp	22	0x005F2537	0x005F3E93	O005F2537	O005F2537
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUIArmyMemberIcon.cpp	1	0x005F40B0	0x005F412B	O005F3F73	
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUIArmyUnitSwapperDialog.cpp	4	0x005F4BB4	0x005F523F	O005F4B48	O005F4B48
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUICancelArmyMemberMoveButton.cpp	2	0x005F56B0	0x005F57D8	O005F5694	O005F5694
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUIUpgradeUnitButton.cpp	3	0x005F5968	0x005F5B77	O005F594C	
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUIDisbandArmyMemberButton.cpp	2	0x005F5D41	0x005F5E69	O005F5D25	
+Code/GameEngine/Source/GameClient/Gui/InGame/Strategic/StrategicHUDHeroArmyDetailsMovieClip.cpp	6	0x005F618E	0x005F64C0	O005F5FD9	O005F5FD9
+Code/GameEngine/Source/GameClient/Gui/InGame/Strategic/StrategicHUDBuildQueueDetailsMovieClip.cpp	14	0x005F6899	0x005F772E	O005F698E	O005F698E
+Code/GameEngine/Source/GameClient/Gui/InGame/Strategic/StrategicHUDBattlePromptArmyPanelMovieClip.cpp	10	0x005F68FE	0x005FFA4E	O005F698E,O005FED2A	O005FED2A
+Code/GameEngine/Source/GameClient/Gui/InGame/Strategic/StrategicHUDRadialMenu.cpp	2	0x005F8484	0x005F851A	O005F8388	
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUIQueueUnitButton.cpp	4	0x005F8920	0x005F8D5C	O005F8920	
+Code/GameEngine/Source/GameClient/Gui/InGame/Strategic/StrategicHUDBattlePromptMovieClip.cpp	23	0x005F8E0D	0x005FA392	O005F8E37	
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUIBattlePromptLocalPlayerPage.cpp	4	0x005FA8F5	0x005FAA90	O005FA89C	O005FA89C
+Code/GameEngine/Source/GameClient/Gui/InGame/Strategic/StrategicHUDDynamicAutoResolvePlayerPanelMovieClip.cpp	10	0x005FB6E2	0x005FBB4D	O005FB5AE	O005FB5AE
+Code/GameEngine/Source/GameClient/Gui/InGame/Strategic/StrategicHUDDynamicAutoResolveMovieClip.cpp	6	0x005FBE5B	0x005FC17C	O005FBE5B	O005FBE5B
+Code/GameEngine/Source/GameClient/Gui/InGame/Strategic/StrategicHUDArmyMemberIconMovieClip.cpp	5	0x005FC6B7	0x005FC9E0	O005FC64A	O005FC64A
+Code/GameEngine/Source/GameClient/Gui/InGame/Strategic/StrategicHUDArmyUnitIconMovieClip.cpp	4	0x005FD069	0x005FD251	O005FCFEA	O005FCFEA
+Code/GameEngine/Source/GameClient/Gui/InGame/Strategic/StrategicHUDArmyUnitSwapperMovieClip.cpp	15	0x005FD3EF	0x005FD9FF	O005FD3EF	O005FD3EF
+Code/GameEngine/Source/GameClient/Gui/InGame/Strategic/StrategicHUDBattlePromptPlayerTabsMovieClip.cpp	8	0x005FDE81	0x005FEA62	O005FDE81	O005FDE81
+Code/GameEngine/Source/GameClient/LivingWorld/InGameUI/StrategicInGameUIBattlePromptArmyPanelBase.cpp	5	0x005FED61	0x005FEF11	O005FED2A	
+Code/GameEngine/Source/GameClient/Gui/InGame/Strategic/StrategicHUDBattlePromptPlayerPageMovieClip.cpp	10	0x005FFA60	0x00600052	O005FFA56	O005FFA56
+Code/Libraries/Source/file/FileSystem.cpp	1	0x00601572	0x006016AC	O006005D5	O006005D5
+Code/Libraries/Source/file/TextFile.cpp	1	0x00601C53	0x00602056	O006016AC	O006016AC
+Code/Libraries/Source/file/file_memoryfile.cpp	3	0x006020F0	0x00602316	O006020F0,G006021CA,O00602316	O006021A4
+Code/Libraries/Source/file/File.cpp	2	0x00602451	0x006024FD	retained:O00602412	O00602412,retained:O00602412
+Code/Libraries/Source/file/Win32BIGFileSystem.cpp	2	0x00603944	0x006047EA	O00603925	O00603925
+Code/Libraries/Source/file/Win32LocalFileSystem.cpp	2	0x00604895	0x006050B9	O006047F3	O006047F3
+Code/Libraries/Source/file/RAMFile.cpp	3	0x006055AA	0x0060580C	O006054E7	O006054E7
+Code/Libraries/Source/file/StreamingArchiveFile.cpp	2	0x00605ADD	0x00605C58	O00605A28	O00605A28
+Code/Libraries/Source/file/LocalFile.cpp	1	0x00605E5D	0x00605E91	O00605CA7	O00605CA7
+Code/Libraries/Source/xfer/xfer_load.cpp	6	0x0060C3C3	0x0060C8B1	O0060C469	O0060C469
+Code/Libraries/Source/xfer/xfer_save.cpp	6	0x0060C8CD	0x0060D1B3	G0060C8CD,O0060C935	
+Code/Libraries/Source/xfer/xfer_debug.cpp	3	0x0060D66E	0x0060DF0B	retained:O0060D565	O0060D565,retained:O0060D565
+Code/Libraries/Source/WWVegas/WWLib/registry.cpp	12	0x0060F230	0x00610102	O0060F150	O0060F150
+Code/Libraries/Source/WWVegas/WWLib/thread.cpp	4	0x00610430	0x006105C0	O00610430	O00610430
+Code/Libraries/Source/WWVegas/WWLib/multilist.cpp	6	0x00610640	0x00610997	O00610640	O00065858,O00610640
+Code/Libraries/Source/WWVegas/WWLib/cpudetect.cpp	1	0x00611810	0x006118B1	O00610EA0	O00126071,O00610EA0
+Code/Libraries/Source/WWVegas/WWLib/ffactory.cpp	4	0x006131C0	0x006139E1	O006131C0	O006131C0
+Code/Libraries/Source/WWVegas/WWLib/mutex.cpp	5	0x006139F0	0x00613B5E	O006139F0	O006139F0
+Code/Libraries/Source/WWVegas/WWLib/hash.cpp	3	0x00613C20	0x00613D06	O00613B90	O00613B90
+Code/Libraries/Source/WWVegas/WWLib/chunkio.cpp	14	0x00614E30	0x006154AC	O00614DB0	O00614DB0
+Code/Libraries/Source/WWVegas/WWLib/ini.cpp	5	0x00615C00	0x0061896A	O00615B80	O0002BABA,O00615B80
+Code/Libraries/Source/WWVegas/WWLib/mpmath.cpp	9	0x0061B800	0x0061D80C	retained:O0061BD70	O0061B710,retained:O0061BD70
+code/Libraries/Source/assetmanager/assetmanager_base.cpp	4	0x0061ED80	0x0061EE74	G0061ED80	
+code/Libraries/Source/assetmanager/assetmanager.cpp	6	0x0061F0D0	0x0061F5F3	O0061F0D0,G0061F4E0	O0061F0D0
+code/Libraries/Source/assetmanager/assetmanager_list.cpp	1	0x0061F620	0x0061F63B	O0061F620	O0061F620
+code/Libraries/Source/assetmanager/assetmanager_impl.cpp	15	0x0061FF10	0x006252C9	O0061FCA0	O0061FCA0
+Code/Libraries/Source/partitionmanager/partitionmanager_filter.cpp	1	0x00625790	0x006257BE	O00625790	O00625790
+Code/Libraries/Source/partitionmanager/partitionmanager_data.cpp	1	0x00625800	0x0062583D	O006259F0	
+Code/Libraries/Source/partitionmanager/partitionmanager_result.cpp	1	0x006269E0	0x00626A26	O006259F0	
+Code/Libraries/Source/partitionmanager/partitionmanager_impl.cpp	13	0x00626AA0	0x00628B5D	O006259F0	O006259F0
+code/Libraries/Source/VideoPlayer/SubTitle.cpp	1	0x00688680	0x006886E2	O00688680	O00688680
+code/Libraries/Source/VideoPlayer/VideoPlayer.cpp	2	0x006897B0	0x00689B0E	retained:O00689180	O00688750,retained:O00689180
+Code/Libraries/Source/geometry/Geometry.cpp	9	0x006BD680	0x006BFB11	O006BD590	O006BD590
+code/Libraries/Source/taintmanager/taintmanager_impl.cpp	3	0x006C11E0	0x006C15D6	O006C07F0	O006C07F0
+Code/Libraries/Source/profile/profile.cpp	5	0x006C5460	0x006C5C5C	O006C5300	O006C5300
+Code/Libraries/Source/profile/profile_highlevel.cpp	4	0x006C5E00	0x006C65E2	O006C5C60	O006C5C60
+Code/Libraries/Source/profile/profile_cmd.cpp	1	0x006C67F0	0x006C68C0	O006C67F0	O006C67F0
+Code/Libraries/Source/WWVegas/WWMath/matrix3d.cpp	2	0x00712B60	0x00712D8C	O00711E70	O00711E70
+Code/Libraries/Source/WWVegas/WWMath/matrix4.cpp	1	0x00715EB0	0x007166C7	O00715550	O00715550
+Code/Libraries/Source/WWVegas/WWMath/quat.cpp	1	0x00717850	0x00717903	O007173E0	O007173E0
+Code/Libraries/Source/WWVegas/WWMath/gridcull.cpp	6	0x0071AE50	0x0071CBDD	O00719E60	O00719E60
+Code/Libraries/Source/WWVegas/WWMath/cullsys.cpp	1	0x00724590	0x007245A0	O007244C0	O007244C0
+Code/Libraries/Source/shroudmanager/shroudmanager_data.cpp	10	0x00739E60	0x0073B216	O00739730	O00739730
+Code/Libraries/Source/shroudmanager/shroudmanager_impl.cpp	20	0x0073B350	0x0073EA3D	O00739730,O0073B600	O0073B600
+Code/Libraries/Source/shroudmanager/shroudmanager_cell.cpp	4	0x0073EA50	0x0073EE21	O0073B600	
+Code/Libraries/Source/sys_util/AsyncServiceQueue.cpp	1	0x0073F092	0x0073F170	O0073EE21	
+Code/Libraries/Source/sys_util/ThreadWrapper.cpp	1	0x0073F778	0x0073F7F9	G0073F778	
+Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DShader/W3DGlowOutlineShader.cpp	1	0x0073F895	0x0073F96A	O0073F895	
+Code/GameEngineDevice/Source/W3DDevice/GameClient/Gui/W3DAptComponentView3D.cpp	2	0x00740169	0x007401E5	O00740169	O00740169
+Code/GameEngineDevice/Source/W3DDevice/GameClient/Gui/W3DAptComponentColorPicker.cpp	3	0x00740EEE	0x007416D1	O00740EA1	O00740EA1
+Code/Libraries/Source/WWVegas/WW3D2/streak.cpp	5	0x007423E0	0x00742ADA	O00741810	O00741810
+Code/Libraries/Source/WWVegas/WW3D2/streakRender.cpp	1	0x00743700	0x00746DD4	O00742EB0	O00742EB0
+Code/Libraries/Source/collisionmanager/collisionmanager_data.cpp	1	0x00758590	0x007586E7	O00758210	O00758210
+Code/Libraries/Source/collisionmanager/collisionmanager_impl.cpp	4	0x007592E0	0x0075A4B9	O007589F0	O007589F0

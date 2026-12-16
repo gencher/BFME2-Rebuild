@@ -8,6 +8,9 @@ Links functions in retail `Worldbuilder.exe` (linked 2006-01-28) to BFME2-Rebuil
 | `wb_to_game.tsv` | 38,158 | links: 29,878 high, 3,289 medium, 4,991 low. Placeholder rows: 11,639 high, 1,486 medium, 2,591 low |
 | `placeholder_names.tsv` | 1,200 | 961 new names (731 high, 230 medium); 239 confirm the ledger's name where only the types are stand-ins |
 | `inline_helpers.tsv` | 2,006 | callees of 86 linked WW3D2/WWMath functions over 1,000 B |
+| `unit_names.tsv` | 309 | ledger units with an invented file name whose asserts all name one real file |
+| `unit_splits.tsv` | 83 | 37 units whose asserts name several files, or another file than the ledger: one line per address run |
+| `file_ranges.tsv` | 903 | every source file with an asserted row: first and last address in game.dat and the ledger units there |
 
 The files hold names, addresses, sizes and counts only, no code from either program. Built with Claude Code on 2026-12-15 against the ledger at BFME2-Rebuild 61db8891d.
 
@@ -68,6 +71,16 @@ Random draw of 10 high and 5 medium new names, limited to short functions (70 ga
 - Test on the 407 called helpers with the link hidden: 0 came out `expanded`, 16 (4%) `likely expanded`.
 - `SegLineRendererClass::Render` against the finished hand table: no contradiction in 81 callees, 4 `unclear`. Not independent: that table was used while building this one.
 - 377 of 992 callees have a name; the rest have only an address. `name_source` `manual` means I named it from its code.
+
+## Source files (unit_names, unit_splits, file_ranges)
+`file_placement.py path/to/config/map.json` writes these three tables. They compare the `.cpp` named in a WorldBuilder assert with the unit the ledger puts the game row in. Only a function's own `.cpp` assert on a high-confidence link counts: 4,763 rows, 902 file names. Made from `config/map.json` at BFME2-Rebuild 436d1da9a.
+
+- **Against names game.dat states itself** (path evidence `F`): 888 of 905 rows agree. The other 17 form five runs, each at an edge of its unit, so the unit's boundary is too wide there.
+- **Contiguity:** for 896 of the 902 names, all asserted rows form one run in game.dat with no other file between them.
+- `unit_names.tsv` covers 2,922 owned functions (362,125 B). 86 of the 309 units are pieces of a file the ledger already has under another unit (`ledger_objects_with_that_name`).
+- 247 of the 903 files have no ledger unit of that name.
+
+Limits: the name is proven for the asserted rows only. The rest of a unit relies on the ledger's own boundaries, and 182 of the 309 units rest on one asserted row. `first_rva` and `end_rva` span asserted rows, so the true file can start earlier and end later. `(between)` rows are not used.
 
 ## Known gaps
 - 10,524 high links to placeholder rows give no name: WorldBuilder has no assert or export there.
