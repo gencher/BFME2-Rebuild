@@ -1,10 +1,16 @@
 // Portions derived from Command & Conquer Generals and Command & Conquer Generals Zero Hour, (c) Electronic Arts Inc., GPL-3.0-or-later; see LICENSE and NOTICE.
 #include "WW3D2/AABTreeClass.h"
+#include "WW3D2/inttest.h"
+#include "WWMath/LineSegClass.h"
+#include "WWMath/colmathline.h"
 
 // Generated from the ledger; map snapshot c591f7146f88c8a8248ebb8ae22f0c978c22aed463db64e05ef57ff0dfae99cc
 // object=G001979F0 name-evidence=invented
 // Extents and edges are hypotheses; byte verification alone does not establish original TU boundaries.
 // FUNCTION: BFME2 0x001979F0 size=124 name=?Cull@OBBoxIntersectionTestClass@@QAE_NABVVector3@@0@Z evidence=N:ledger tier=B hypothesis:mm1-gap-unit
+// Retail keeps an uncalled out-of-line copy of the header inline; taking its address emits it.
+bool (OBBoxIntersectionTestClass::*OBBoxIntersectionTestCull)(const Vector3 &cull_min, const Vector3 &cull_max) = &OBBoxIntersectionTestClass::Cull;
+
 // FUNCTION: BFME2 0x00197A70 size=7 name=?Is_Leaf@CullNodeStruct@AABTreeClass@@QAE_NXZ evidence=N:ledger tier=B hypothesis:mm1-gap-unit
 bool AABTreeClass::CullNodeStruct::Is_Leaf(void)
 {
@@ -24,3 +30,5 @@ void AABTreeClass::CullNodeStruct::Set_Poly0(unsigned long index)
 }
 
 // FUNCTION: BFME2 0x00197AA0 size=153 name=?Overlap_Test@CollisionMath@@SA?AW4OverlapType@1@ABVVector3@@0ABVLineSegClass@@@Z evidence=N:ledger tier=B hypothesis:mm1-gap-unit
+// Retail keeps an uncalled out-of-line copy of the header inline; taking its address emits it.
+CollisionMath::OverlapType (*CollisionMathOverlapMinMaxLine)(const Vector3 &min, const Vector3 &max, const LineSegClass &line) = &CollisionMath::Overlap_Test;

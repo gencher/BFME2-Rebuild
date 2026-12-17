@@ -65,6 +65,35 @@ public:
 	static OverlapType Overlap_Test(const FrustumClass &frustum, const SphereClass &sphere);	// 0x00719A20
 	static OverlapType Overlap_Test(const FrustumClass &frustum, const AABoxClass &box);	// 0x00719A70
 
+	static OverlapType Overlap_Test(const AAPlaneClass &plane, const Vector3 &point);
+	static OverlapType Overlap_Test(const AAPlaneClass &plane, const LineSegClass &line);
+	static OverlapType Overlap_Test(const AAPlaneClass &plane, const TriClass &tri);
+	static OverlapType Overlap_Test(const AAPlaneClass &plane, const SphereClass &sphere);
+	static OverlapType Overlap_Test(const AAPlaneClass &plane, const AABoxClass &box);
+	static OverlapType Overlap_Test(const PlaneClass &plane, const LineSegClass &line);
+	static OverlapType Overlap_Test(const PlaneClass &plane, const TriClass &tri);
+	static OverlapType Overlap_Test(const PlaneClass &plane, const SphereClass &sphere);
+	static OverlapType Overlap_Test(const PlaneClass &plane, const OBBoxClass &box);
+	static OverlapType Overlap_Test(const AABoxClass &box, const SphereClass &sphere);
+	static OverlapType Overlap_Test(const AABoxClass &box, const TriClass &tri);
+	static OverlapType Overlap_Test(const AABoxClass &box, const OBBoxClass &obbox);
+	static OverlapType Overlap_Test(const OBBoxClass &box, const Vector3 &point);
+	static OverlapType Overlap_Test(const OBBoxClass &box, const LineSegClass &line);
+	static OverlapType Overlap_Test(const OBBoxClass &box, const TriClass &tri);
+	static OverlapType Overlap_Test(const OBBoxClass &box, const OBBoxClass &box2);
+	static OverlapType Overlap_Test(const FrustumClass &frustum, const Vector3 &point);
+	static OverlapType Overlap_Test(const FrustumClass &frustum, const TriClass &tri);
+	static OverlapType Overlap_Test(const FrustumClass &frustum, const OBBoxClass &box);
+	static OverlapType Overlap_Test(const FrustumClass &frustum, const OBBoxClass &box, int &planes_passed);
+	static bool Collide(const AABoxClass &box, const Vector3 &move, const PlaneClass &plane, CastResultStruct *result);
+	static bool Collide(const OBBoxClass &box, const Vector3 &move, const PlaneClass &plane, CastResultStruct *result);
+	static bool Collide(const OBBoxClass &box, const Vector3 &move, const TriClass &tri, const Vector3 &move2, CastResultStruct *result);
+	static bool Collide(const OBBoxClass &box, const Vector3 &move, const AABoxClass &box2, const Vector3 &move2, CastResultStruct *result);
+	static bool Collide(const AABoxClass &box, const Vector3 &move, const OBBoxClass &box2, const Vector3 &move2, CastResultStruct *result);
+	static bool Intersection_Test(const AABoxClass &box, const AABoxClass &box2);
+	static bool Intersection_Test(const AABoxClass &box, const OBBoxClass &box2);
+	static bool Intersection_Test(const OBBoxClass &box, const AABoxClass &box2);
+
 	// Inline in retail's callers (CameraClass::Cull_Box 0x00135990 expands them per frustum plane); defined in
 	// WWMath/colmathplane.h, which only the .cpp files that use them include (Zero Hour's colmathplane.h).
 	static OverlapType Overlap_Test(const PlaneClass &plane, const Vector3 &point);
