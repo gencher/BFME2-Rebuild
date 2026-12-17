@@ -4,6 +4,7 @@
 // Extents and edges are hypotheses; byte verification alone does not establish original TU boundaries.
 // Edges: left=unknown-rows right=unknown-rows; proof_first=false
 // Hypothesis rules: none; hard membership, hypothetical extent
+#include <stdlib.h>
 #include <string.h>
 #include "Common/GlobalData.h"
 #include "Common/UnicodeString.h"
@@ -25,11 +26,82 @@ static const char *const s_ruleNames[10] =
 	"RULE:AutoResolveType"
 };
 
+// FUNCTION: BFME2 0x00559EDC size=34 name=?Rva00559EDCCompare@@YAHPAH0@Z evidence=?:placeholder tier=B hypothesis:mm1-gap-unit
+Int Rva00559EDCCompare(Int *a, Int *b)
+{
+	Int diff = 0;
+	for (Int i = 0; i < 10; ++i)
+	{
+		if (a[i] != b[i])
+			++diff;
+	}
+	return diff;
+}
+// FUNCTION: BFME2 0x00559EFE size=19 name=?copyRecord@@YAXPAXPBX@Z evidence=N:ledger tier=B hypothesis:mm1-gap-unit
+void copyRecord(void *dst, const void *src)
+{
+	memcpy(dst, src, 40);
+}
+// FUNCTION: BFME2 0x00559F11 size=55 name=?Rva00559F11Parse@@YAXPBDPAH@Z evidence=?:placeholder tier=B hypothesis:mm1-gap-unit
+void Rva00559F11Parse(const char *str, Int *out)
+{
+	for (Int i = 0; i < 10; ++i)
+	{
+		out[i] = atoi(str);
+		while (*str && *str != ' ')
+			++str;
+		if (*str)
+			++str;
+	}
+}
+// FUNCTION: BFME2 0x00559F48 size=27 name=?Rva00559F48Get@@YAPBQBURuleCombo@@H@Z evidence=?:placeholder tier=B hypothesis:mm1-gap-unit
+extern const RuleCombo *const g_comboRulesFirst[];
+extern const RuleCombo *const g_comboRulesSecond[];
+const RuleCombo *const *Rva00559F48Get(Int mode)
+{
+	switch (mode)
+	{
+		case 0: return g_comboRulesFirst;
+		case 1: return g_comboRulesSecond;
+		default: return 0;
+	}
+}
+// FUNCTION: BFME2 0x00559F63 size=27 name=?Rva00559F63Get@@YAPBQBURuleCheck@@H@Z evidence=?:placeholder tier=B hypothesis:mm1-gap-unit
+extern const RuleCheck *const g_checkRulesFirst[];
+extern const RuleCheck *const g_checkRulesSecond[];
+const RuleCheck *const *Rva00559F63Get(Int mode)
+{
+	switch (mode)
+	{
+		case 0: return g_checkRulesFirst;
+		case 1: return g_checkRulesSecond;
+		default: return 0;
+	}
+}
+// FUNCTION: BFME2 0x00559F7E size=23 name=?Rva00559F7EGet@@YAHH@Z evidence=?:placeholder tier=B hypothesis:mm1-gap-unit
+Int Rva00559F7EGet(Int mode)
+{
+	switch (mode)
+	{
+		case 0: return 2;
+		case 1: return 4;
+		default: return 0;
+	}
+}
+// FUNCTION: BFME2 0x00559F95 size=23 name=?Rva00559F95Get@@YAHH@Z evidence=?:placeholder tier=B hypothesis:mm1-gap-unit
+Int Rva00559F95Get(Int mode)
+{
+	switch (mode)
+	{
+		case 0: return 3;
+		case 1: return 2;
+		default: return 0;
+	}
+}
 // FUNCTION: BFME2 0x00559FAC size=160 name=?GetDefaults@MpGameRules@@SAXHPAX@Z evidence=N:ledger tier=B hypothesis:mm1-neighbour-class
 void MpGameRules::GetDefaults(Int mode, void *rules)
 {
-	Int *values = static_cast<Int *>(rules);
-	memset(values, -1, 10 * sizeof(Int));
+	memset(rules, 0xFF, 10 * sizeof(Int));
 	if (mode == -1)
 		return;
 
@@ -40,22 +112,31 @@ void MpGameRules::GetDefaults(Int mode, void *rules)
 	{
 		const RuleCombo *combo = combos[i];
 		if (combo)
-			values[combo->m_rule] = combo->m_values[combo->m_defaultIndex].m_value;
+			static_cast<Int *>(rules)[combo->m_rule] = combo->m_values[combo->m_defaultIndex].m_value;
 	}
 
 	Int checkCount = Rva00559F95Get(mode);
 	const RuleCheck *const *checks = Rva00559F63Get(mode);
 	for (i = 0; i < checkCount; ++i)
-		values[checks[i]->m_rule] = checks[i]->m_defaultValue;
+		static_cast<Int *>(rules)[checks[i]->m_rule] = checks[i]->m_defaultValue;
 
-	if ((TheWritableGlobalData->m_unk0x9D4 & 3) && values[0] != -1)
-		values[0] = 0;
+	if ((TheWritableGlobalData->m_unk0x9D4 & 3) && static_cast<Int *>(rules)[0] != -1)
+		static_cast<Int *>(rules)[0] = 0;
 }
-
 // FUNCTION: BFME2 0x0055A04C size=59 name=?GetRuleString@MpGameRules@@SA?AVUnicodeString@@H@Z evidence=N:ledger tier=A
 UnicodeString MpGameRules::GetRuleString(Int rule)
 {
 	if ((UnsignedInt)rule >= 10)
 		return UnicodeString(L"Invalid Rule");
 	return TheGameText->fetch(s_ruleNames[rule]);
+}
+// FUNCTION: BFME2 0x0055A087 size=86 name=?Rva0055A087Format@@YAXPAHPAVAsciiString@@@Z evidence=?:placeholder tier=B hypothesis:mm1-gap-unit
+void Rva0055A087Format(Int *rules, AsciiString *out)
+{
+	AsciiString tmp;
+	for (Int i = 0; i < 10; ++i)
+	{
+		tmp.format("%d ", rules[i]);
+		out->concat(tmp);
+	}
 }
