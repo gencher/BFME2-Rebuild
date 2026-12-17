@@ -19,7 +19,7 @@ public:
 	void TotalCampaignScore(int, char *, bool);		// Extern handler, prints the campaign score with "%d"
 	void playerSideType(int, char *, bool);			// Extern handler, "evil" or "good"
 	void DisplayVictoryLevel();						// Sets the APT:CmpgnRevResult text
-	virtual WindowMsgHandledType system(unsigned int message, unsigned int data1, unsigned int data2);	// GameWindow slot 2, 0x005127F3
+	virtual WindowMsgHandledType OnSystemMsg(unsigned int message, unsigned int data1, unsigned int data2);	// GameWindow slot 2, 0x005127F3
 	virtual GameWindowFactory getWindowFactory();	// GameWindow slot 7, 0x00512C82
 	static bool OpenScreen();
 };

@@ -28,7 +28,7 @@ typedef void (*GameWindowCallback)(GameWindow *);
 // Table RVA0x0080BBCC has11 slots. The table is not a SubsystemInterface.
 // Callback names reflect called fields; slots7/10 roles come from creation consumers.
 // The handler object a window can carry at +0x1DC: winSendInputMsg 0x00314511 calls its slot 3 and winSendSystemMsg 0x0031452F its slot 4
-// when it is set, otherwise the window's own input (slot 1) / system (slot 2) virtual. Slots 0-2 are not exercised by a recovered function.
+// when it is set, otherwise the window's own input (slot 1) / OnSystemMsg (slot 2) virtual. Slots 0-2 are not exercised by a recovered function.
 class GameWindowMessageHandler {
 public:
     virtual void unknownHandlerSlot0();
@@ -42,10 +42,10 @@ public:
     GameWindow();
     virtual ~GameWindow();
     virtual WindowMsgHandledType input(unsigned int,unsigned int,unsigned int);
-    virtual WindowMsgHandledType system(unsigned int,unsigned int,unsigned int);
+    virtual WindowMsgHandledType OnSystemMsg(unsigned int,unsigned int,unsigned int);
     virtual int draw(WinInstanceData *);
     virtual int tooltip(WinInstanceData *,unsigned int);
-    virtual int invokeCallback(); // role name:9FD78 invokes callback+1F0
+    virtual int OnUpdateData(); // 0x0009FD78 calls m_callback (+0x1F0) when it is set
     virtual bool isLeftHUD() const; // role name:313913 compares input to LeftHUDInput
     virtual GameWindowFactory getWindowFactory() = 0; // role:3146DC stores slot7 in creation.allocator; A2197 returns8FA81
     virtual bool isPushButton() const; // role name:31393A compares GadgetPushButtonInput

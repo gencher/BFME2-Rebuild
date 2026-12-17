@@ -44,6 +44,10 @@ class AptScoreScreen : public _bfme_AptGameWindow
 public:
 	AptScoreScreen(void *);							// 0x0051D1E6
 	virtual ~AptScoreScreen();						// 0x0051D4B2 (deleting destructor's body)
+	virtual WindowMsgHandledType OnSystemMsg(unsigned int message, unsigned int data1, unsigned int data2);
+	virtual int OnUpdateData();						// Runs the pending step (transition reset, close, or campaign review) and clears it
+	virtual GameWindowFactory getWindowFactory();
+	virtual void OnShow();							// Finishes the screen once the +0x284 flag was already set
 
 	void OnInitialized(const char *);				// Takes the focus unless the screen is finished
 	void Continue(const char *);					// Tells the living world and finishes the screen (step 3)
@@ -54,8 +58,6 @@ public:
 	void objectiveChecked(int index, char *result, bool skip);	// Apt query "objectiveChecked%d"
 	void InitGadgets(const char *name, void *argument, GameWindow *window);
 	void heroVetUpgrade(int index, char *result, bool skip);	// Apt query "heroVetUpgrade%d"
-	void rva0051BF2D();								// Finishes the screen once the +0x284 flag was already set
-	int rva0051C139();								// Runs the pending step (transition reset, close, or campaign review) and clears it
 	static bool OpenScreen(int mode, AptScoreObjectives *objectives);
 	void CollectGameData();
 	void setRegionBonusText(int *row, const AsciiString &label, int bonus);

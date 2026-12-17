@@ -19,7 +19,7 @@ class GadgetListBoxWindow : public GameWindow
 {
 public:
 	virtual WindowMsgHandledType input(unsigned int msg, unsigned int mData1, unsigned int mData2);
-	virtual WindowMsgHandledType system(unsigned int msg, unsigned int mData1, unsigned int mData2);
+	virtual WindowMsgHandledType OnSystemMsg(unsigned int msg, unsigned int mData1, unsigned int mData2);
 	virtual int draw(WinInstanceData *instData);
 	virtual GameWindowFactory getWindowFactory();
 	static GameWindow *__stdcall create(GameWindowCreationData *data);

@@ -46,14 +46,11 @@ public:
 	virtual ~AptMessenger();
 
 	virtual WindowMsgHandledType input(unsigned int message, unsigned int key, unsigned int state);
-	virtual WindowMsgHandledType system(unsigned int message, unsigned int data1, unsigned int data2);
-	virtual int tooltip(WinInstanceData *instance, unsigned int message);
-	virtual int invokeCallback();
-	virtual GameWindowFactory getWindowFactory();
+	virtual WindowMsgHandledType OnSystemMsg(unsigned int message, unsigned int data1, unsigned int data2);
+	virtual int OnUpdateData();
+	virtual void OnShow();	// creates the chat windows
+	virtual void OnHide();	// deletes them
 
-	virtual bool vslot11();
-	virtual void createChatWindows();
-	virtual void destroyChatWindows();
 	virtual void vslot14();
 	virtual bool vslot15() const;
 	virtual ChatWindowsInGame *CreateChatWindow(int tab) = 0;
@@ -67,8 +64,6 @@ public:
 	void rva005AEA3E();
 	void rva005AEBD3();
 	void rva00511CE6();
-	int rva00511E6D();
-	int rva00511990(int message, unsigned int data1, unsigned int data2);
 	void OnBttn_0(const char *);
 	void OnBttn_1(const char *);
 	void OnInitialized(const char *);

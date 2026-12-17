@@ -132,7 +132,7 @@ void AptMessenger::OnMessengerBttn(const char *)
 // FUNCTION: BFME2 0x00511826 size=140 name=?rva00511826@AptMessenger@@QAEXXZ evidence=?:placeholder tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x005118B2 size=65 name=?rva005118B2@AptMessenger@@QAEXXZ evidence=?:placeholder tier=B hypothesis:K
-void AptMessenger::destroyChatWindows()
+void AptMessenger::OnHide()
 {
 	for (int i = 0; i < 2; ++i)
 	{
@@ -166,9 +166,9 @@ void Rva005118F3Show(int tab, bool clear)
 }
 
 // FUNCTION: BFME2 0x00511990 size=84 name=?rva00511990@AptMessenger@@QAEHHII@Z evidence=?:placeholder tier=A
-int AptMessenger::rva00511990(int message, unsigned int data1, unsigned int data2)
+WindowMsgHandledType AptMessenger::OnSystemMsg(unsigned int message, unsigned int data1, unsigned int data2)
 {
-	int result = rva0051274F(message, data1, data2);
+	int result = _bfme_AptGameWindow::OnSystemMsg(message, data1, data2);
 	for (int i = 0; i < 2; ++i)
 	{
 		ChatWindowsInGame *list = m_lists[i];
@@ -179,7 +179,7 @@ int AptMessenger::rva00511990(int message, unsigned int data1, unsigned int data
 			++result;
 		}
 	}
-	return result;
+	return static_cast<WindowMsgHandledType>(result);
 }
 
 // FUNCTION: BFME2 0x005119E4 size=27 name=?OnButtonSend@AptMessenger@@QAEXPBD@Z evidence=N:ledger tier=A

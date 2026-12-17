@@ -98,6 +98,11 @@ class AptTimeLine : public _bfme_AptGameWindow
 {
 public:
 	AptTimeLine(GameWindowCreationData *);								// 0x005202C8
+	virtual WindowMsgHandledType OnSystemMsg(unsigned int message, unsigned int data1, unsigned int data2);
+	virtual int OnUpdateData();						// Resets the window transitions in state 1
+	virtual GameWindowFactory getWindowFactory();
+	virtual void OnShow();
+	virtual void OnHide();
 	void PlayerColor(int index, char *buffer, bool query);			// The Apt extern answering a player's colour as "%#x"
 	void PlayerFaction(int index, char *buffer, bool query);		// The Apt extern answering a player's faction name
 	void GraphFocus(int index, const char *value, bool query);		// Stores a graph focus value (the text as hundredths)

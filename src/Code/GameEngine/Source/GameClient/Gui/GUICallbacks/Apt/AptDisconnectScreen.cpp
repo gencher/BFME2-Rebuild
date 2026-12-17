@@ -1,6 +1,7 @@
 // cl: /O1
 #include <stdio.h>
 #include "GameClient/AptDisconnectScreen.h"
+#include "GameClient/AptWindowFactories.h"
 #include "GameClient/AptPlayer.h"
 #include "GameNetwork/Network.h"
 #include "stdlib.h"
@@ -93,7 +94,7 @@ void AptDisconnectScreen::PlayerColor(int, char *text, bool set)
 }
 
 // FUNCTION: BFME2 0x00512DB1 size=48 name=?rva00512DB1@AptDisconnectScreen@@QAEHXZ evidence=?:placeholder tier=A
-int AptDisconnectScreen::rva00512DB1()
+int AptDisconnectScreen::OnUpdateData()
 {
 	if (m_refreshPending)
 	{
@@ -240,20 +241,20 @@ void AptDisconnectScreen::OnBttnEnterText(const char *)
 }
 
 // FUNCTION: BFME2 0x00513449 size=78 name=?rva00513449@AptDisconnectScreen@@UAEHHII@Z evidence=?:placeholder tier=A
-int AptDisconnectScreen::rva00513449(int message, unsigned int data1, unsigned int data2)
+WindowMsgHandledType AptDisconnectScreen::OnSystemMsg(unsigned int message, unsigned int data1, unsigned int data2)
 {
-	if (rva0051274F(message, data1, data2) == 1)
-		return 1;
+	if (_bfme_AptGameWindow::OnSystemMsg(message, data1, data2) == MSG_HANDLED)
+		return MSG_HANDLED;
 	switch (message)
 	{
 	case 0x4008:
-		return 1;
+		return MSG_HANDLED;
 	case 0x4031:
 		if ((GameWindow *)data1 == m_chatEntry && data2 == 0)
 			OnBttnEnterText(0);
-		return 1;
+		return MSG_HANDLED;
 	}
-	return 0;
+	return MSG_IGNORED;
 }
 
 // FUNCTION: BFME2 0x00513497 size=193 name=?rva00513497@Rva00513497@@QAEXHVUnicodeString@@@Z evidence=?:placeholder tier=A
@@ -277,7 +278,7 @@ void DisconnectMenu::rva00513497(Int slot, UnicodeString name)
 // FUNCTION: BFME2 0x00513558 size=699 name=??0AptDisconnectScreen@@QAE@PAX@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x00513813 size=6 name=?Rva00513813Get@@YAHXZ evidence=?:placeholder tier=B hypothesis:cohesion
-int Rva00513813Get(void)
+GameWindowFactory AptDisconnectScreen::getWindowFactory()
 {
-	return 0x6D1EC9;
+	return &createAptDisconnectScreenWindow;
 }

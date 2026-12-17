@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include "Common/OptionPreferences.h"
 #include "GameClient/AptOptions.h"
+#include "GameClient/AptWindowFactories.h"
 #include "GameClient/GadgetTextEntry.h"
 #include "GameLogic/GameLogic.h"
 #include "Common/AudioSettings.h"
@@ -163,11 +164,11 @@ void AptOptions::rva0051847B(int)
 }
 
 // FUNCTION: BFME2 0x00518557 size=99 name=?rva00518557@AptOptions@@QAEHHEH@Z evidence=?:placeholder tier=A
-int AptOptions::rva00518557(int message, unsigned char key, int state)
+WindowMsgHandledType AptOptions::input(unsigned int message, unsigned int key, unsigned int state)
 {
 	if (message != 0x15)
-		return 0;
-	switch (key)
+		return MSG_IGNORED;
+	switch (static_cast<unsigned char>(key))
 	{
 	case 1:
 		if (state & 1)
@@ -183,9 +184,9 @@ int AptOptions::rva00518557(int message, unsigned char key, int state)
 				break;
 			}
 		}
-		return 1;
+		return MSG_HANDLED;
 	}
-	return 0;
+	return MSG_IGNORED;
 }
 
 // FUNCTION: BFME2 0x005185D8 size=128 name=?OpenScreen@AptOptions@@SAX_N000@Z evidence=N:ledger tier=A
@@ -713,8 +714,8 @@ void AptOptions::rva0051A669()
 // FUNCTION: BFME2 0x0051A78E size=1877 name=??0AptOptions@@QAE@PAX@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x0051AEE3 size=6 name=?Rva0051AEE3Get@@YAHXZ evidence=?:placeholder tier=A
-int Rva0051AEE3Get(void)
+GameWindowFactory AptOptions::getWindowFactory()
 {
-	return 0x6D205F;
+	return &createAptOptionsWindow;
 }
 

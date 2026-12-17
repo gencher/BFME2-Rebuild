@@ -47,8 +47,11 @@ public:
 	virtual bool MpOwnerSelectTeam(GameSlot *, int);			// 0x005216ED: slot 12
 	virtual void MpOwnerPrintMessage(const UnicodeString &, int);	// 0x00521AC8: slot 17 (the map spells it showError)
 	virtual void slot18(bool, int);								// 0x00521B48: slot 18 (the setup panel starts the game: gives the heroes their create-a-hero data)
-	virtual int rva005231B0(int, unsigned int, unsigned int);
-	virtual void rva00523303();
+	virtual WindowMsgHandledType input(unsigned int message, unsigned int key, unsigned int state);
+	virtual WindowMsgHandledType OnSystemMsg(unsigned int message, unsigned int data1, unsigned int data2);
+	virtual GameWindowFactory getWindowFactory();
+	virtual void OnShow();
+	virtual void OnHide();							// 0x00521658: saves the settings and drops the screen's gadgets
 
 	bool InitSetupPanel();							// 0x005216A6: gives the embedded setup panel the skirmish game
 	void OnInitialized(const char *);
@@ -70,8 +73,6 @@ public:
 	void OnChangeProfile(const char *);
 	void rva00522A91();
 	UnicodeString GetListboxProfileSelectedName();
-	int rva00523178(int, unsigned int, unsigned int);	// The screen's key handler
-	void ReleaseGadgets();							// 0x00521658: saves the settings and drops the screen's gadgets
 	void InitGadgets(const char *, void *, GameWindow *);	// Binds the profile name entry and the profile list
 	bool InitTheGame();
 	static void OpenScreen(int mode);				// Pushes "Skirmish.apt" unless the screen is open

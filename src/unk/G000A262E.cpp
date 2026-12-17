@@ -45,7 +45,7 @@ WindowMsgHandledType GadgetListBoxWindow::input(unsigned int msg, unsigned int m
 	return GadgetListBoxInput(this, msg, mData1, mData2);
 }
 // FUNCTION: BFME2 0x000A26AF size=24 name=?system@Rva000A3131Window@@UAE?AW4WindowMsgHandledType@@III@Z evidence=?:placeholder tier=B hypothesis:mm1-gap-unit
-WindowMsgHandledType GadgetListBoxWindow::system(unsigned int msg, unsigned int mData1, unsigned int mData2)
+WindowMsgHandledType GadgetListBoxWindow::OnSystemMsg(unsigned int msg, unsigned int mData1, unsigned int mData2)
 {
 	return GadgetListBoxSystem(this, msg, mData1, mData2);
 }

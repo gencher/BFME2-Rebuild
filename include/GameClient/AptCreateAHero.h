@@ -198,15 +198,15 @@ public:
 	AptCreateAHero(void *);							// 0x005142B0
 	virtual ~AptCreateAHero();						// 0x00513BAB
 
-	// Slots 11 and 12 of the primary table are this screen's own virtuals (0x00513838, 0x00513988).
-	virtual bool canLeave();						// 0x00513838 (slot 11): true unless a game is running in a mode other than 7, where it asks the window manager to switch and answers false
-	virtual void resetHeroAndPages();				// 0x00513988 (slot 12): AptMyHero 0x005B1A6C, then slot 1 of the five pages
+	virtual bool CanShow();							// 0x00513838: true unless a game is running in a mode other than 7, where it asks the window manager to switch and answers false
+	virtual void OnShow();							// 0x00513988: AptMyHero 0x005B1A6C, then slot 1 of the five pages
 
 	virtual WindowMsgHandledType input(unsigned int, unsigned int, unsigned int);	// 0x00513888 (slot 1)
-	virtual WindowMsgHandledType system(unsigned int, unsigned int, unsigned int);	// 0x005138B8 (slot 2)
+	virtual WindowMsgHandledType OnSystemMsg(unsigned int, unsigned int, unsigned int);	// 0x005138B8
 
 	AptMyHero *getHero() { return (AptMyHero *)m_myHero; }
-	int FrameUpdate();								// 0x005138E8 (slot 5 of the primary table): applies the held camera keys, updates the hero and tells every page whether it is current
+	virtual GameWindowFactory getWindowFactory();					// 0x0051482F
+	virtual int OnUpdateData();						// 0x005138E8: applies the held camera keys, updates the hero and tells every page whether it is current
 	void OnShowScreen(const char *);				// 0x005139B0
 	static void OpenScreen(int mode);				// 0x00513CDF: pushes CreateAHero.apt, starts the create-a-hero map and hands the screen its hero slot
 	void PrepareToTakePicture(const char *);		// 0x00513A47

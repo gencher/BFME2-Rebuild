@@ -11,8 +11,19 @@
 _bfme_AptGameWindow::~_bfme_AptGameWindow()
 {
 }
+
+int _bfme_AptGameWindow::OnUpdateData()
+{
+	return 1;
+}
+
+WindowMsgHandledType _bfme_AptGameWindow::input(unsigned int, unsigned int, unsigned int)
+{
+	return MSG_IGNORED;
+}
+
 // FUNCTION: BFME2 0x0051274F size=136 name=?rva0051274F@_bfme_AptGameWindow@@QAEHHII@Z evidence=?:placeholder tier=B hypothesis:mm1-gap-unit
-int _bfme_AptGameWindow::rva0051274F(int message, unsigned int data1, unsigned int data2)
+WindowMsgHandledType _bfme_AptGameWindow::OnSystemMsg(unsigned int message, unsigned int data1, unsigned int data2)
 {
 	UnicodeString text;
 	WindowMsgReply reply;
@@ -43,4 +54,14 @@ int _bfme_AptGameWindow::rva0051274F(int message, unsigned int data1, unsigned i
 		return MSG_IGNORED;
 	}
 	return MSG_HANDLED;
+}
+
+int _bfme_AptGameWindow::draw(WinInstanceData *)
+{
+	return 1;
+}
+
+int _bfme_AptGameWindow::tooltip(WinInstanceData *, unsigned int)
+{
+	return 1;
 }

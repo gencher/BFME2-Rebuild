@@ -19,7 +19,8 @@
 class AptObjectivesMenu : public _bfme_AptGameWindow
 {
 public:
-	int OnSystemMsg(int message, unsigned int data1, unsigned int data2);	// A mute check box (message 0x4008) mutes its row's slot
+	virtual WindowMsgHandledType input(unsigned int message, unsigned int key, unsigned int state);
+	virtual WindowMsgHandledType OnSystemMsg(unsigned int message, unsigned int data1, unsigned int data2);	// A mute check box (message 0x4008) mutes its row's slot
 
 	_STL::vector<int> m_playerColors;				// +0x27C
 	int m_mode;										// +0x288
@@ -32,6 +33,7 @@ class AptPlayerStatus : public AptObjectivesMenu
 public:
 	AptPlayerStatus(void *);						// 0x004E4A45
 	virtual ~AptPlayerStatus();
+	virtual GameWindowFactory getWindowFactory();
 
 	void Externs(int, char *, bool);			// 0x004E434C: the Apt extern values (0 the player count in the list mode, 1 and 2 the surrender and forfeit flags)
 	void PlayerColor(int, char *, bool);

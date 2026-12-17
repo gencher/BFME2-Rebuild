@@ -24,6 +24,9 @@
 class StrategicPlayerStatus : public _bfme_AptGameWindow
 {
 public:
+	virtual WindowMsgHandledType input(unsigned int message, unsigned int key, unsigned int state);
+	virtual WindowMsgHandledType OnSystemMsg(unsigned int message, unsigned int data1, unsigned int data2);
+
 	void OnCloseWindow(const char *);
 	void rva00523438(int, char *, bool);			// Extern handler, writes "%d" of m_stat[index]
 	void rva0052373A(int, char *, bool);			// Extern handler, writes "0x%x" of an enemy colour
@@ -42,6 +45,7 @@ class AptStrategicPlayerStatus : public StrategicPlayerStatus
 public:
 	AptStrategicPlayerStatus(void *);				// 0x00523825
 	virtual ~AptStrategicPlayerStatus();
+	virtual GameWindowFactory getWindowFactory();
 };
 
 #endif

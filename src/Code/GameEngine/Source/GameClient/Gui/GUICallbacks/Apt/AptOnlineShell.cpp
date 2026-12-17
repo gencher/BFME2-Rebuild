@@ -1,6 +1,7 @@
 // cl: /O1 /D_BFME_RETAIL_TREE_INSERT_LAYOUT /D_STLP_USE_MALLOC /D_STLP_USE_STATIC_LIB /D_STLP_BFME_COPY_TRIVIAL_EXTERN /D_STLP_NO_EXCEPTIONS
 // stlport46
 #include "GameClient/AptOnlineShell.h"
+#include "GameClient/AptWindowFactories.h"
 #include "GameClient/AptPlayer.h"
 #include "Common/UnicodeString.h"
 #include "GameClient/AptOptions.h"
@@ -22,7 +23,7 @@ extern AptOnlineShell *TheAptOnlineShell;
 // Edges: left=unknown-rows right=unknown-rows; proof_first=false
 // Hypothesis rules: none; hard membership, hypothetical extent
 // FUNCTION: BFME2 0x00516EA7 size=25 name=?rva00516EA7@Rva00516EA7@@QAEXXZ evidence=?:placeholder tier=A
-void AptOnlineShell::rva00516EA7()
+void AptOnlineShell::OnShow()
 {
 	m_active = true;
 	if (g_bfmeAptWindowManager != 0)
@@ -98,12 +99,12 @@ void OpenOnlineShell(void)
 }
 
 // FUNCTION: BFME2 0x00516FE5 size=66 name=?rva00516FE5@Rva00516FE5@@QAEHHII@Z evidence=?:placeholder tier=A
-int AptOnlineShell::rva00516FE5(int message, unsigned int data1, unsigned int data2)
+WindowMsgHandledType AptOnlineShell::OnSystemMsg(unsigned int message, unsigned int data1, unsigned int data2)
 {
-	rva0051274F(message, data1, data2);
+	_bfme_AptGameWindow::OnSystemMsg(message, data1, data2);
 	for (_STL::vector<AptOnlineScreen *>::iterator it = m_children.begin(); it != m_children.end(); ++it)
 		(*it)->GameWindowSystem((GameWindow *)this, message, data1, data2);
-	return 1;
+	return MSG_HANDLED;
 }
 
 // FUNCTION: BFME2 0x00517027 size=33 name=?LoadChildScreen@AptOnlineShell@@QAEXPBD@Z evidence=N:ledger tier=A
@@ -186,7 +187,7 @@ void AptOnline::ExternFunc(int query, char *value, bool set)
 // FUNCTION: BFME2 0x005173CB size=45 name=?rva005173CB@Rva005173CB@@QAEPAU1@ABURva0051732A@@@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x005174E4 size=99 name=?rva005174E4@Rva005174E4@@QAEXXZ evidence=?:placeholder tier=A
-void AptOnlineShell::rva005174E4()
+void AptOnlineShell::OnHide()
 {
 	m_active = false;
 	if (m_current != 0)
@@ -213,9 +214,9 @@ void AptOnlineShell::rva005174E4()
 // FUNCTION: BFME2 0x00517EA2 size=137 name=?rva00517EA2@Rva00517EA2@@QAEXXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x00517F2B size=6 name=?Rva00517F2BGet@@YAHXZ evidence=?:placeholder tier=A
-int Rva00517F2BGet(void)
+GameWindowFactory AptOnlineShell::getWindowFactory()
 {
-	return 0x6D2025;
+	return &createAptOnlineShellWindow;
 }
 
 // FUNCTION: BFME2 0x00517F31 size=298 name=?rva00517F31@Rva005B8EBB@@QAEXXZ evidence=?:placeholder tier=A

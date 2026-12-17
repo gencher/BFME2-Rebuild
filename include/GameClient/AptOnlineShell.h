@@ -18,10 +18,13 @@ public:
 	void LoadChildScreen(const char *name);			// Remembers the sub-screen to load when none is pending
 
 	void rva00517F31();
-	void rva00516EA7();								// Marks the shell active and shows the Apt background
+	virtual void OnShow();							// Marks the shell active and shows the Apt background
 	void closeChatMessage();						// 0x00516EE9 (the map holds it on the class Rva00517048): tells the movie to close the chat message
-	int rva00516FE5(int message, unsigned int data1, unsigned int data2);	// The base's window message handler, then every child's
-	void rva005174E4();								// Deactivates the shell, drops the current sub-screen and deletes every child
+	virtual WindowMsgHandledType input(unsigned int message, unsigned int key, unsigned int state);
+	virtual WindowMsgHandledType OnSystemMsg(unsigned int message, unsigned int data1, unsigned int data2);	// The base's handler, then every child's
+	virtual int OnUpdateData();
+	virtual GameWindowFactory getWindowFactory();
+	virtual void OnHide();							// Deactivates the shell, drops the current sub-screen and deletes every child
 };
 
 #endif

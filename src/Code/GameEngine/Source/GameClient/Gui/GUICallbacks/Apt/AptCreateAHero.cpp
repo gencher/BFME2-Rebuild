@@ -1,5 +1,6 @@
 // cl: /O1
 #include "GameClient/AptCreateAHero.h"
+#include "GameClient/AptWindowFactories.h"
 #include "GameClient/AptMyHero.h"
 #include "GameClient/Shell.h"
 #include "GameLogic/GameLogic.h"
@@ -17,7 +18,7 @@ void InitGameLogicRandom(unsigned int);
 // Edges: left=unknown-rows right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:cohesion
 // FUNCTION: BFME2 0x00513838 size=46 name=?rva00513838@Rva00513838@@QAE_NXZ evidence=?:placeholder tier=B hypothesis:cohesion
-bool AptCreateAHero::canLeave()
+bool AptCreateAHero::CanShow()
 {
 	if (TheGameLogic != 0 && TheShell != 0 && TheGameLogic->m_gameMode != 7)
 	{
@@ -48,9 +49,9 @@ WindowMsgHandledType AptCreateAHero::input(unsigned int message, unsigned int da
 
 
 // FUNCTION: BFME2 0x005138B8 size=48 name=?rva005138B8@Rva00513888Owner@@QAEXHHH@Z evidence=?:placeholder tier=A
-WindowMsgHandledType AptCreateAHero::system(unsigned int message, unsigned int data1, unsigned int data2)
+WindowMsgHandledType AptCreateAHero::OnSystemMsg(unsigned int message, unsigned int data1, unsigned int data2)
 {
-	int result = rva0051274F(message, data1, data2);
+	int result = _bfme_AptGameWindow::OnSystemMsg(message, data1, data2);
 	if (m_page != 0 && result == 0)
 		result = m_page->slot6(message, data1, data2);
 	return (WindowMsgHandledType)result;
@@ -58,7 +59,7 @@ WindowMsgHandledType AptCreateAHero::system(unsigned int message, unsigned int d
 
 
 // FUNCTION: BFME2 0x005138E8 size=160 name=?rva005138E8@Rva00513988@@QAEHXZ evidence=?:placeholder tier=A
-int AptCreateAHero::FrameUpdate()
+int AptCreateAHero::OnUpdateData()
 {
 	bool changed = false;
 	if (m_rotateRight)
@@ -90,7 +91,7 @@ int AptCreateAHero::FrameUpdate()
 }
 
 // FUNCTION: BFME2 0x00513988 size=40 name=?rva00513988@Rva00513988@@QAEXXZ evidence=?:placeholder tier=A
-void AptCreateAHero::resetHeroAndPages()
+void AptCreateAHero::OnShow()
 {
 	getHero()->rva005B1A6C();
 	Page **page = &m_manager;
@@ -226,8 +227,8 @@ void AptCreateAHero::OpenScreen(int mode)
 // FUNCTION: BFME2 0x005142B0 size=1407 name=??0AptCreateAHero@@QAE@PAX@Z evidence=N:ledger tier=B hypothesis:cohesion
 
 // FUNCTION: BFME2 0x0051482F size=6 name=?Rva0051482FGet@@YAHXZ evidence=?:placeholder tier=B hypothesis:cohesion
-int Rva0051482FGet(void)
+GameWindowFactory AptCreateAHero::getWindowFactory()
 {
-	return 0x6D1F03;
+	return &createAptCreateAHeroWindow;
 }
 

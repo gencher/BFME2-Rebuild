@@ -128,7 +128,7 @@ void Rva004114EF::rva004114EF()
 	{
 		GameWindow *window = it.m_cur->m_window;
 		if (window)
-			window->invokeCallback();
+			window->OnUpdateData();
 	}
 }
 

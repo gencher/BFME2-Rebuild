@@ -4,6 +4,7 @@
 #include <list>
 #include <string.h>
 #include "GameClient/AptLanLobby.h"
+#include "GameClient/AptWindowFactories.h"
 #include "GameClient/GameWindowManager.h"
 #include "GameClient/AptPlayer.h"
 #include "GameClient/GadgetTextEntry.h"
@@ -197,7 +198,7 @@ void AptLanLobby::saveRules()
 }
 
 // FUNCTION: BFME2 0x004442DB size=34 name=?rva004442DB@AptLanLobby@@UAEXXZ evidence=?:placeholder tier=A
-void AptLanLobby::rva004442DB()
+void AptLanLobby::OnShow()
 {
 	m_setup.rva0044303D();
 	if (((AptWindowManagerFields *)g_bfmeAptWindowManager)->m_x31C != 1)
@@ -384,14 +385,14 @@ void AptLanLobby::submitNameRva00444760()
 }
 
 // FUNCTION: BFME2 0x00444826 size=191 name=?rva00444826@AptLanLobby@@UAEHHII@Z evidence=?:placeholder tier=A
-int AptLanLobby::rva00444826(int message, unsigned int data1, unsigned int data2)
+WindowMsgHandledType AptLanLobby::OnSystemMsg(unsigned int message, unsigned int data1, unsigned int data2)
 {
 	if (m_flag6C0)
-		return 0;
-	int result = rva0051274F(message, data1, data2);
+		return MSG_IGNORED;
+	WindowMsgHandledType result = _bfme_AptGameWindow::OnSystemMsg(message, data1, data2);
 	int panelResult = m_setup.rva00442CB3(message, data1, data2);
 	if (!result)
-		result = panelResult;
+		result = static_cast<WindowMsgHandledType>(panelResult);
 	switch (message)
 	{
 	case 1:
@@ -414,7 +415,7 @@ int AptLanLobby::rva00444826(int message, unsigned int data1, unsigned int data2
 	default:
 		return result;
 	}
-	return 1;
+	return MSG_HANDLED;
 }
 
 // FUNCTION: BFME2 0x004448E5 size=280 name=?MpOwnerPrintMessage@AptLanLobby@@QAEXABVUnicodeString@@H@Z evidence=N:ledger tier=A
@@ -652,11 +653,11 @@ bool AptLanLobby::MpOwnerSelectMap(const AsciiString &mapName)
 // FUNCTION: BFME2 0x00445172 size=159 name=?rva00445172@Rva00445172Owner@@QAEHIII@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0044522D size=123 name=?rva0044522D@AptLanLobby@@UAEHHEH@Z evidence=?:placeholder tier=A
-int AptLanLobby::rva0044522D(int message, unsigned char key, int state)
+WindowMsgHandledType AptLanLobby::input(unsigned int message, unsigned int key, unsigned int state)
 {
 	if (!m_flag6C0 && message == 0x15)
 	{
-		switch (key)
+		switch (static_cast<unsigned char>(key))
 		{
 		case 1:
 			if (state & 1)
@@ -665,11 +666,11 @@ int AptLanLobby::rva0044522D(int message, unsigned char key, int state)
 				{
 				case 1:
 					Rva00444040Enable();
-					return 1;
+					return MSG_HANDLED;
 				case 4:
 				case 9:
 					Cancel(0);
-					return 1;
+					return MSG_HANDLED;
 				}
 			}
 			break;
@@ -684,12 +685,12 @@ int AptLanLobby::rva0044522D(int message, unsigned char key, int state)
 					else
 						Rva00511730(0);
 				}
-				return 1;
+				return MSG_HANDLED;
 			}
 			break;
 		}
 	}
-	return 0;
+	return MSG_IGNORED;
 }
 
 // FUNCTION: BFME2 0x004452A8 size=505 name=?InitTheLan@AptLanLobby@@QAE_NXZ evidence=N:ledger tier=A
@@ -1061,9 +1062,9 @@ void AptLanLobby::rva00446386(bool enable)
 }
 
 // FUNCTION: BFME2 0x0044643D size=6 name=?Rva0044643DGet@@YAHXZ evidence=?:placeholder tier=A
-int Rva0044643DGet(void)
+GameWindowFactory AptLanLobby::getWindowFactory()
 {
-	return 0x6D1F77;
+	return &createAptLanLobbyWindow;
 }
 
 // FUNCTION: BFME2 0x00446443 size=815 name=?OnUpdateData@AptLanLobby@@UAEHXZ evidence=N:ledger tier=A
@@ -1166,7 +1167,7 @@ int AptLanLobby::OnUpdateData()
 
 
 // FUNCTION: BFME2 0x00446772 size=58 name=?rva00446772@AptLanLobby@@UAEXXZ evidence=?:placeholder tier=A
-void AptLanLobby::rva00446772()
+void AptLanLobby::OnHide()
 {
 	m_sorter.rva00580316(&m_preferences);
 	m_preferences.write();

@@ -3,6 +3,7 @@
 #include <vector>
 #include <stdio.h>
 #include "GameClient/AptPlayerStatus.h"
+#include "GameClient/AptWindowFactories.h"
 #include "GameClient/GameWindow.h"
 #include "GameClient/GadgetCheckBox.h"
 #include "GameNetwork/GameInfo.h"
@@ -25,9 +26,9 @@ extern "C" unsigned char *__cdecl _mbscpy(unsigned char *, const unsigned char *
 // Edges: left=unknown-rows right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:cohesion
 // FUNCTION: BFME2 0x004E4038 size=110 name=?OnSystemMsg@AptObjectivesMenu@@QAEHHII@Z evidence=N:ledger tier=B hypothesis:cohesion
-int AptObjectivesMenu::OnSystemMsg(int message, unsigned int data1, unsigned int data2)
+WindowMsgHandledType AptObjectivesMenu::OnSystemMsg(unsigned int message, unsigned int data1, unsigned int data2)
 {
-	int result = rva0051274F(message, data1, data2);
+	WindowMsgHandledType result = _bfme_AptGameWindow::OnSystemMsg(message, data1, data2);
 	if (message != 0x4008)
 		return result;
 	for (int i = 0; i < 8; ++i)
@@ -40,7 +41,7 @@ int AptObjectivesMenu::OnSystemMsg(int message, unsigned int data1, unsigned int
 			break;
 		slot->m_isMuted = checked;
 	}
-	return 1;
+	return MSG_HANDLED;
 }
 
 // FUNCTION: BFME2 0x004E40A6 size=33 name=?Rva004E40A6Enable@@YGXH@Z evidence=?:placeholder tier=A
@@ -145,6 +146,30 @@ void AptPlayerStatus::Externs(int index, char *buffer, bool query)
 // FUNCTION: BFME2 0x004E4446 size=131 name=?Objective@AptPlayerStatus@@QAEXHPAD_N@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x004E44C9 size=50 name=?Rva004E44C9Check@@YGHHEE@Z evidence=?:placeholder tier=A
+WindowMsgHandledType AptObjectivesMenu::input(unsigned int message, unsigned int key, unsigned int state)
+{
+	if (message != 0x15)
+		return MSG_IGNORED;
+	switch (static_cast<unsigned char>(key))
+	{
+	case 1:
+		if (state & 1)
+			Rva004E40A6Enable(0);
+		break;
+	case 0x0F:
+		if (state & 1)
+			Rva004E40A6Enable(0);
+		break;
+	case 0x1C:
+		if (state & 1)
+			Rva004E40A6Enable(0);
+		break;
+	default:
+		return MSG_IGNORED;
+	}
+	return MSG_HANDLED;
+}
+
 // FUNCTION: BFME2 0x004E44FB size=88 name=?Rva004E44FBSet@@YGXHHABVUnicodeString@@@Z evidence=?:placeholder tier=A
 void __stdcall Rva004E44FBSet(int row, int column, const UnicodeString &text)
 {
@@ -180,7 +205,7 @@ void AptPlayerStatus::rva004E4A34(const char *)
 // FUNCTION: BFME2 0x004E4A45 size=954 name=??0AptPlayerStatus@@QAE@PAX@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x004E4DFF size=6 name=?Rva004E4DFFGet@@YAHXZ evidence=?:placeholder tier=A
-int Rva004E4DFFGet(void)
+GameWindowFactory AptPlayerStatus::getWindowFactory()
 {
-	return 0x6D1FEB;
+	return &createAptPlayerStatusWindow;
 }

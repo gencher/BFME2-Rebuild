@@ -409,7 +409,6 @@ void W3DCommandBarGenExpDraw(GameWindow *window, WinInstanceData *instData)
 		return;
 
 
-
 	if (progress > 100)
 		progress = 100;
 
@@ -872,7 +871,7 @@ int GadgetSliderGetHiliteBorderColor(GameWindow *window)
 }
 
 // FUNCTION: BFME2 0x0009FD78 size=21 name=?rva0009FD78@GameWindow@@UAEHXZ evidence=?:placeholder tier=B hypothesis:Z
-Int GameWindow::invokeCallback()
+Int GameWindow::OnUpdateData()
 {
 	if (m_callback)
 	{

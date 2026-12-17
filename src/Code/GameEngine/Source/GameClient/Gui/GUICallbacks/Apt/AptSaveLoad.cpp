@@ -1,5 +1,6 @@
 // cl: /O1
 #include "GameClient/AptSaveLoad.h"
+#include "GameClient/AptWindowFactories.h"
 #include "GameClient/Shell.h"
 #include "Common/GameState.h"
 #include "string.h"
@@ -231,18 +232,18 @@ void AptSaveLoad::rva004340AC()
 }
 
 // FUNCTION: BFME2 0x00434132 size=46 name=?rva00434132@Rva00434132@@QAEHHEE@Z evidence=?:placeholder tier=A
-int AptSaveLoad::rva00434132(int message, unsigned char key, unsigned char state)
+WindowMsgHandledType AptSaveLoad::input(unsigned int message, unsigned int key, unsigned int state)
 {
 	if (message != 0x15)
-		return 0;
-	switch (key)
+		return MSG_IGNORED;
+	switch (static_cast<unsigned char>(key))
 	{
 	case 1:
 		if ((state & 1) && m_state == 0)
 			Rva00433D27Enable();
-		return 1;
+		return MSG_HANDLED;
 	}
-	return 0;
+	return MSG_IGNORED;
 }
 
 // FUNCTION: BFME2 0x00434160 size=120 name=?OpenScreen@AptSaveLoad@@SAXHH_N@Z evidence=N:ledger tier=A
@@ -617,14 +618,15 @@ bool Gen_0056E190::bfmeDiffers(const Gen_0056E190 &other) const
 // FUNCTION: BFME2 0x00435BA1 size=18 name=?rva00435BA1@Rva00435B71@@QAEHH@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x00435BB3 size=281 name=?rva00435BB3@AptSaveLoad@@QAEHHPAVGameWindow@@H@Z evidence=?:placeholder tier=A
-int AptSaveLoad::rva00435BB3(int message, GameWindow *window, int data)
+WindowMsgHandledType AptSaveLoad::OnSystemMsg(unsigned int message, unsigned int data1, unsigned int data2)
 {
+	GameWindow *window = (GameWindow *)data1;
 	if (m_state >= 0x12 && m_state <= 0x17)
-		return rva0051274F(message, (unsigned int)window, data);
+		return _bfme_AptGameWindow::OnSystemMsg(message, data1, data2);
 	switch (message)
 	{
 	case 0x4014:
-		if (data >= 0)
+		if ((int)data2 >= 0)
 		{
 			if (window == m_listA)
 				GadgetListBoxSetSelected(m_listB, -1);
@@ -635,7 +637,7 @@ int AptSaveLoad::rva00435BB3(int message, GameWindow *window, int data)
 		if (m_dialogKind != 2)
 			SetDefaultFileName();
 		rva00434A2F();
-		return 1;
+		return MSG_HANDLED;
 	case 0x4015:
 		if (window == m_listA || window == m_listB)
 		{
@@ -647,17 +649,17 @@ int AptSaveLoad::rva00435BB3(int message, GameWindow *window, int data)
 					Load(0);
 			}
 		}
-		return 1;
+		return MSG_HANDLED;
 	case 0x4031:
-		if (window == m_listC && data == 0 && m_dialogKind == 3)
+		if (window == m_listC && data2 == 0 && m_dialogKind == 3)
 			OnButtonSave(0);
-		return 1;
+		return MSG_HANDLED;
 	case 0x4032:
 		if (window == m_listC)
 			rva00434A2F();
-		return 1;
+		return MSG_HANDLED;
 	default:
-		return rva0051274F(message, (unsigned int)window, data);
+		return _bfme_AptGameWindow::OnSystemMsg(message, data1, data2);
 	}
 }
 
@@ -689,9 +691,9 @@ void Rva00435CCC(void)
 // FUNCTION: BFME2 0x00436259 size=1192 name=??0AptSaveLoad@@QAE@PAX@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x00436846 size=6 name=?Rva00436846Get@@YAHXZ evidence=?:placeholder tier=A
-int Rva00436846Get(void)
+GameWindowFactory AptSaveLoad::getWindowFactory()
 {
-	return 0x6D20D3;
+	return &createAptSaveLoadWindow;
 }
 
 // FUNCTION: BFME2 0x0043684C size=1519 name=?rva0043684C@AptSaveLoad@@QAEXXZ evidence=?:placeholder tier=A

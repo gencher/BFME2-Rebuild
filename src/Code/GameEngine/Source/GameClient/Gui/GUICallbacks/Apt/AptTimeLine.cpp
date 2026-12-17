@@ -4,8 +4,10 @@
 #include <stdlib.h>
 #include <string.h>
 #include "GameClient/AptTimeLine.h"
+#include "GameClient/AptWindowFactories.h"
 #include "GameClient/AptSaveLoad.h"
 #include "GameClient/GameWindowManager.h"
+#include "GameClient/GameWindowTransitionsHandler.h"
 #include "Common/GlobalData.h"
 void Rva00433D3CClear(void);
 extern "C" unsigned char *__cdecl _mbscpy(unsigned char *, const unsigned char *);
@@ -16,6 +18,15 @@ extern "C" unsigned char *__cdecl _mbscpy(unsigned char *, const unsigned char *
 // Edges: left=unknown-rows right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:cohesion, hypothesis:init-votes
 // FUNCTION: BFME2 0x0051E2FB size=31 name=?rva0051E2FB@Rva0051E2FB@@QAEHXZ evidence=?:placeholder tier=B hypothesis:cohesion
+int AptTimeLine::OnUpdateData()
+{
+	if (m_state == 1)
+	{
+		TheTransitionHandler->reset();
+		m_state = 0;
+	}
+	return 1;
+}
 
 // FUNCTION: BFME2 0x0051E31A size=58 name=?writeFields@Rva0051E31A@@QAEXABUPair0051E31A@@0HM@Z evidence=?:placeholder tier=B hypothesis:cohesion
 void AptTimeLineGraphArea::set(const Vector2 &origin, const Vector2 &size, int count, float maxValue)
@@ -276,9 +287,9 @@ void AptTimeLine::OnButtonContinue(const char *)
 // FUNCTION: BFME2 0x005200C5 size=47 name=?NotifyHeroEarnedAward@@YAXPAXW4ScienceType@@@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x005206DC size=6 name=?Rva005206DCGet@@YAHXZ evidence=?:placeholder tier=A
-int Rva005206DCGet(void)
+GameWindowFactory AptTimeLine::getWindowFactory()
 {
-	return 0x6D2147;
+	return &createAptTimeLineWindow;
 }
 
 // FUNCTION: BFME2 0x00520703 size=108 name=?resize@Rva00520703Vector@@QAEXIURva005205DAElement@@@Z evidence=?:placeholder tier=A

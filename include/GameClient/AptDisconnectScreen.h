@@ -27,13 +27,14 @@ public:
 	void InitGadgets(const char *, void *, GameWindow *);
 	void SendChatLine(UnicodeString);				// 0x005130E2: filters the line and sends it as a disconnect chat message
 	void OnBttnEnterText(const char *);
-	virtual int rva00513449(int message, unsigned int data1, unsigned int data2);	// The screen's message handler (Enter in the chat entry sends the line)
+	virtual WindowMsgHandledType OnSystemMsg(unsigned int message, unsigned int data1, unsigned int data2);	// Enter in the chat entry sends the line
+	virtual int OnUpdateData();						// Re-applies every kick button once
+	virtual GameWindowFactory getWindowFactory();
 	void rva00512CE9(int, bool);					// Shows or hides a player's kick button
 	bool rva00512D47(int);							// The kick-button flag of a player
 	void Quit(const char *);						// Announces that the local player left, drops every connection that is down and quits the game
 	void Kick(const char *);						// Votes the player out through TheNetwork
 	void PlayerColor(int, char *, bool);
-	int rva00512DB1();								// Re-applies every kick button once
 
 	void rva00513040(int, int);						// Sets a player's bar percent ("SetBarPercent")
 	void rva00512EDD(int slot, UnicodeString name);	// Shows or clears a disconnected player

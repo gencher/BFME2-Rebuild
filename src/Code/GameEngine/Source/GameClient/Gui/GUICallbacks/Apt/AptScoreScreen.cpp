@@ -4,6 +4,7 @@
 #include <string.h>
 #include <vector>
 #include "GameClient/AptScoreScreen.h"
+#include "GameClient/AptWindowFactories.h"
 #include "GameClient/Shell.h"
 #include "GameClient/GadgetTextEntry.h"
 #include "Common/AsciiString.h"
@@ -25,7 +26,7 @@ void Rva0051BF47Run(void);
 extern LivingWorldLogic *TheLivingWorldLogic;
 extern AptScoreScreen *g_00E04914;
 // FUNCTION: BFME2 0x0051BF2D size=26 name=?rva0051BF2D@Rva0051BF2D@@QAEXXZ evidence=?:placeholder tier=A
-void AptScoreScreen::rva0051BF2D()
+void AptScoreScreen::OnShow()
 {
 	if (m_flag284)
 		m_step = 3;
@@ -107,7 +108,7 @@ int Rva0051C05CDwordField::get() const
 }
 
 // FUNCTION: BFME2 0x0051C139 size=69 name=?rva0051C139@Rva0051CBC6@@QAEHXZ evidence=?:placeholder tier=A
-int AptScoreScreen::rva0051C139()
+int AptScoreScreen::OnUpdateData()
 {
 	switch (m_step)
 	{
@@ -280,9 +281,9 @@ AsciiString AptScoreScreen::formatInteger(int value)
 // FUNCTION: BFME2 0x0051D1E6 size=1184 name=??0AptScoreScreen@@QAE@PAX@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x0051D772 size=6 name=?Rva0051D772Get@@YAHXZ evidence=?:placeholder tier=A
-int Rva0051D772Get(void)
+GameWindowFactory AptScoreScreen::getWindowFactory()
 {
-	return 0x6D210D;
+	return &createAptScoreScreenWindow;
 }
 
 // FUNCTION: BFME2 0x0051DA24 size=1049 name=?PopulatePersistentUnitsListbox@AptScoreScreen@@QAE_NXZ evidence=N:ledger tier=A

@@ -40,11 +40,12 @@ public:
 	AptLanLobby(void *);							// 0x00445EE3
 	virtual ~AptLanLobby();
 
-	virtual int rva0044522D(int, unsigned char, int);		// primary slot 1 (GameWindow::input), 0x0044522D
-	virtual int rva00444826(int, unsigned int, unsigned int);	// primary slot 2 (GameWindow::system), 0x00444826
-	virtual int OnUpdateData();						// primary slot 5 (GameWindow::invokeCallback), 0x00446443
-	virtual void rva004442DB();						// base slot 12, 0x004442DB
-	virtual void rva00446772();						// base slot 13, 0x00446772
+	virtual WindowMsgHandledType input(unsigned int message, unsigned int key, unsigned int state);		// 0x0044522D
+	virtual WindowMsgHandledType OnSystemMsg(unsigned int message, unsigned int data1, unsigned int data2);	// 0x00444826
+	virtual int OnUpdateData();						// 0x00446443
+	virtual GameWindowFactory getWindowFactory();
+	virtual void OnShow();							// 0x004442DB
+	virtual void OnHide();							// 0x00446772
 	virtual void enableSetupUI();					// owner slot 15, 0x0044421C: the host enables the setup UI (this is the MpGameSetupOwner subobject)
 	virtual void slot18(bool, int);					// owner slot 18, 0x004441C5: moves to state 12 and asks the LAN to start the game or accept
 	virtual unsigned char MPOwnerValidatGameInfo(int);	// slot 14, 0x00444208

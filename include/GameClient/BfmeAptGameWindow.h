@@ -41,7 +41,17 @@ public:
 	virtual ~_bfme_AptGameWindow();	// 0x005127D7
 	virtual GameWindowFactory getWindowFactory();	// GameWindow slot 7 (0x00510D87): the window factory shared by the Apt screens
 
-	int rva0051274F(int message, unsigned int data1, unsigned int data2);	// 0x0051274F: slot 2, the message handler a screen overrides (the map spells its signature this way)
+	virtual WindowMsgHandledType input(unsigned int message, unsigned int key, unsigned int state);
+	virtual WindowMsgHandledType OnSystemMsg(unsigned int message, unsigned int data1, unsigned int data2);	// 0x0051274F: the focus and window queries
+	virtual int draw(WinInstanceData *instance);
+	virtual int tooltip(WinInstanceData *instance, unsigned int message);
+	virtual int OnUpdateData();
+
+	// The window layout (AptWindowLayout 0x0040FB9C and 0x0040FCC0) asks whether the window can be shown, then tells it when it is
+	// shown and before it is hidden.
+	virtual bool CanShow() { return true; }
+	virtual void OnShow() {}
+	virtual void OnHide() {}
 
 	AsciiString m_screenName;			// +0x270: released by the destructor
 	void *m_callbackOwner;				// +0x274: -1 until set; passed as the owner of window-manager invokes

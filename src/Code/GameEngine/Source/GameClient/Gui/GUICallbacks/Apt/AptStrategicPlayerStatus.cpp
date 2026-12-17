@@ -1,5 +1,6 @@
 // cl: /O1
 #include "GameClient/AptStrategicPlayerStatus.h"
+#include "GameClient/AptWindowFactories.h"
 #include "GameClient/Shell.h"
 #include "GameClient/AptPlayer.h"
 #include "stdio.h"
@@ -69,6 +70,30 @@ void StrategicPlayerStatus::rva00523592()
 }
 
 // FUNCTION: BFME2 0x005235A5 size=48 name=?Rva005235A5@@YGHHEH@Z evidence=?:placeholder tier=A
+WindowMsgHandledType StrategicPlayerStatus::input(unsigned int message, unsigned int key, unsigned int state)
+{
+	if (message != 0x15)
+		return MSG_IGNORED;
+	switch (static_cast<unsigned char>(key))
+	{
+	case 1:
+		if (state & 1)
+			Rva0052340DEnable();
+		break;
+	case 0x0F:
+		if (state & 1)
+			Rva0052340DEnable();
+		break;
+	case 0x1C:
+		if (state & 1)
+			Rva0052340DEnable();
+		break;
+	default:
+		return MSG_IGNORED;
+	}
+	return MSG_HANDLED;
+}
+
 // FUNCTION: BFME2 0x005235D5 size=357 name=?Rva005235D5@@YAXPAVRva002E2903Player@@HPBD@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x0052373A size=59 name=?rva0052373A@StrategicPlayerStatus@@QAEXHPAD_N@Z evidence=?:placeholder tier=A
@@ -83,8 +108,8 @@ void StrategicPlayerStatus::rva0052373A(int index, char *out, bool)
 // FUNCTION: BFME2 0x00523825 size=1327 name=??0AptStrategicPlayerStatus@@QAE@PAX@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x00523D54 size=6 name=?Rva00523D54Get@@YAHXZ evidence=?:placeholder tier=B hypothesis:cohesion
-int Rva00523D54Get(void)
+GameWindowFactory AptStrategicPlayerStatus::getWindowFactory()
 {
-	return 0x6D21FB;
+	return &createAptStrategicPlayerStatusWindow;
 }
 

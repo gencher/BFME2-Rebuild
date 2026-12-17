@@ -24,7 +24,12 @@ public:
 	AptMainMenu(void *);							// 0x00516211
 	virtual ~AptMainMenu();
 
-	virtual int rva00514950(int, int, int);
+	virtual WindowMsgHandledType input(unsigned int message, unsigned int data1, unsigned int data2);
+	virtual int OnUpdateData();
+	virtual GameWindowFactory getWindowFactory();
+	virtual bool CanShow();							// Not while a game runs: the shell map is shown first
+	virtual void OnShow();
+	virtual void OnHide();							// Cancels a pending action 2 and turns the shell map back on
 
 	static int LinearCampaignStart(const AsciiString &campaign, float time, bool restart);
 
@@ -49,7 +54,6 @@ public:
 	void ResetResolution(const char *);
 	void RenderCredits(void *, void *, void *, void *);
 	void rva00514DC0(int);
-	void rva00514878();								// Cancels a pending action 2 and turns the shell map back on
 	void rva00514FE9();								// The tutorial prompt's close: restores the shell's music and reverses the MainMenuToSubMenu transition
 	void rva00515633();
 	void ShowCreditsMenu();							// 0x005158A7: picks the credits menu and runs rva00515633

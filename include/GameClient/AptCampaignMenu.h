@@ -23,6 +23,8 @@ class AptCampaignMenu : public _bfme_AptGameWindow
 public:
 	AptCampaignMenu(void *);						// 0x005212FC
 	virtual ~AptCampaignMenu();
+	virtual WindowMsgHandledType input(unsigned int message, unsigned int key, unsigned int state);	// Keeps the Escape key
+	virtual WindowMsgHandledType OnSystemMsg(unsigned int message, unsigned int data1, unsigned int data2);
 
 	void Victorious(int, char *, bool);
 	void rva0052115F(const char *);					// (focuses the menu window; no map name)

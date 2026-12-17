@@ -787,7 +787,7 @@ WindowMsgHandledType GameWindow::winSendSystemMsg(unsigned int msg, unsigned int
 {
 	if (m_inputExtra)
 		return m_inputExtra->handleSystem(msg, data1, data2);
-	return system(msg, data1, data2);
+	return OnSystemMsg(msg, data1, data2);
 }
 
 

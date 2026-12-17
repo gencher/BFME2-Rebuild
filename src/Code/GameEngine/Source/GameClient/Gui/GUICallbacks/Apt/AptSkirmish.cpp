@@ -2,6 +2,7 @@
 // stlport46
 // bfmealloc_alloconly
 #include "GameClient/AptSkirmish.h"
+#include "GameClient/AptWindowFactories.h"
 #include "GameClient/AptPlayer.h"
 #include "GameNetwork/GameSlot.h"
 #include "GameClient/GameWindowManager.h"
@@ -56,7 +57,7 @@ void Rva00521643Enable(void)
 }
 
 // FUNCTION: BFME2 0x00521658 size=78 name=?Rva00521658@Holder00521658@@QAEXXZ evidence=?:placeholder tier=A
-void AptSkirmish::ReleaseGadgets()
+void AptSkirmish::OnHide()
 {
 	AptStats *stats = &m_stats;
 	stats->InitGadgets();
@@ -396,7 +397,7 @@ int AptSkirmish::OnUpdateData()
 	case 1:
 		g_bfmeAptWindowManager->invoke(m_callbackOwner, "ShowMain", 0, 0, 0, 0, 0, 0);
 		m_state = 5;
-		return invokeCallback();
+		return OnUpdateData();
 	case 5:
 		if (!m_preferences.Rva0043B9E8())
 			g_bfmeAptWindowManager->invoke(m_callbackOwner, "ShowAddProfile", 0, 0, 0, 0, 0, 0);
@@ -407,7 +408,7 @@ int AptSkirmish::OnUpdateData()
 			if (InitTheGame())
 			{
 				m_state = 6;
-				return invokeCallback();
+				return OnUpdateData();
 			}
 		}
 		break;
@@ -574,30 +575,30 @@ void AptSkirmish::rva00522A91()
 // FUNCTION: BFME2 0x00523149 size=47 name=?rva00523149@Rva00523149@@QAEAAU1@PBU1@@Z evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x00523178 size=56 name=?rva00523178@AptSkirmish@@QAEHHII@Z evidence=?:placeholder tier=A
-int AptSkirmish::rva00523178(int message, unsigned int data1, unsigned int data2)
+WindowMsgHandledType AptSkirmish::input(unsigned int message, unsigned int key, unsigned int state)
 {
 	if (message != 0x15)
-		return 0;
-	switch ((unsigned char)data1)
+		return MSG_IGNORED;
+	switch (static_cast<unsigned char>(key))
 	{
 	case 0x1C:
-		if (data2 & 2)
+		if (state & 2)
 			rva00522A91();
 		break;
 	case 1:
-		if (data2 & 1)
+		if (state & 1)
 			rva00521841();
 		break;
 	default:
-		return 0;
+		return MSG_IGNORED;
 	}
-	return 1;
+	return MSG_HANDLED;
 }
 
 // FUNCTION: BFME2 0x005231B0 size=282 name=?rva005231B0@AptSkirmish@@UAEHHII@Z evidence=?:placeholder tier=A
-int AptSkirmish::rva005231B0(int message, unsigned int data1, unsigned int data2)
+WindowMsgHandledType AptSkirmish::OnSystemMsg(unsigned int message, unsigned int data1, unsigned int data2)
 {
-	int result = rva0051274F(message, data1, data2);
+	int result = _bfme_AptGameWindow::OnSystemMsg(message, data1, data2);
 	if (TheSkirmishGameInfo != 0)
 		result = m_setup.rva00442CB3(message, data1, data2);
 	switch (message)
@@ -615,7 +616,7 @@ int AptSkirmish::rva005231B0(int message, unsigned int data1, unsigned int data2
 				rva00522A91();
 		}
 		else
-			return 0;
+			return MSG_IGNORED;
 		break;
 	case 0x4032:
 	{
@@ -640,19 +641,19 @@ int AptSkirmish::rva005231B0(int message, unsigned int data1, unsigned int data2
 		break;
 	}
 	default:
-		return result;
+		return static_cast<WindowMsgHandledType>(result);
 	}
-	return 1;
+	return MSG_HANDLED;
 }
 
 // FUNCTION: BFME2 0x005232CA size=6 name=?Rva005232CAGet@@YAHXZ evidence=?:placeholder tier=A
-int Rva005232CAGet(void)
+GameWindowFactory AptSkirmish::getWindowFactory()
 {
-	return 0x6D21BB;
+	return &createAptSkirmishWindow;
 }
 
 // FUNCTION: BFME2 0x00523303 size=249 name=?rva00523303@AptSkirmish@@UAEXXZ evidence=?:placeholder tier=A
-void AptSkirmish::rva00523303()
+void AptSkirmish::OnShow()
 {
 	m_setup.rva0044303D();
 	if (m_state == 9)

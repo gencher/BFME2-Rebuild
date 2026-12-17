@@ -17,13 +17,6 @@ public:
 	virtual ~AptSpellStore();
 
 	virtual WindowMsgHandledType input(unsigned int message, unsigned int key, unsigned int flags);
-	virtual WindowMsgHandledType system(unsigned int message, unsigned int data1, unsigned int data2);
-	virtual int invokeCallback() { return 1; }  // primary slot 5, 0x910FB
-	virtual GameWindowFactory getWindowFactory();
-	virtual bool supportsWindowRenderer() { return true; }  // primary slot 10, 0x50B5C6
-	virtual bool slot11() { return true; }  // primary slot 11, 0x50B5C6
-	virtual void slot12() {}  // primary slot 12, 0xB3FD0
-	virtual void slot13() {}  // primary slot 13, 0xB3FD0
 
 	void OnInitialized(const char *name);
 	void OnRollOverBttnSpell(const char *name);
