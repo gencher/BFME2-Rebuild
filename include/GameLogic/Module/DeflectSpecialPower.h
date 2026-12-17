@@ -24,11 +24,19 @@ public:
 	DeflectSpecialPower(Thing *thing, const ModuleData *moduleData);	// 0x004C545D
 	virtual ~DeflectSpecialPower();
 	virtual NameKeyType getModuleNameKey() const;
+	virtual bool isActive() const { return m_unk0x3C; }	// SpecialPowerUpdateInterface slot 2, 0x004C54EC
+	virtual void specialPowerSlot19() {}				// empty here; SpecialPowerModule clears a flag
+	virtual unsigned int specialPowerSlot20() const { return 0; }	// always zero here; SpecialPowerModule returns a member
 	virtual void initiateIntentToDoSpecialPower(const SpecialPowerTemplate *specialPowerTemplate,
 		const Object *targetObj, const Coord3D *targetPos, unsigned int commandOptions,
 		const Waypoint *way);											// SpecialPowerUpdateInterface slot 0, 0x004C5551
 	virtual UpdateSleepTime update();									// UpdateModuleInterface slot 0, 0x004C55FC
 	virtual void onCollide(Object *other, const Coord3D *loc, const Coord3D *normal);	// CollideModuleInterface slot 0, 0x004C55B2
+	virtual Bool wouldLikeToCollideWith(const Object *) const { return false; }
+	virtual Bool isHijackedVehicleCrateCollide() const { return false; }
+	virtual Bool isCarBombCrateCollide() const { return false; }
+	virtual Bool isRailroad() const { return false; }
+	virtual Bool isSalvageCrateCollide() const { return false; }
 	virtual CollideModuleInterface *getCollide();						// BehaviorModuleInterface slot 1, 0x004C54B1: this as its CollideModule base
 
 protected:
