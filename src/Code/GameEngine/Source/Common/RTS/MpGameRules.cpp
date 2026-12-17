@@ -4,9 +4,12 @@
 // Extents and edges are hypotheses; byte verification alone does not establish original TU boundaries.
 // Edges: left=unknown-rows right=unknown-rows; proof_first=false
 // Hypothesis rules: none; hard membership, hypothetical extent
+#include <string.h>
+#include "Common/GlobalData.h"
 #include "Common/UnicodeString.h"
 #include "GameClient/GameText.h"
 #include "GameNetwork/GameInfo.h"
+#include "GameNetwork/MpGameRuleTables.h"
 
 static const char *const s_ruleNames[10] =
 {
@@ -23,6 +26,32 @@ static const char *const s_ruleNames[10] =
 };
 
 // FUNCTION: BFME2 0x00559FAC size=160 name=?GetDefaults@MpGameRules@@SAXHPAX@Z evidence=N:ledger tier=B hypothesis:mm1-neighbour-class
+void MpGameRules::GetDefaults(Int mode, void *rules)
+{
+	Int *values = static_cast<Int *>(rules);
+	memset(values, -1, 10 * sizeof(Int));
+	if (mode == -1)
+		return;
+
+	Int comboCount = Rva00559F7EGet(mode);
+	const RuleCombo *const *combos = Rva00559F48Get(mode);
+	Int i;
+	for (i = 0; i < comboCount; ++i)
+	{
+		const RuleCombo *combo = combos[i];
+		if (combo)
+			values[combo->m_rule] = combo->m_values[combo->m_defaultIndex].m_value;
+	}
+
+	Int checkCount = Rva00559F95Get(mode);
+	const RuleCheck *const *checks = Rva00559F63Get(mode);
+	for (i = 0; i < checkCount; ++i)
+		values[checks[i]->m_rule] = checks[i]->m_defaultValue;
+
+	if ((TheWritableGlobalData->m_unk0x9D4 & 3) && values[0] != -1)
+		values[0] = 0;
+}
+
 // FUNCTION: BFME2 0x0055A04C size=59 name=?GetRuleString@MpGameRules@@SA?AVUnicodeString@@H@Z evidence=N:ledger tier=A
 UnicodeString MpGameRules::GetRuleString(Int rule)
 {
