@@ -1,0 +1,601 @@
+number	name	editor_text	case_rva	function_rva	size	ledger_name
+0	DEBUG_MESSAGE_BOX	Scripting_/Debug/Display message and pause	0x003CA520	0x00205263	171	?AppendDebugMessage@ScriptEngine@@QAEXABVAsciiString@@_N@Z
+1	SET_FLAG	Scripting_/Flags/Set flag to value.	0x003CED4A			
+2	SET_COUNTER	Scripting_/Counters/Set counter to a value.	0x003CED4A			
+3	VICTORY	Multiplayer_/ Announce victory.	0x003CB1C9	0x003C3B4A	51	?rva003C3B4A@ScriptActions@@QAEXXZ || ?rva003C3B4A@Rva003BE5C9@@QAEXXZ
+4	DEFEAT	Multiplayer_/ Announce defeat.	0x003CB1E1	0x003BE6CB	290	?rva003BE6CB@Rva003BE6CB@@QAEXXZ || ?rva003BE6CB@ScriptActions@@QAEXXZ
+5	NO_OP	Scripting_/Debug/Null operation.	0x003CED4A			
+6	SET_TIMER	Scripting_/Timer/Frame countdown timer -- set.	0x003CED4A			
+7	PLAY_SOUND_EFFECT	Multimedia_/Sound Effect/Play 2D sound effect.	0x003CA9D7	0x003BD5E0	153	?doPlaySoundEffect@ScriptActions@@IAEXABVAsciiString@@@Z
+8	ENABLE_SCRIPT	Scripting_/Script/Enable Script.	0x003CED4A			
+9	DISABLE_SCRIPT	Scripting_/Script/Disable script.	0x003CED4A			
+10	CALL_SUBROUTINE	Scripting_/Script/Run subroutine script.	0x003CED4A			
+11	PLAY_SOUND_EFFECT_AT	Multimedia_/Sound Effect/Play sound effect at waypoint.	0x003CB158	0x003BD679	182	?doPlaySoundEffectAt@ScriptActions@@IAEXABVAsciiString@@0@Z
+12	DAMAGE_MEMBERS_OF_TEAM	Team_/Damage/Damage the members of a team.	0x003CA551	0x003BE9DB	53	?doDamageTeamMembers@ScriptActions@@QAEXABVAsciiString@@M@Z
+13	MOVE_TEAM_TO	Team_/Move/Set to move to a location.	0x003CA58C	0x003BEA10	241	?Rva003BEA10Do@ScriptActions@@QAEXPBVAsciiString@@PAX@Z || ?Rva003BEA10Do@ScriptActions@@QAEXPBVAsciiString@@0@Z
+14	MOVE_CAMERA_TO	Camera_/Move/Move the camera to a location.	0x003CAB2C	0x003BAAE4	150	?doMoveCameraTo@ScriptActions@@QAEXABVAsciiString@@MMMM@Z || ?Rva003BAAE4@ScriptActions@@QAEXABVAsciiString@@MMMM@Z
+15	INCREMENT_COUNTER	Scripting_/Counters/Increment counter.	0x003CED4A			
+16	DECREMENT_COUNTER	Scripting_/Counters/Decrement counter.	0x003CED4A			
+17	MOVE_CAMERA_ALONG_SPLINE_PATH	Camera_/Move/Move along a spline path.	0x003CAD92	0x003BB0C7	122	?doMoveCameraAlongWaypointPath@ScriptActions@@QAEXABVAsciiString@@MMMMMH@Z || ?Rva003BB0C7Set@ScriptActions@@QAEXHMMMMMH@Z
+18	ROTATE_CAMERA	Camera_/Rotate/ Rotate around the current viewpoint.	0x003CAE17	0x003BAECA	83	?doRotateCamera@ScriptActions@@QAEXMMMM@Z
+19	RESET_CAMERA	Camera_/Move/ Reset to the default view.	0x003CAFB5	0x003C4E28	155	?doResetCamera@ScriptActions@@QAEXABVAsciiString@@MMM@Z || ?Rva003C4E28Find@ScriptActions@@QAEXABVAsciiString@@MMM@Z
+20	SET_MILLISECOND_TIMER	Scripting_/Timer/Seconds countdown timer -- set.	0x003CED4A			
+21	CAMERA_MOD_FREEZE_TIME	Camera_/Move/Modify/ Freeze time during the camera movement.	0x003CB009			
+22	SET_VISUAL_SPEED_MULTIPLIER	{Compatibility}_/Multimedia/Modify visual game time.	0x003CB106			
+23	CREATE_OBJECT	Unit_/Spawn/Spawn object.	0x003CB1F9	0x003C4EC3	479	?doCreateObject@ScriptActions@@IAEXABVAsciiString@@00PAVCoord3D@@M@Z || ?doCreateObject@ScriptActions@@IAEXABVAsciiString@@00PAUCoord3D@@M@Z
+24	SUSPEND_BACKGROUND_SOUNDS	Multimedia_/All Sounds/Suspend all sounds.	0x003CB12C			
+25	RESUME_BACKGROUND_SOUNDS	Multimedia_/All Sounds/Resume all sounds.	0x003CB142			
+26	CAMERA_MOD_SET_FINAL_ZOOM	Camera_/Move/Modify/Set Final zoom for camera movement.	0x003CB02F			
+27	CAMERA_MOD_SET_FINAL_PITCH	Camera_/Move/Modify/Set Final pitch for camera movement.	0x003CB073			
+28	CAMERA_MOD_FREEZE_ANGLE	Camera_/Move/Modify/ Freeze camera angle during the camera movement.	0x003CB01C			
+29	CAMERA_MOD_SET_FINAL_SPEED_MULTIPLIER	{Compatibility}_/Camera/Modify/Final visual game time for camera movement.	0x003CB0BA			
+30	CAMERA_MOD_SET_ROLLING_AVERAGE	Camera_/Move/Modify/ Number of frames to average movements.	0x003CB0E0			
+31	CAMERA_MOD_FINAL_LOOK_TOWARD	{Compatibility}_/Camera/Modify/Move/ Final camera look toward point.	0x003CAD7A	0x003C4DC2	102	?doModCameraFinalLookToward@ScriptActions@@QAEXABVAsciiString@@@Z || ?Rva003C4DC2Do@ScriptActions@@QAEXABVAsciiString@@@Z
+32	CAMERA_MOD_LOOK_TOWARD	Camera_/Modify/Move/Camera look toward point while moving.	0x003CAD62	0x003C4D5C	102	?doModCameraLookToward@ScriptActions@@QAEXPBVAsciiString@@@Z || ?Rva003C4D5CDo@ScriptActions@@QAEXPBVAsciiString@@@Z
+33	TEAM_ATTACK_TEAM	Team_/Attack/Set to attack -- another team.	0x003CB244	0x003BED59	120	?doTeamAttackTeam@ScriptActions@@IAEXABVAsciiString@@0@Z
+34	CREATE_REINFORCEMENT_TEAM	Team_/ Spawn a reinforcement team.	0x003CA88D	0x003C7BBB	1839	?doCreateReinforcements@ScriptActions@@IAEXABVAsciiString@@0_N@Z
+35	MOVE_CAMERA_TO_SELECTION	Camera_/Move/Modify/ End movement at selected unit.	0x003CAFFD	0x003BAE04	198	?doModCameraMoveToSelection@ScriptActions@@QAEXXZ || ?Rva003BAE04@ScriptActions@@QAEXXZ
+36	TEAM_FOLLOW_WAYPOINTS	Team_/Move/Set to follow a waypoint path.	0x003CA6F6	0x003BF39F	304	?doTeamFollowWaypoints@ScriptActions@@IAEXABVAsciiString@@0_N1@Z
+37	TEAM_SET_STATE	Team_/Misc/Team state - set state.	0x003CA685	0x003BEC9B	50	?doSetTeamState@ScriptActions@@IAEXABVAsciiString@@0@Z
+38	MOVE_NAMED_UNIT_TO	Unit_/Move/Move a specific unit to a location.	0x003CA62F	0x003C7A30	195	?Rva003C7A30Do@ScriptActions@@QAEXPAVParameter@@H@Z || ?Rva003C7A30Do@ScriptActions@@QAEXPAVParameter@@ABVAsciiString@@@Z
+39	NAMED_ATTACK_NAMED	Unit_/Attack/Set unit to attack another unit.	0x003CB269	0x003C82EA	103	?Rva003C82EADo@ScriptActions@@QAEXPAVParameter@@0@Z
+40	CREATE_NAMED_ON_TEAM_AT_WAYPOINT	Unit_/Spawn/Spawn -- named unit on a team at a waypoint.	0x003CB288	0x003C50A2	658	?createUnitOnTeamAt@ScriptActions@@IAEXABVAsciiString@@000@Z
+41	CREATE_UNNAMED_ON_TEAM_AT_WAYPOINT	Unit_/Spawn/Spawn -- unnamed unit on a team at a waypoint.	0x003CB2BD	0x003C50A2	658	?createUnitOnTeamAt@ScriptActions@@IAEXABVAsciiString@@000@Z
+42	NAMED_APPLY_ATTACK_PRIORITY_SET	AttackPrioritySet_/Apply/Unit/Apply unit's attack priority set.	0x003CB2F4	0x003BB1FF	52	?doNamedApplyAttackPrioritySet@ScriptActions@@QAEXPAVParameter@@ABVAsciiString@@@Z || ?Rva003BB1FFAttack@ScriptActions@@QAEXPAVParameter@@ABVAsciiString@@@Z
+43	TEAM_APPLY_ATTACK_PRIORITY_SET	AttackPrioritySet_/Apply/Team/Apply a team's attack priority set.	0x003CB316	0x003BEDD1	141	?doTeamApplyAttackPrioritySet@ScriptActions@@QAEXABVAsciiString@@0@Z || ?rva003BEDD1@ScriptActions@@IAEXABVAsciiString@@0@Z
+44	SET_BASE_CONSTRUCTION_SPEED	Player_/AI/Set the delay between building teams.	0x003CB33B	0x003BB233	65	?Rva003BB233Set@ScriptActions@@QAEXABVAsciiString@@H@Z
+45	NAMED_SET_ATTITUDE	Unit_/Mood/Set the general attitude of a specific unit.	0x003CB35F	0x003BB274	41	?doNamedSetAttitude@ScriptActions@@QAEXPAVParameter@@H@Z || ?Rva003BB274Ai@ScriptActions@@QAEXPAVParameter@@H@Z
+46	TEAM_SET_ATTITUDE	Team_/Mood/Set the general attitude of a team.	0x003CB380	0x003BEE5E	80	?updateTeamSetAttitude@ScriptActions@@IAEXABVAsciiString@@H@Z
+47	NAMED_ATTACK_AREA	Unit_/Attack/Set a specific unit to attack a specific trigger area.	0x003CB3F1	0x003C8351	92	?doNamedAttackArea@ScriptActions@@IAEXPAVParameter@@ABVAsciiString@@@Z || ?doNamedAttackArea@ScriptActions@@IAEXABVAsciiString@@0@Z
+48	NAMED_ATTACK_AREA_FOR_SECONDS	Unit_/Attack/Set a specific unit to attack a specific trigger area for a number of seconds.	0x003CB413	0x003C83AD	114	?doNamedAttackAreaForSeconds@ScriptActions@@IAEXPAVParameter@@ABVAsciiString@@H@Z || ?doNamedAttackAreaForSeconds@ScriptActions@@IAEXABVAsciiString@@0H@Z
+49	NAMED_ATTACK_TEAM	Unit_/Attack/Set a specific unit to attack a team.	0x003CB441	0x003C841F	99	?doNamedAttackTeam@ScriptActions@@IAEXPAVParameter@@ABVAsciiString@@@Z || ?doNamedAttackTeam@ScriptActions@@IAEXABVAsciiString@@0@Z
+50	TEAM_ATTACK_AREA	Team_/Attack/Set to attack -- trigger area.	0x003CB463	0x003BEF20	109	?doTeamAttackArea@ScriptActions@@IAEXABVAsciiString@@0@Z
+51	TEAM_ATTACK_NAMED	Team_/Attack/Set to attack -- specific unit.	0x003CB488	0x003C3B7D	141	?doTeamAttackNamed@ScriptActions@@IAEXABVAsciiString@@0@Z || ?doTeamAttackNamed@ScriptActions@@IAEXABVAsciiString@@PAVParameter@@@Z
+52	TEAM_LOAD_TRANSPORTS	Team_/Transport/Transport -- automatically load.	0x003CB4AA	0x003C8482	487	?doLoadAllTransports@ScriptActions@@IAEXABVAsciiString@@@Z
+53	NAMED_ENTER_NAMED	Unit_/Transport/Transport -- load unit into specific.	0x003CB4C2	0x003C8669	92	?doNamedEnterNamed@ScriptActions@@IAEXPAVParameter@@ABVAsciiString@@@Z || ?doNamedEnterNamed@ScriptActions@@IAEXABVAsciiString@@0@Z
+54	TEAM_ENTER_NAMED	Team_/Transport/Transport -- load team into specific.	0x003CB4E4	0x003BEF8D	109	?doTeamEnterNamed@ScriptActions@@IAEXABVAsciiString@@0@Z
+55	NAMED_EXIT_ALL	Unit_/Transport/Transport -- unload units from specific.	0x003CB509	0x003C86C5	53	?doNamedExitAll@ScriptActions@@IAEXPAVParameter@@@Z || ?doNamedExitAll@ScriptActions@@IAEXABVAsciiString@@@Z
+56	TEAM_EXIT_ALL	Team_/Transport/Transport -- unload team from all.	0x003CB51E	0x003BEFFA	75	?doTeamExitAll@ScriptActions@@IAEXABVAsciiString@@@Z
+57	NAMED_FOLLOW_WAYPOINTS	Unit_/Move/Set a specific unit to follow a waypoint path.	0x003CB536	0x003C86FA	121	?doNamedFollowWaypoints@ScriptActions@@IAEXPAVParameter@@ABVAsciiString@@@Z || ?doNamedFollowWaypoints@ScriptActions@@IAEXABVAsciiString@@0@Z
+58	NAMED_GUARD	Unit_/Move/Set to guard.	0x003CB57A	0x003C886A	97	?doNamedGuard@ScriptActions@@IAEXPAVParameter@@@Z || ?doNamedGuard@ScriptActions@@IAEXABVAsciiString@@@Z
+59	TEAM_GUARD	Team_/Guard/Set to guard -- current location.	0x003CB58F	0x003C88CB	153	?doTeamGuard@ScriptActions@@IAEXABVAsciiString@@@Z
+60	NAMED_HUNT	Unit_/Hunt/Set a specific unit to hunt.	0x003CB712	0x003C8A95	42	?doNamedHunt@ScriptActions@@QAEXPAVParameter@@@Z || ?Rva003C8A95Do@ScriptActions@@QAEXPAVParameter@@@Z
+61	TEAM_HUNT	Team_/Hunt/Set to hunt.	0x003CB727	0x003BF8B4	79	?doTeamHunt@ScriptActions@@QAEXABVAsciiString@@@Z
+62	PLAYER_SELL_EVERYTHING	Player_/Player sell everything he has.	0x003CB7A1	0x003BB2DF	62	?doPlayerSellEverything@ScriptActions@@QAEXABVAsciiString@@@Z
+63	PLAYER_DISABLE_BASE_CONSTRUCTION	Player_/Build/Set a player to be unable to build buildings.	0x003CB7B9	0x003BB31D	62	?doPlayerDisableBaseConstruction@ScriptActions@@QAEXABVAsciiString@@@Z
+64	PLAYER_DISABLE_FACTORIES	Player_/Build/Set a player to be unable to build from a specific building.	0x003CB7D1	0x003BB35B	67	?doPlayerDisableFactories@ScriptActions@@QAEXABVAsciiString@@0@Z || ?doPlayerDisableFactories@ScriptActions@@QAEXABVAsciiString@@H@Z
+65	PLAYER_DISABLE_UNIT_CONSTRUCTION	Player_/Build/Set a player to be unable to build units.	0x003CB7F6	0x003BB39E	62	?doPlayerDisableUnitConstruction@ScriptActions@@QAEXABVAsciiString@@@Z
+66	PLAYER_ENABLE_BASE_CONSTRUCTION	Player_/Build/Set a player to be able to build buildings.	0x003CB80E	0x003BB3DC	62	?doPlayerEnableBaseConstruction@ScriptActions@@QAEXABVAsciiString@@@Z
+67	PLAYER_ENABLE_FACTORIES	Player_/Build/Set a player to be able to build from a specific building.	0x003CB826	0x003BB41A	67	?doPlayerEnableFactories@ScriptActions@@QAEXABVAsciiString@@0@Z || ?doPlayerEnableFactories@ScriptActions@@QAEXABVAsciiString@@H@Z
+68	PLAYER_ENABLE_UNIT_CONSTRUCTION	Player_/Build/Set a player to be able to build units.	0x003CB870	0x003BB45D	62	?doPlayerEnableUnitConstruction@ScriptActions@@QAEXABVAsciiString@@@Z
+69	CAMERA_MOVE_HOME	Camera_/Move/Move the camera to the home position.	0x003CED4A			
+70	BUILD_TEAM	Team_/AI/Start building a team.	0x003CB888	0x003BF9C8	50	?Rva003BF9C8Do@ScriptActions@@QAEXABVAsciiString@@@Z
+71	NAMED_DAMAGE	Unit_/Damage/Deal damage to a specific unit.	0x003CB8A0	0x003BFA77	76	?doNamedDamage@ScriptActions@@QAEXABVParameter@@H@Z
+72	NAMED_DELETE	Unit_/Damage or Remove/Delete a specific unit.	0x003CB8E6	0x003BB49B	34	?doNamedDelete@ScriptActions@@QAEXPAVParameter@@@Z
+73	TEAM_DELETE	Team_/Damage or Remove/Delete a team.	0x003CB8FB	0x003BFAC3	49	?doTeamDelete@ScriptActions@@QAEXABVAsciiString@@_N@Z || ?doTeamDelete@ScriptActions@@QAEXABVAsciiString@@H@Z
+74	NAMED_SHOCK	Unit_/Damage or Remove/Shock a specific unit.	0x003CB9F2	0x003BB4BD	58	?Rva003BB4BDApply@ScriptActions@@QAEXPAVParameter@@MMMH@Z || ?Rva003BB4BDApply@ScriptActions@@QAEXPAVParameter@@MMMABVAsciiString@@@Z
+75	NAMED_KILL	Unit_/Damage or Remove/Kill a specific unit.	0x003CBA44	0x003BB4F7	33	?doNamedKill@ScriptActions@@QAEXPAVParameter@@@Z
+76	TEAM_KILL	Team_/Damage or Remove/Kill an entire team.	0x003CBA59	0x003BFD5A	46	?doTeamKill@ScriptActions@@QAEXABVAsciiString@@@Z
+77	PLAYER_KILL	Player_/Damage or Remove/Kill a player.	0x003CBA71	0x003BB518	62	?doPlayerKill@ScriptActions@@QAEXABVAsciiString@@@Z
+78	DISPLAY_TEXT	User_/String/Display a string.	0x003CBA89	0x003BFD88	35	?doDisplayText@ScriptActions@@IAEXABVAsciiString@@@Z
+79	CAMEO_FLASH	User_/Flash/Flash a cameo for a specified amount of time.	0x003CBAD2	0x003BB556	64	?doCameoFlash@ScriptActions@@IAEXABVAsciiString@@H@Z
+80	NAMED_FLASH	User_/Flash/Flash a specific unit for a specified amount of time.	0x003CBAF6	0x003BB5B7	103	?doNamedFlash@ScriptActions@@QAEXPAVParameter@@HPAURGBColor@@@Z || ?Rva003BB5B7Do@ScriptActions@@QAEXPAVParameter@@HPAURGBColor@@@Z
+81	TEAM_FLASH	User_/Flash/Flash a team for a specified amount of time.	0x003CBAF9	0x003BFF50	156	?doTeamFlash@ScriptActions@@QAEXPBVAsciiString@@HPAURGBColor@@@Z || ?Rva003BFF50Do@ScriptActions@@QAEXPBVAsciiString@@HPAURGBColor@@@Z
+82	MOVIE_PLAY_FULLSCREEN	Interface/Play a movie in fullscreen mode.	0x003CBB98	0x003BFFEC	97	?doMoviePlayFullScreen@ScriptActions@@QAEXABVAsciiString@@_N@Z || ?Rva003BFFECDo@ScriptActions@@QAEXABVAsciiString@@_N@Z
+83	MOVIE_PLAY_RADAR	Multimedia_/Movie/Play a movie in the palantir.	0x003CBBC0	0x003BB61E	14	?doMoviePlayRadar@ScriptActions@@QAEXABVAsciiString@@@Z
+84	SOUND_PLAY_NAMED	Multimedia_/Sound Effects/Play a sound as though coming from a specific unit.	0x003CBBD8	0x003BD72F	179	?doSoundPlayFromNamed@ScriptActions@@IAEXABVAsciiString@@PAVParameter@@@Z || ?doSoundPlayFromNamed@ScriptActions@@IAEXABVAsciiString@@0@Z
+85	SPEECH_PLAY	Multimedia_/Sound Effects/Play a speech file.	0x003CBBFA	0x003BD7E2	162	?doSpeechPlay@ScriptActions@@IAEXABVAsciiString@@_N@Z
+86	PLAYER_TRANSFER_OWNERSHIP_PLAYER	Player_/Transfer/Transfer assets from one player to another player.	0x003CBC22	0x003BB667	89	?bfmeLinkObjectsA70@ScriptActions@@QAEXPAX0@Z || ?bfmeLinkObjectsA70@ScriptActions@@QAEXABVAsciiString@@0@Z || ?doPlayerTransferAssetsToPlayer@ScriptActions@@QAEXABVAsciiString@@0@Z
+87	NAMED_TRANSFER_OWNERSHIP_PLAYER	Player_/Transfer/Transfer a specific unit to the control of a player.	0x003CBC47	0x003BD884	129	?Rva003BD884Set@ScriptActions@@QAEXPAVParameter@@PBVAsciiString@@@Z
+88	PLAYER_RELATES_PLAYER	Player_/Alliances/Change how a player relates to another player.	0x003CBC92	0x003BB713	91	?doPlayerRelatesPlayer@ScriptActions@@QAEXABVAsciiString@@H0@Z || ?Rva003BB713Set@ScriptActions@@QAEXABVAsciiString@@PAVObject@@0@Z
+89	PALANTIR_EVENT	Palantir/Create a Palantir event.	0x003CED4A			
+90	RADAR_CREATE_EVENT	Radar_/Create Event/Create a radar event at a specified location.	0x003CBCC3	0x003BB76E	47	?Rva003BB76EDo@ScriptActions@@QAEXPAVCoord3D@@PAX@Z || ?Rva003BB76EDo@ScriptActions@@QAEXPAUCoord3D@@PAX@Z || ?doRadarCreateEvent@ScriptActions@@QAEXPAVCoord3D@@PAX@Z || ?doRadarCreateEvent@ScriptActions@@QAEXPAVCoord3D@@H@Z || ?Rva003BB76EDo@ScriptActions@@QAEXPAVCoord3D@@H@Z
+91	RADAR_DISABLE	Radar_/Control/Disable the radar.	0x003CBD37	0x003BB7E2	14	?Rva003BB7E2@ScriptActions@@QAEXXZ
+92	RADAR_ENABLE	Radar_/Control/Enable the radar.	0x003CBD43	0x003BB7F0	14	?Rva003BB7F0@ScriptActions@@QAEXXZ
+93	MAP_REVEAL_AT_WAYPOINT	Map_/Shroud or Reveal/Reveal map at waypoint -- fog.	0x003CBE0E	0x003BB8ED	95	?doRevealMapAtWaypoint@ScriptActions@@QAEXABVAsciiString@@M0@Z || ?Rva003BB8EDReveal@ScriptActions@@QAEXABVAsciiString@@M0@Z
+94	TEAM_AVAILABLE_FOR_RECRUITMENT	Team_/AI/Set whether members of a team can be recruited into another team.	0x003CBEC1	0x003C01AB	55	?doTeamAvailableForRecruitment@ScriptActions@@IAEXABVAsciiString@@_N@Z
+95	TEAM_COLLECT_NEARBY_FOR_TEAM	Team_/AI/Set to collect nearby units.	0x003CED4A			
+96	TEAM_MERGE_INTO_TEAM	Team_/Merge/Merge a team into another team.	0x003CBEE9	0x003C01E2	294	?doMergeTeamIntoTeam@ScriptActions@@IAEXABVAsciiString@@0@Z
+97	DISABLE_INPUT	User_/Input/User input -- disable.	0x003CBF30	0x003BBAD3	99	?Rva003BBAD3Set@@YAXXZ || ?Rva003BBAD3Set@ScriptActions@@QAEXXZ
+98	ENABLE_INPUT	User_/Input/User input -- enable.	0x003CBF3C	0x003BBB36	27	?doEnableInput@ScriptActions@@QAEXXZ
+99	PLAYER_HUNT	Player_/Hunt/Set all of a player's units to hunt.	0x003CB764	0x003BB29D	66	?doPlayerHunt@ScriptActions@@QAEXABVAsciiString@@@Z
+100	SOUND_AMBIENT_PAUSE	Multimedia_/SoundEffects/Pause the ambient sounds.	0x003CBF59	0x003BBC61	32	?doAmbientSoundsPause@ScriptActions@@QAEX_N@Z || ?Rva003BBC61Set@ScriptActions@@QAEX_N@Z
+101	SOUND_AMBIENT_RESUME	Multimedia_/SoundEffects/Resume the ambient sounds.	0x003CBF5D	0x003BBC61	32	?doAmbientSoundsPause@ScriptActions@@QAEX_N@Z || ?Rva003BBC61Set@ScriptActions@@QAEX_N@Z
+102	MUSIC_SET_TRACK	Multimedia_/Music/Play a music track.	0x003CBF6A	0x003C0308	285	?Rva003C0308Do@ScriptActions@@QAEXABVAsciiString@@_N1H0H@Z
+103	SET_TREE_SWAY	Map_/Environment/Set wind sway amount and direction.	0x003CED4A			
+104	DEBUG_STRING	Scripting_/Debug/Display string	0x003CA530	0x00205263	171	?AppendDebugMessage@ScriptEngine@@QAEXABVAsciiString@@_N@Z
+105	MAP_REVEAL_ALL	Map_/Shroud or Reveal/Reveal the entire map for a player.	0x003CBE68	0x003BB94C	122	?doRevealMapEntire@ScriptActions@@QAEXABVAsciiString@@@Z
+106	TEAM_GARRISON_SPECIFIC_BUILDING	Team_/Garrison/Garrison a specific building with a team.	0x003CC114	0x003C65F7	250	?doTeamGarrisonSpecificBuilding@ScriptActions@@IAEXABVAsciiString@@0_N@Z
+107	EXIT_SPECIFIC_BUILDING	Unit_/Garrison/Empty a specific building.	0x003CC165	0x003C8C6E	95	?doExitSpecificBuilding@ScriptActions@@QAEXABVAsciiString@@@Z || ?Rva003C8C6EDo@ScriptActions@@QAEXABVAsciiString@@@Z
+108	TEAM_GARRISON_NEAREST_BUILDING	Team_/Garrison/Garrison a nearby building with a team.	0x003CC17D	0x003C8CCD	350	?doTeamGarrisonNearestBuilding@ScriptActions@@IAEXABVAsciiString@@@Z
+109	TEAM_EXIT_ALL_BUILDINGS	Team_/Garrison/Exit all buildings a team is in.	0x003CC195	0x003C8E2B	94	?doTeamExitAllBuildings@ScriptActions@@QAEXABVAsciiString@@@Z || ?Rva003C8E2BExit@ScriptActions@@QAEXABVAsciiString@@@Z
+110	NAMED_GARRISON_SPECIFIC_BUILDING	Unit_/Garrison/Garrison a specific building with a specific unit.	0x003CC1AD	0x003C8E89	253	?doUnitGarrisonSpecificBuilding@ScriptActions@@IAEXPAVParameter@@ABVAsciiString@@_N@Z || ?doUnitGarrisonSpecificBuilding@ScriptActions@@IAEXABVAsciiString@@0_N@Z
+111	NAMED_GARRISON_NEAREST_BUILDING	Unit_/Garrison/Garrison a nearby building with a specific unit.	0x003CC1D4	0x003C8F86	299	?doUnitGarrisonNearestBuilding@ScriptActions@@IAEXPAVParameter@@@Z || ?doUnitGarrisonNearestBuilding@ScriptActions@@IAEXABVAsciiString@@@Z
+112	NAMED_EXIT_BUILDING	Unit_/Garrison/Exit the building the unit is in.	0x003CC1E9	0x003C90B1	44	?doUnitExitBuilding@ScriptActions@@QAEXPAVParameter@@@Z || ?Rva003C90B1Exit@ScriptActions@@QAEXPAVParameter@@@Z
+113	PLAYER_GARRISON_ALL_BUILDINGS	Player_/Garrison/Garrison as many buildings as player has units for.	0x003CC1FE	0x003BBD84	64	?doPlayerGarrisonAllBuildings@ScriptActions@@QAEXABVAsciiString@@@Z
+114	PLAYER_EXIT_ALL_BUILDINGS	Player_/Garrison/All units leave their garrisons.	0x003CC216	0x003BBDC4	64	?doPlayerExitAllBuildings@ScriptActions@@QAEXABVAsciiString@@@Z
+115	TEAM_WANDER	Team_/Move/Set to follow a waypoint path -- wander.	0x003CB918	0x003C8ABF	163	?doTeamWander@ScriptActions@@QAEXABVAsciiString@@0@Z || ?Rva003C8ABFDo@ScriptActions@@QAEXABVAsciiString@@0@Z
+116	TEAM_PANIC	Team_/Move/Set to follow a waypoint path -- panic.	0x003CB9CD	0x003C8BCB	163	?doTeamPanic@ScriptActions@@QAEXABVAsciiString@@0@Z || ?Rva003C8BCBDo@ScriptActions@@QAEXABVAsciiString@@0@Z
+117	SETUP_CAMERA	Camera_/Adjust/Set up the camera.	0x003CAB84	0x003BAD15	239	?doSetupCamera@ScriptActions@@QAEXABVAsciiString@@MM0@Z || ?Rva003BAD15@ScriptActions@@QAEXABVAsciiString@@MM0@Z
+118	CAMERA_LETTERBOX_BEGIN	Camera_/Letterbox/Start letterbox mode.	0x003CC22E	0x003BBE04	46	?doLetterBoxMode@ScriptActions@@QAEX_N@Z
+119	CAMERA_LETTERBOX_END	Camera_/ End letterbox mode.	0x003CC232	0x003BBE04	46	?doLetterBoxMode@ScriptActions@@QAEX_N@Z
+120	ZOOM_CAMERA	Camera_/Adjust/Change the camera zoom.	0x003CABC9	0x003BAB7A	81	?doZoomCamera@ScriptActions@@QAEXMMMM@Z
+121	PITCH_CAMERA	Camera_/Adjust/Change the camera pitch.	0x003CAC5F	0x003BAC1C	81	?doPitchCamera@ScriptActions@@QAEXMMMM@Z
+122	CAMERA_FOLLOW_NAMED	Camera_/Move/Follow a specific unit.	0x003CACF5	0x003BAA46	144	?doCameraTetherNamed@ScriptActions@@QAEXPAVParameter@@_NM@Z || ?Rva003BAA46@ScriptActions@@QAEXPAVParameter@@_NM@Z
+123	OVERSIZE_TERRAIN	Camera_/Terrain/Oversize the terrain.	0x003CAD4B	0x003BACCA	75	?doCameraNudge@ScriptActions@@QAEXPAVParameter@@@Z || ?Rva003BACCA@ScriptActions@@QAEXPAVParameter@@@Z || ?doOversizeTheTerrain@ScriptActions@@QAEXH@Z
+124	CAMERA_FADE_ADD	Camera_/Fade Effects/Fade using an add blend to white.	0x003CED4A			
+125	CAMERA_FADE_SUBTRACT	Camera_/Fade Effects/Fade using a subtractive blend to black.	0x003CED4A			
+126	CAMERA_FADE_SATURATE	Camera_/Fade Effects/Fade using a saturate blend.	0x003CED4A			
+127	CAMERA_FADE_MULTIPLY	Camera_/Fade Effects/Fade using a multiply blend to black.	0x003CED4A			
+128	CAMERA_BW_MODE_BEGIN	Camera_/Fade Effects/Start black & white mode.	0x003CC27B	0x003BBE44	77	?doBlackWhiteMode@ScriptActions@@QAEX_NH@Z
+129	CAMERA_BW_MODE_END	Camera_/Fade Effects/End black & white mode.	0x003CC29B	0x003BBE44	77	?doBlackWhiteMode@ScriptActions@@QAEX_NH@Z
+130	DRAW_SKYBOX_BEGIN	Camera_/Skybox/Start skybox mode.	0x003CED4A			
+131	DRAW_SKYBOX_END	Camera_/Skybox/End skybox mode.	0x003CED4A			
+132	SET_ATTACK_PRIORITY_THING	AttackPrioritySet_/Set/Modify a set's priority for a single unit type.	0x003CED4A			
+133	SET_ATTACK_PRIORITY_KIND_OF	AttackPrioritySet_/Set/Modify a set's priorities for all of a kind.	0x003CED4A			
+134	SET_DEFAULT_ATTACK_PRIORITY	AttackPrioritySet_/Set/Specify the set's default priority.	0x003CED4A			
+135	CAMERA_STOP_FOLLOW	Camera_/Move/Stop following any units.	0x003CAD3F	0x003BAAD6	14	?doStopCameraFollowUnit@ScriptActions@@QAEXXZ || ?doCameraStopTetherNamed@ScriptActions@@QAEXXZ
+136	CAMERA_MOTION_BLUR	Camera_/Fade Effects/Motion blur zoom.	0x003CC2C4	0x003BB898	85	?doCameraMotionBlur@ScriptActions@@QAEX_N0@Z || ?Rva003BB898@ScriptActions@@QAEX_N0@Z
+137	CAMERA_MOTION_BLUR_JUMP	Camera_/Fade Effects/Motion blur zoom with jump cut.	0x003CC2EF	0x003BB7FE	154	?doCameraMotionBlurJump@ScriptActions@@QAEXABVAsciiString@@_N@Z || ?Rva003BB7FESet@ScriptActions@@QAEXH_N@Z
+138	CAMERA_MOTION_BLUR_FOLLOW	Camera_/Fade Effects/Start motion blur as the camera moves.	0x003CC317			
+139	CAMERA_MOTION_BLUR_END_FOLLOW	Camera_/Fade Effects/End motion blur as the camera moves.	0x003CC338			
+140	FREEZE_TIME	Scripting_/Time/Freeze time.	0x003CC396	0x003BBEDE	11	?doFreezeTime@ScriptActions@@QAEXXZ
+141	UNFREEZE_TIME	Scripting_/Time/Unfreeze time.	0x003CC3A2	0x003BBEE9	11	?doUnfreezeTime@ScriptActions@@QAEXXZ
+142	SHOW_MILITARY_CAPTION	Scripting_/Briefing/Show military briefing caption.	0x003CC3AE	0x003BBEF4	47	?doMilitaryCaption@ScriptActions@@QAEXABVAsciiString@@M@Z || ?doMilitaryCaption@ScriptActions@@QAEXHM@Z
+143	CAMERA_SET_AUDIBLE_DISTANCE	Camera_/Sounds/Set the audible distance for camera-up shots.	0x003CED4A			
+144	SET_STOPPING_DISTANCE	Team_/Move/Set stopping distance for each unit's current locomotor.	0x003CC3D6	0x003C062D	110	?doSetStoppingDistance@ScriptActions@@IAEXABVAsciiString@@M@Z
+145	NAMED_SET_STOPPING_DISTANCE	Unit_/Move/Set stopping distance for current locomotor.	0x003CC48C	0x003BBF51	62	?doNamedSetStoppingDistance@ScriptActions@@QAEXPAVParameter@@M@Z
+146	SET_FPS_LIMIT	Scripting_/ Set max frames per second.	0x003CC3FE			
+147	MUSIC_SET_VOLUME	Multimedia_/ Set the current music volume.	0x003CC4D6	0x003BBFFB	77	?doAudioSetVolume@ScriptActions@@QAEXHM@Z
+148	MAP_SHROUD_AT_WAYPOINT	Map_/Shroud or Reveal/Shroud map at waypoint -- add fog.	0x003CED4A			
+149	MAP_SHROUD_ALL	Map_/Shroud or Reveal/Shroud the entire map for a player.	0x003CBEA9	0x003BBA59	122	?doShroudMapEntire@ScriptActions@@QAEXABVAsciiString@@@Z
+150	SET_RANDOM_TIMER	Scripting_/Timer/Frame countdown timer -- set random.	0x003CED4A			
+151	SET_RANDOM_MSEC_TIMER	Scripting_/Timer/Seconds countdown timer -- set random.	0x003CED4A			
+152	STOP_TIMER	Scripting_/Timer/Timer -- stop.	0x003CED4A			
+153	RESTART_TIMER	Scripting_/Timer/Timer -- restart stopped.	0x003CED4A			
+154	ADD_TO_MSEC_TIMER	Scripting_/Timer/Seconds countdown timer -- add seconds.	0x003CED4A			
+155	SUB_FROM_MSEC_TIMER	Scripting_/Timer/Seconds countdown timer -- subtract seconds.	0x003CED4A			
+156	TEAM_TRANSFER_TO_PLAYER	Team_/ Transfer control of a team to a player.	0x003CC519	0x003C90DD	244	?doTransferTeamToPlayer@ScriptActions@@IAEXABVAsciiString@@0@Z
+157	PLAYER_SET_MONEY	Player_/ Set player's money.	0x003CC53E	0x003BC048	95	?doSetMoney@ScriptActions@@QAEXABVAsciiString@@H@Z
+158	PLAYER_GIVE_MONEY	Player_/ Gives/takes from player's money.	0x003CC562	0x003BC0A7	96	?doGiveMoney@ScriptActions@@QAEXABVAsciiString@@H@Z
+159	DISABLE_SPECIAL_POWER_DISPLAY	Scripting_/ Special power countdown display -- disable.	0x003CC44A	0x003BBF8F	17	?doDisableSpecialPowerDisplay@ScriptActions@@QAEXXZ
+160	ENABLE_SPECIAL_POWER_DISPLAY	Scripting_/ Special power countdown display -- enable.	0x003CC456	0x003BBFA0	17	?doEnableSpecialPowerDisplay@ScriptActions@@QAEXXZ
+161	NAMED_HIDE_SPECIAL_POWER_DISPLAY	Unit_/ Special power countdown timer -- hide.	0x003CC462	0x003BBFB1	37	?doNamedHideSpecialPowerDisplay@ScriptActions@@QAEXPAVParameter@@@Z
+162	NAMED_SHOW_SPECIAL_POWER_DISPLAY	Unit_/ Special power countdown timer -- display.	0x003CC477	0x003BBFD6	37	?doNamedShowSpecialPowerDisplay@ScriptActions@@QAEXPAVParameter@@@Z
+163	DISPLAY_COUNTDOWN_TIMER	Scripting_/ Timer -- display an individual timer to the user.	0x003CC586	0x003C549D	152	?doDisplayCountdownTimer@ScriptActions@@QAEXVAsciiString@@ABV2@@Z || ?Rva003C549DDo@ScriptActions@@QAEXVAsciiString@@ABV2@@Z
+164	HIDE_COUNTDOWN_TIMER	Scripting_/ Timer -- hides an individual timer from the user.	0x003CC5B6	0x003C5535	113	?Rva003C5535Do@ScriptActions@@QAEXVAsciiString@@@Z || ?doHideCounter@ScriptActions@@QAEXVAsciiString@@@Z || ?doHideCountdownTimer@ScriptActions@@QAEXVAsciiString@@@Z
+165	ENABLE_COUNTDOWN_TIMER_DISPLAY	Scripting_/ Timer -- display all timers to the user.	0x003CC638	0x003BC115	14	?doEnableCountdownTimerDisplay@ScriptActions@@QAEXXZ
+166	DISABLE_COUNTDOWN_TIMER_DISPLAY	Scripting_/ Timer -- hide all timers from the user.	0x003CC62C	0x003BC107	14	?doDisableCountdownTimerDisplay@ScriptActions@@QAEXXZ
+167	NAMED_STOP_SPECIAL_POWER_COUNTDOWN	Unit_/ Special power countdown timer -- pause.	0x003CC644	0x003C3E75	80	?doNamedStopSpecialPowerCountdown@ScriptActions@@QAEXPAVParameter@@ABVAsciiString@@PAX@Z || ?doNamedStopSpecialPowerCountdown@ScriptActions@@QAEXPAVParameter@@ABVAsciiString@@_N@Z
+168	NAMED_START_SPECIAL_POWER_COUNTDOWN	Unit_/ Special power countdown timer -- resume.	0x003CC648	0x003C3E75	80	?doNamedStopSpecialPowerCountdown@ScriptActions@@QAEXPAVParameter@@ABVAsciiString@@PAX@Z || ?doNamedStopSpecialPowerCountdown@ScriptActions@@QAEXPAVParameter@@ABVAsciiString@@_N@Z
+169	NAMED_SET_SPECIAL_POWER_COUNTDOWN	Unit_/ Special power countdown timer -- set.	0x003CC66B	0x003C3EC5	97	?doNamedSetSpecialPowerCountdown@ScriptActions@@QAEXPAVParameter@@ABVAsciiString@@H@Z
+170	NAMED_ADD_SPECIAL_POWER_COUNTDOWN	Unit_/ Special power countdown timer -- add seconds.	0x003CC699	0x003C3F9E	101	?doNamedAddSpecialPowerCountdown@ScriptActions@@QAEXPAVParameter@@ABVAsciiString@@H@Z
+171	NAMED_FIRE_SPECIAL_POWER_AT_WAYPOINT	Unit_/ Special power -- fire at location.	0x003CC6F8	0x003C4003	109	?doNamedFireSpecialPowerAtWaypoint@ScriptActions@@QAEXPAVParameter@@ABVAsciiString@@PAX@Z || ?doNamedFireSpecialPowerAtWaypoint@ScriptActions@@QAEXPAVParameter@@ABVAsciiString@@1@Z
+172	NAMED_FIRE_SPECIAL_POWER_AT_NAMED	Unit_/ Special power -- fire at unit.	0x003CC83B	0x003C4245	116	?doNamedFireSpecialPowerAtNamed@ScriptActions@@QAEXPAVParameter@@ABVAsciiString@@1@Z
+173	REFRESH_RADAR	Scripting_/ Refresh radar terrain.	0x003CC86A	0x003BC1A0	18	?doRadarRefresh@ScriptActions@@QAEXXZ
+174	CAMERA_TETHER_NAMED	Camera_/ Tether camera to a specific unit.	0x003CC8A8	0x003BC1B2	124	?doCameraFollowNamed@ScriptActions@@QAEXPAVParameter@@_NM@Z || ?Rva003BC1B2Do@ScriptActions@@QAEXPAVParameter@@_NM@Z
+175	CAMERA_STOP_TETHER_NAMED	Camera_/ Stop tether to any units.	0x003CC8DD	0x003BAAD6	14	?doStopCameraFollowUnit@ScriptActions@@QAEXXZ || ?doCameraStopTetherNamed@ScriptActions@@QAEXXZ
+176	CAMERA_SET_DEFAULT	Camera_/ Set default camera.	0x003CC8E9	0x003BC22E	43	?doCameraSetDefault@ScriptActions@@QAEXMMM@Z
+177	NAMED_STOP	Unit_/ Set a specific unit to stop.	0x003CC876	0x003C91D1	53	?doNamedIdle@ScriptActions@@QAEXPAVParameter@@@Z || ?Rva003C91D1Idle@ScriptActions@@QAEXPAVParameter@@@Z
+178	TEAM_STOP	Team_/ Set to stop.	0x003CC88B	0x003C08CC	183	?rva003C08CC@ScriptActions@@QAEXPBVAsciiString@@_N@Z || ?rva003C08CC@Rva003C08CC@@QAEXPBVAsciiString@@_N@Z
+179	TEAM_STOP_AND_DISBAND	Team_/ Set to stop, then disband.	0x003CC88E	0x003C08CC	183	?rva003C08CC@ScriptActions@@QAEXPBVAsciiString@@_N@Z || ?rva003C08CC@Rva003C08CC@@QAEXPBVAsciiString@@_N@Z
+180	RECRUIT_TEAM	Team_/Create/Recruit a team.	0x003CA961	0x003BF9FA	125	?Rva003BF9FADo@ScriptActions@@QAEXABVAsciiString@@M0@Z
+181	RECRUIT_TEAM_AT_TEAM	Team_/Create/Recruit a team from the location of another team.	0x003CA98C	0x003BF9FA	125	?Rva003BF9FADo@ScriptActions@@QAEXABVAsciiString@@M0@Z
+182	TEAM_SET_OVERRIDE_RELATION_TO_TEAM	Team_/ Override a team's relationship to another team.	0x003CC924	0x003C0983	87	?doTeamSetOverrideRelationToTeam@ScriptActions@@IAEXABVAsciiString@@0PAVObject@@@Z || ?doTeamSetOverrideRelationToTeam@ScriptActions@@IAEXABVAsciiString@@0H@Z
+183	TEAM_REMOVE_OVERRIDE_RELATION_TO_TEAM	Team_/ Remove an override to a team's relationship to another team.	0x003CC955	0x003C09DA	84	?doTeamRemoveOverrideRelationToTeam@ScriptActions@@IAEXABVAsciiString@@0@Z
+184	TEAM_REMOVE_ALL_OVERRIDE_RELATIONS	Team_/ Remove all overrides to team's relationship to teams and/or players.	0x003CC97A	0x003C0A2E	61	?doTeamRemoveAllOverrideRelations@ScriptActions@@IAEXABVAsciiString@@@Z
+185	CAMERA_LOOK_TOWARD_OBJECT	Camera (R)_/ Rotate toward unit.	0x003CAEF8	0x003BAFE8	119	?doRotateCameraTowardObject@ScriptActions@@QAEXPAVParameter@@MMMMM@Z || ?Rva003BAFE8@ScriptActions@@QAEXPAVParameter@@MMMMM@Z
+186	NAMED_FIRE_WEAPON_FOLLOWING_WAYPOINT_PATH	Unit_/ Fire waypoint-weapon following waypoint path.	0x003CCA3E	0x003C9206	146	?doNamedFireWeaponFollowingWaypointPath@ScriptActions@@IAEXPAVParameter@@ABVAsciiString@@@Z || ?doNamedFireWeaponFollowingWaypointPath@ScriptActions@@IAEXABVAsciiString@@0@Z
+187	TEAM_SET_OVERRIDE_RELATION_TO_PLAYER	Team_/ Override a team's relationship to another player.	0x003CC992	0x003C43F3	86	?doTeamSetOverrideRelationToPlayer@ScriptActions@@QAEXABVAsciiString@@0PAVObject@@@Z || ?doTeamSetOverrideRelationToPlayer@ScriptActions@@QAEXABVAsciiString@@0H@Z
+188	TEAM_REMOVE_OVERRIDE_RELATION_TO_PLAYER	Team_/ Remove an override to a team's relationship to another player.	0x003CC9C3	0x003C4449	83	?doTeamRemoveOverrideRelationToPlayer@ScriptActions@@QAEXABVAsciiString@@0@Z
+189	PLAYER_SET_OVERRIDE_RELATION_TO_TEAM	Player_/ Override a player's relationship to another team.	0x003CC9E8	0x003C4350	83	?doPlayerSetOverrideRelationToTeam@ScriptActions@@QAEXABVAsciiString@@0PAVObject@@@Z || ?doPlayerSetOverrideRelationToTeam@ScriptActions@@QAEXABVAsciiString@@0H@Z
+190	PLAYER_REMOVE_OVERRIDE_RELATION_TO_TEAM	Player_/ Remove an override to a player's relationship to another team.	0x003CCA19	0x003C43A3	80	?doPlayerRemoveOverrideRelationToTeam@ScriptActions@@QAEXABVAsciiString@@0@Z
+191	UNIT_EXECUTE_SEQUENTIAL_SCRIPT	Unit_/ Set a specific unit to execute a script sequentially.	0x003CCE00	0x003C0A6B	217	?doUnitStartSequentialScript@ScriptActions@@IAEXPAVParameter@@ABVAsciiString@@H@Z
+192	UNIT_EXECUTE_SEQUENTIAL_SCRIPT_LOOPING	Unit_/ Set a specific unit to execute a looping sequential script.	0x003CCE03	0x003C0A6B	217	?doUnitStartSequentialScript@ScriptActions@@IAEXPAVParameter@@ABVAsciiString@@H@Z
+193	UNIT_STOP_SEQUENTIAL_SCRIPT	Unit_/ Set a specific unit to stop executing a sequential script.	0x003CCE33	0x003BC259	34	?doUnitStopSequentialScript@ScriptActions@@QAEXPAVParameter@@@Z
+194	TEAM_EXECUTE_SEQUENTIAL_SCRIPT	Team_/ Execute script sequentially -- start.	0x003CCE48	0x003C0B44	250	?doTeamStartSequentialScript@ScriptActions@@IAEXABVAsciiString@@0H@Z
+195	TEAM_EXECUTE_SEQUENTIAL_SCRIPT_LOOPING	Team_/ Execute script sequentially -- looping.	0x003CCE4B	0x003C0B44	250	?doTeamStartSequentialScript@ScriptActions@@IAEXABVAsciiString@@0H@Z
+196	TEAM_STOP_SEQUENTIAL_SCRIPT	Team_/ Execute script sequentially -- stop.	0x003CCE7E	0x003C0C3E	51	?doTeamStopSequentialScript@ScriptActions@@QAEXABVAsciiString@@@Z
+197	UNIT_GUARD_FOR_FRAMECOUNT	Unit_/ Set to guard for some number of frames.	0x003CCE96	0x003C9298	121	?doUnitGuardForFramecount@ScriptActions@@IAEXPAVParameter@@H_N@Z || ?doUnitGuardForFramecount@ScriptActions@@IAEXABVAsciiString@@H_N@Z
+198	UNIT_IDLE_FOR_FRAMECOUNT	Unit_/ Set to idle for some number of frames.	0x003CCE9C	0x003C9311	82	?doUnitIdleForFramecount@ScriptActions@@IAEXPAVParameter@@H_N@Z || ?doUnitIdleForFramecount@ScriptActions@@IAEXABVAsciiString@@H_N@Z
+199	TEAM_GUARD_FOR_FRAMECOUNT	Team_/ Set to guard -- number of frames.	0x003CCFDB	0x003C0C71	125	?doTeamIdleForFramecount@ScriptActions@@IAEXABVAsciiString@@H_N@Z
+200	TEAM_IDLE_FOR_FRAMECOUNT	Team_/ Set to idle for some number of frames.	0x003CCFDB	0x003C0C71	125	?doTeamIdleForFramecount@ScriptActions@@IAEXABVAsciiString@@H_N@Z
+201	WATER_CHANGE_HEIGHT	Map_/ Adjust water height to a new level	0x003CCFE1	0x003BC306	55	?doWaterChangeHeight@ScriptActions@@QAEXPAVParameter@@M@Z || ?doWaterChangeHeight@ScriptActions@@QAEXABVAsciiString@@M@Z
+202	NAMED_USE_COMMANDBUTTON_ABILITY_ON_NAMED	Unit_/ Use commandbutton ability on an object.	0x003CCA82	0x003C5825	164	?Rva003C5825Do@ScriptActions@@QAEXPAVParameter@@ABVAsciiString@@1@Z
+203	NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT	Unit_/ Use commandbutton ability at a waypoint.	0x003CCAB1	0x003C58C9	161	?Rva003C58C9Do@ScriptActions@@QAEXPAVParameter@@ABVAsciiString@@H@Z || ?Rva003C58C9Do@ScriptActions@@QAEXPAVParameter@@ABVAsciiString@@1@Z
+204	WATER_CHANGE_HEIGHT_OVER_TIME	Map_/ Adjust water height to a new level with damage over time	0x003CD009	0x003BC33D	63	?doWaterChangeHeightOverTime@ScriptActions@@QAEXPAVParameter@@MMM@Z || ?doWaterChangeHeightOverTime@ScriptActions@@QAEXABVAsciiString@@MMM@Z
+205	MAP_SWITCH_BORDER	Map_/ Change the active boundary.	0x003CD051	0x003BC3A8	101	?doBorderSwitch@ScriptActions@@IAEXH@Z
+206	TEAM_GUARD_POSITION	Team_/Guard/Set to guard -- location.	0x003CB5A7	0x003BF71E	142	?doTeamGuardPosition@ScriptActions@@QAEXABVAsciiString@@0@Z || ?Rva003BF71EDo@ScriptActions@@QAEXABVAsciiString@@0@Z
+207	TEAM_GUARD_OBJECT	Team_/Guard/Set to guard -- specific unit.	0x003CB5CC	0x003BF7AC	103	?doTeamGuardObject@ScriptActions@@QAEXABVAsciiString@@PAVParameter@@@Z || ?Rva003BF7ACDo@ScriptActions@@QAEXABVAsciiString@@PAVParameter@@@Z
+208	TEAM_GUARD_AREA	Team_/Guard/Set to guard -- area.	0x003CB5EE	0x003BF813	161	?doTeamGuardArea@ScriptActions@@QAEXABVAsciiString@@00@Z || ?Rva003BF813Do@ScriptActions@@QAEXABVAsciiString@@00@Z
+209	OBJECT_FORCE_SELECT	Scripting_/ Select the first object type on a team.	0x003CD09E	0x003C5AB8	433	?doForceObjectSelection@ScriptActions@@IAEXABVAsciiString@@0_N0@Z
+210	CAMERA_LOOK_TOWARD_WAYPOINT	Camera (R)_/ Rotate to look at a waypoint.	0x003CAF5D	0x003BB05F	104	?doRotateCameraTowardWaypoint@ScriptActions@@QAEXABVAsciiString@@MMM_N@Z || ?Rva003BB05FSet@ScriptActions@@QAEXHMMM_N@Z
+211	UNIT_DESTROY_ALL_CONTAINED	Unit_/ Kill all units contained within a specific transport or structure.	0x003CD0E0	0x003BC421	69	?doDestroyAllContained@ScriptActions@@QAEXPAVParameter@@H@Z
+212	RADAR_FORCE_ENABLE	Radar_/ Force enable the radar.	0x003CD0F6			
+213	RADAR_REVERT_TO_NORMAL	Radar_/ Revert radar to normal behavior.	0x003CD104			
+214	SCREEN_SHAKE	Camera_/ Shake Screen.	0x003CD111	0x003BC47A	49	?doScreenShake@ScriptActions@@QAEXH@Z
+215	TECHTREE_MODIFY_BUILDABILITY_OBJECT	Map_/ Adjust the tech tree for a specific object type.	0x003CD128	0x003BC4AB	38	?doModifyBuildableStatus@ScriptActions@@QAEXABVAsciiString@@H@Z
+216	WAREHOUSE_SET_VALUE	Unit_/ Set cash value of Warehouse.	0x003CD170	0x003C0E87	130	?doSetWarehouseValue@ScriptActions@@QAEXABVAsciiString@@H@Z
+217	OBJECT_CREATE_RADAR_EVENT	Radar_/Create Event/Create a radar event at a specific object.	0x003CBCF2	0x003BB79D	69	?doObjectRadarCreateEvent@ScriptActions@@QAEXPAVParameter@@PAX@Z || ?doObjectRadarCreateEvent@ScriptActions@@QAEXPAVParameter@@H@Z
+218	TEAM_CREATE_RADAR_EVENT	Radar_/Create Event/Create a radar event at a specific team.	0x003CBD13	0x003C00CE	110	?doTeamRadarCreateEvent@ScriptActions@@QAEXPBVAsciiString@@PAX@Z || ?doTeamRadarCreateEvent@ScriptActions@@QAEXABVAsciiString@@H@Z || ?doTeamRadarCreateEvent@ScriptActions@@QAEXPBVAsciiString@@H@Z
+219	DISPLAY_CINEMATIC_TEXT	User_/String/Display a cinematic string.	0x003CBAA1	0x003BFDAB	421	?doDisplayCinematicText@ScriptActions@@IAEXABVAsciiString@@0H@Z
+220	DEBUG_CRASH_BOX	{INTERNAL}_/Debug/Display a crash box (debug/internal builds only).	0x003CED4A			
+221	SOUND_DISABLE_TYPE	Multimedia_/ Sound Events -- disable type.	0x003CD194	0x003BC4E8	23	?doDisableAudioEvent@ScriptActions@@QAEXABVAsciiString@@@Z || ?Rva003BC4E8Do@ScriptActions@@QAEXH@Z
+222	SOUND_ENABLE_TYPE	Multimedia_/ Sound Events -- enable type.	0x003CD1AC	0x003BC4D1	23	?doEnableAudioEvent@ScriptActions@@QAEXABVAsciiString@@@Z || ?Rva003BC4D1Do@ScriptActions@@QAEXH@Z
+223	SOUND_ENABLE_ALL	Multimedia_/ Sound Events -- enable all.	0x003CD1C4	0x003BC4FF	17	?doSoundEnableAll@ScriptActions@@QAEXXZ || ?Rva003BC4FFForward@ScriptActions@@QAEXXZ
+224	AUDIO_OVERRIDE_VOLUME_TYPE	Multimedia_/ Sound Events -- override volume -- type.	0x003CD1E8	0x003BC524	43	?doSoundOverrideVolume@ScriptActions@@QAEXABVAsciiString@@M@Z || ?Rva003BC524Set@ScriptActions@@QAEXABVAsciiString@@M@Z
+225	AUDIO_RESTORE_VOLUME_TYPE	Multimedia_/ Sound Events -- restore volume -- type.	0x003CD210	0x003BC54F	23	?doRemoveAudioEventVolumeOverride@ScriptActions@@QAEXABVAsciiString@@@Z || ?Rva003BC54FDo@ScriptActions@@QAEXH@Z
+226	AUDIO_RESTORE_VOLUME_ALL_TYPE	Multimedia_/ Sound Events -- restore volume -- all.	0x003CD228	0x003BC566	17	?doSoundRestoreAllVolumeOverrides@ScriptActions@@QAEXXZ || ?Rva003BC566Forward@ScriptActions@@QAEXXZ
+227			0x003CED4A			
+228	SET_CAVE_INDEX	Unit_/ Set Cave connectivity index.	0x003CD14C	0x003C0E32	85	?doSetCaveIndex@ScriptActions@@IAEXABVAsciiString@@H@Z
+229	NAMED_SET_HELD	Unit_/Move/Set unit to be held in place, ignoring Physics, Locomotors, etc.	0x003CC4B1	0x003BBF23	46	?doNamedSetHeld@ScriptActions@@QAEXPAVParameter@@_N@Z || ?Rva003BBF23Disable@ScriptActions@@QAEXPAVParameter@@_N@Z
+230	NAMED_SET_TOPPLE_DIRECTION	Unit_/ Set topple direction.	0x003CD234	0x003B27BB	39	?getCoord3D@Parameter@@QBEXPAVCoord3D@@@Z || ?getCoord3D@Parameter@@QBEXPAUCoord3D@@@Z
+231	UNIT_MOVE_TOWARDS_NEAREST_OBJECT_TYPE	Unit_/ Move unit towards the nearest object of a specific type in trigger area.	0x003CD268	0x003C9404	279	?doMoveUnitTowardsNearest@ScriptActions@@IAEXPAVParameter@@ABVAsciiString@@V3@@Z || ?doMoveUnitTowardsNearest@ScriptActions@@IAEXABVAsciiString@@0V2@@Z
+232	TEAM_MOVE_TOWARDS_NEAREST_OBJECT_TYPE	Team_/ Move team towards the nearest object of a specific type in trigger area.	0x003CD2C9	0x003C967C	342	?doMoveTeamTowardsNearest@ScriptActions@@IAEXABVAsciiString@@0V2@@Z
+233	MAP_REVEAL_ALL_PERM	Map_/Shroud or Reveal/Reveal the entire map permanently for a player.	0x003CBE80	0x003BB9C6	147	?doRevealMapEntirePermanently@ScriptActions@@QAEX_NABVAsciiString@@@Z || ?Rva003BB9C6Reveal@ScriptActions@@QAEX_NABVAsciiString@@@Z
+234	MAP_REVEAL_ALL_UNDO_PERM	Map_/Shroud or Reveal/Un-Reveal the entire map permanently for a player.	0x003CBE90	0x003BB9C6	147	?doRevealMapEntirePermanently@ScriptActions@@QAEX_NABVAsciiString@@@Z || ?Rva003BB9C6Reveal@ScriptActions@@QAEX_NABVAsciiString@@@Z
+235	NAMED_SET_REPULSOR	Unit_/Internal/Repulsor/Set the REPULSOR flag of a specific unit.	0x003CB3A4	0x003BEEAE	35	?doNamedSetRepulsor@ScriptActions@@IAEXPAVParameter@@_N@Z || ?doNamedSetRepulsor@ScriptActions@@IAEXABVAsciiString@@_N@Z
+236	TEAM_SET_REPULSOR	Team_/Internal/Repulsor/Set the REPULSOR flag of a team.	0x003CB3C9	0x003BEED1	79	?doTeamSetRepulsor@ScriptActions@@IAEXABVAsciiString@@_N@Z
+237	TEAM_WANDER_IN_PLACE	Team_/Move/Set to wander around current location.	0x003CB93D	0x003C8B62	105	?doTeamWanderInPlace@ScriptActions@@QAEXABVAsciiString@@@Z || ?Rva003C8B62Do@ScriptActions@@QAEXABVAsciiString@@@Z
+238	TEAM_INCREASE_PRIORITY	Team_/AI/Increase priority by Success Priority Increase amount.	0x003CB955	0x003BFAF4	152	?doTeamIncreasePriority@ScriptActions@@QAEXABVAsciiString@@@Z || ?Rva003BFAF4Do@ScriptActions@@QAEXABVAsciiString@@@Z
+239	TEAM_DECREASE_PRIORITY	Team_/AI/Reduce priority by Failure Priority Decrease amount.	0x003CB991	0x003BFC27	152	?doTeamDecreasePriority@ScriptActions@@QAEXABVAsciiString@@@Z || ?Rva003BFC27Do@ScriptActions@@QAEXABVAsciiString@@@Z
+240	DISPLAY_COUNTER	Scripting_/ Counter -- display an individual counter to the user.	0x003CC5D9	0x003C5405	152	?doDisplayCounter@ScriptActions@@QAEXVAsciiString@@ABV2@@Z || ?Rva003C5405Do@ScriptActions@@QAEXVAsciiString@@ABV2@@Z
+241	HIDE_COUNTER	Scripting_/ Counter -- hides an individual counter from the user.	0x003CC609	0x003C5535	113	?Rva003C5535Do@ScriptActions@@QAEXVAsciiString@@@Z || ?doHideCounter@ScriptActions@@QAEXVAsciiString@@@Z || ?doHideCountdownTimer@ScriptActions@@QAEXVAsciiString@@@Z
+242	TEAM_USE_COMMANDBUTTON_ABILITY_ON_NAMED	Team_/ Use commandbutton ability on an object.	0x003CCC35	0x003C07C1	136	?doTeamUseCommandButtonAbilityOnNamed@ScriptActions@@QAEXABVAsciiString@@00@Z || ?Rva003C07C1Do@ScriptActions@@QAEXABVAsciiString@@00@Z
+243	TEAM_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT	Team_/ Use commandbutton ability at a waypoint.	0x003CCC67	0x003C0849	131	?doTeamUseCommandButtonAbilityAtWaypoint@ScriptActions@@QAEXABVAsciiString@@00@Z || ?Rva003C0849Do@ScriptActions@@QAEXABVAsciiString@@00@Z
+244	NAMED_USE_COMMANDBUTTON_ABILITY	Unit_/ Use commandbutton ability.	0x003CCA60	0x003C57A9	124	?Rva003C57A9Do@ScriptActions@@QAEXPAVParameter@@ABVAsciiString@@@Z
+245	TEAM_USE_COMMANDBUTTON_ABILITY	Team_/ Use commandbutton ability.	0x003CCC10	0x003C075B	102	?doTeamUseCommandButtonAbility@ScriptActions@@QAEXABVAsciiString@@0@Z || ?Rva003C075BDo@ScriptActions@@QAEXPBVAsciiString@@0@Z
+246	NAMED_FLASH_WHITE	User_/Flash/Flash a specific unit white for a specified amount of time.	0x003CBAFC	0x003BB5B7	103	?doNamedFlash@ScriptActions@@QAEXPAVParameter@@HPAURGBColor@@@Z || ?Rva003BB5B7Do@ScriptActions@@QAEXPAVParameter@@HPAURGBColor@@@Z
+247	TEAM_FLASH_WHITE	User_/Flash/Flash a team white for a specified amount of time.	0x003CBB59	0x003BFF50	156	?doTeamFlash@ScriptActions@@QAEXPBVAsciiString@@HPAURGBColor@@@Z || ?Rva003BFF50Do@ScriptActions@@QAEXPBVAsciiString@@HPAURGBColor@@@Z
+248	SKIRMISH_BUILD_BUILDING	Skirmish Only_/ Build a building.	0x003CED4A			
+249	SKIRMISH_FOLLOW_APPROACH_PATH	Skirmish Only_/Move/Team follow approach path.	0x003CA81C	0x003BF045	442	?doTeamFollowSkirmishApproachPath@ScriptActions@@IAEXABVAsciiString@@0_N@Z
+250	IDLE_ALL_UNITS	Scripting_/Idle or Restart/Idle all units for all players.	0x003CBF0E	0x003BBB7E	114	?doIdleAllPlayerUnits@ScriptActions@@IAEXABVAsciiString@@@Z
+251	RESUME_SUPPLY_TRUCKING	Scripting_/Idle or Restart/All idle Supply Trucks attempt to resume supply routes.	0x003CBF1F	0x003BBBF0	113	?doResumeSupplyTruckingForIdleUnits@ScriptActions@@IAEXABVAsciiString@@@Z
+252	NAMED_CUSTOM_COLOR	User_/Flash/Set a specific unit to use a special indicator color.	0x003CBB38	0x003BB596	33	?doNamedCustomColor@ScriptActions@@IAEXPAVParameter@@H@Z
+253	SKIRMISH_MOVE_TO_APPROACH_PATH	Skirmish Only_/Move/Team move to approach path.	0x003CA85F	0x003BF1FF	416	?doTeamMoveToSkirmishApproachPath@ScriptActions@@IAEXABVAsciiString@@0@Z
+254	SKIRMISH_BUILD_BASE_DEFENSE_FRONT	Skirmish Only_/Build/Build base defense on front perimeter.	0x003CED4A			
+255	SKIRMISH_FIRE_SPECIAL_POWER_AT_MOST_COST	Skirmish_/ Special power -- fire at enemy's highest cost area.	0x003CC759	0x003C4070	213	?doSkirmishFireSpecialPowerAtMostCost@ScriptActions@@QAEXABVAsciiString@@0@Z
+256	NAMED_RECEIVE_UPGRADE	Unit_/Upgrade/Give Team upgrade.	0x003CD368	0x003BE26D	110	?doUnitReceiveUpgrade@ScriptActions@@IAEXPAVParameter@@ABVAsciiString@@@Z
+257	PLAYER_REPAIR_NAMED_STRUCTURE	Player_/ Repair named bridge or structure.	0x003CB84B	0x003BF96F	89	?doPlayerRepairStructure@ScriptActions@@QAEXABVAsciiString@@0@Z || ?Rva003BF96FDo@ScriptActions@@QAEXABVAsciiString@@0@Z
+258	SKIRMISH_BUILD_BASE_DEFENSE_FLANK	Skirmish Only_/Build/Build base defense on flank perimeter.	0x003CED4A			
+259	SKIRMISH_BUILD_STRUCTURE_FRONT	Skirmish Only_/Build/Build structure on front perimeter.	0x003CED4A			
+260	SKIRMISH_BUILD_STRUCTURE_FLANK	Skirmish Only_/Build/Build structure on flank perimeter.	0x003CED4A			
+261	SKIRMISH_ATTACK_NEAREST_GROUP_WITH_VALUE	Skirmish_/ Team attacks nearest group matching value comparison.	0x003CD38A	0x003C0F44	166	?doSkirmishAttackNearestGroupWithValue@ScriptActions@@IAEXABVAsciiString@@HH@Z
+262	SKIRMISH_PERFORM_COMMANDBUTTON_ON_MOST_VALUABLE_OBJECT	Skirmish_/ Team performs command ability on most valuable object.	0x003CD3BA	0x003C7018	606	?doSkirmishCommandButtonOnMostValuable@ScriptActions@@QAEXABVAsciiString@@0M_N@Z
+263	SKIRMISH_WAIT_FOR_COMMANDBUTTON_AVAILABLE_ALL	Skirmish_/ Delay a sequential script until the specified command ability is ready - all.	0x003CED4A			
+264	SKIRMISH_WAIT_FOR_COMMANDBUTTON_AVAILABLE_PARTIAL	Skirmish_/ Delay a sequential script until the specified command ability is ready - partial.	0x003CED4A			
+265	TEAM_SPIN_FOR_FRAMECOUNT	Team_/ Set to continue current action for some number of frames.	0x003CD3FF	0x003C0FEA	54	?doTeamSpinForFramecount@ScriptActions@@IAEXABVAsciiString@@H@Z
+266	TEAM_ALL_USE_COMMANDBUTTON_ON_NAMED	Team_/ Use command ability -- all -- named enemy	0x003CCC99	0x003C1020	184	?doTeamUseCommandButtonOnNamed@ScriptActions@@QAEXABVAsciiString@@0PAVParameter@@@Z || ?Rva003C1020Do@ScriptActions@@QAEXABVAsciiString@@0PAVParameter@@@Z
+267	TEAM_ALL_USE_COMMANDBUTTON_ON_NEAREST_ENEMY_UNIT	Team_/ Use command ability -- all -- nearest enemy unit	0x003CCCC8	0x003C10D8	586	?doTeamUseCommandButtonOnNearestEnemy@ScriptActions@@IAEXABVAsciiString@@0@Z
+268	TEAM_ALL_USE_COMMANDBUTTON_ON_NEAREST_GARRISONED_BUILDING	Team_/ Use command ability -- all -- nearest enemy garrisoned building.	0x003CCCED	0x003C1322	664	?doTeamUseCommandButtonOnNearestGarrisonedBuilding@ScriptActions@@IAEXABVAsciiString@@0@Z
+269	TEAM_ALL_USE_COMMANDBUTTON_ON_NEAREST_KINDOF	Team_/ Use command ability -- all -- nearest enemy object with kind of.	0x003CCD12	0x003C15BA	639	?doTeamUseCommandButtonOnNearestKindof@ScriptActions@@IAEXABVAsciiString@@0H@Z
+270	TEAM_ALL_USE_COMMANDBUTTON_ON_NEAREST_ENEMY_BUILDING	Team_/ Use command ability -- all -- nearest enemy building.	0x003CCD43	0x003C1839	638	?doTeamUseCommandButtonOnNearestBuilding@ScriptActions@@IAEXABVAsciiString@@0@Z
+271	TEAM_ALL_USE_COMMANDBUTTON_ON_NEAREST_ENEMY_BUILDING_CLASS	Team_/ Use command ability -- all -- nearest enemy building kindof.	0x003CCD68	0x003C1AB7	697	?doTeamUseCommandButtonOnNearestBuildingClass@ScriptActions@@IAEXABVAsciiString@@0H@Z
+272	TEAM_ALL_USE_COMMANDBUTTON_ON_NEAREST_OBJECTTYPE	Team_/ Use command ability -- all -- nearest object type.	0x003CCD99	0x003C449C	212	?doTeamUseCommandButtonOnNearestObjectType@ScriptActions@@IAEXABVAsciiString@@00@Z
+273	TEAM_PARTIAL_USE_COMMANDBUTTON	Team_/ Use command ability -- partial -- self.	0x003CCDCB	0x003C7276	295	?doTeamPartialUseCommandButton@ScriptActions@@IAEXMABVAsciiString@@0@Z
+274	TEAM_CAPTURE_NEAREST_UNOWNED_FACTION_UNIT	Team_/ Capture unowned faction unit -- nearest.	0x003CD451	0x003C1D70	249	?doTeamCaptureNearestUnownedFactionUnit@ScriptActions@@IAEXABVAsciiString@@@Z
+275	PLAYER_CREATE_TEAM_FROM_CAPTURED_UNITS	Player_/ Create team from all captured units.	0x003CD469	0x003C1E69	35	?rva003C1E69@Rva003C1E69@@QAEPAVTeam@@ABVAsciiString@@0@Z || ?rva003C1E69@ScriptActions@@QAEPAVTeam@@ABVAsciiString@@0@Z
+276	PLAYER_ADD_SKILLPOINTS	Player_/Experience/Add or Subtract Skill Points.	0x003CD48E	0x003BC582	76	?Rva003BC582Set@ScriptActions@@QAEXABVAsciiString@@H@Z
+277	PLAYER_ADD_RANKLEVEL	Player_/Experience/Add or Subtract Rank Levels.	0x003CD4CD	0x003BC5CE	88	?Rva003BC5CESet@ScriptActions@@QAEXABVAsciiString@@H@Z
+278	PLAYER_SET_RANKLEVEL	Player_/Experience/Set Rank Level.	0x003CD4F1	0x003BC626	84	?Rva003BC626Set@ScriptActions@@QAEXABVAsciiString@@H@Z
+279	PLAYER_SET_RANKLEVELLIMIT	Map_/Experience/Set Rank Level Limit for current Map.	0x003CD539	0x003BC6C7	18	?Rva003BC6C7Set@ScriptActions@@QAEXH@Z
+280	PLAYER_GRANT_SCIENCE	Player_/Science/Grant a Science to a given Player (ignoring prerequisites).	0x003CD550	0x003BC6D9	86	?doPlayerGrantScience@ScriptActions@@QAEXABVAsciiString@@0@Z || ?Rva003BC6D9Set@ScriptActions@@QAEXABVAsciiString@@0@Z
+281	PLAYER_PURCHASE_SCIENCE	Player_/Science/Player attempts to purchase a Science.	0x003CD575	0x003BC72F	86	?doPlayerPurchaseScience@ScriptActions@@QAEXABVAsciiString@@0@Z || ?Rva003BC72FSet@ScriptActions@@QAEXABVAsciiString@@0@Z
+282	TEAM_HUNT_WITH_COMMAND_BUTTON	Team_/Hunt/Set to hunt using commandbutton ability.	0x003CB73F	0x003C3C0A	619	?doTeamHuntWithCommandButton@ScriptActions@@IAEXABVAsciiString@@0@Z
+283	TEAM_WAIT_FOR_NOT_CONTAINED_ALL	Team_/ Delay a sequential script until the team is no longer contained - all	0x003CED4A			
+284	TEAM_WAIT_FOR_NOT_CONTAINED_PARTIAL	Team_/ Delay a sequential script until the team is no longer contained - partial	0x003CED4A			
+285	TEAM_FOLLOW_WAYPOINTS_EXACT	Team_/Move/Set to EXACTLY follow a waypoint path.	0x003CA7AE	0x003BF5FE	288	?doTeamFollowWaypointsExact@ScriptActions@@IAEXABVAsciiString@@H_N@Z || ?doTeamFollowWaypointsExact@ScriptActions@@IAEXABVAsciiString@@0_N@Z
+286	NAMED_FOLLOW_WAYPOINTS_EXACT	Unit_/Move/Set a specific unit to EXACTLY follow a waypoint path.	0x003CA7F1	0x003C87F1	121	?doNamedAttackFollowWaypoints@ScriptActions@@IAEXPAVParameter@@ABVAsciiString@@@Z
+287	TEAM_SET_EMOTICON	Team_/ Set emoticon for duration (-1.0 permanent, otherwise duration in sec).	0x003CD5CC	0x003C1F0A	98	?Rva003C1F0A@ScriptActions@@QAEXABVAsciiString@@ABV?$StringBase@D@@M@Z
+288	NAMED_SET_EMOTICON	Unit_/ Set emoticon for duration (-1.0 permanent, otherwise duration in sec).	0x003CD601	0x003BC996	63	?Rva003BC996Do@ScriptActions@@QAEXPAVParameter@@ABV?$StringBase@D@@M@Z
+289	AI_PLAYER_BUILD_SUPPLY_CENTER	Player_/AI/AI player build near a supply source.	0x003CED4A			
+290	AI_PLAYER_BUILD_UPGRADE	Player_/AI/AI player build an upgrade.	0x003CA905	0x003BB163	65	?doBuildUpgrade@ScriptActions@@QAEXABVAsciiString@@0@Z || ?Rva003BB163Set@ScriptActions@@QAEXABVAsciiString@@H@Z
+291	OBJECTLIST_ADDOBJECTTYPE	Scripting_/ Object Type List -- Add Object Type.	0x003CD633	0x00358286	145	?doObjectTypeListMaintenance@ScriptEngine@@QAEXABVAsciiString@@0_N@Z
+292	OBJECTLIST_REMOVEOBJECTTYPE	Scripting_/ Object Type List -- Remove Object Type.	0x003CD637	0x00358286	145	?doObjectTypeListMaintenance@ScriptEngine@@QAEXABVAsciiString@@0_N@Z
+293	MAP_REVEAL_PERMANENTLY_AT_WAYPOINT	Map_/ Reveal map at waypoint -- permanently.	0x003CD661	0x003BC9E0	50	?doRevealMapAtWaypoint@ScriptActions@@QAEXABVAsciiString@@M00@Z || ?Rva003BC9E0Do@ScriptActions@@QAEXABVAsciiString@@M00@Z
+294	MAP_UNDO_REVEAL_PERMANENTLY_AT_WAYPOINT	Map_/ Reveal map at waypoint -- undo permanently.	0x003CD6A3	0x003BCA43	26	?doUndoRevealMapAtWaypointPermanent@ScriptActions@@QAEXABVAsciiString@@@Z || ?Rva003BCA43Do@ScriptActions@@QAEXABVAsciiString@@@Z
+295	NAMED_SET_STEALTH_ENABLED	Unit_/Status/Stealth set enabled or disabled.	0x003CBD74	0x003BBD39	40	?doNamedEnableStealth@ScriptActions@@IAEXPAVParameter@@_N@Z || ?doNamedEnableStealth@ScriptActions@@IAEXABVAsciiString@@_N@Z
+296	TEAM_SET_STEALTH_ENABLED	Team_/Status/Stealth set enabled or disabled.	0x003CBD99	0x003C058A	84	?doTeamEnableStealth@ScriptActions@@IAEXABVAsciiString@@_N@Z
+297	EVA_SET_ENABLED_DISABLED	Scripting_/ Enable or Disable EVA.	0x003CD705	0x003BCA5D	11	?doEvaEnabledDisabled@ScriptActions@@QAEXE@Z || ?Rva003BCA5DSet@ScriptActions@@QAEXE@Z
+298	OPTIONS_SET_OCCLUSION_MODE	Scripting_/ Enable or Disable Occlusion (Drawing Behind Buildings).	0x003CD720	0x003BCA68	19	?doSetOcclusionMode@ScriptActions@@QAEX_N@Z || ?Rva003BCA68Set@ScriptActions@@QAEX_N@Z
+299	LOCALDEFEAT	Multiplayer_/ Announce local defeat.	0x003CB1ED	0x003BE7ED	239	?rva003BE7ED@Rva003BE7ED@@QAEXXZ || ?rva003BE7ED@ScriptActions@@QAEXXZ
+300	OPTIONS_SET_DRAWICON_UI_MODE	Scripting_/ Enable or Disable Draw-icon UI.	0x003CD73B	0x003BCA7B	19	?doSetDrawIconUIMode@ScriptActions@@QAEX_N@Z || ?Rva003BCA7BSet@ScriptActions@@QAEX_N@Z
+301	OPTIONS_SET_PARTICLE_CAP_MODE	Scripting_/ Enable or Disable Particle Cap.	0x003CD7CF	0x003BCA8E	19	?doSetDynamicLODMode@ScriptActions@@QAEX_N@Z || ?Rva003BCA8ESet@ScriptActions@@QAEX_N@Z
+302	PLAYER_SCIENCE_AVAILABILITY	Player_/Science/Set science availability.	0x003CD59A	0x003BC785	106	?doPlayerSetScienceAvailability@ScriptActions@@QAEXABVAsciiString@@00@Z || ?Rva003BC785Set@ScriptActions@@QAEXABVAsciiString@@00@Z
+303	UNIT_AFFECT_OBJECT_PANEL_FLAGS	Unit_/ Affect flags set on object panel.	0x003CD893	0x003C5C69	42	?doAffectObjectPanelFlagsUnit@ScriptActions@@IAEXPAVParameter@@ABVAsciiString@@_N@Z
+304	TEAM_AFFECT_OBJECT_PANEL_FLAGS	Team_/ Affect flags set on object panel - all.	0x003CD8C5	0x003C5C93	102	?doAffectObjectPanelFlagsTeam@ScriptActions@@IAEXABVAsciiString@@0_N@Z
+305	PLAYER_SELECT_SKILLSET	Player_/ Set the skillset for a computer player.	0x003CD8FA	0x003BCB37	67	?Rva003BCB37Set@ScriptActions@@QAEXABVAsciiString@@H@Z
+306	SCRIPTING_OVERRIDE_HULK_LIFETIME	Scripting_/ Hulk set override lifetime.	0x003CD7EA	0x003BCAA1	57	?doSetGameLogicTimerSeconds@ScriptActions@@QAEXM@Z || ?Rva003BCAA1Set@ScriptActions@@QAEXM@Z
+307	NAMED_FACE_NAMED	Unit_/ Set unit to face another unit.	0x003CD805	0x003C99C1	99	?doNamedFaceNamed@ScriptActions@@IAEXPAVParameter@@ABVAsciiString@@@Z || ?doNamedFaceNamed@ScriptActions@@IAEXABVAsciiString@@0@Z
+308	NAMED_FACE_WAYPOINT	Unit_/ Set unit to face a waypoint.	0x003CD827	0x003C9A24	92	?doNamedFaceWaypoint@ScriptActions@@IAEXPAVParameter@@ABVAsciiString@@@Z || ?doNamedFaceWaypoint@ScriptActions@@IAEXABVAsciiString@@0@Z
+309	TEAM_FACE_NAMED	Team_/ Set team to face another unit.	0x003CD849	0x003C9A80	153	?doTeamFaceNamed@ScriptActions@@IAEXABVAsciiString@@0@Z
+310	TEAM_FACE_WAYPOINT	Team_/ Set team to face a waypoint.	0x003CD86E	0x003C9B19	148	?doTeamFaceWaypoint@ScriptActions@@IAEXABVAsciiString@@0@Z
+311	COMMANDBAR_REMOVE_BUTTON_OBJECTTYPE	Scripting_/ Remove a command button from an object type.	0x003CD91E	0x003C5CF9	279	?doRemoveCommandBarButton@ScriptActions@@IAEXABVAsciiString@@0@Z
+312	COMMANDBAR_ADD_BUTTON_OBJECTTYPE_SLOT	Scripting_/ Add a command button to an object type.	0x003CD943	0x003BCB7A	77	?doSetControlBarOverride@ScriptActions@@QAEXABVAsciiString@@0H@Z || ?Rva003BCB7A@ScriptActions@@QAEXABVAsciiString@@0H@Z
+313	UNIT_SPAWN_NAMED_LOCATION_ORIENTATION	Unit_/ Spawn -- named unit on a team at a position with an orientation.	0x003CD974	0x003C4EC3	479	?doCreateObject@ScriptActions@@IAEXABVAsciiString@@00PAVCoord3D@@M@Z || ?doCreateObject@ScriptActions@@IAEXABVAsciiString@@00PAUCoord3D@@M@Z
+314	PLAYER_AFFECT_RECEIVING_EXPERIENCE	Player_/ Change the modifier to generals experience that a player receives.	0x003CD9CE	0x003BCBC7	65	?doAffectSkillPointsModifier@ScriptActions@@QAEXABVAsciiString@@M@Z || ?Rva003BCBC7Set@ScriptActions@@QAEXABVAsciiString@@M@Z
+315	PLAYER_EXCLUDE_FROM_SCORE_SCREEN	Player_/Score/Exclude this player from the score screen.	0x003CBC69	0x003BB6C0	64	?excludePlayerFromScoreScreen@ScriptActions@@QAEXABVAsciiString@@@Z || ?Rva003BB6C0Clear@ScriptActions@@QAEXABVAsciiString@@@Z
+316	TEAM_GUARD_SUPPLY_CENTER	Team_/Guard/Set to guard a supply source.	0x003CD9F6	0x003C1F6C	65	?doTeamGuardSupplyCenter@ScriptActions@@QAEXPBVAsciiString@@H@Z || ?Rva003C1F6CDo@ScriptActions@@QAEXPBVAsciiString@@H@Z
+317	ENABLE_SCORING	Player_/Score/Turn on scoring.	0x003CBC81	0x003BB700	19	?doEnableScoring@ScriptActions@@QAEX_N@Z || ?Rva003BB700@ScriptActions@@QAEX_N@Z
+318	DISABLE_SCORING	Player_/Score/Turn off scoring.	0x003CBC85	0x003BB700	19	?doEnableScoring@ScriptActions@@QAEX_N@Z || ?Rva003BB700@ScriptActions@@QAEX_N@Z
+319	SOUND_SET_VOLUME	Multimedia_/ Set the current sound volume.	0x003CC4E9	0x003BBFFB	77	?doAudioSetVolume@ScriptActions@@QAEXHM@Z
+320	SPEECH_SET_VOLUME	Multimedia_/ Set the current speech volume.	0x003CC4FC	0x003BBFFB	77	?doAudioSetVolume@ScriptActions@@QAEXHM@Z
+321	DISABLE_BORDER_SHROUD	Map_/Shroud or Reveal/Border Shroud is turned off.	0x003CBF48	0x003BBB51	45	?doSetBorderShroud@ScriptActions@@QAEX_N@Z
+322	ENABLE_BORDER_SHROUD	Map_/Shroud or Reveal/Border Shroud is turned on.	0x003CBF4B	0x003BBB51	45	?doSetBorderShroud@ScriptActions@@QAEX_N@Z
+323	OBJECT_ALLOW_BONUSES	Map_/ Adjust Object Bonuses based on difficulty.	0x003CDA1A			
+324	SOUND_REMOVE_ALL_DISABLED	Multimedia_/ Sound Events -- remove all disabled. (OBSOLETE)	0x003CED4A			
+325	SOUND_REMOVE_TYPE	Multimedia_/ Sound Events -- remove type.	0x003CD1D0	0x003BC510	20	?doStopPlayingSound@ScriptActions@@QAEXABVAsciiString@@@Z || ?Rva003BC510Do@ScriptActions@@QAEXH@Z
+326	TEAM_GUARD_IN_TUNNEL_NETWORK	Team_/ Set to guard - from inside tunnel network.	0x003CDA3B	0x003C9BAD	93	?doTeamGuardInTunnelNetwork@ScriptActions@@IAEXABVAsciiString@@@Z
+327	QUICKVICTORY	User_/ Announce quick win	0x003CB1BD	0x003BD598	72	?rva003BD598@Rva003BD598@@QAEXXZ || ?rva003BD598@ScriptActions@@QAEXXZ
+328	UNIT_SET_MODELCONDITION	Unit_/ Set or clear a custom model condition flag on a unit.	0x003CCEA2	0x003C0D6A	38	?doUnitSetScriptCondition@ScriptActions@@IAEXABVAsciiString@@H_N@Z || ?rva003C0D6A@ScriptActions@@IAEXABVAsciiString@@H_N@Z || ?doUnitSetScriptCondition@ScriptActions@@IAEXPAVParameter@@H_N@Z
+329	TEAM_SET_MODELCONDITION	Team_/ Set or clear a custom model condition flag on a team.	0x003CCED3	0x003C0D90	81	?doTeamSetScriptCondition@ScriptActions@@IAEXABVAsciiString@@H_N@Z || ?rva003C0D90@ScriptActions@@IAEXABVAsciiString@@H_N@Z
+330	TEAM_DELETE_LIVING	Team_/Damage or Remove/Delete a team, but ignore dead guys.	0x003CB8FE	0x003BFAC3	49	?doTeamDelete@ScriptActions@@QAEXABVAsciiString@@_N@Z || ?doTeamDelete@ScriptActions@@QAEXABVAsciiString@@H@Z
+331	RESIZE_VIEW_GUARDBAND	Map_/ Resize view guardband.	0x003CDA53	0x003BCC08	47	?doCameraSetOffset2D@ScriptActions@@QAEXMM@Z || ?Rva003BCC08Do@ScriptActions@@QAEXMM@Z
+332	DELETE_ALL_UNMANNED	Scripting_/ Delete all unmanned (sniped) vehicles.	0x003CDA7E	0x003C1FAD	49	?deleteAllUnmanned@ScriptActions@@QAEXXZ || ?Rva003C1FADDestroy@ScriptActions@@QAEXXZ
+333	CHOOSE_VICTIM_ALWAYS_USES_NORMAL	Map_/ Force ChooseVictim to ignore game difficulty and always use Normal setting.	0x003CDA8A	0x003BCC6E	19	?doChooseVictimAlwaysUsesNormal@ScriptActions@@QAEX_N@Z || ?Rva003BCC6ESet@ScriptActions@@QAEX_N@Z
+334	SET_CAMERA_CLIP_DEPTH_MULTIPLIER	Camera/Adjust/Change the camera depth of field.	0x003CB1A2			
+335	CAMERA_ENABLE_SLAVE_MODE	Camera_/Enable 3DSMax Camera Animation Playback mode.	0x003CD756	0x003BCADA	14	?doCameraEnableSlaveMode@ScriptActions@@QAEXABVAsciiString@@0@Z || ?Rva003BCADAForward@ScriptActions@@QAEXABVAsciiString@@0@Z
+336	CAMERA_DISABLE_SLAVE_MODE	Camera_/Disable 3DSMax Camera Animation Playback mode.	0x003CD77B	0x003BCAE8	14	?doCameraDisableSlaveMode@ScriptActions@@QAEXXZ || ?Rva003BCAE8Forward@ScriptActions@@QAEXXZ
+337	CAMERA_ADD_SHAKER_AT	Camera_/Add Camera Shaker Effect at.	0x003CD787	0x003BCAF6	65	?doCameraShakeAtWaypoint@ScriptActions@@QAEXABVAsciiString@@MMM@Z || ?Rva003BCAF6Do@ScriptActions@@QAEXPAVParameter@@MMM@Z
+338	ENABLE_OBJECT_SOUND	Multimedia_/Sound Effect/Enable object's ambient sound	0x003CDAA5	0x003BA943	44	?rva003BA943@ScriptActions@@IAEXPAVParameter@@_N@Z
+339	DISABLE_OBJECT_SOUND	Multimedia_/Sound Effect/Disable object's ambient sound	0x003CDAA9	0x003BA943	44	?rva003BA943@ScriptActions@@IAEXPAVParameter@@_N@Z
+340	ROTATE_CAMERA_LOCKED	Camera_/Rotate/ Rotate the camera in place.	0x003CAEAD	0x003BAF95	83	?doRotateCameraStopAtEnd@ScriptActions@@QAEXMMMM@Z || ?Rva003BAF95@ScriptActions@@QAEXMMMM@Z
+341	CAMERA_BLOOM_EFFECT_BEGIN	Camera_/Lighting Effects/Begin bloom lighting effect.	0x003CDABF	0x003BCC81	19	?Rva003BCC81Set@ScriptActions@@QAEX_N@Z
+342	CAMERA_BLOOM_EFFECT_END	Camera_/Lighting Effects/End bloom lighting effect.	0x003CDAC3	0x003BCC81	19	?Rva003BCC81Set@ScriptActions@@QAEX_N@Z
+343			0x003CED4A			
+344	UNIT_SET_FLAME_STATUS	Unit_/ Set or clear the Aflame status on a unit.	0x003CCF8E	0x003BC2E4	34	?Rva003BC2E4Do@ScriptActions@@QAEXPAVParameter@@_N@Z
+345	TEAM_SET_FLAME_STATUS	Team_/ Set or clear the Aflame status on a team.	0x003CCFB3	0x003C0DE1	81	?Rva003C0DE1Do@ScriptActions@@QAEXABVAsciiString@@_N@Z
+346	ROLL_CAMERA	Camera_/Adjust/Change the camera roll.	0x003CACAA	0x003BAC6D	93	?doPitchCameraDegrees@ScriptActions@@QAEXMMMM@Z || ?Rva003BAC6D@ScriptActions@@QAEXMMMM@Z
+347	HIDE_UI	Camera_/Hide UI	0x003CC23F	0x00402960	299	?HideControlBar@@YAX_N@Z
+348	SHOW_UI	Camera_/Show UI	0x003CC248	0x00402A8B	102	?ShowControlBar@@YAX_N@Z
+349	CAMERA_RING_MODE_START	Camera_/Fade Effects/Start Ring effect.	0x003CC254	0x003BBE91	66	?doViewFilterFade@ScriptActions@@QAEX_NH@Z || ?Rva003BBE91Set@ScriptActions@@QAEX_NH@Z
+350	CAMERA_RING_MODE_END	Camera_/Fade Effects/End Ring effect.	0x003CC263	0x003BBE91	66	?doViewFilterFade@ScriptActions@@QAEX_NH@Z || ?Rva003BBE91Set@ScriptActions@@QAEX_NH@Z
+351	PLAYER_GIVE_LIGHT_POINTS	Player_/ Give light points	0x003CDAD0	0x003BC7EF	65	?doPlayerAddSkillPoints@ScriptActions@@QAEXABVAsciiString@@H@Z || ?Rva003BC7EFSet@ScriptActions@@QAEXABVAsciiString@@H@Z
+352	PLAYER_RESET_LIGHT_POINTS	Player_/ Reset light points	0x003CDAF4	0x003BC830	62	?Rva003BC830Clear@ScriptActions@@QAEXABVAsciiString@@@Z
+353	PLAYER_GIVE_LIGHT_POINT_LEVEL	Player_/ Gives a light point level	0x003CDB0C	0x003BC86E	65	?Rva003BC86ESet@ScriptActions@@QAEXABVAsciiString@@0@Z
+354	PLAYER_REMOVE_LIGHT_POINT_LEVEL	Player_/ Takes away a light point level	0x003CDB31	0x003BC8AF	65	?Rva003BC8AFSet@ScriptActions@@QAEXABVAsciiString@@H@Z || ?Rva003BC8AFSet@ScriptActions@@QAEXABVAsciiString@@0@Z
+355	TEAM_GIVE_EXPERIENCE_LEVEL	Team_/ Gives specified team an experience level	0x003CDB56	0x003C4570	100	?Rva003C4570Do@ScriptActions@@QAEXABVAsciiString@@0@Z
+356	TEAM_GIVE_EXPERIENCE_POINTS	Team_/ Gives specified team experience points	0x003CDB7B	0x003C1E8C	54	?Rva003C1E8CSet@ScriptActions@@QAEXABVAsciiString@@H@Z
+357	TEAM_SET_EXPERIENCE_POINTS	Team_/ Sets a team's experience points	0x003CDB9F	0x003C1EC2	72	?Rva003C1EC2Set@ScriptActions@@QAEXABVAsciiString@@H@Z
+358	UNIT_GIVE_EXPERIENCE_LEVEL	Unit_/ Gives specified team an experience level	0x003CDBC3	0x003C45D4	81	?Rva003C45D4Apply@ScriptActions@@QAEXPAVParameter@@ABVAsciiString@@@Z
+359	UNIT_GIVE_EXPERIENCE_POINTS	Unit_/ Gives a unit experience points	0x003CDBE5	0x003BC903	57	?doNamedAddExperience@ScriptActions@@QAEXPAVParameter@@H@Z || ?Rva003BC903Do@ScriptActions@@QAEXPAVParameter@@H@Z
+360	UNIT_SET_EXPERIENCE_POINTS	Unit_/ Sets a unit's experience points	0x003CDC06	0x003BC93C	51	?rva003BC93C@ScriptActions@@IAEXPAVParameter@@H@Z
+361	LIVING_WORLD_MOVE_ARMY_TO_POSITION	LivingWorld_/ Move army to a world position	0x003CDC48	0x003B27BB	39	?getCoord3D@Parameter@@QBEXPAVCoord3D@@@Z || ?getCoord3D@Parameter@@QBEXPAUCoord3D@@@Z
+362	LIVING_WORLD_MOVE_ARMY_TO_ZONE	LivingWorld_/ Move army to a named zone	0x003CED4A			
+363	LIVING_WORLD_SPAWN_ARMY_AT_POSITION	LivingWorld_/ Spawn an army at world position	0x003CDC4D	0x003B27BB	39	?getCoord3D@Parameter@@QBEXPAVCoord3D@@@Z || ?getCoord3D@Parameter@@QBEXPAUCoord3D@@@Z
+364	LIVING_WORLD_SPAWN_ARMY_IN_ZONE	LivingWorld_/ Spawn an army in a named zone	0x003CED4A			
+365	LIVING_WORLD_DESPAWN_ARMY	LivingWorld_/ Despawn an army from the Living World	0x003CED4A			
+366	LIVING_WORLD_EXIT_TO_REGION_VIEW	LivingWorld_/ Exit back into region view	0x003CDC66	0x003BCC94	14	?doLivingWorldSetFlag@ScriptActions@@QAEXXZ || ?Rva003BCC94Do@ScriptActions@@QAEXXZ
+367	TOGGLE_AVI_CAPTURE	AVICapture_/ Toggles on & off AVI capture	0x003CDC72	0x003BCCA2	36	?Rva003BCCA2Do@ScriptActions@@QAEXXZ
+368	PLAY_MOVIE_IN_GAME	PlayMovie/ Plays a movie in game.	0x003CDC7E	0x003C1FDE	59	?rva003C1FDE@Rva003C1FDE@@QAEXABVAsciiString@@_N@Z || ?rva003C1FDE@ScriptActions@@QAEXABVAsciiString@@_N@Z
+369	DEPLOY_SIEGE_ON_NAMED_WALL	Unit_/Siege/ Deploy the siege tower to the named wall.	0x003CDCA6	0x003BCCC6	85	?doNamedFireSpecialPower2DAtNamed@ScriptActions@@QAEXPAVParameter@@0@Z || ?Rva003BCCC6Do@ScriptActions@@QAEXPAVParameter@@0@Z
+370	RETRACT_SIEGE_FROM_WALL	Unit_/Siege/ Retract the siege tower from that wall it's attached to.	0x003CDCC5	0x003BCD1B	42	?doNamedStopSpecialPower@ScriptActions@@QAEXPAVParameter@@@Z || ?Rva003BCD1BDo@ScriptActions@@QAEXPAVParameter@@@Z
+371	MAP_CHANGE_CLOUD_SPEED	Map_/ Change the speed of the CloudEffect.	0x003CD068			
+372	TERRAIN_RENDER_DISABLE	Camera_/Terrain/Enable or Disable Terrain Render.	0x003CD083	0x003BC392	22	?set@Rva003BC392Holder@@QAEX_N@Z || ?rva003BC392@ScriptActions@@QAEX_N@Z
+373	SET_RANDOM_COUNTER	Scripting_/Counters/Set a random counter.	0x003CED4A			
+374	SET_COUNTER_TO_COUNTER	Scripting_/Counters/Set counter to another counter.	0x003CED4A			
+375	SET_FLAG_TO_FLAG	Scripting_/Flags/Set flag to another flag.	0x003CED4A			
+376	SET_UNIT_REFERENCE	Scripting_/Reference/ Set reference to a unit.	0x003CDCDA	0x003C2019	99	?doSetUnitReference@ScriptActions@@IAEXABVAsciiString@@PAVParameter@@_N@Z
+377	SET_TEAM_REFERENCE	Scripting_/Reference/ Set reference to a team.	0x003CDCDD	0x003C20CA	87	?doSetTeamReference@ScriptActions@@IAEXABVAsciiString@@PAVParameter@@_N@Z || ?rva003C20CA@ScriptActions@@IAEXABVAsciiString@@PAVParameter@@_N@Z
+378	SET_UNIT_REFERENCE_TO_REFERENCE	Scripting_/Reference/ Set reference to another unit reference.	0x003CDCE0	0x003C2019	99	?doSetUnitReference@ScriptActions@@IAEXABVAsciiString@@PAVParameter@@_N@Z
+379	SET_TEAM_REFERENCE_TO_REFERNECE	Scripting_/Reference/ Set reference to another team reference.	0x003CDD04	0x003C20CA	87	?doSetTeamReference@ScriptActions@@IAEXABVAsciiString@@PAVParameter@@_N@Z || ?rva003C20CA@ScriptActions@@IAEXABVAsciiString@@PAVParameter@@_N@Z
+380	TEAM_GIVE_NEAREST_TEAM_UPGRADE	Team_/Upgrades/Team gives nearest team upgrade.	0x003CDDE5	0x003C4751	605	?rva003C4751@ScriptActions@@IAEXPAVParameter@@@Z
+381	NAMED_BASE_UNPACK	Base/Unpack a base so team can start building structures on it.	0x003CDE3E	0x003BE2DB	176	?doUnpackBase@ScriptActions@@IAEXPAVParameter@@PBVAsciiString@@H@Z
+382			0x003CED4A			
+383	BUILD_BASE_BUILDING	Player_/AI/AI build base building in first available slot in a referenced base.	0x003CDE65	0x003BE38B	207	?doBuildBaseBuilding@ScriptActions@@IAEXABVAsciiString@@PAVParameter@@0@Z
+384	BUILD_BASE_BUILDING_IN_SLOT	Base/AI build base building in slot in a referenced base.	0x003CDE94	0x003BE45A	216	?doBuildBaseBuildingInSlot@ScriptActions@@IAEXABVAsciiString@@PAVParameter@@10@Z
+385	BUILD_BASE_BUILDING_PER_TACTICAL_MARKER	Base/AI build base building on a foundation chosen by proximity to tactical marker (new).	0x003CDECD	0x003C66F1	384	?rva003C66F1@ScriptActions@@IAEXABVAsciiString@@PAVParameter@@010@Z
+386	BUILD_BUILDING_ON_FOUNDATION	Build building on the chosen foundation.	0x003CA4F5	0x003BCF2F	154	?doBuildBuildingOnFoundation@ScriptActions@@IAEXABVAsciiString@@0@Z || ?doBuildBuildingOnFoundation@ScriptActions@@IAEXABVAsciiString@@PAVParameter@@@Z
+387	ALLOW_DISALLOW_ONE_BUILDING	Base/Allow or Disallow one building of a specific type	0x003CE2A1	0x003BD062	102	?doSetPlayerTemplateBuildable@ScriptActions@@QAEXPAVParameter@@PBVAsciiString@@_N@Z || ?Rva003BD062Set@ScriptActions@@QAEXPAXPBVAsciiString@@_N@Z
+388	ALLOW_DISALLOW_ALL_BUILDINGS	Base/Allow or Disallow all buildings	0x003CE2D3	0x003C606C	124	?rva003C606C@ScriptActions@@IAEXPAVParameter@@_N@Z
+389	FOCAL_LENGTH_CAMERA	Camera_/Adjust/Change the camera's focal length (mm).	0x003CAC14	0x003BABCB	81	?doPitchCameraVariant@ScriptActions@@QAEXMMMM@Z || ?Rva003BABCB@ScriptActions@@QAEXMMMM@Z
+390	MOVE_CAMERA_LOCATOR_ALONG_SPLINE_PATH	Camera_/Locator/Order camera's locator to follow a spline path.	0x003CAD95	0x003BB0C7	122	?doMoveCameraAlongWaypointPath@ScriptActions@@QAEXABVAsciiString@@MMMMMH@Z || ?Rva003BB0C7Set@ScriptActions@@QAEXHMMMMMH@Z
+391	TEAM_MOVE_TO_NEAREST_OBJECT_OF_KINDOF	Team/Team will move to the nearest object that matches kindof specified.	0x003CDF13	0x003C2260	319	?Rva003C2260Do@ScriptActions@@QAEXABVAsciiString@@H@Z
+392	TEAM_MOVE_TO_NEAREST_OBJECT_OF_KINDOF_OWNED_BY_PLAYER	Team/Team will move to the nearest object that matches both kindof and player specified.	0x003CDF37	0x003C239F	337	?Rva003C239FDo@ScriptActions@@QAEXABVAsciiString@@HPAVParameter@@@Z
+393	TEAM_MOVE_TO_NEAREST_OBJECT_OF_TYPE	Team/Team will move to the nearest object that matches type specified.	0x003CDF65	0x003C2662	264	?rva003C2662@ScriptActions@@QAEXABVAsciiString@@0@Z
+394	TEAM_MOVE_TO_NEAREST_OBJECT_OF_TYPE_OWNED_BY_PLAYER	Team/Team will move to the nearest object that matches both type and player specified.	0x003CDF8A	0x003C276A	486	?rva003C276A@ScriptActions@@QAEXABVAsciiString@@0PAVParameter@@@Z
+395	COUNTER_MATH_COUNTER	Scripting_/Counters/Counter do math opertation with another Counter.	0x003CDFB9	0x003C2950	128	?doCounterMathCounter@ScriptActions@@IAEXPAVParameter@@00@Z
+396	COUNTER_MATH_VALUE	Scripting_/Counters/Counter do math opertation with value.	0x003CDFE2	0x003C29D0	89	?doCounterMathValue@ScriptActions@@IAEXPAVParameter@@00@Z
+397	TEAM_RECRUIT_UNITS	Team_/Team recruit units from nearby teams.	0x003CE00B	0x003C2166	127	?doTeamRecruitUnitsOfType@ScriptActions@@IAEXABVAsciiString@@H0@Z || ?rva003C2166@ScriptActions@@IAEXABVAsciiString@@H0@Z
+398	TEAM_RECRUIT_UNITS_FROM_TEAM	Team_/Team recruit units from a specific team.	0x003CE076	0x003C21E5	123	?Rva003C21E5Do@ScriptActions@@QAEXPBVAsciiString@@H00@Z
+399	TEAM_GUARD_TEAM	Team_/Guard/Set to guard -- a team.	0x003CE0F2	0x003C2A29	118	?doTeamGuardTeam@ScriptActions@@QAEXABVAsciiString@@0@Z || ?Rva003C2A29Do@ScriptActions@@QAEXABVAsciiString@@0@Z
+400	TEAM_GUARD_NEAREST_KINDOF	Team_/Guard/Set to guard -- nearest kindof.	0x003CE117	0x003C2A9F	289	?Rva003C2A9FDo@ScriptActions@@QAEXABVAsciiString@@H@Z
+401	UNIT_GUARD_NEAREST_KINDOF	Unit_/Move/Set to guard -- nearest kindof.	0x003CE13B	0x003C9C0A	259	?Rva003C9C0AAttack@ScriptActions@@QAEXPAVParameter@@H@Z
+402	TEAM_GIVE_TEAM_UPGRADE	Team_/Upgrades/Team gives team upgrade.	0x003CDDFA	0x003C49AE	194	?rva003C49AE@ScriptActions@@IAEXPAVParameter@@0@Z
+403	TEAM_UPGRADE	Team_/Give Team upgrade.	0x003CDE19	0x003C2121	69	?doTeamGrantUpgrade@ScriptActions@@QAEXABVAsciiString@@0@Z || ?Rva003C2121Grant@ScriptActions@@QAEXABVAsciiString@@0@Z
+404	SET_PLAYER_MONEY_TO_COUNTER	Scripting_/Counters/Set players money to counter.	0x003CE15C	0x003C2BC0	104	?doSetCounterToPlayersMoney@ScriptActions@@QAEXPAVParameter@@0@Z || ?Rva003C2BC0Do@ScriptActions@@QAEXPAVParameter@@0@Z
+405	SET_PLAYER_LIGHT_POINTS_TO_COUNTER	Scripting_/Counters/Set players light points to counter.	0x003CE17B	0x003C2C28	103	?doSetCounterToPlayersLightPoints@ScriptActions@@QAEXPAVParameter@@0@Z || ?Rva003C2C28Do@ScriptActions@@QAEXPAVParameter@@0@Z
+406	SET_UNIT_EXPERIENCE_TO_COUNTER	Scripting_/Counters/Set units experience points to counter.	0x003CE19A	0x003C2C8F	73	?doSetCounterToUnitExperience@ScriptActions@@QAEXPAVParameter@@0@Z || ?Rva003C2C8FDo@ScriptActions@@QAEXPAVParameter@@0@Z
+407	SET_PLAYER_COMMAND_POINTS_USED_TO_COUNTER	Scripting_/CommandPoints/Set command points used by player to counter.	0x003CE1B9	0x003C2CD8	92	?doSetCounterToPlayerCommandPointsInUse@ScriptActions@@QAEXPAVParameter@@0@Z || ?Rva003C2CD8Do@ScriptActions@@QAEXPAVParameter@@0@Z
+408	SET_PLAYER_COMMAND_POINTS_AVAILABLE_TO_COUNTER	Scripting_/CommandPoints/Set command points available to player to counter.	0x003CE1D8	0x003C2D34	92	?doSetCounterToPlayerCommandPointsAvailable@ScriptActions@@QAEXPAVParameter@@0@Z || ?Rva003C2D34Do@ScriptActions@@QAEXPAVParameter@@0@Z
+409	SET_PLAYER_COMMAND_POINTS_TOTAL_TO_COUNTER	Scripting_/CommandPoints/Set command points total of player to counter.	0x003CE1F7	0x003C2D90	90	?doSetCounterToPlayerCommandPointCap@ScriptActions@@QAEXPAVParameter@@0@Z || ?Rva003C2D90Do@ScriptActions@@QAEXPAVParameter@@0@Z
+410	SET_COMMAND_POINTS_TO_BUILD_TEAM_TO_COUNTER	Scripting_/CommandPoints/Set command points required to build team to counter.	0x003CE216	0x003C2DEA	119	?doSetCounterToTeamCommandPoints@ScriptActions@@QAEXPAVParameter@@0@Z || ?Rva003C2DEADo@ScriptActions@@QAEXPAVParameter@@0@Z
+411	UNIT_GUARD_FOR_SECONDS	Unit_/ Set to guard for some number of seconds.	0x003CE235	0x003C9298	121	?doUnitGuardForFramecount@ScriptActions@@IAEXPAVParameter@@H_N@Z || ?doUnitGuardForFramecount@ScriptActions@@IAEXABVAsciiString@@H_N@Z
+412	UNIT_IDLE_FOR_SECONDS	Unit_/ Set to idle for some number of seconds.	0x003CE258	0x003C9311	82	?doUnitIdleForFramecount@ScriptActions@@IAEXPAVParameter@@H_N@Z || ?doUnitIdleForFramecount@ScriptActions@@IAEXABVAsciiString@@H_N@Z
+413	TEAM_GUARD_FOR_SECONDS	Team_/ Set to guard -- number of seconds.	0x003CE27B	0x003C0C71	125	?doTeamIdleForFramecount@ScriptActions@@IAEXABVAsciiString@@H_N@Z
+414	TEAM_IDLE_FOR_SECONDS	Team_/ Set to idle for some number of seconds.	0x003CE27B	0x003C0C71	125	?doTeamIdleForFramecount@ScriptActions@@IAEXABVAsciiString@@H_N@Z
+415	SET_COUNTER_IN_SECONDS	Scripting_/Counters/Set counter to a time in seconds.	0x003CED4A			
+416	SET_RANDOM_COUNTER_IN_SECONDS	Scripting_/Counters/Set a random counter in seconds.	0x003CED4A			
+417	AUDIO_FADE_VOLUME	Audio_/Volume/Fade all audio	0x003CA9F3	0x003BA96F	64	?doAudioSetVolumeEnvelope@ScriptActions@@QAEXMMMMM@Z || ?Rva003BA96F@ScriptActions@@QAEXMMMMM@Z
+418	TOGGLE_AUTO_BUILD	Player/Build/Turn on or off a player's structures that auto build units.  (Starts ON)	0x003CE2F8	0x003BD0C8	64	?Rva003BD0C8Set@ScriptActions@@QAEXABVAsciiString@@E@Z
+419	GIVE_PLAYER_UPGRADE	Player_/Player/Give player an upgrade.	0x003CA933	0x003BB1A4	91	?doPlayerGrantUpgrade@ScriptActions@@QAEXABVAsciiString@@0@Z || ?Rva003BB1A4Grant@ScriptActions@@QAEXABVAsciiString@@0@Z
+420	SET_PLAYER_KILLS_OF_TYPE_TO_COUNTER	Scripting_/Set numer of player kills of a type to counter.	0x003CE320	0x003C2E61	104	?doSetCounterToUnitsDestroyed@ScriptActions@@QAEXPAVParameter@@00@Z || ?Rva003C2E61Do@ScriptActions@@QAEXPBX00@Z
+421	SET_PLAYER_KILLS_OF_KINDOF_TO_COUNTER	Scripting_/Set number of player kills of a kindof to counter.	0x003CE349	0x003C2EC9	211	?doSetCounterToUnitsDestroyedOfKind@ScriptActions@@QAEXPAVParameter@@00@Z || ?Rva003C2EC9Do@ScriptActions@@QAEXPBX00@Z
+422	SET_PLAYER_OWNERSHIP_OF_TYPE_COUNTER	Scripting_/Set numer of object type owned by player to counter.	0x003CE372	0x003C5F1B	337	?rva003C5F1B@ScriptActions@@IAEXPAVScriptAction@@PAVParameter@@11_N@Z
+423	TEAM_SET_HEALTH	Team_/Health/Set the health of the team members (in percentage).	0x003CE3D3	0x003C301D	188	?doTeamSetHealth@ScriptActions@@QAEXPAVParameter@@0@Z || ?Rva003C301DDo@ScriptActions@@QAEXPAVParameter@@0@Z
+424	NAMED_USE_COMMANDBUTTON_ON_NEAREST_ENEMY_UNIT	Unit_/ Use command ability -- all -- nearest enemy unit	0x003CCAE0	0x003BD905	510	?rva003BD905@ScriptActions@@QAEXABVAsciiString@@0@Z || ?rva003BD905@ScriptActions@@QAEXPAVParameter@@ABVAsciiString@@@Z
+425	NAMED_USE_COMMANDBUTTON_ON_NEAREST_GARRISONED_BUILDING	Unit_/ Use command ability -- all -- nearest enemy garrisoned building.	0x003CCB02	0x003BDB03	354	?doNamedUseCommandButtonOnNearestGarrisonedBuilding@ScriptActions@@QAEXPAVParameter@@ABVAsciiString@@@Z || ?rva003BDB03@ScriptActions@@QAEXABVAsciiString@@0@Z
+426	NAMED_USE_COMMANDBUTTON_ON_NEAREST_KINDOF	Unit_/ Use command ability -- all -- nearest enemy object with kind of.	0x003CCB24	0x003BDC65	504	?rva003BDC65@ScriptActions@@QAEXABVAsciiString@@0H@Z || ?rva003BDC65@ScriptActions@@QAEXPAVParameter@@ABVAsciiString@@H@Z
+427	NAMED_USE_COMMANDBUTTON_ON_NEAREST_ENEMY_BUILDING	Unit_/ Use command ability -- all -- nearest enemy building.	0x003CCB52	0x003BDE5D	328	?doNamedUseCommandButtonOnNearestEnemyBuilding@ScriptActions@@QAEXPAVParameter@@ABVAsciiString@@@Z || ?rva003BDE5D@ScriptActions@@QAEXABVAsciiString@@0@Z
+428	NAMED_USE_COMMANDBUTTON_ON_NEAREST_ENEMY_BUILDING_CLASS	Unit_/ Use command ability -- all -- nearest enemy building kindof.	0x003CCB74	0x003BDFA5	375	?doNamedUseCommandButtonOnNearestEnemyBuildingClass@ScriptActions@@QAEXPAVParameter@@ABVAsciiString@@H@Z || ?rva003BDFA5@ScriptActions@@QAEXABVAsciiString@@0H@Z
+429	NAMED_USE_COMMANDBUTTON_ON_NEAREST_OBJECTTYPE	Unit_/ Use command ability -- all -- nearest object type.	0x003CCBA2	0x003C42B9	151	?rva003C42B9@ScriptActions@@QAEXPAVParameter@@ABVAsciiString@@1@Z
+430	REINFORCEMENTS_DISPLAY_BANNER	LivingWorld_/Display Reinforcements banner.	0x003CED4A			
+431	NAMED_SET_SPECIAL_WEAPONSET	Unit_/Set unit to switch to weapon set.	0x003CE3F2	0x003BD032	48	?doNamedSetWeaponSetFlag17@ScriptActions@@QAEXPAVParameter@@0@Z || ?Rva003BD032Set@ScriptActions@@QAEXPAVParameter@@PAX@Z
+432	NAMED_SET_STRICT_CONTROL_ENABLED	Unit_/Status/Strict Control set enabled or disabled.	0x003CBDC1	0x003BBD61	35	?doNamedSetScriptStatus20@ScriptActions@@IAEXPAVParameter@@_N@Z || ?rva003BBD61@ScriptActions@@IAEXABVAsciiString@@_N@Z
+433	TEAM_SET_STRICT_CONTROL_ENABLED	Team_/Status/Strict Control set enabled or disabled.	0x003CBDE6	0x003C05DE	79	?doTeamSetScriptStatus20@ScriptActions@@IAEXABVAsciiString@@_N@Z || ?rva003C05DE@ScriptActions@@IAEXABVAsciiString@@_N@Z
+434	UNIT_SET_MODELCONDITION_FOR_DURATION	Unit_/ Set a model condition flag on a unit for duration. % specifies # of members in horde that get this.	0x003CCF07	0x003C596A	150	?rva003C596A@ScriptActions@@IAEXABVAsciiString@@0MM@Z || ?rva003C596A@ScriptActions@@IAEXPAVParameter@@ABVAsciiString@@MM@Z
+435	TEAM_SET_MODELCONDITION_FOR_DURATION	Team_/ Set a model condition flag on a team for duration. % specifies # of members that get this.	0x003CCF49	0x003C5A00	184	?Rva003C5A00Do@ScriptActions@@QAEXABVAsciiString@@0MM@Z
+436	KILL_HORDE_MEMBERS	Unit_/Damage/Kill off a percentage of the Horde.	0x003CB8C1	0x003C6507	240	?doKillHordeMembers@ScriptActions@@IAEXPAVParameter@@M@Z
+437	DIM_WORLD_LIGHTS	Scene/Light/Dim all global and ambient lights.	0x003CAAC6	0x003BA9FA	51	?doDisplayEffect4@ScriptActions@@QAEXMMMM@Z || ?Rva003BA9FA@ScriptActions@@QAEXMMMM@Z
+438	RESTORE_WORLD_LIGHTS	Scene/Light/Restore (un-dim) all global and ambient lights.	0x003CAB11	0x003BAA2D	25	?doDisplayEffect1@ScriptActions@@QAEXM@Z || ?Rva003BAA2D@ScriptActions@@QAEXM@Z
+439	SET_COUNTER_TO_UNIT_THREAT	Scripting_/Counters/Set counter to single unit threat.	0x003CED4A			
+440	SET_COUNTER_TO_TEAM_THREAT	Scripting_/Counters/Set counter to team threat.	0x003CED4A			
+441	AUDIO_MAKE_SOUND_IMMUNE_TO_FADE	Audio_/Volume/Make Sound Immune to Fade	0x003CAA8A	0x003BA9AF	27	?doExcludeAudioEventFromVolumeEnvelope@ScriptActions@@QAEXABVAsciiString@@@Z || ?Rva003BA9AF@ScriptActions@@QAEXH@Z
+442	AUDIO_MAKE_SOUND_SUBJECT_TO_FADE	Audio_/Volume/Make Sound Subject to Fade	0x003CAAA2	0x003BA9CA	27	?doIncludeAudioEventInVolumeEnvelope@ScriptActions@@QAEXABVAsciiString@@@Z || ?Rva003BA9CA@ScriptActions@@QAEXH@Z
+443	AUDIO_MAKE_ALL_SOUNDS_SUBJECT_TO_FADE	Audio_/Volume/Make All Sounds Subject to Fade	0x003CAABA	0x003BA9E5	21	?doSoundClearEnvelopeExclusions@ScriptActions@@QAEXXZ || ?Rva003BA9E5@ScriptActions@@QAEXXZ
+444	CREATE_REINFORCEMENT_TEAM_AT_UNIT_POSITION	Team_/ Spawn a reinforcement team.	0x003CA8AA	0x003C7BBB	1839	?doCreateReinforcements@ScriptActions@@IAEXABVAsciiString@@0_N@Z
+445	FIRE_SPECIAL_POWER_ON_NEAREST_OBJECTTYPE	Player/ Special power -- fire on nearest object type.	0x003CC77E	0x003C56D6	211	?rva003C56D6@ScriptActions@@QAEXPAXABVAsciiString@@11@Z || ?rva003C56D6@ScriptActions@@QAEXABVAsciiString@@000@Z
+446	FIRE_SPECIAL_POWER_ON_NEAREST_OBJECTTYPE_BY_PLAYER	Player/ Special power -- fire on nearest object type owned by player.	0x003CC7BD	0x003C55A6	304	?rva003C55A6@ScriptActions@@QAEXPAXABVAsciiString@@111@Z || ?rva003C55A6@ScriptActions@@QAEXABVAsciiString@@0000@Z
+447	FIRE_SPECIAL_POWER_ON_TEAM	Player/ Special power -- fire on team.	0x003CC809	0x003C4145	117	?doFireSpecialPowerAtTeamPosition@ScriptActions@@QAEXABVAsciiString@@00@Z || ?rva003C4145@ScriptActions@@QAEXABVAsciiString@@00@Z
+448	AUDIO_SET_REVERB_ROOM_TYPE	Audio_/All Sounds/Set Global Reverb Room Type	0x003CE411	0x003BB62C	21	?doSetReverbRoomType@ScriptActions@@QAEXABVAsciiString@@@Z || ?Rva003BB62C@ScriptActions@@QAEXH@Z
+449	AUDIO_REMOVE_REVERB	Audio_/All Sounds/Remove all reverb effects	0x003CE429	0x003BB641	19	?doClearReverbRoomType@ScriptActions@@QAEXXZ || ?Rva003BB641@ScriptActions@@QAEXXZ
+450	AUDIO_PUSH_MUSIC	Multimedia_/Music/Push music track.	0x003CBF8D	0x003C0425	269	?Rva003C0425Do@ScriptActions@@QAEXABVAsciiString@@_N1H0H@Z
+451	AUDIO_POP_MUSIC	Multimedia_/Music/Pop music track.	0x003CBFB0	0x003BBC81	50	?Rva003BBC81Set@ScriptActions@@QAEX_N0H@Z
+452	UNIT_GUARD_POSITION	Unit_/Guard/Set to guard -- location.	0x003CB65E	0x003C8964	109	?doUnitGuardPosition@ScriptActions@@IAEXPAVParameter@@ABVAsciiString@@@Z || ?doUnitGuardPosition@ScriptActions@@IAEXABVAsciiString@@0@Z
+453	UNIT_GUARD_OBJECT	Unit_/Guard/Set to guard -- specific unit.	0x003CB680	0x003C89D1	68	?doNamedGuardNamed@ScriptActions@@QAEXPAVParameter@@0@Z || ?Rva003C89D1Guard@ScriptActions@@QAEXPAVParameter@@0@Z
+454	UNIT_GUARD_AREA	Unit_/Guard/Set to guard -- area.	0x003CB69F	0x003C8A15	128	?doNamedGuardAreaFromWaypoint@ScriptActions@@QAEXPAVParameter@@ABVAsciiString@@1@Z || ?Rva003C8A15Do@ScriptActions@@QAEXPAVParameter@@ABVAsciiString@@1@Z
+455	MOVE_TEAM_HOME	Team_/Move/Set to move home.	0x003CA613	0x003BEBD6	197	?Rva003BEBD6Do@ScriptActions@@QAEXPBVAsciiString@@@Z
+456	MUSIC_SCRIPT_SET_TRACK	Multimedia_/Music Scripting Internal (music.scb only!)/Play a music track as part of the music scripting system.	0x003CBFD4	0x003C0308	285	?Rva003C0308Do@ScriptActions@@QAEXABVAsciiString@@_N1H0H@Z
+457	MUSIC_SCRIPT_PUSH_MUSIC	Multimedia_/Music Scripting Internal (music.scb only!)/Push music track as part of the music scripting system.	0x003CBFD7	0x003C0425	269	?Rva003C0425Do@ScriptActions@@QAEXABVAsciiString@@_N1H0H@Z
+458	MUSIC_SCRIPT_POP_MUSIC	Multimedia_/Music Scripting Internal (music.scb only!)/Pop music track as part of the music scripting system.	0x003CBFDA	0x003BBC81	50	?Rva003BBC81Set@ScriptActions@@QAEX_N0H@Z
+459	MUSIC_TURN_OFF_MUSIC_SCRIPTING	Multimedia_/Music/Turn off music scripting.	0x003CC0B3	0x003BBCB3	31	?Rva003BBCB3Set@ScriptActions@@QAEX_N@Z
+460	MUSIC_RETURN_TO_MUSIC_SCRIPTING	Multimedia_/Music/Return to music scripting.	0x003CC0CE	0x003BBCD2	48	?Rva003BBCD2Set@ScriptActions@@QAEX_N0@Z
+461	MUSIC_RESET_MUSIC_SCRIPTING_SYSTEM	Multimedia_/Music/Reset music scripting system.	0x003CC0F9	0x003C0532	88	?doResetMusicScripting@ScriptActions@@IAEX_N@Z
+462	TEAM_SET_PLAYERS_NEAREST_UNIT_OF_TYPE_TO_REFERENCE	Scripting/Reference/ Set a reference to the unit nearest-to-team, owned by player.	0x003CDD28	0x003C4625	300	?rva003C4625@ScriptActions@@QAEXABVAsciiString@@PAVParameter@@0@Z
+463	GATE_OPEN	Unit/gate/ open a gate	0x003CDD8C	0x003BCDD7	146	?doNamedOpenGate@ScriptActions@@QAEXPAVParameter@@@Z || ?Rva003BCDD7Do@ScriptActions@@QAEXPAVParameter@@@Z
+464	GATE_CLOSE	Unit/gate/ close a gate	0x003CDDA1	0x003BCD45	146	?doNamedCloseGate@ScriptActions@@QAEXPAVParameter@@@Z || ?Rva003BCD45Do@ScriptActions@@QAEXPAVParameter@@@Z
+465	DEPLOY_NAMED_SIEGE_ON_WAYPOINT	Unit_/Siege/Deploy near waypoint.	0x003CE481	0x003C6A0E	365	?Rva003C6A0EDo@ScriptActions@@QAEXPAVParameter@@00@Z
+466	DEPLOY_SIEGE_ON_WAYPOINT	Team_/Siege/Deploy near waypoint.	0x003CE4AA	0x003C6B7B	468	?Rva003C6B7BDo@ScriptActions@@QAEXPAVParameter@@00@Z
+467	DEPLOY_SIEGE_NEAR_TEAM	Team_/Siege/Deploy near team.	0x003CE4D3	0x003C6D4F	429	?Rva003C6D4FDo@ScriptActions@@QAEXPAVParameter@@00@Z
+468	TEAM_HARVEST	Team_/Hunt/Set to harvest.	0x003CB77C	0x003BF903	108	?doTeamHarvestAtWaypoint@ScriptActions@@QAEXABVAsciiString@@0@Z || ?Rva003BF903Do@ScriptActions@@QAEXABVAsciiString@@H@Z
+469	TEAM_TOGGLE_CLOSE_RANGE_WEAPON	Team/Toggle close range weapon	0x003CE4FC	0x003C30D9	156	?doTeamSetDualWeaponFlag@ScriptActions@@QAEXABVAsciiString@@_N@Z || ?Rva003C30D9Do@ScriptActions@@QAEXABVAsciiString@@_N@Z
+470	NAMED_TOGGLE_CLOSE_RANGE_WEAPON	Unit/Toggle close range weapon	0x003CE524	0x003C3175	126	?doNamedSetDualWeaponFlag@ScriptActions@@QAEXABVAsciiString@@_N@Z || ?Rva003C3175Do@ScriptActions@@QAEXABVAsciiString@@_N@Z
+471	MUSIC_PLAY_TRACK_FINITE_TIMES	Multimedia_/Music/Play a music track a certain number of times.	0x003CBFB4	0x003C0308	285	?Rva003C0308Do@ScriptActions@@QAEXABVAsciiString@@_N1H0H@Z
+472	MUSIC_PLAY_TRACK_FINITE_TIMES_AND_NOTIFY	Multimedia_/Music/Play a music track a certain number of times, then set a flag.	0x003CBFBD	0x003C0308	285	?Rva003C0308Do@ScriptActions@@QAEXABVAsciiString@@_N1H0H@Z
+473	MUSIC_PUSH_TRACK_FINITE_TIMES	Multimedia_/Music/Push music track to play a certain number of times.	0x003CBFC1	0x003C0425	269	?Rva003C0425Do@ScriptActions@@QAEXABVAsciiString@@_N1H0H@Z
+474	MUSIC_PUSH_TRACK_FINITE_TIMES_AND_NOTIFY	Multimedia_/Music/Push music track to play a certain number of times, then set a flag.	0x003CBFCD	0x003C0425	269	?Rva003C0425Do@ScriptActions@@QAEXABVAsciiString@@_N1H0H@Z
+475	MUSIC_SCRIPT_PLAY_TRACK_FINITE_TIMES	Multimedia_/Music Scripting Internal (music.scb only!)/Play a music track as part of a music script a certain number of times.	0x003CC006	0x003C0308	285	?Rva003C0308Do@ScriptActions@@QAEXABVAsciiString@@_N1H0H@Z
+476	MUSIC_SCRIPT_PLAY_TRACK_FINITE_TIMES_AND_NOTIFY	Multimedia_/Music Scripting Internal (music.scb only!)/Play a music track as part of the music scripting system a certain number of times, then set a flag.	0x003CC009	0x003C0308	285	?Rva003C0308Do@ScriptActions@@QAEXABVAsciiString@@_N1H0H@Z
+477	MUSIC_SCRIPT_PUSH_TRACK_FINITE_TIMES	Multimedia_/Music Scripting Internal (music.scb only!)/Push music track to play as part of the music scripting system a certain number of times.	0x003CC05B	0x003C0425	269	?Rva003C0425Do@ScriptActions@@QAEXABVAsciiString@@_N1H0H@Z
+478	MUSIC_SCRIPT_PUSH_TRACK_FINITE_TIMES_AND_NOTIFY	Multimedia_/Music Scripting Internal (music.scb only!)/Push music track to play as part of the music scripting system a certain number of times, then set a flag.	0x003CC061	0x003C0425	269	?Rva003C0425Do@ScriptActions@@QAEXABVAsciiString@@_N1H0H@Z
+479	TEAM_REPAIR_NEREST	Team_/Reepair/Repair nearest building that needs it.	0x003CE54C	0x003C9D0D	321	?rva003C9D0D@ScriptActions@@QAEXABVAsciiString@@M@Z
+480			0x003CE574	0x003C9E4E	253	?rva003C9E4E@ScriptActions@@IAEXABVAsciiString@@0@Z
+481	NAME_SET_AUTO_ABILITY	Unit_/AutoAbility/Named set auto abilty to on/off.	0x003CE5CE	0x003C31F3	217	?Rva003C31F3Do@ScriptActions@@QAEXABVAsciiString@@0_N@Z
+482	TEAM_SET_AUTO_ABILITY	Team_/AutoAbility/Team set auto ability to on/off.	0x003CE599	0x003C32CC	253	?rva003C32CC@ScriptActions@@IAEXABVAsciiString@@0_N@Z
+483	SET_LOGIC_FOG_STATE	Map_/Shroud or Reveal/Toggle Fog of War.	0x003CE603	0x003BCFC9	11	?Rva003BCFC9Set@ScriptActions@@QAEX_N@Z
+484	CAMERA_RESTRICT_TO_AREA	Camera_/Move/Restrict camera movement to area.	0x003CC35D	0x001D8F56	18	??0AsciiString@@QAE@ABV0@@Z
+485	CAMERA_REMOVE_AREA_RESTRICTION	Camera_/Move/Restrict camera movement to area -- REMOVE.	0x003CC376	0x0000654A	18	??0AsciiString@@QAE@PBD@Z
+486	UNIT_GUARD_AREA_FROM_POSITION	Unit_/Guard/Set to guard -- area, from a waypoint.	0x003CB6E3	0x003C8A15	128	?doNamedGuardAreaFromWaypoint@ScriptActions@@QAEXPAVParameter@@ABVAsciiString@@1@Z || ?Rva003C8A15Do@ScriptActions@@QAEXPAVParameter@@ABVAsciiString@@1@Z
+487	TEAM_GUARD_AREA_FROM_POSITION	Team_/Guard/Set to guard -- area, from a waypoint.	0x003CB62C	0x003BF813	161	?doTeamGuardArea@ScriptActions@@QAEXABVAsciiString@@00@Z || ?Rva003BF813Do@ScriptActions@@QAEXABVAsciiString@@00@Z
+488	FIND_HOME_BASE_OF_PLAYER	_Scripting/Reference/Find home base of player	0x003CDD57	0x003BCE69	146	?doSetUnitReferenceToHomeBaseOfPlayer@ScriptActions@@IAEXABVAsciiString@@0_N@Z
+489	UPGRADE_NEAREST_WALL	Script/Upgrade/Upgrade Base with upgrade to the nearest upgradable wall.	0x003CE6C0	0x003C739D	549	?rva003C739D@ScriptActions@@QAEXPAVParameter@@0000@Z
+490	TEAM_SET_CUSTOM_STATE	Team_/Misc/Team state - set custom state.	0x003CA6B3	0x003BECCD	52	?doTeamSetFlagByName@ScriptActions@@QAEXABVAsciiString@@0_N@Z || ?Rva003BECCDSet@ScriptActions@@QAEXABVAsciiString@@0_N@Z
+491	SET_REF_TO_NEREST_TEAM_OF_TYPE_OWNED_BY_PLAYER	Scripting_/Reference/ Set reference to object owned by player	0x003CE6FD	0x003C33C9	370	?rva003C33C9@ScriptActions@@QAEXPAVParameter@@000_N@Z
+492	SET_REF_TO_NEREST_TEAM_OF_UNNAMED_TYPE_OWNED_BY_PLAYER	Scripting_/Reference/ Set reference to unnamed object owned by player	0x003CE700	0x003C33C9	370	?rva003C33C9@ScriptActions@@QAEXPAVParameter@@000_N@Z
+493	NAMED_BASE_UNPACK_FREE	Base/Instant Unpack a base so team can start building structures on it (Free).	0x003CDE41	0x003BE2DB	176	?doUnpackBase@ScriptActions@@IAEXPAVParameter@@PBVAsciiString@@H@Z
+494	SELL_BUILDING_ON_FOUNDATION	Base/Sell building on foundation	0x003CE735	0x003BCEFB	52	?doSellBuildingOnFoundation@ScriptActions@@IAEXPAVParameter@@@Z
+495	SET_COUNTER_TO_BASE_POPULATION	Base/Counters/Count units inside a base.	0x003CED4A			
+496	MAP_EXIT	Map_/ Exit back to the main menu	0x003CE74A	0x003BD108	14	?doExitMap@ScriptActions@@QAEXXZ || ?Rva003BD108SetGamePaused@ScriptActions@@QAEXXZ
+497	GATE_READY	Unit/gate/ Delay a sequential script until the gate is ready again	0x003CED4A			
+498	TEAM_NEEDS_OPEN_GATE	Team_/Misc/ Set or clear a team-needs-gate open flag	0x003CDDB6	0x003C207C	78	?doTeamSetMemberFlag@ScriptActions@@IAEXPAVParameter@@0_N@Z || ?rva003C207C@ScriptActions@@IAEXPAVParameter@@0_N@Z
+499	UNIT_SET_TEAM	Unit_/ Force unit to join team.	0x003CA8DA	0x003BED01	88	?doNamedSetTeam@ScriptActions@@IAEXPAVParameter@@ABVAsciiString@@@Z
+500	UNIT_STAND_GROUND	Unit/Status/Unit Set Stand Ground Status.	0x003CE756	0x003C60E8	169	?doUnitStandGround@ScriptActions@@IAEXPAVParameter@@0@Z
+501	TEAM_STAND_GROUND	Unit/Status/Team Set Stand Ground Status.	0x003CE775	0x003C6191	232	?doTeamStandGround@ScriptActions@@IAEXPAVParameter@@0@Z
+502	UNIT_TELEPORT_TO_WAYPOINT	Unit_/Action/Move/Teleport to a waypoint.	0x003CE794	0x003BD116	61	?doTeleportToWaypoint@ScriptActions@@QAEXPAVParameter@@ABVAsciiString@@@Z || ?Rva003BD116Set@ScriptActions@@QAEXPAVParameter@@PAX@Z
+503	TEAM_TELEPORT_TO_WAYPOINT	Team_/Action/Move/Teleport to a waypoint.	0x003CE7B6	0x003C353B	111	?doTeamTeleportToWaypoint@ScriptActions@@QAEXPAVParameter@@ABVAsciiString@@@Z || ?Rva003C353BDo@ScriptActions@@QAEXPAVParameter@@PAX@Z
+504	OVERRIDE_PLAYER_COMMAND_POINTS	Player_/Command/ Override player command points.	0x003CE7D8	0x003BD153	73	?Rva003BD153Set@ScriptActions@@QAEXPAXHH@Z || ?Rva003BD153Set@ScriptActions@@QAEXPAVParameter@@HH@Z
+505	SELECT_OBJECT	Player_/Select/ Select an object belonging to player.	0x003CE805	0x003BD19C	212	?doPlayerSelectUnit@ScriptActions@@QAEXPAVParameter@@0@Z || ?Rva003BD19CSet@ScriptActions@@QAEXPAXPAVParameter@@@Z
+506	DESELECT	Player_/Select/ Deselects everything.	0x003CE824	0x0042F9DA	39	?deselectAll@@YAXXZ
+507	HUMAN_IMPASSABLE_AREA	Map_/ Make area impassable for human player	0x003CE830	0x003C35AA	77	?Rva003C35AADo@ScriptActions@@QAEXPBVAsciiString@@_N1@Z
+508	SET_COUNTER_TO_CLIENT_RANDOM_VALUE	Scripting_/Counters/Set a counter to a random CLIENT-SIDE value.	0x003CED4A			
+509	SET_COUNTER_TO_NUMBER_OBJECTS_PLAYER_OWNES_WITH_MODELCONDITION	Scripting_/Set counter to number of objects owned by player with a model condition	0x003CE3A1	0x003C2F9C	129	?doSetCounterToPlayerOwnershipOfUnitsWithModelCondition@ScriptActions@@IAEXABVAsciiString@@00@Z
+510	PLAY_SOUND_EFFECT_AT_TEAM	Multimedia_/Play sound effect from team	0x003CB17D	0x003BE8DC	255	?doPlaySoundEffectAtTeam@ScriptActions@@IAEXABVAsciiString@@0@Z
+511	VICTORY_SCREEN	User_/ Show Victory Screen	0x003CB1D5	0x003BE5C9	258	?rva003BE5C9@ScriptActions@@QAEXXZ || ?rva003BE5C9@Rva003BE5C9@@QAEXXZ
+512	HERO_SELECT_BUTTON_FLASH	User_/Flash/Flash a hero select button for a specified amount of time.	0x003CE859	0x003BD270	29	?doHeroSelectButtonFlash@ScriptActions@@IAEXHH@Z || ?doHeroSelectButtonFlash@ScriptActions@@IAEXABVAsciiString@@H@Z
+513	LOCK_CAMERA	Camera_/Lock or unlock camera.	0x003CE61E	0x003BCFD4	19	?Rva003BCFD4Set@ScriptActions@@QAEX_N@Z
+514	TEAM_ASSIMILATE_WITH_FIRST_WALK_ON_ARMY	Team_/Assimilates team with the first walk on army.	0x003CE87D	0x003C3609	110	?rva003C3609@ScriptActions@@IAEXPAVParameter@@@Z
+515	UNIT_ASSIMILATE_WITH_FIRST_WALK_ON_ARMY	Unit_/Assimilates unit with the first walk on army.	0x003CE892	0x003C3677	73	?doUnitAssimilateWithFirstWalkOnArmy@ScriptActions@@IAEXPAVParameter@@@Z
+516	UNIT_ENABLE_HOUSE_COLOR	Unit_/Enables or disables the house color.	0x003CE8A7	0x003C36C0	62	?doNamedSetDrawableState@ScriptActions@@QAEXPAVParameter@@_N@Z || ?Rva003C36C0Do@ScriptActions@@QAEXPAVParameter@@_N@Z
+517	TEAM_ENABLE_HOUSE_COLOR	Team_/Enables or disables the house color	0x003CE8CC	0x003C36FE	92	?doTeamSetDrawableState@ScriptActions@@QAEXPAVParameter@@_N@Z || ?Rva003C36FEDo@ScriptActions@@QAEXPAVParameter@@_N@Z
+518	ENABLE_HOUSE_COLOR	Script/Enables or disables the house color for all units	0x003CE8F1	0x003BD2A6	40	?rva003BD2A6@ScriptActions@@QAEX_N@Z
+519	UNIT_FORCE_EMOTION	Unit_/Force an emotion.	0x003CE90C	0x003BD2CE	56	?doUnitForceEmotion@ScriptActions@@IAEXPAVParameter@@HM@Z
+520	TEAM_FORCE_EMOTION	Team_/Force an emotion.	0x003CE93D	0x003C375A	102	?doTeamForceEmotion@ScriptActions@@IAEXPAVParameter@@HM@Z
+521	PLAYER_FORCE_EMOTION	Player_/Force an emotion.	0x003CE96E	0x003C37C0	206	?doPlayerForceEmotion@ScriptActions@@IAEXPAVParameter@@HM@Z
+522	SET_PLAYER_OWNERSHIP_OF_TYPE_COUNTER_INCLUDE_DEAD	Scripting_/Set numer of object type owned by player to counter including dead ones.	0x003CE376	0x003C5F1B	337	?rva003C5F1B@ScriptActions@@IAEXPAVScriptAction@@PAVParameter@@11_N@Z
+523	UNIT_GAIN_LEVEL	Unit_/Experience/Unit Gain Level.	0x003CE99F	0x003BD306	37	?rva003BD306@ScriptActions@@IAEXPAVParameter@@_N@Z
+524	TEAM_GAIN_LEVEL	Team/Experience/Team Gain Level.	0x003CE9C4	0x003C388E	60	?Rva003C388EDo@ScriptActions@@QAEXPAVParameter@@_N@Z
+525	AUDIO_SET_REVERB_SUPPRESSION_POLYGON	Audio_/All Sounds/Suppress reverb in an area	0x003CE435	0x003C004D	68	?doSetAudioVolumeForArea@ScriptActions@@QAEXABVAsciiString@@M@Z || ?rva003C004D@ScriptActions@@IAEXABVAsciiString@@M@Z
+526	AUDIO_REMOVE_REVERB_SUPPRESSION_POLYGON	Audio_/All Sounds/Unsuppress reverb in an area	0x003CE45D	0x003C0091	61	?doRemoveAudioVolumeForArea@ScriptActions@@QAEXABVAsciiString@@@Z || ?rva003C0091@ScriptActions@@IAEXABVAsciiString@@@Z
+527	AUDIO_REMOVE_ALL_REVERB_SUPPRESSION_POLYGONS	Audio_/All Sounds/Unsuppress all reverb	0x003CE475	0x003BB654	19	?doClearAudioVolumeAreas@ScriptActions@@QAEXXZ || ?Rva003BB654@ScriptActions@@QAEXXZ
+528	LOCK_CAMERA_ANGLE_AND_HEIGHT	Camera_/Lock or unlock camera height and angle (allow scrolling).	0x003CE639	0x003BD01F	19	?Rva003BD01FSet@ScriptActions@@QAEX_N@Z
+529	ROTATE_CAMERA_TO_ANGLE	Camera_/Rotate/ Rotate to a specific view angle.	0x003CAE62	0x003BAF1D	120	?doRotateCameraToAngle@ScriptActions@@QAEXMMMM@Z || ?Rva003BAF1D@ScriptActions@@QAEXMMMM@Z
+530	NAMED_SET_CAMERA_FADING	Unit_/Status/Camera fading set enabled or disabled.	0x003CBD4F	0x003BBD02	55	?doNamedEnableCameraFading@ScriptActions@@IAEXPAVParameter@@_N@Z
+531	SHOW_MISSION_OBJECTIVE	Interface/Objectives/Show mission objective	0x003CE9E9	0x003BD32B	34	?rva003BD32B@ScriptActions@@QAEXH@Z
+532	HIDE_MISSION_OBJECTIVE	Interface/Objectives/Hide mission objective	0x003CEA00	0x003BD34D	34	?rva003BD34D@ScriptActions@@QAEXH@Z
+533	MARK_MISSION_OBJECTIVE_COMPLETED	Interface/Objectives/Mark mission objective as completed	0x003CEA17	0x003BD36F	34	?rva003BD36F@ScriptActions@@QAEXH@Z
+534	MARK_MISSION_OBJECTIVE_NOT_COMPLETED	Interface/Objectives/Mark mission objective as not completed	0x003CEA2E	0x003BD391	34	?rva003BD391@ScriptActions@@QAEXH@Z
+535	RECRUIT_COMBO_UNITS_FROM_TEAM	Team_/Team recruit combo units from a specific team.	0x003CE0B4	0x003CA322	179	?rva003CA322@ScriptActions@@IAEXABVAsciiString@@H00@Z
+536	UNIT_CHANGE_OBJECT_STATUS	Unit_/Change object status.	0x003CEA45	0x003C38CA	37	?bfmeGoFGE@ScriptActions@@QAEXPAX0_N@Z || ?bfmeGoFGE@ScriptActions@@QAEXPAVParameter@@H_N@Z || ?bfmeGoFGE@ScriptActions@@QAEXPAVParameter@@W4ObjectStatusTypes@@_N@Z
+537	TEAM_CHANGE_OBJECT_STATUS	Team_/Change object status.	0x003CEA76	0x003C38EF	84	?doTeamSetObjectStatus@ScriptActions@@IAEXPAVParameter@@W4ObjectStatusTypes@@_N@Z || ?rva003C38EF@ScriptActions@@IAEXPAVParameter@@W4ObjectStatusTypes@@_N@Z || ?doTeamSetObjectStatus@ScriptActions@@IAEXPAVParameter@@H_N@Z
+538	SET_HERO_EXPERIENCE_SHARING	Player_/Experience/Set whether heroes share experience with other heroes	0x003CD4B2	0x003BC8F0	19	?doSetGameLogicFlag9F@ScriptActions@@QAEX_N@Z || ?Rva003BC8F0Set@ScriptActions@@QAEX_N@Z
+539	REMOVE_REINFORCEMENT_ARMY	ReinforcementArmies/Remove army.	0x003CED4A			
+540	PLAYER_ASSIMILATE_WITH_ARMY_BY_NAME	Player_/Assimilates player with an army by name.	0x003CED4A			
+541	TEAM_ASSIMILATE_WITH_ARMY_BY_NAME	Team_/Assimilates team with an army by name.	0x003CED4A			
+542	UNIT_ASSIMILATE_WITH_ARMY_BY_NAME	Unit_/Assimilates unit with an army by name.	0x003CED4A			
+543	CALL_IN_REINFORCEMENTS_WITHOUT_MOVIE	ReinforcementArmies/Call in army clean.	0x003CED4A			
+544	ATTACK_MOVE_TEAM_TO	Team_/AttackMove/Set to move to a location.	0x003CA5BA	0x003BEB01	213	?Rva003BEB01Do@ScriptActions@@QAEXPBVAsciiString@@PAX@Z || ?Rva003BEB01Do@ScriptActions@@QAEXPBVAsciiString@@0@Z
+545	TEAM_ATTACK_MOVE_FOLLOW_WAYPOINTS	Team_/AttackMove/Set to follow a waypoint path.	0x003CA752	0x003BF4CF	303	?doTeamAttackMoveFollowWaypoints@ScriptActions@@IAEXABVAsciiString@@0_N1@Z
+546	ATTACK_MOVE_NAMED_UNIT_TO	Unit_/AttackMove/AttackMove a specific unit to a location.	0x003CA65A	0x003C7AF3	200	?Rva003C7AF3Do@ScriptActions@@QAEXPAVParameter@@H@Z || ?Rva003C7AF3Do@ScriptActions@@QAEXPAVParameter@@ABVAsciiString@@@Z
+547	NAMED_ATTACK_FOLLOW_WAYPOINTS	Unit_/AttackMove/Set a specific unit to follow a waypoint path.	0x003CB558	0x003C8773	126	?doNamedFollowWaypointsExact@ScriptActions@@IAEXPAVParameter@@ABVAsciiString@@@Z || ?doNamedFollowWaypointsExact@ScriptActions@@IAEXABVAsciiString@@0@Z
+548	UNIT_ATTACK_MOVE_TOWARDS_NEAREST_OBJECT_TYPE	Unit_/AttackMove/AttackMove unit towards the nearest object of a specific type	0x003CD2A2	0x003C951B	353	?rva003C951B@ScriptActions@@QAEXABVAsciiString@@00@Z || ?rva003C951B@ScriptActions@@QAEXPAVParameter@@ABVAsciiString@@1@Z
+549	TEAM_ATTACK_MOVE_TOWARDS_NEAREST_OBJECT_TYPE	Team_/AttackMove/AttackMove team towards the nearest object of a specific type	0x003CD30B	0x003C97D2	495	?doAttackMoveTeamTowardsNearest@ScriptActions@@QAEXABVAsciiString@@00@Z
+550	MOVE_CAMERA_BY_ANIMATION	Camera_/Move/Move using camera animation.	0x003CADFF	0x003BB141	34	?doMoveCameraByAnimation@ScriptActions@@QAEXABV?$StringBase@D@@@Z
+551	TEAM_SPIN_FOR_SECONDS	Team_/ Set to continue current action for some number of seconds.	0x003CD40D	0x003C0FEA	54	?doTeamSpinForFramecount@ScriptActions@@IAEXABVAsciiString@@H@Z
+552	MAP_REVEAL_IN_TRIGGER	Map_/Shroud or Reveal/Reveal map inside trigger -- fog.	0x003CBE43	0x003C013C	111	?doRevealMapInTrigger@ScriptActions@@IAEXABVAsciiString@@0@Z || ?rva003C013C@ScriptActions@@IAEXABVAsciiString@@0@Z
+553	MAP_REVEAL_IN_TRIGGER	Map_/Shroud or Reveal/Reveal map inside trigger -- fog.	0x003CED4A			
+554	MAP_REVEAL_PERMANENTLY_IN_TRIGGER	Map_/ Reveal map in polygon trigger -- permanently.	0x003CD6BB	0x003BCA12	49	?doRevealMapAtWaypointPermanent@ScriptActions@@QAEXABVAsciiString@@00@Z || ?Rva003BCA12Do@ScriptActions@@QAEXABVAsciiString@@00@Z
+555	MAP_UNDO_REVEAL_PERMANENTLY_IN_TRIGGER	Map_/ Reveal map at waypoint -- undo permanently.	0x003CD6ED	0x003BCA43	26	?doUndoRevealMapAtWaypointPermanent@ScriptActions@@QAEXABVAsciiString@@@Z || ?Rva003BCA43Do@ScriptActions@@QAEXABVAsciiString@@@Z
+556	SET_COUNTER_TO_THREAT_FINDER_THREAT	Scripting_/Counters/Set counter to threat at a threatfinder.	0x003CE03C	0x003C5E10	267	?doSetCounterToThreatFinderThreat@ScriptActions@@IAEXABVAsciiString@@000@Z
+556	SET_COUNTER_TO_THREAT_FINDER_THREAT	Scripting_/Counters/Set counter to threat at a threatfinder.	0x003CE03C	0x003C21E5	123	?Rva003C21E5Do@ScriptActions@@QAEXPBVAsciiString@@H00@Z
+557	LIVING_WORLD_SET_PLAYER_REF_BY_TEMPLATE	_Player/Set Player Ref to player with template	0x003CEAA7	0x003C6279	123	?rva003C6279@ScriptActions@@IAEXABVAsciiString@@0@Z
+558	LIVING_WORLD_SET_ARMY_REF_TO_HERO_ARMY_BY_INDEX	_Army/Set army ref to hero army by index	0x003CEACC	0x003CA418	166	?rva003CA418@ScriptActions@@IAEXABVAsciiString@@H0@Z
+559	LIVING_WORLD_SET_REGION_REF_TO_ARMY_REGION	_Region/Set region ref to army's region	0x003CEAFD	0x003C3943	117	?rva003C3943@ScriptActions@@IAEXABVAsciiString@@0@Z
+560	LIVING_WORLD_SET_REGION_REF_TO_ADJACENT_REGION	_Region/Set region ref to adjacent region	0x003CEB22	0x003C6871	258	?doLivingWorldSetRegionRefToAdjacentRegion@ScriptActions@@IAEXABVAsciiString@@0_N1@Z
+561	LIVING_WORLD_ORDER_ARMY_MOVE_TO_ADJACENT_REGION	_Army/Order army to move to adjacent region	0x003CEB67	0x003C39B8	135	?rva003C39B8@ScriptActions@@IAEXABVAsciiString@@0@Z
+562	TEAM_INCREASE_PRIORITY_BY_VALUE	Team_/AI/Increase priority by a specific value.	0x003CB96D	0x003BFB8C	155	?doTeamIncreasePriorityBy@ScriptActions@@QAEXABVAsciiString@@H@Z || ?Rva003BFB8CDo@ScriptActions@@QAEXABVAsciiString@@H@Z
+563	TEAM_DECREASE_PRIORITY_BY_VALUE	Team_/AI/Increase priority by a specific value.	0x003CB9A9	0x003BFCBF	155	?doTeamDecreasePriorityBy@ScriptActions@@QAEXABVAsciiString@@H@Z || ?Rva003BFCBFDo@ScriptActions@@QAEXABVAsciiString@@H@Z
+564	ATTACK_MOVE_TEAM_TO_NAMED_OBJECT	Team_/AttackMove/Attack move a team to a named object.	0x003CA5E8	0x003C7914	284	?rva003C7914@ScriptActions@@QAEXABVAsciiString@@PAVParameter@@@Z
+565	ATTACK_MOVE_TEAM_TO_NEAREST_OBJECT_OF_TYPE_OF_PLAYER	Team_/AttackMove/AttackMove team towards the nearest object of a specific type owned by a player	0x003CD312	0x003C97D2	495	?doAttackMoveTeamTowardsNearest@ScriptActions@@QAEXABVAsciiString@@00@Z
+566	TEAM_SET_AI_RECRUITABLE_FLAG	Team_/AttackMove/Set the AI Recruitable Flag for units in this team	0x003CD344	0x003C0F09	59	?doTeamSetRecruitableFlags@ScriptActions@@IAEXABVAsciiString@@H@Z || ?rva003C0F09@ScriptActions@@IAEXABVAsciiString@@H@Z
+567	NAMED_GARRISON_SPECIFIC_BUILDING_INSTANTLY	Unit_/Garrison/Garrison a specific building instantly with a specific unit.	0x003CC1B0	0x003C8E89	253	?doUnitGarrisonSpecificBuilding@ScriptActions@@IAEXPAVParameter@@ABVAsciiString@@_N@Z || ?doUnitGarrisonSpecificBuilding@ScriptActions@@IAEXABVAsciiString@@0_N@Z
+568	CHANGE_BURN_RATE_AT_WAYPOINT	Map_/Fire/Change burn rate at waypoint.	0x003CEB8C	0x003BD3CB	58	?rva003BD3CB@ScriptActions@@QAEXPAXMH@Z || ?rva003BD3CB@ScriptActions@@QAEXABVAsciiString@@MH@Z
+569	CHANGE_BURN_RATE_IN_AREA	Map_/Fire/Change burn rate in trigger area.	0x003CEBC0	0x003C3A3F	58	?Rva003C3A3FSet@ScriptActions@@QAEXABVAsciiString@@H@Z
+570	TEAM_GARRISON_SPECIFIC_BUILDING_INSTANTLY	Team_/Garrison/Garrison a specific building instantly with a specific team.	0x003CC117	0x003C65F7	250	?doTeamGarrisonSpecificBuilding@ScriptActions@@IAEXABVAsciiString@@0_N@Z
+571	PLAYER_FIRE_SPECIAL_POWER_AT_WAYPOINT	Skirmish_/ Special power -- fire at location.	0x003CC727	0x003C41BA	80	?doFireSpecialPowerAtWaypoint@ScriptActions@@QAEXABVAsciiString@@00@Z
+572	NAMED_BUILD_STRUCTURE_AT_WAYPOINT	Unit_/ Build thing at waypoint.	0x003CCBD1	0x003BC123	125	?doNamedBuildStructureAtWaypoint@ScriptActions@@IAEXPAVParameter@@ABVAsciiString@@M1@Z
+573	TEAM_GARRISON_TEAM_INSTANTLY	Team_/Garrison/Garrison a specific team instantly with a specific team.	0x003CC13E	0x003C6EFC	284	?rva003C6EFC@ScriptActions@@IAEXABVAsciiString@@0_N@Z
+574	LOCK_CAMERA_ZOOM	Camera_/Lock or unlock camera zoom.	0x003CE654	0x003BCFE7	14	?doTacticalViewFlag1@ScriptActions@@QAEX_N@Z || ?Rva003BCFE7Forward@ScriptActions@@QAEX_N@Z
+575	LOCK_CAMERA_ROTATION	Camera_/Lock or unlock camera rotation.	0x003CE66F	0x003BCFF5	14	?doTacticalViewFlag2@ScriptActions@@QAEX_N@Z || ?Rva003BCFF5Forward@ScriptActions@@QAEX_N@Z
+576	LOCK_CAMERA_SCROLL	Camera_/Lock or unlock camera scroll.	0x003CE68A	0x003BD003	14	?doTacticalViewFlag3@ScriptActions@@QAEX_N@Z || ?Rva003BD003Forward@ScriptActions@@QAEX_N@Z
+577	LOCK_CAMERA_RESET	Camera_/Lock or unlock camera reset.	0x003CE6A5	0x003BD011	14	?doTacticalViewFlag4@ScriptActions@@QAEX_N@Z || ?Rva003BD011Forward@ScriptActions@@QAEX_N@Z
+578	PLAYER_SET_SPECIAL_POWER_COUNTDOWN	Player/ Special power countdown timer -- set.	0x003CC6C7	0x003C3F26	120	?doPlayerSetSpecialPowerCountdown@ScriptActions@@IAEXABVAsciiString@@0H@Z
+579	CREATE_DELAYED_CARRYOVER_UNIT_AT_WAYPOINT	Unit_/Spawn/Spawn delayed-carryover unit	0x003CEBE4	0x003C9F4B	513	?doCreateDelayedCarryoverUnitAtWaypoint@ScriptActions@@IAEXABVAsciiString@@000@Z
+580	ENABLE_SPELL_STORE	Interface/Enable the spell store	0x003CEC7D	0x003BD405	13	?Rva003BD405Set@ScriptActions@@QAEXE@Z
+581	DISABLE_SPELL_STORE	Interface/Disable the spell store	0x003CEC8B	0x003BD405	13	?Rva003BD405Set@ScriptActions@@QAEXE@Z
+582	ENABLE_OBJECTIVES_SCREEN	Interface/Enable the objectives screen	0x003CEC8E	0x003BD412	13	?Rva003BD412Set@ScriptActions@@QAEXE@Z
+583	DISABLE_OBJECTIVES_SCREEN	Interface/Disable the objectives screen	0x003CEC9C	0x003BD412	13	?Rva003BD412Set@ScriptActions@@QAEXE@Z
+584	ENABLE_PLANNING_MODE	Interface/Enable planning mode	0x003CECA9	0x003BD424	11	?doEnablePlanningMode@ScriptActions@@IAEXE@Z
+585	DISABLE_PLANNING_MODE	Interface/Disable planning mode	0x003CECB7	0x003BD424	11	?doEnablePlanningMode@ScriptActions@@IAEXE@Z
+586	FLASH_SPELL_STORE_BUTTON	User_/Flash/Flash the spell store button for a specified amount of time.	0x003CECBA	0x003BD42F	21	?doFlashSpellStoreButton@ScriptActions@@IAEXH@Z
+587	FLASH_OBJECTIVES_BUTTON	User_/Flash/Flash the objectives button for a specified amount of time.	0x003CECCE	0x003BD444	21	?doFlashObjectivesButton@ScriptActions@@IAEXH@Z
+588	FLASH_PLANNING_MODE_BUTTON	User_/Flash/Flash the planning mode button for a specified amount of time.	0x003CECE2	0x003BD459	21	?doFlashPlanningModeButton@ScriptActions@@IAEXH@Z
+589	DISPLAY_NOTIFICATION_BOX	Interface/Notification/Display popup notification box.	0x003CECF6	0x003C4A70	189	?doDisplayNotificationBox@ScriptActions@@IAEXABVAsciiString@@0H0@Z
+590	CREATE_NAMED_ON_TEAM_AT_OBJECTTYPE	Unit_/Spawn/Spawn -- named unit on a team at an object.	0x003CB288	0x003C50A2	658	?createUnitOnTeamAt@ScriptActions@@IAEXABVAsciiString@@000@Z
+591	UNIT_SET_MAX_LEVEL	Unit_/ Sets a unit's maximum level	0x003CDC27	0x003BC96F	39	?doNamedSetExperienceTrackerValue@ScriptActions@@QAEXPAVParameter@@H@Z || ?Rva003BC96FDo@ScriptActions@@QAEXPAVParameter@@H@Z
+592	PLAYER_SET_MAX_SPELLPOINTS	Player/Upgrades and Sciences/Set Max Spell Points.	0x003CD515	0x003BC67A	77	?Rva003BC67ASet@ScriptActions@@QAEXABVAsciiString@@H@Z
+593	DISPLAY_NOTIFICATION_BOX_WITH_OBJECT_TYPE_IMAGE_OVERRIDE	Interface/Notification/Display popup notification box with the icon image of an object type.	0x003CED29	0x003C4A70	189	?doDisplayNotificationBox@ScriptActions@@IAEXABVAsciiString@@0H0@Z
+594	SELECT_BUILDER_BUTTON_FLASH	User_/Flash/Flash the select builder button for a specified amount of time.	0x003CED38	0x003BD28D	25	?doSelectBuilderButtonFlash@ScriptActions@@IAEXH@Z
+595	CREATE_UNIT_REVIVAL_ENTRY	Unit_/Spawn/Create unit-revival entry	0x003CEC48	0x003C62F4	323	?doCreateUnitRevivalEntry@ScriptActions@@IAEXABVAsciiString@@0H@Z
+596	CREATE_UNIT_REVIVAL_ENTRY_FROM_DELAYED_CARRYOVER_HERO	Unit_/Spawn/Create unit-revival entry from delayed carryover unit	0x003CEC23	0x003CA14C	347	?doCreateUnitRevivalEntryFromDelayedCarryoverHero@ScriptActions@@IAEXABVAsciiString@@0@Z
+597	CREATE_UNIT_REVIVAL_ENTRY_AT_LEVEL	Unit_/Spawn/Create unit-revival entry at level	0x003CEC6F	0x003C62F4	323	?doCreateUnitRevivalEntry@ScriptActions@@IAEXABVAsciiString@@0H@Z
+598	CLOSE_OBJECTIVES_SCREEN	Interface/Close the objectives screen	0x003CEC9F	0x004E400D	43	?Rva004E400DEnable@@YAXXZ

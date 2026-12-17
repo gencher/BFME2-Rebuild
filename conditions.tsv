@@ -1,0 +1,198 @@
+number	name	editor_text	case_rva	function_rva	size	ledger_name
+5	PLAYER_ALL_DESTROYED	Player_/ All destroyed.	0x003EA9D5	0x003E3C89	135	?evaluateAllDestroyed@ScriptConditions@@IAE_NPAVParameter@@@Z
+6	PLAYER_ALL_BUILDFACILITIES_DESTROYED	Player_/ All factories destroyed.	0x003EA9ED	0x003E3D10	133	?evaluateAllBuildFacilitiesDestroyed@ScriptConditions@@IAE_NPAVParameter@@@Z
+7	TEAM_INSIDE_AREA_PARTIALLY	Team_/ Team has units in an area.	0x003EAA05	0x003E5E7D	130	?evaluateTeamInsideAreaPartially@ScriptConditions@@IAE_NPAVParameter@@00@Z
+8	TEAM_DESTROYED	Team_/ Team is destroyed.	0x003EAA5E	0x003E5DE9	70	?evaluateIsDestroyed@ScriptConditions@@IAE_NPAVParameter@@@Z
+9	CAMERA_MOVEMENT_FINISHED	Camera_/ Camera movement finished.	0x003EAB47			
+10	TEAM_HAS_UNITS	Team_/ Team has units.	0x003EAB2F	0x003E9373	254	?evaluateHasUnits@ScriptConditions@@IAE_NPAVParameter@@@Z
+11	TEAM_STATE_IS	Team_/ Team state is.	0x003EABA9	0x003E9471	116	?evaluateTeamStateIs@ScriptConditions@@IAE_NPAVParameter@@0@Z
+12	TEAM_STATE_IS_NOT	Team_/ Team state is not.	0x003EABCF	0x003E94E5	113	?evaluateTeamStateIsNot@ScriptConditions@@IAE_NPAVParameter@@0@Z
+13	NAMED_INSIDE_AREA	Unit_/ Unit inside an area.	0x003EAA38	0x003E5EFF	116	?evaluateNamedInsideArea@ScriptConditions@@IAE_NPAVParameter@@0@Z
+14	NAMED_OUTSIDE_AREA	Unit_/ Unit outside an area.	0x003EABF5	0x003E66D5	21	?evaluateNamedOutsideArea@ScriptConditions@@IAE_NPAVParameter@@0@Z
+15	NAMED_DESTROYED	Unit_/ Unit is destroyed.	0x003EAACF	0x003E3DF7	56	?evaluateNamedUnitDestroyed@ScriptConditions@@IAE_NPAVParameter@@@Z
+16	NAMED_NOT_DESTROYED	Unit_/ Unit exists and is alive.	0x003EAB17	0x003E3E2F	37	?evaluateNamedUnitExists@ScriptConditions@@IAE_NPAVParameter@@@Z
+17	TEAM_INSIDE_AREA_ENTIRELY	Team_/ Team completely inside an area.	0x003EAC1B	0x003E66EA	98	?evaluateTeamInsideAreaEntirely@ScriptConditions@@IAE_NPAVParameter@@00@Z
+18	TEAM_OUTSIDE_AREA_ENTIRELY	Team_/ Team is completely outside an area.	0x003EAC4E	0x003E674C	56	?evaluateTeamOutsideAreaEntirely@ScriptConditions@@IAE_NPAVParameter@@00@Z
+19	NAMED_ATTACKED_BY_OBJECTTYPE	Unit_/ Unit is attacked by a specific unit type.	0x003EAC81	0x003E9556	169	?evaluateNamedAttackedByType@ScriptConditions@@IAE_NPAVParameter@@0@Z
+20	TEAM_ATTACKED_BY_OBJECTTYPE	Team_/ Team is attacked by a specific unit type.	0x003EACA7	0x003E95FF	246	?evaluateTeamAttackedByType@ScriptConditions@@IAE_NPAVParameter@@0@Z
+21	NAMED_ATTACKED_BY_PLAYER	Unit_/ Unit has been attacked by a player.	0x003EACCD	0x003E96F5	137	?evaluateNamedAttackedByPlayer@ScriptConditions@@IAE_NPAVParameter@@0@Z
+22	TEAM_ATTACKED_BY_PLAYER	Team_/ Team has been attacked by a player.	0x003EACF3	0x003E6784	127	?evaluateTeamAttackedByPlayer@ScriptConditions@@IAE_NPAVParameter@@0@Z
+23	BUILT_BY_PLAYER	Player_/ Player has built an object type.	0x003EAD19	0x003E977E	430	?evaluateBuiltByPlayer@ScriptConditions@@IAE_NPAVCondition@@PAVParameter@@1@Z
+24	NAMED_CREATED	Unit_/ Unit has been created.	0x003EAD40	0x003E3F41	24	?evaluateNamedCreated@ScriptConditions@@IAE_NPAVParameter@@@Z
+25	TEAM_CREATED	Team_/ Team has been created.	0x003EAD58	0x003E6803	50	?evaluateTeamCreated@ScriptConditions@@IAEEPAVParameter@@@Z || ?evaluateTeamCreated@ScriptConditions@@IAE_NPAVParameter@@@Z
+26	PLAYER_HAS_CREDITS	Player_/ Player has (comparison) to a number of credits.	0x003EAD70	0x003E3F59	165	?evaluatePlayerHasCredits@ScriptConditions@@IAE_NPAVParameter@@00@Z
+27	NAMED_DISCOVERED	Player_/ Player has discovered a specific unit.	0x003EADD3	0x003E6A2B	126	?evaluateNamedDiscovered@ScriptConditions@@IAE_NPAVParameter@@0@Z
+28	TEAM_DISCOVERED	Player_/ Player has discovered a team.	0x003EADF9	0x003E6AA9	174	?evaluateTeamDiscovered@ScriptConditions@@IAE_NPAVParameter@@0@Z
+29	MISSION_ATTEMPTS	Player_/ Player has attempted the mission a number of times.	0x003EC5B7			
+30	NAMED_OWNED_BY_PLAYER	Player/Owns/ Player owns the specific Unit.	0x003EAEFF	0x003E40D2	96	?evaluateNamedOwnedByPlayer@ScriptConditions@@IAE_NPAVParameter@@0@Z
+31	TEAM_OWNED_BY_PLAYER	Player/Owns/ Player owns a specific team.	0x003EAF25	0x003E6B57	110	?evaluateTeamOwnedByPlayer@ScriptConditions@@IAE_NPAVParameter@@0@Z
+32	PLAYER_HAS_N_OR_FEWER_BUILDINGS	Player/Owns/ Player currently owns N or fewer buildings.	0x003EAF4B	0x003E4132	75	?evaluatePlayerHasNOrFewerBuildings@ScriptConditions@@IAE_NPAVParameter@@0@Z
+33	PLAYER_HAS_POWER	Player_/ Player's base currently has power.	0x003EAFBD	0x003E417D	78	?evaluatePlayerHasPower@ScriptConditions@@IAE_NPAVParameter@@@Z
+34	NAMED_REACHED_WAYPOINTS_END	Unit_/ Unit has reached the end of a specific waypoint path.	0x003EAFF2	0x003E992C	243	?evaluateNamedReachedWaypointsEnd@ScriptConditions@@IAE_NPAVParameter@@0@Z
+35	TEAM_REACHED_WAYPOINTS_END	Team_/ Team has reached the end of a specific waypoint path.	0x003EB018	0x003E9A1F	331	?evaluateTeamReachedWaypointsEnd@ScriptConditions@@IAE_NPAVParameter@@0@Z
+36	BANNER_PRESSED	LivingWorld_/Banner pressed.	0x003EB3DF	0x003E41CB	24	?Rva003E41CBGet@@YG_NPAVParameter@@@Z
+37	NAMED_SELECTED	Unit_/ Unit currently selected.	0x003EB054	0x003E9B6A	209	?evaluateNamedSelected@ScriptConditions@@IAE_NPAVCondition@@PAVParameter@@@Z
+38	NAMED_ENTERED_AREA	Unit_/ Unit enters an area.	0x003EB06A	0x003E6D0A	86	?evaluateNamedEnteredArea@ScriptConditions@@IAE_NPAVParameter@@0@Z
+39	NAMED_EXITED_AREA	Unit_/ Unit exits an area.	0x003EB090	0x003E6D60	74	?evaluateNamedExitedArea@ScriptConditions@@IAE_NPAVParameter@@0@Z
+40	TEAM_ENTERED_AREA_ENTIRELY	Team_/ Team entirely enters an area.	0x003EB0B6	0x003E6DAA	98	?evaluateTeamEnteredAreaEntirely@ScriptConditions@@IAE_NPAVParameter@@00@Z
+41	TEAM_ENTERED_AREA_PARTIALLY	Team_/ One unit enters an area.	0x003EB10F	0x003E6E0C	98	?evaluateTeamEnteredAreaPartially@ScriptConditions@@IAE_NPAVParameter@@00@Z
+42	TEAM_EXITED_AREA_ENTIRELY	Team_/ Team entirely exits an area.	0x003EB142	0x003E6E6E	98	?evaluateTeamExitedAreaEntirely@ScriptConditions@@IAE_NPAVParameter@@00@Z
+43	TEAM_EXITED_AREA_PARTIALLY	Team_/ One unit exits an area.	0x003EB175	0x003E704A	98	?evaluateTeamExitedAreaPartially@ScriptConditions@@IAE_NPAVParameter@@00@Z
+44	MULTIPLAYER_ALLIED_VICTORY	Multiplayer_/ Multiplayer allied victory.	0x003EB3B5			
+45	MULTIPLAYER_ALLIED_DEFEAT	Multiplayer_/ Multiplayer allied defeat.	0x003EB3C5			
+46	MULTIPLAYER_PLAYER_DEFEAT	Multiplayer_/ Multiplayer local player defeat check.	0x003EB3D5	0x003E468F	37	?evaluateMultiplayerPlayerDefeat@@YAHXZ || ?evaluateMultiplayerPlayerDefeat@@YA_NXZ
+47	PLAYER_HAS_NO_POWER	Player_/ Player's base currently has no power.	0x003EAFD5	0x003E417D	78	?evaluatePlayerHasPower@ScriptConditions@@IAE_NPAVParameter@@@Z
+48	HAS_FINISHED_VIDEO	Multimedia_/ Video has completed playing.	0x003EB3F7	0x003E41E3	24	?evaluateVideoHasCompleted@ScriptConditions@@IAE_NPAVParameter@@@Z
+49	HAS_FINISHED_SPEECH	Multimedia_/ Speech has completed playing.	0x003EB40F	0x003E41FB	24	?evaluateSpeechHasCompleted@ScriptConditions@@IAE_NPAVParameter@@@Z
+50	HAS_FINISHED_AUDIO	Multimedia_/ Sound has completed playing.	0x003EB427	0x003E4213	24	?evaluateAudioHasCompleted@ScriptConditions@@IAE_NPAVParameter@@@Z
+51	BUILDING_ENTERED_BY_PLAYER	Player_/ Player has entered a specific building.	0x003EAE1F	0x003E3FFE	123	?evaluateBuildingEntered@ScriptConditions@@IAE_NPAVParameter@@0@Z
+52	ENEMY_SIGHTED	Unit_/ Unit has sighted a(n) friendly/neutral/enemy unit belonging to a side.	0x003EAE45	0x003E56C5	422	?evaluateEnemySighted@ScriptConditions@@QAE_NABVAsciiString@@PAVParameter@@1@Z
+53	UNIT_HEALTH	Unit_/ Unit health % compared to a value.	0x003EB43F	0x003E5587	318	?evaluateUnitHealth@ScriptConditions@@IAE_NPAVParameter@@00@Z
+54	BRIDGE_REPAIRED	Unit_/ Bridge is repaired.	0x003EADA3	0x003E3DC6	49	?evaluateBridgeRepaired@ScriptConditions@@IAE_NPAVParameter@@@Z
+55	BRIDGE_BROKEN	Unit_/ Bridge is broken.	0x003EADBB	0x003E3D95	49	?evaluateBridgeBroken@ScriptConditions@@IAE_NPAVParameter@@@Z
+56	NAMED_DYING	Unit_/ Unit is dying.	0x003EAAE7	0x003E3E54	53	?evaluateNamedUnitDying@ScriptConditions@@IAE_NPAVParameter@@@Z
+57	NAMED_TOTALLY_DEAD	Unit_/ Unit is finished dying.	0x003EAAFF	0x003E3E89	49	?evaluateNamedUnitTotallyDead@ScriptConditions@@IAE_NPAVParameter@@@Z
+58	PLAYER_HAS_OBJECT_COMPARISON	Player_/ Player has (comparison) unit type.	0x003EB640	0x003E9C3B	551	?evaluatePlayerUnitCondition@ScriptConditions@@IAE_NPAVCondition@@PAVParameter@@111@Z
+59			0x003EC5B7			
+60			0x003EC5B7			
+61	PLAYER_TRIGGERED_SPECIAL_POWER	Player_/ Player starts using a special power.	0x003EB472	0x003E422B	118	?evaluatePlayerSpecialPowerFromUnitTriggered@ScriptConditions@@IAE_NPAVParameter@@00@Z
+62	PLAYER_COMPLETED_SPECIAL_POWER	Player_/ Player completed using a special power.	0x003EB514	0x003E4317	118	?evaluatePlayerSpecialPowerFromUnitComplete@ScriptConditions@@IAE_NPAVParameter@@00@Z
+63	PLAYER_MIDWAY_SPECIAL_POWER	Player_/ Player is midway through using a special power.	0x003EB4C3	0x003E42A1	118	?evaluatePlayerSpecialPowerFromUnitMidway@ScriptConditions@@IAE_NPAVParameter@@00@Z
+64	PLAYER_TRIGGERED_SPECIAL_POWER_FROM_NAMED	Player_/ Player start using a special power from a named unit.	0x003EB49A	0x003E422B	118	?evaluatePlayerSpecialPowerFromUnitTriggered@ScriptConditions@@IAE_NPAVParameter@@00@Z
+65	PLAYER_COMPLETED_SPECIAL_POWER_FROM_NAMED	Player_/ Player completed using a special power from a named unit.	0x003EB53C	0x003E4317	118	?evaluatePlayerSpecialPowerFromUnitComplete@ScriptConditions@@IAE_NPAVParameter@@00@Z
+66	PLAYER_MIDWAY_SPECIAL_POWER_FROM_NAMED	Player_/ Player is midway through using a special power from a named unit.	0x003EB4EB	0x003E42A1	118	?evaluatePlayerSpecialPowerFromUnitMidway@ScriptConditions@@IAE_NPAVParameter@@00@Z
+67			0x003EC5B7			
+68			0x003EC5B7			
+69	PLAYER_BUILT_UPGRADE	Player_/ Player built an upgrade.	0x003EB5EF	0x003E438D	118	?evaluateUpgradeFromUnitComplete@ScriptConditions@@IAE_NPAVParameter@@00@Z
+70	PLAYER_BUILT_UPGRADE_FROM_NAMED	Player_/ Player built an upgrade from a named unit.	0x003EB617	0x003E438D	118	?evaluateUpgradeFromUnitComplete@ScriptConditions@@IAE_NPAVParameter@@00@Z
+71	PLAYER_DESTROYED_N_BUILDINGS_PLAYER	Player_/ Player destroyed N or more of an opponent's buildings.	0x003EB684	0x003E4810	80	?evaluatePlayerDestroyedNOrMoreBuildings@ScriptConditions@@IAE_NPAVParameter@@00@Z
+72			0x003EC5B7			
+73			0x003EC5B7			
+74	PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA	Player_/ Player has (comparison) unit type in an area.	0x003EB6B7	0x003E61A4	553	?evaluatePlayerHasUnitTypeInArea@ScriptConditions@@IAE_NPAVCondition@@PAVParameter@@11111_N@Z
+75	PLAYER_HAS_COMPARISON_UNIT_KIND_IN_TRIGGER_AREA	Player_/ Player has (comparison) kind of unit or structure in an area.	0x003EB7D9	0x003E64A6	559	?evaluatePlayerHasUnitKindInArea@ScriptConditions@@IAE_NPAVCondition@@PAVParameter@@1111@Z
+76	UNIT_EMPTIED	Unit_/ Unit has emptied its contents.	0x003EB8CD	0x003E4860	193	?evaluateUnitHasEmptied@ScriptConditions@@IAE_NPAVParameter@@@Z
+77	TYPE_SIGHTED	Unit_/ Unit has sighted a type of unit belonging to a side.	0x003EAEB4	0x003EA3AB	443	?evaluateTypeSighted@ScriptConditions@@QAE_NABVAsciiString@@PAVParameter@@1@Z
+78	NAMED_BUILDING_IS_EMPTY	Unit_/ A specific building is empty.	0x003EAEE7	0x003E4079	54	?evaluateIsBuildingEmpty@ScriptConditions@@IAE_NPAVParameter@@@Z
+79	PLAYER_HAS_N_OR_FEWER_FACTION_BUILDINGS	Player/Owns/ Player currently owns N or fewer faction buildings.	0x003EAF71	0x003E586B	133	?evaluatePlayerHasNOrFewerFactionBuildings@ScriptConditions@@IAE_NPAVParameter@@0@Z
+80	UNIT_HAS_OBJECT_STATUS	Unit_/ Unit has object status.	0x003EB9A4	0x003E5AE9	40	?evaluateUnitHasObjectStatus@ScriptConditions@@IAE_NPAVParameter@@0@Z
+81	TEAM_ALL_HAS_OBJECT_STATUS	Team_/ Team has object status - all.	0x003EB9F0	0x003E712A	114	?evaluateTeamHasObjectStatus@ScriptConditions@@IAE_NPAVParameter@@0_N@Z
+82	TEAM_SOME_HAVE_OBJECT_STATUS	Team_/ Team has object status - partial.	0x003EBA18	0x003E712A	114	?evaluateTeamHasObjectStatus@ScriptConditions@@IAE_NPAVParameter@@0_N@Z
+83	PLAYER_POWER_COMPARE_PERCENT	Player_/ Player has (comparison) percent power supply to consumption.	0x003EB8E5	0x003E46B4	203	?evaluatePlayerHasComparisonPercentPower@ScriptConditions@@IAE_NPAVParameter@@00@Z
+84	PLAYER_EXCESS_POWER_COMPARE_VALUE	Player_/ Player has (comparison) kilowatts excess power supply.	0x003EB918	0x003E477F	145	?evaluatePlayerHasComparisonValueExcessPower@ScriptConditions@@IAE_NPAVParameter@@00@Z
+85	SKIRMISH_SPECIAL_POWER_READY	Skirmish_/ Player's special power is ready to fire.	0x003EB94B	0x003E9062	404	?evaluateSkirmishSpecialPowerIsReady@ScriptConditions@@IAE_NPAVParameter@@0@Z
+86	SKIRMISH_VALUE_IN_AREA	Skirmish Only_/ Player has (condition) threat level in area.	0x003EBA36	0x003E719C	587	?evaluateSkirmishValueInArea@ScriptConditions@@IAE_NPAVCondition@@PAVParameter@@111@Z
+87	SKIRMISH_PLAYER_FACTION	Skirmish_/ Player is faction. - untested	0x003EBA7A	0x003E9E62	78	?evaluateSkirmishPlayerIsFaction@ScriptConditions@@IAE_NPAVParameter@@0@Z
+88	SKIRMISH_SUPPLIES_VALUE_WITHIN_DISTANCE	Skirmish Only_/ Supplies are within specified distance.	0x003EBAA0	0x003EA566	510	?evaluateSkirmishSuppliesWithinDistancePerimeter@ScriptConditions@@QAE_NPAVParameter@@000@Z
+89	SKIRMISH_COMMAND_BUTTON_READY_ALL	Skirmish_/ Command Ability is ready - all.	0x003EBAE3			
+90	SKIRMISH_COMMAND_BUTTON_READY_PARTIAL	Skirmish_/ Command Ability is ready - partial	0x003EBB18			
+91	SKIRMISH_UNOWNED_FACTION_UNIT_EXISTS	Skirmish_/ Unowned faction unit -- comparison.	0x003EBB4D	0x003E749E	249	?evaluateSkirmishUnownedFactionUnitComparison@ScriptConditions@@IAE_NPAVParameter@@00@Z
+92	SKIRMISH_PLAYER_HAS_PREREQUISITE_TO_BUILD	Skirmish_/ Player has prerequisites to build an object type.	0x003EBB80	0x003E49B8	171	?evaluateSkirmishPlayerHasPrereqsToBuild@ScriptConditions@@IAE_NPAVParameter@@0@Z
+93	SKIRMISH_PLAYER_HAS_COMPARISON_GARRISONED	Skirmish_/ Player has garrisoned buildings -- comparison.	0x003EBBA6	0x003E7597	333	?evaluateSkirmishPlayerHasComparisonGarrisoned@ScriptConditions@@IAE_NPAVParameter@@00@Z
+94	SKIRMISH_PLAYER_HAS_COMPARISON_CAPTURED_UNITS	Skirmish_/ Player has captured units -- comparison	0x003EBBD9	0x003E76E4	283	?evaluateSkirmishPlayerHasComparisonCapturedUnits@ScriptConditions@@IAE_NPAVParameter@@00@Z
+95	SKIRMISH_NAMED_AREA_EXIST	Skirmish_/ Area exists.	0x003EBC0C	0x003E77FF	46	?evaluateSkirmishNamedAreaExists@ScriptConditions@@IAE_NPAVParameter@@0@Z
+96	SKIRMISH_PLAYER_HAS_UNITS_IN_AREA	Skirmish_/ Player has units in an area	0x003EBC32	0x003E782D	386	?evaluateSkirmishPlayerHasUnitsInArea@ScriptConditions@@IAE_NPAVCondition@@PAVParameter@@1@Z
+97	SKIRMISH_PLAYER_HAS_BEEN_ATTACKED_BY_PLAYER	Skirmish_/ Player has been attacked by player.	0x003EBC59	0x003E4BFA	125	?evaluateSkirmishPlayerHasBeenAttackedByPlayer@ScriptConditions@@IAE_NPAVParameter@@0@Z
+98	SKIRMISH_PLAYER_IS_OUTSIDE_AREA	Skirmish_/ Player doesn't have units in an area.	0x003EBC7F	0x003E79AF	70	?evaluateSkirmishPlayerIsOutsideArea@ScriptConditions@@IAE_NPAVCondition@@PAVParameter@@1@Z
+99	SKIRMISH_PLAYER_HAS_DISCOVERED_PLAYER	Skirmish_/ Player has discovered another player.	0x003EBCA6	0x003E79F5	263	?evaluateSkirmishPlayerHasDiscoveredPlayer@ScriptConditions@@IAE_NPAVParameter@@0@Z
+100	PLAYER_ACQUIRED_SCIENCE	Player_/ Player acquired a Science.	0x003EB565	0x003E4403	108	?evaluateScienceAcquired@ScriptConditions@@IAE_NPAVParameter@@0@Z
+101	PLAYER_HAS_SCIENCEPURCHASEPOINTS	Player_/ Player has a certain number of Science Purchase Points available.	0x003EB5B1	0x003E44D1	72	?evaluateSciencePurchasePoints@ScriptConditions@@IAE_NPAVParameter@@0@Z
+102	PLAYER_CAN_PURCHASE_SCIENCE	Player_/ Player can purchase a particular Science (has all prereqs & points).	0x003EB58B	0x003E446F	98	?evaluateCanPurchaseScience@ScriptConditions@@IAE_NPAVParameter@@0@Z
+103	MUSIC_TRACK_HAS_COMPLETED	Multimedia_/ Music track has completed some number of times.	0x003EBCCC	0x003E7AFC	90	?evaluateMusicHasCompleted@ScriptConditions@@IAE_NPAVParameter@@0@Z
+104	PLAYER_LOST_OBJECT_TYPE	Player_/ Player has lost an object of type.	0x003EBD8B	0x003E9EB0	454	?evaluatePlayerLostObjectType@ScriptConditions@@IAE_NPAVParameter@@0@Z
+105	SUPPLY_SOURCE_SAFE	Skirmish_/ Supply source is safe.	0x003EBCF2	0x003E4A63	129	?evaluateSkirmishSupplySourceSafe@ScriptConditions@@IAE_NPAVCondition@@PAVParameter@@1@Z
+106	SUPPLY_SOURCE_ATTACKED	Skirmish_/ Supply source is attacked.	0x003EBD19	0x003E4AE4	70	?evaluateSkirmishSupplySourceAttacked@ScriptConditions@@IAE_NPAVParameter@@@Z
+107	START_POSITION_IS	Skirmish_/ Start position.	0x003EBD31	0x003E4B2A	74	?evaluateSkirmishStartPosition@ScriptConditions@@IAE_NPAVParameter@@0@Z
+108	ZONE_FOCUS_MORE_THAN	LivingWorld_/ Zone Focus Check.	0x003EBD57			
+109	IS_SEIGE_ATTACHED_TO_WALL	Unit_/ CHeck if Siege Unit is attached to wall.	0x003EBD73	0x003E4B83	119	?Rva003E4B83Get@@YG_NPAVParameter@@@Z
+110	PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA_WITH_UPGRADE	Player_/ Player has (comparison) kind of unit or structure in an area with a specified upgrade.	0x003EB76C	0x003E61A4	553	?evaluatePlayerHasUnitTypeInArea@ScriptConditions@@IAE_NPAVCondition@@PAVParameter@@11111_N@Z
+111	COUNTER_COUNTER	Scripting_/ Counter compared to another Counter.	0x003EBDE1	0x003E7CBA	201	?evaluateCounterCounter@ScriptConditions@@IAE_NPAVCondition@@@Z
+112	COUNTER_SECONDS	Scripting_/ Counter compared to time in seconds.	0x003EBDEC	0x003E7D83	209	?evaluateCounterSeconds@ScriptConditions@@IAE_NPAVCondition@@@Z
+113	DISTANCE_BETWEEN_OBJ	Scripting_/ Compare distance between 2 objects.	0x003EBDF7	0x003E4C8D	262	?evaluateDistanceBetweenObjects@ScriptConditions@@IAE_NPAVCondition@@@Z
+114	DISTANCE_BETWEEN_TEAM	Scripting_/ Compare distance between 2 teams.	0x003EBE02	0x003E7B56	356	?evaluateDistanceBetweenTeams@ScriptConditions@@IAE_NPAVCondition@@@Z
+115			0x003EBE0D	0x003E4D93	215	?rva003E4D93@ScriptConditions@@IAE_NPAVParameter@@000@Z
+116			0x003EBE50	0x003E7E54	230	?evaluateTeamCachedFloatCompare@ScriptConditions@@IAE_NPAVParameter@@000@Z
+117	UNIT_HAS_GAINED_LEVEL	Unit_/Experience/Unit gained experience level.	0x003EBE93	0x003E4E6A	59	?Rva003E4E6AGet@@YG_NPAVParameter@@@Z
+118	UNIT_IS_AT_LEVEL	Unit_/Experience/Unit is at a specified experience level.	0x003EBEAB	0x003E7F3A	155	?rva003E7F3A@ScriptConditions@@IAE_NPAVParameter@@0@Z
+119	UNIT_HAS_NUM_SKILL_POINTS	Unit_/Skill Points/Unit has (comparison) number of skill points.	0x003EC5B7			
+120	CAMERA_HIT_SPECIFIC_SPLINE_WAYPOINT	Camera_/Camera following spline path hits specified waypoint.	0x003EBDB1	0x003E4EA5	48	?Rva003E4EA5Get@@YG_NPAVParameter@@@Z
+121	NAMED_BASE_UNPACKABLE_FOR_PLAYER	Base/ Player is allowed to unpack a base.	0x003EB0E9	0x003E4565	276	?evaluateNamedBaseUnpackableForPlayer@ScriptConditions@@IAE_NPAVParameter@@0@Z
+122			0x003EC5B7			
+123	TEAM_IS_LED_BY_UNIT	Team_/ Is Team affected by leadership ability from unit.	0x003EBED1	0x003E803D	157	?evaluateTeamIsLedByUnit@ScriptConditions@@IAE_NPAVParameter@@0@Z
+124	PLAYER_COMPARE_LIGHT_POINTS	Player_/ Player has light points (comparison) to a value.	0x003EBEF7	0x003E4F79	158	?evaluatePlayerCompareLightPoints@ScriptConditions@@IAE_NPAVParameter@@00@Z
+125	HAS_COMMAND_POINTS_TO_BUILD_TEAM	Player_/ Player has enough command points to build a team.	0x003EBF2A	0x003E80DA	270	?evaluateHasCommandPointsToBuildTeam@ScriptConditions@@IAE_NPAVParameter@@0@Z
+126	HAS_COMMAND_POINTS_TO_BUILD_UNIT	Player_/ Player has enough command points to build a unit.	0x003EBF50	0x003E81E8	250	?evaluateHasCommandPointsToBuildUnit@ScriptConditions@@IAE_NPAVParameter@@0@Z
+127	CAN_BUILD_AT_BASE	Player_/ Can build at base.	0x003EBF76	0x003E5B11	243	?evaluateCanBuildAtBase@ScriptConditions@@IAE_NPAVParameter@@0@Z
+128	PLAYER_HAS_KILLED_KINDOF_UNITS	Player_/ Player currently has killed N or more units of KindOf.	0x003EBFCF	0x003E5C04	173	?evaluatePlayerHasKilledKindOfUnits@ScriptConditions@@IAE_NPAVParameter@@00@Z
+129	PLAYER_HAS_KILLED_TYPE_UNITS	Player_/ Player currently has killed N or more units of type.	0x003EC002	0x003E82E2	205	?evaluatePlayerHasKilledTypeUnits@ScriptConditions@@IAE_NPAVParameter@@00@Z
+130	NAMED_DESTROYED_BY_OBJECTTYPE	Unit_/ Unit is destroyzed by a specific unit type.	0x003EC035	0x003EA076	180	?evaluateNamedDestroyedByType@ScriptConditions@@IAE_NPAVParameter@@0@Z
+131	PLAYER_HAS_N_OR_FEWER_BASES	Player/Owns/ Player currently controls N or fewer bases.	0x003EAF97	0x003E58F0	192	?evaluatePlayerHasNOrFewerBases@ScriptConditions@@IAE_NPAVParameter@@0@Z
+132	CAMERA_ENTERED_AREA	Camera_/Camera entered a specific area.	0x003EBDC9	0x003E7FD5	104	?Rva003E7FD5Get@@YG_NPAVParameter@@@Z
+133	ENEMY_SIGHTED_BY_TEAM	Team/ Team has sighted a(n) friendly/neutral/enemy unit belonging to a side.	0x003EAE81	0x003E6835	502	?rva003E6835@ScriptConditions@@QAE_NPAVParameter@@00@Z
+134	COMPARISON_TREES_IN_TRIGGER_AREA	Trees_/ There are (comparison) trees in an area.	0x003EC05B	0x003E63CD	217	?rva003E63CD@ScriptConditions@@IAE_NPAVCondition@@PAVParameter@@11@Z
+135	GATE_IS_OPEN	Unit (includes Structures)/ Check if a gate is open. (False, if not a gate, or closed)	0x003EC08F	0x003E3EC3	126	?evaluateNamedGateIsOpen@ScriptConditions@@IAE_NPAVParameter@@@Z || ?rva003E3EC3@ScriptConditions@@IAE_NPAVParameter@@@Z
+136	UNIT_CAN_PATH_TO_WAYPOINT	Unit_/ Unit can path to waypoint.	0x003EC0B1	0x003E50B4	81	?evaluateNamedCanPathToWaypoint@ScriptConditions@@IAE_NPAVParameter@@0@Z
+137	UNIT_CAN_PATH_TO_OBJECT	Unit_/ Unit can path to object.	0x003EC0D7	0x003E5105	74	?rva003E5105@ScriptConditions@@IAE_NPAVParameter@@0@Z
+138	UNIT_CAN_PATH_INTO_PLAYERS_NEAREST_BASE	Unit/ Unit can path into (Player's) nearest base. Or is already inside it :-)	0x003EB369	0x003E5CB1	228	?rva003E5CB1@ScriptConditions@@QAE_NPAVParameter@@0@Z
+139	TEAM_CAN_PATH_TO_WAYPOINT	Team_/ Team can path to waypoint.	0x003EC0FD	0x003E84C5	112	?evaluateTeamCanPathToWaypoint@ScriptConditions@@IAE_NPAVParameter@@0@Z
+140	TEAM_CAN_PATH_TO_OBJECT	Team_/ Team can path to object.	0x003EC123	0x003E8535	105	?evaluateTeamCanPathToNamed@ScriptConditions@@IAE_NPAVParameter@@0@Z
+141	TEAM_CAN_PATH_INTO_PLAYERS_NEAREST_BASE	Team/ Team can path into (Player's) nearest base. Or is already inside it :-).	0x003EB38F	0x003E83AF	278	?rva003E83AF@ScriptConditions@@QAE_NPAVParameter@@0@Z
+142	MUSIC_IS_PLAYING_FROM_SCRIPT	Audio_/Music/MUSIC_IS_PLAYING_FROM_SCRIPT	0x003EC0A7	0x003E4C77	22	?Rva003E4C77Get@@YAHXZ || ?Rva003E4C77Get@@YA_NXZ
+143	TEAM_HAS_CUSTOM_STATE	Team_/ Team custom has state.	0x003EC149	0x003E859E	66	?rva003E859E@ScriptConditions@@IAE_NPAVParameter@@0@Z
+144	UNIT_COMPARE_RANK	Unit_/ Unit compared to rank level.	0x003EC16F	0x003E514F	138	?evaluateNamedUnitExperienceLevelCompare@ScriptConditions@@IAE_NPAVParameter@@00@Z || ?rva003E514F@ScriptConditions@@IAE_NPAVParameter@@PAUCondA003E514F@@PAUCondB003E514F@@@Z
+145	PLAYER_COMPARE_RANK	Player_/ Player compared to rank level.	0x003EC1A2	0x003E52EB	146	?evaluatePlayerRankLevelComparison@ScriptConditions@@IAE_NPAVParameter@@00@Z || ?rva003E52EB@ScriptConditions@@IAE_NPAVParameter@@PAUCondA003E52EB@@PAUCondB003E52EB@@@Z
+146	PLAYER_HAS_OBJECT_OF_VETERANCY	Player/Experience/Player has object of rank level.	0x003EC1D5	0x003E8E23	459	?rva003E8E23@ScriptConditions@@IAE_NPAVParameter@@000@Z
+147	OBJECT_OF_TYPE_OR_LIST_INSIDE_REFD_BASE	Base/There is an object of given type (or list) inside the base.	0x003EB1A8	0x003E51D9	142	?rva003E51D9@ScriptConditions@@IAE_NPAVParameter@@0@Z
+148	TEAM_ENTERED_REFD_BASE_ENTIRELY	Base/Team/Team entered a base, entirely.	0x003EB1CE	0x003E6ED0	378	?rva003E6ED0@ScriptConditions@@QAE_NPAVParameter@@PBVAsciiString@@0_N2@Z
+149	TEAM_ENTERED_REFD_BASE_PARTIALLY	Base/Team/Team entered a base, partially.	0x003EB1FA	0x003E6ED0	378	?rva003E6ED0@ScriptConditions@@QAE_NPAVParameter@@PBVAsciiString@@0_N2@Z
+150	TEAM_EXITED_REFD_BASE_ENTIRELY	Base/Team/Team exited a base, entirely.	0x003EB218	0x003E6ED0	378	?rva003E6ED0@ScriptConditions@@QAE_NPAVParameter@@PBVAsciiString@@0_N2@Z
+151	TEAM_EXITED_REFD_BASE_PARTIALLY	Base/Team/Team exited a base, partially.	0x003EB239	0x003E6ED0	378	?rva003E6ED0@ScriptConditions@@QAE_NPAVParameter@@PBVAsciiString@@0_N2@Z
+152	TEAM_ENTERED_NEAREST_BASE_ENTIRELY	Base/Team/Team entered (Player's) nearest base, entirely.	0x003EB259	0x003E6ED0	378	?rva003E6ED0@ScriptConditions@@QAE_NPAVParameter@@PBVAsciiString@@0_N2@Z
+153	TEAM_ENTERED_NEAREST_BASE_PARTIALLY	Base/Team/Team entered (Player's) nearest base, partially.	0x003EB279	0x003E6ED0	378	?rva003E6ED0@ScriptConditions@@QAE_NPAVParameter@@PBVAsciiString@@0_N2@Z
+154	TEAM_EXITED_NEAREST_BASE_ENTIRELY	Base/Team/Team exited (Player's) nearest base, entirely.	0x003EB297	0x003E6ED0	378	?rva003E6ED0@ScriptConditions@@QAE_NPAVParameter@@PBVAsciiString@@0_N2@Z
+155	TEAM_EXITED_NEAREST_BASE_PARTIALLY	Base/Team/Team exited (Player's) nearest base, partially.	0x003EB2BC	0x003E6ED0	378	?rva003E6ED0@ScriptConditions@@QAE_NPAVParameter@@PBVAsciiString@@0_N2@Z
+156	NAMED_ENTERED_REFD_BASE	Base/Unit/Unit entered a base.	0x003EB2E2	0x003E59B0	313	?rva003E59B0@ScriptConditions@@IAE_NPAVParameter@@00_N@Z
+157	NAMED_EXITED_REFD_BASE	Base/Unit/Unit exited a base.	0x003EB30C	0x003E59B0	313	?rva003E59B0@ScriptConditions@@IAE_NPAVParameter@@00_N@Z
+158	NAMED_ENTERED_NEAREST_BASE	Base/Unit/Unit entered (Player's) nearest base.	0x003EB32A	0x003E59B0	313	?rva003E59B0@ScriptConditions@@IAE_NPAVParameter@@00_N@Z
+159	NAMED_EXITED_NEAREST_BASE	Base/Unit/Unit exited (Player's) nearest base.	0x003EB348	0x003E59B0	313	?rva003E59B0@ScriptConditions@@IAE_NPAVParameter@@00_N@Z
+160	PLAYER_HAS_NUMBER_OBJECTS_WITH_MODELCONDITION	Player_/ Player has (comparison) objects with model condition	0x003EB83A	0x003E5F73	191	?evaluatePlayerHasNumberObjectsWithModelCondition@ScriptConditions@@IAE_NPAVParameter@@000@Z || ?evaluatePlayerHasNumberObjectsWithModelCondition@ScriptConditions@@IAE_NPAVParameter@@PAUCondA003E5F73@@PAUCondB003E5F73@@PAUCondC003E5F73@@@Z
+161	PLAYER_HAS_NUMBER_UNITS_DISTANCE_FROM_OBJECT	Player_/ Player has (comparison) units more than x distance from object	0x003EB87D	0x003E609F	261	?evaluatePlayerHasNumberUnitsDistanceFromObject@ScriptConditions@@IAE_NPAVParameter@@0000@Z
+162	UNIT_HAS_PASSENGER	Unit_/Unit/Unit has passenger.	0x003EC218	0x003E537D	52	?Rva003E537DCheck@@YG_NPAVParameter@@@Z
+163	UNIT_IS_ATTACKED_AND_CANNOT_RETALIATE	Unit_/Unit is being attacked but cannot retaliate.	0x003EC230	0x003EA12A	254	?rva003EA12A@ScriptConditions@@IAE_NPAVParameter@@@Z
+164	TEAM_IS_ATTACKED_AND_CANNOT_RETALIATE_ANY	Team_/Any Team meember is being attacked but cannot retaliate.	0x003EC248	0x003EA228	387	?rva003EA228@ScriptConditions@@IAE_NPAVParameter@@_N@Z
+165	TEAM_IS_ATTACKED_AND_CANNOT_RETALIATE_ALL	Team_/All Team members who are being attacked cannot retaliate.	0x003EC262	0x003EA228	387	?rva003EA228@ScriptConditions@@IAE_NPAVParameter@@_N@Z
+166	IS_GAME_IN_SKIRMISH_OR_MULTIPLAYER	GameType/Is game in a skirmish or multiplayer game.	0x003EC273	0x003E53B1	23	?bfmeGo939D@@YGHD@Z || ?bfmeGo939D@@YG_ND@Z
+167	REGION_CAMPS_SHOULD_UNPACK	Base/ Should camps unpack for this region map?	0x003EC5B7			
+168	COMPARE_NUM_PLAYERS_IN_GAME	GameType/Compares the number of players in game to a value.	0x003EC2AA	0x003E53C8	114	?evaluateNumPlayersInGame@ScriptConditions@@IAE_NPAVParameter@@0@Z || ?evaluateNumPlayersInGame@ScriptConditions@@IAE_NPAUCondA003E53C8@@PAUCondB003E53C8@@@Z
+169	CAN_BUILD_OBJECTTYPE_AT_BASE	Player_/ Can build a particular type of structure at base.	0x003EBF9C	0x003E5017	157	?evaluateCanBuildObjectTypeAtBase@ScriptConditions@@IAE_NPAVParameter@@00@Z
+170	TEAM_HAS_FEWER_THAN_X_UNITS_WITH_KINDOF	Team_/ Team has fewer than X units left of KindOf..	0x003EAA76	0x003E5E2F	78	?evaluateTeamCountCompare@ScriptConditions@@IAE_NPAVParameter@@00@Z
+171	SKIRMISH_FIRE_SPECIAL_POWER_ON_TEAM	Skirmish_/ Player's special power is able to fire on team.	0x003EB971	0x003E91F6	188	?evaluateSkirmishCanFireSpecialPowerOnTeam@ScriptConditions@@IAE_NPAVParameter@@00@Z
+172	NAMED_RANK_LEVEL	Unit_/Experience/ Unit is rank level or above.	0x003EAAA9	0x003E92DF	148	?evaluateNamedUnitRankLevel@ScriptConditions@@IAE_NPAVParameter@@0@Z
+173	PLAYER_HAS_REACHED_LEVEL_CAP	Player_/Upgrades & Sciences/Has Player Reached Level Cap	0x003EB5D7	0x003E4519	76	?evaluatePlayerIsAtRankLevelLimit@ScriptConditions@@IAE_NPAVParameter@@@Z || ?rva003E4519@ScriptConditions@@IAE_NPAVParameter@@@Z
+174	EVAL_TEAM_HEALTH	Team_/ Compare team health.	0x003EC2D0	0x003E8D01	290	?rva003E8D01@ScriptConditions@@IAE_NPAVParameter@@00@Z
+175	IS_UNIT_WEBBED	Unit_/Test webbed status of a unit.	0x003EC303	0x003E5D95	56	?rva003E5D95@ScriptConditions@@IAEEPAVParameter@@PAUCond003E5D95@@@Z
+176	ANY_HERO_REACHED_RANK	ObjectivesTest/Num heroes reached level during game.	0x003EC329	0x003E85E0	195	?evaluatePlayerHasHeroesAtRankLevel@ScriptConditions@@IAE_NPAVParameter@@00@Z || ?rva003E85E0@ScriptConditions@@IAE_NPAVParameter@@00@Z
+177	NUM_UNITS_LEVELED_UP	ObjectivesTest/Num units leveled up during game.	0x003EC35C	0x003E86A3	226	?rva003E86A3@ScriptConditions@@IAE_NPAVParameter@@00@Z
+178	PLAYER_HAS_NUM_UNITS_WITH_UPGRADE	ObjectivesTest/Num units has specified upgrade.	0x003EC38F	0x003E8785	222	?rva003E8785@ScriptConditions@@IAE_NPAVParameter@@00@Z
+179	PLAYER_HAS_NUM_UNITS_LOADED_WITH_OBJECT	ObjectivesTest/Num units of type loaded on transport.	0x003EC3C2	0x003E8863	326	?rva003E8863@ScriptConditions@@IAE_NPAVParameter@@000@Z
+180	UNIT_HAS_TOGGLED_WEAPON	ObjectivesTest/Does Player have Units that have Toggled Weapon set.	0x003EC405	0x003E89A9	256	?evaluateUnitHasToggledWeapon@ScriptConditions@@IAE_NPAVParameter@@0@Z
+181	ANY_UNITS_USING_BLOODTHIRSTY	ObjectivesTest/Does Player have Units that are bloodthirsty.	0x003EC451	0x003E8AA9	158	?evaluateAnyUnitsUsingBloodthirsty@ScriptConditions@@IAE_NPAVParameter@@@Z
+182	UNIT_USING_AUTOPICKUP	ObjectivesTest/Does Player have Units that have triggered auto pickup.	0x003EC42B	0x003E8C24	221	?rva003E8C24@ScriptConditions@@IAE_NPAVParameter@@0@Z
+183	UNIT_IN_ALT_FORMATION	ObjectivesTest/Does Player have Units that are in alternate formation.	0x003EC469	0x003E8B47	221	?rva003E8B47@ScriptConditions@@IAE_NPAVParameter@@0@Z
+184	IS_AREA_ON_FIRE	Map_/Area on fire.	0x003EC48F	0x003E8FEE	59	?Rva003E8FEE@@YG_NPAVParameter@@@Z
+185	LIVING_WORLD_IS_REGION_REF_BOUND	_Region/Is Region Ref bound to a region?	0x003EC4A7	0x003E9029	57	?Rva003E9029@@YG_NPBVAsciiString@@@Z
+186	HAS_EVA_EVENT_PLAYED_IN_LAST_N_SECONDS	Player_/Eva event played recently	0x003EC4C2	0x003E543A	100	?evaluateHasEvaEventPlayedInLastNSeconds@ScriptConditions@@IAE_NABVAsciiString@@M@Z
+187	IS_NUM_OF_UNITS_BELONGING_TO_PLAYER_NEAR_EVA_EVENT_LAST_PLAYED_LOCATION_COMPARISON_INT	Player_/Is number of units belonging to a player near EVA event's last played location greater than, less than, or equal to a fixed value	0x003EC4FB	0x003EA764	280	?evaluateIsNumOfUnitsBelongingToPlayerNearEvaEventLastPlayedLocationComparisonInt@ScriptConditions@@QAE_NPAVParameter@@MPBVAsciiString@@HH@Z
+188	PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA_COMPLETELY_BUILT	Player_/ Player has (comparison) of completely built unit type in an area.	0x003EB71C	0x003E61A4	553	?evaluatePlayerHasUnitTypeInArea@ScriptConditions@@IAE_NPAVCondition@@PAVParameter@@11111_N@Z
+189	CAMERA_SCROLL_DISTANCE	Camera_/ Camera scroll distance.	0x003EAB57	0x003E4ED5	48	?Rva003E4ED5Get@@YG_NPAVParameter@@@Z
+190	CAMERA_ROTATE_DISTANCE	Camera_/ Camera rotate distance.	0x003EAB6F	0x003E4F05	54	?Rva003E4F05Get@@YG_NPAVParameter@@@Z
+191	CAMERA_ZOOM_DISTANCE	Camera_/ Camera zoom distance.	0x003EAB87	0x003E4F3B	48	?Rva003E4F3BGet@@YG_NPAVParameter@@@Z
+192	CAMERA_RESET	Camera_/ Camera reset.	0x003EAB9F	0x003E4F6B	14	?Rva003E4F6BGet@@YG_NXZ
+193	UNIT_USING_STANCE	Unit_/Is named unit in a stance.	0x003EB9CA	0x003E5267	132	?evaluateNamedUnitStance@ScriptConditions@@IAE_NPAVParameter@@0@Z || ?rva003E5267@ScriptConditions@@IAE_NPAVParameter@@0@Z
+194	PLAYER_ISSUED_FORMATION_ORDER	Player_/ Player has issued formation order	0x003EB7CC			
+195	HAS_DELAYED_CARRYOVER_UNIT_OF_TYPE	Unit_/Is there a delayed-carryover unit of type	0x003EC561	0x003EA87C	307	?evaluateHasDelayedCarryoverUnitOfType@ScriptConditions@@IAE_NABVAsciiString@@PAVParameter@@@Z
+196	TOGGLE_STANCE_SUBMENU_IS_OPEN	Interface_/The toggle stance command sub-menu is open	0x003EC587	0x0056815A	40	?Rva0056815AAny@@YA_NXZ
+197	SPELL_STORE_IS_OPEN	Interface_/The spell store is open	0x003EC58E	0x0043C99A	25	?Rva0043C99AGet@@YAHXZ || ?Rva0043C99AGet@@YA_NXZ
+198	OBJECTIVES_SCREEN_IS_OPEN	Interface_/The objectives screen is open	0x003EC595			
+199	PLAYER_IS_IN_PLANNING_MODE	Player_/Player is in planning mode	0x003EC5A2	0x003E54B4	67	?evaluatePlayerIsInPlanningMode@ScriptConditions@@IAE_NPAVParameter@@@Z
+200	TYPE_SELECTED	Unit_/ Unit type currently selected.	0x003EB03E	0x003E6BC5	325	?rva003E6BC5@ScriptConditions@@IAE_NPAVCondition@@PAVParameter@@@Z
+201	IS_GAME_MODE_ACTIVE	GameType/Is game mode active?	0x003EC292	0x003E92B2	45	?evaluateGameModeActive@ScriptConditions@@IAE_NPAVParameter@@@Z
